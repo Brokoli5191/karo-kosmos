@@ -1,0 +1,47 @@
+'use strict';
+/* =====================================================================
+   Welt 2: Gamma-Faktor, Zeitdilatation, Längenkontraktion
+   Diese Datei meldet die Welt an (Modi + Formeln). Jeder Modus hängt
+   sich in seiner eigenen Datei per registerMode('w2', id, render) ein.
+   ===================================================================== */
+registerWorld({
+  id: 'w2',
+  intro: 'In Welt 1 war $c$ für alle gleich. Jetzt ziehen wir die Konsequenz: **Zeit und Länge sind nicht absolut**. Zuerst die Lichtuhr als Denkwerkzeug, dann $γ$, die Zeitdilatation und die Längenkontraktion – beide mit Herleitung. Merksatz für alles: **Wer die Uhr fliegen sieht, misst die längere Zeit.** Die Uhr selbst misst die **Eigenzeit** $Δt_0$ – sie ist immer die kleinste.',
+  modes: [
+    { id: 'comic', title: 'Comic: Zweistein hat’s eilig', icon: 'iComic', stars: true,
+      desc: 'Zweistein will mit der Lichtuhr beweisen, dass Zeit absolut ist. Einstein rechnet mit – inklusive $γ$.' },
+    { id: 'lightclock', title: 'Lichtuhr-Simulator', icon: 'clock', stars: true,
+      desc: 'Ruhende und bewegte Lichtuhr, Regler bis $0{,}999\\,c$, Tick-Zähler, Dreieck mit $d$, $s$, $e$ und beide Sichten.' },
+    { id: 'gamma', title: 'γ-Werkstatt', icon: 'gamma', stars: true,
+      desc: 'Die $γ(v)$-Kurve, Wertetabelle, Umkehrung $v(γ)$ und alle Grenzfälle – Alltagszahlen als Bonus.' },
+    { id: 'derive', title: 'Herleitungs-Puzzle', icon: 'iPuzzle', stars: true,
+      desc: 'Die 7 Schritte der Zeitdilatation, die Zug-Herleitung der Längenkontraktion und Lorentz-FitzGerald als Bonus.' },
+    { id: 'myon', title: 'Myon-Mission', icon: 'muon', stars: true,
+      desc: 'Myonen regnen aus 10 km. Klassisch, Erdsystem oder Myonsystem – beide relativistischen Sichten liefern dasselbe.' },
+    { id: 'eigenzeit', title: 'Eigenzeit-Detektiv', icon: 'detective', stars: true,
+      desc: 'Wer misst $Δt_0$, wer $L_0$? Viele Zufalls-Szenarien mit Rechnung – gegen den häufigsten Schularbeiten-Fehler.' },
+    { id: 'train', title: 'Zuglänge messen', icon: 'train', stars: true,
+      desc: 'Männchen-Kette, synchronisierte Uhren und Farbspritzpistolen: Wie misst man eine bewegte Länge? (Rätsel für Welt 3.)' },
+    { id: 'errors', title: 'Fehlerjagd', icon: 'error', stars: true,
+      desc: 'Falsche Rechnungen und Aussagen finden und begründen – inklusive der Stolperfalle aus der Mitschrift.' },
+    { id: 'boss', title: 'Boss: Schularbeit', icon: 'iBoss', stars: true,
+      desc: 'Herleitung, Rechnungen mit Einheiten, Erklärungen – und ca. 20 % Wiederholung aus Welt 1.' },
+    { id: 'spick', title: 'Spickzettel', icon: 'iSpick', stars: false, requires: 'boss',
+      lockedText: 'Wird freigeschaltet, sobald du den Boss (Schularbeit) geschafft hast.',
+      desc: 'Die ganze Welt auf einem Zettel: Formeln, Herleitung, Grenzfälle, Myonen.' }
+  ],
+  formulas: [
+    { id: 'w2-gamma', unlock: 'gamma', title: 'Gamma-Faktor',
+      tex: 'γ = \\frac{1}{\\sqrt{1 − v^2/c^2}}',
+      note: 'Dimensionslos, immer $γ ≥ 1$. Bei $v = 0$ ist $γ = 1$; für $v → c$ wächst $γ$ über alle Grenzen. Für $γ = 2$ ist $v ≈ 0{,}866\\,c$.' },
+    { id: 'w2-v', unlock: 'gamma', title: 'Geschwindigkeit aus γ',
+      tex: 'v = c·\\sqrt{1 − 1/γ^2}',
+      note: 'Die Umkehrung von $γ(v)$. Beispiel: $γ = 2$ ⇒ $v = c·\\sqrt{1 − 1/4} ≈ 0{,}866\\,c$.' },
+    { id: 'w2-td', unlock: 'lightclock', title: 'Zeitdilatation',
+      tex: 'Δt = γ·Δt_0',
+      note: 'Mitschrift: $Δt\'\' = Δt\'·γ$. Dabei ist $Δt_0 = Δt\'$ die **Eigenzeit**: die Zeit der Uhr in ihrem eigenen Ruhesystem, beide Ticks am selben Ort. Sie ist immer die kleinste gemessene Zeit.' },
+    { id: 'w2-lc', unlock: 'derive', title: 'Längenkontraktion',
+      tex: 'L = \\frac{L_0}{γ}',
+      note: '$L_0$ = Eigenlänge (im Ruhesystem des Objekts gemessen) = immer die größte Länge. Nur in Bewegungsrichtung; quer zur Bewegung bleibt alles gleich.' }
+  ]
+});

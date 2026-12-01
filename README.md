@@ -8,16 +8,17 @@ Live: https://physik.cowsay.win
 ```
 public/            statische Dateien (werden 1:1 ausgeliefert, kein Build-Schritt)
   index.html       lädt alle Skripte als klassische <script defer>
-  css/             base (Tokens, Papier), ui (Bausteine), screens (Karte, Formelheft), w1 (Welt 1)
+  css/             base (Tokens, Papier), ui (Bausteine), screens (Karte, Formelheft), w1/w2 (Welten)
   js/core.js       Version + Changelog, Speicher (localStorage), Welten-Registry, Router, Formel-Renderer
   js/merge.js      Merge-Regeln für den Sync – dieselbe Datei läuft im Browser und im Worker
   js/sync.js       Local-first-Sync mit /api/progress
   js/ui.js         Bausteine (Fragen, Drag & Drop, Stempel, „Frag Claude“)
   js/screens.js    Weltkarte, Welt-Übersicht, Modus-Rahmen, Formelheft, Info
   js/w1/*.js       Welt 1: w1.js meldet Welt, Modi und Formeln an, jede weitere Datei ist ein Modus
+  js/w2/*.js       Welt 2: γ, Zeitdilatation, Längenkontraktion; physics.js ist auch in Node testbar
   manifest.webmanifest, icons/   PWA (kein Service Worker, damit Updates sofort ankommen)
 src/worker.js      Worker: /api/* (Login, Fortschritt, Reset) mit eigener Prüfung des Access-JWT
-test/              node --test (Merge-Regeln, JWT-Prüfung)
+test/              node --test (Merge-Regeln, JWT-Prüfung, Welt-2-Physik und -Registry)
 wrangler.jsonc     Worker + Static Assets, /api/* läuft immer zuerst durch den Worker
 ```
 

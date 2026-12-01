@@ -457,6 +457,85 @@ const SPR = {
     '..kybbyyyyk...',
     '..kyyyyyyyk...',
     '..kkkkkkkkk...'
+  ],
+  /* --- Welt 2 --- */
+  clock: [
+    '...kkkkkk...',
+    '..kwwwwwwk..',
+    '.kwwwwwwwwk.',
+    'kwwwwkwwwwwk',
+    'kwwwwkwwwwwk',
+    'kwwwwkkkkwwk',
+    'kwwwwwwkwwwk',
+    'kwwwwwwkwwwk',
+    'kwwwwwwwwwwk',
+    '.kwwwwwwwwk.',
+    '..kwwwwwwk..',
+    '...kkkkkk...'
+  ],
+  muon: [
+    '.....y......',
+    '....yYy.....',
+    '...yYwYy....',
+    '..yYwwwYy...',
+    '...yYwYy....',
+    '....yYy.....',
+    '.....y......',
+    '...c........',
+    '..c.........',
+    '.c..........'
+  ],
+  train: [
+    '...kkkkkkkkkkkk.',
+    '..kwwwwwwwwwwwwk',
+    '.kwwwwwwwwwwwwwwk',
+    'kwwbbbbbbwwwwwwwk',
+    'kwwbwwwwbwwwwwwwk',
+    'kwwbbbbbbwwwwwwwk',
+    'kwwwwwwwwwwwwwwwk',
+    'kkkkkkkkkkkkkkkkk',
+    '.kGk..kGk..kGk..kGk',
+    '..k....k....k....k'
+  ],
+  detective: [
+    '....kkkk....',
+    '..kkyyyykk..',
+    '.kyyyyyyyyk.',
+    '.kyywwwwyyk.',
+    '.kyywwwwyyk.',
+    '.kyyyyyyyyk.',
+    '..kkyyyykk..',
+    '....kyyk....',
+    '.....kyk....',
+    '......kk....'
+  ],
+  gamma: [
+    '............',
+    '...........k',
+    '..........ky',
+    '.........ky.',
+    '........ky..',
+    '.......ky...',
+    '......ky....',
+    '.....ky.....',
+    '...kky......',
+    '.kky........',
+    'ky..........'
+  ],
+  error: [
+    'kk.........kk',
+    'krk.......krk',
+    '.krk.....krk.',
+    '..krk...krk..',
+    '...krk.krk...',
+    '....krkrk....',
+    '.....krk.....',
+    '....krkrk....',
+    '...krk.krk...',
+    '..krk...krk..',
+    '.krk.....krk.',
+    'krk.......krk',
+    'kk.........kk'
   ]
 };
 

@@ -1,0 +1,229 @@
+'use strict';
+/* =====================================================================
+   Welt 2 · Modus 3: γ-Werkstatt
+   Interaktive γ(v)-Kurve, Wertetabelle, Rechen- und Umkehr-Aufgaben,
+   alle Grenzfälle, Alltagszahlen als Bonus.
+   ===================================================================== */
+(() => {
+  const C = 3e8;
+  const TABLE = [
+    [.1, 1.005], [.5, 1.155], [.6, 1.25], [.8, 1.667], [.866, 2],
+    [.9, 2.294], [.95, 3.203], [.99, 7.089], [.999, 22.37]
+  ];
+
+  const TASKS = [
+    { type: 'mc', q: 'Schätze ohne Taschenrechner: Wie groß ist $γ$ bei $v = 0{,}8\\,c$ ungefähr?',
+      opts: [
+        { t: 'etwa 1,67', ok: true, why: '$1 − 0{,}8^2 = 0{,}36$, $\\sqrt{0{,}36} = 0{,}6$, also $γ = 1/0{,}6 = 1{,}667$.' },
+        { t: 'etwa 1,25', why: '1,25 gehört zu $v = 0{,}6\\,c$. Bei 0,8c ist der Effekt stärker.' },
+        { t: 'etwa 5', why: 'Das wäre schon fast $v = 0{,}98\\,c$. Bei 0,8c ist $γ$ noch unter 2.' }
+      ], hint: '$γ = 1/\\sqrt{1 − 0{,}64}$.' },
+    { type: 'num', q: 'Berechne $γ$ für $v = 0{,}6\\,c$.', answer: 1.25, tol: .005, unit: '',
+      checks: [
+        { test: v => Math.abs(v - .8) < .005, msg: '0,8 ist $\\sqrt{1 − v^2/c^2}$, also $1/γ$. $γ$ ist der Kehrwert.' },
+        { test: v => Math.abs(v - 1.5625) < .005, msg: 'Das ist $γ^2$. Zieh noch die Wurzel bzw. nimm den Kehrwert von 0,8.' }
+      ], hint: '$1 − 0{,}6^2 = 0{,}64$.', solution: '$γ = \\frac{1}{\\sqrt{1 − 0{,}36}} = \\frac{1}{0{,}8} = 1{,}25$' },
+    { type: 'num', q: 'Berechne $γ$ für $v = 0{,}95\\,c$.', answer: 3.203, tol: .01, unit: '',
+      checks: [
+        { test: v => Math.abs(v - .95) < .01, msg: 'Du hast $v/c$ hingeschrieben, nicht $γ$.' },
+        { test: v => Math.abs(v - 1.05) < .02, msg: 'Prüf den Nenner: $1 − 0{,}95^2 = 1 − 0{,}9025 = 0{,}0975$.' },
+        { test: v => Math.abs(v - .312) < .01, msg: 'Das ist $\\sqrt{1 − v^2/c^2} = 1/γ$. Kehrwert nehmen!' }
+      ], hint: '$1 − 0{,}95^2 = 0{,}0975$.', solution: '$γ = \\frac{1}{\\sqrt{0{,}0975}} ≈ \\frac{1}{0{,}3122} ≈ 3{,}203$' },
+    { type: 'num', q: 'Umkehrung: Ein Raumschiff hat $γ = 2$. Mit welchem Bruchteil von $c$ fliegt es? Gib $v/c$ an.', answer: .866, tol: .004, unit: '',
+      checks: [
+        { test: v => Math.abs(v - .5) < .01, msg: 'Bei $γ = 2$ ist nicht $v = 0{,}5\\,c$. Setz in $v = c·\\sqrt{1 − 1/γ^2}$ ein.' },
+        { test: v => Math.abs(v - .75) < .01, msg: 'Rechne $1 − 1/2^2 = 1 − 0{,}25 = 0{,}75$, dann die Wurzel.' },
+        { test: v => Math.abs(v - 2) < .01, msg: '2 ist $γ$, gefragt ist $v/c$.' }
+      ], hint: '$v = c·\\sqrt{1 − 1/γ^2}$ mit $γ = 2$.', solution: '$v = c·\\sqrt{1 − 1/4} = c·\\sqrt{0{,}75} ≈ 0{,}866\\,c$' },
+    { type: 'num', q: 'Umkehrung: Für welche Geschwindigkeit ist $γ = 1{,}25$? Gib $v/c$ an.', answer: .6, tol: .004, unit: '',
+      checks: [
+        { test: v => Math.abs(v - .8) < .01, msg: '0,8 ist $1/γ$, nicht $v/c$. Nimm $v = c·\\sqrt{1 − 1/γ^2}$.' },
+        { test: v => Math.abs(v - 1.25) < .01, msg: '1,25 ist $γ$, gefragt ist $v/c$.' }
+      ], hint: '$v/c = \\sqrt{1 − 1/1{,}25^2}$.', solution: '$v/c = \\sqrt{1 − 0{,}64} = \\sqrt{0{,}36} = 0{,}6$' },
+    { type: 'mc', q: 'Was passiert mit $γ$, wenn $v$ von $0{,}9\\,c$ auf $0{,}99\\,c$ steigt?',
+      opts: [
+        { t: '$γ$ steigt von etwa 2,29 auf etwa 7,09.', ok: true, why: 'Richtig: $γ(0{,}9c) ≈ 2{,}294$, $γ(0{,}99c) ≈ 7{,}089$. Der Effekt wird nahe $c$ dramatisch größer.' },
+        { t: '$γ$ bleibt gleich, weil $c$ konstant ist.', why: '$c$ ist konstant, aber $γ$ hängt von $v/c$ ab. Näher an $c$ wächst $γ$ stark.' },
+        { t: '$γ$ wird kleiner, weil die Uhr schneller ist.', why: 'Umgekehrt: Schneller heißt größeres $γ$ und damit langsamer tickende Uhr.' }
+      ], hint: 'Schau in die Wertetabelle.' },
+    { type: 'mc', q: 'Kann $γ$ kleiner als 1 sein?',
+      opts: [
+        { t: 'Nein, für $0 ≤ v < c$ ist $γ ≥ 1$.', ok: true, why: 'Unter der Wurzel steht $1 − v^2/c^2$, das ist zwischen 0 und 1. Der Kehrwert der Wurzel ist deshalb mindestens 1.' },
+        { t: 'Ja, bei sehr kleinen Geschwindigkeiten.', why: 'Bei $v → 0$ geht $γ → 1$, aber nie darunter. $γ = 1$ ist der kleinste Wert.' },
+        { t: 'Ja, bei $v > c$.', why: 'Für $v > c$ wird der Ausdruck unter der Wurzel negativ. Dann gibt es keine reelle Lösung, erst recht kein $γ < 1$.' }
+      ], hint: 'Was steht unter der Wurzel, und was macht der Kehrwert daraus?' }
+  ];
+
+  const LIMITS = [
+    { h: '$v = 0$', t: '$γ = 1$ ⇒ $Δt\'\' = Δt\'$', b: 'Ruhende Uhren gehen gleich. Kein Effekt, alles klassisch.' },
+    { h: '$v ≪ c$', t: '$γ ≈ 1$', b: 'Alltag: $γ − 1 ≈ \\frac{v^2}{2c^2}$ ist winzig. Deshalb merkt man im Alltag nichts von der Relativität.' },
+    { h: '$0 < v < c$', t: '$γ > 1$ ⇒ $Δt\'\' > Δt\'$', b: 'Die bewegte Uhr geht langsamer. Die klassische Physik stimmt hier nicht mehr.' },
+    { h: '$v → c$', t: '$γ → ∞$ ⇒ $Δt\'\' → ∞$', b: 'Die bewegte Uhr steht fast still. **Achtung:** Die Mitschrift nennt hier „nahe schwarze Löcher“. Das ist gravitative Zeitdilatation (allgemeine Relativitätstheorie), ein anderer Effekt – nicht Stoff dieser Welt.' },
+    { h: '$v = c$', t: 'Division durch 0', b: 'Für Körper mit Masse unmöglich. Licht hat kein Inertialsystem, in dem es ruht – darum kann man für ein Photon keine Lichtuhr mitnehmen.' },
+    { h: '$v > c$', t: 'negative Zahl unter der Wurzel', b: 'Nicht reell ⇒ nicht möglich. Überlichtgeschwindigkeit ist kein gültiges Inertialsystem für massebehaftete Körper.' }
+  ];
+
+  const DAILY = [
+    { what: 'Flugzeug', v: '250 m/s', γMinus1: '≈ 3,5·10⁻¹³', effect: '≈ 30 ns pro Tag', note: 'Der Effekt ist winzig, aber mit Atomuhren messbar.' },
+    { what: 'ISS', v: '7,66 km/s', γMinus1: '≈ 3,3·10⁻¹⁰', effect: '≈ 28 µs pro Tag · ≈ 0,01 s pro Jahr', note: 'Auch hier: nur der speziell-relativistische Anteil.' },
+    { what: 'GPS-Satellit', v: '3,87 km/s', γMinus1: '≈ 8,3·10⁻¹¹', effect: '≈ 7 µs pro Tag langsamer', note: 'Die allgemeine Relativitätstheorie wirkt gegenläufig mit ≈ +45 µs pro Tag. Netto ≈ +38 µs pro Tag. Ohne Korrektur wäre GPS nach einem Tag um ≈ 10 km daneben.' }
+  ];
+
+  registerMode('w2', 'gamma', (root, ctx) => {
+    let tab = 0, taskIdx = 0, mistakes = 0;
+    const saved = Store.data.parts['w2/gamma'] || {};
+    if (!ctx.done() && Number.isInteger(saved.task)) { taskIdx = Math.min(saved.task, TASKS.length); mistakes = saved.mistakes || 0; }
+    if (ctx.done()) taskIdx = TASKS.length;
+    let beta = .6;
+
+    const tabBar = tabs([
+      { label: 'Kurve', done: false },
+      { label: 'Aufgaben', done: ctx.done() },
+      { label: 'Grenzfälle', done: false },
+      { label: 'Alltag (Bonus)', done: false }
+    ], i => { tab = i; show(); });
+    const body = h('div', { class: 'stack' });
+    root.append(tabBar, body);
+
+    function show() {
+      body.innerHTML = '';
+      if (tab === 0) curveTab();
+      else if (tab === 1) tasksTab();
+      else if (tab === 2) limitsTab();
+      else dailyTab();
+    }
+
+    function curveTab() {
+      const wrap = h('div', { class: 'sheet stack' });
+      const svgBox = h('div', { class: 'gamma-curve' });
+      const val = h('p', { class: 'muted', html: '' });
+      const sliderEl = slider({
+        id: 'gamma-v', label: 'Geschwindigkeit $v$', min: 0, max: .999, step: .001, value: beta,
+        show: b => `${fmt(b, 3)} c`,
+        oninput: b => { beta = b; update(); }
+      });
+      wrap.append(h('h2', { class: 'ink' }, 'Die γ(v)-Kurve'), svgBox, sliderEl, val,
+        h('div', { class: 'tbl-wrap' }, h('table', { class: 'vals' },
+          h('thead', {}, h('tr', {}, h('th', { html: rich('$v/c$') }), h('th', { html: rich('$γ$') }))),
+          h('tbody', {}, ...TABLE.map(([b, g]) => h('tr', {}, h('td', { html: rich('$' + fmt(b, 3) + '$') }), h('td', { class: 'v' }, fmt(g, 3))))))),
+        why('**Was zeigt die Kurve?** $γ$ bleibt bis etwa $0{,}5\\,c$ nahe bei 1. Dann steigt sie immer steiler und geht für $v → c$ gegen unendlich. Die Kurve ist **dimensionslos**: $γ$ ist eine Zahl, keine Geschwindigkeit.', 'Warum ist γ dimensionslos?'));
+      body.append(wrap);
+
+      function update() {
+        const g = KKRel.gammaBeta(beta);
+        const X = b => 44 + b * 250;
+        const Y = g0 => 148 - Math.min(g0, 10) / 10 * 120;
+        const ptX = X(beta), ptY = Y(g);
+        const label = g > 10 ? `γ = ${fmt(g, 2)} (über der Kurve)` : `γ = ${fmt(g, 3)}`;
+        svgBox.innerHTML = `<svg viewBox="0 0 320 180" class="scene-svg" role="img" aria-label="Gamma-Kurve">
+          <line x1="44" y1="148" x2="304" y2="148" class="st-text"/>
+          <line x1="44" y1="148" x2="44" y2="20" class="st-text"/>
+          <line x1="44" y1="28" x2="304" y2="28" class="st-ink2 dash thin"/>
+          <text x="16" y="32" class="svm">10</text>
+          <text x="22" y="152" class="svt">0</text>
+          <text x="44" y="166" class="svt">0</text>
+          <text x="286" y="166" class="svt">1</text>
+          <text x="302" y="166" class="svt">v/c</text>
+          <text x="18" y="18" class="svm big">γ</text>
+          <path d="${gammaPath()}" class="st-red thick"/>
+          <circle cx="${ptX}" cy="${Math.min(ptY, 146)}" r="6" class="fl-red"/>
+          <text x="${Math.min(ptX + 10, 230)}" y="${Math.max(20, Math.min(ptY - 8, 142))}" class="svm ink">${label}</text>
+        </svg>`;
+        val.innerHTML = rich(`Bei $v = ${fmt(beta, 3)}\\,c$ ist $γ = ${fmt(g, 3)}$. Die bewegte Uhr tickt dann mit dem Faktor $1/γ = ${fmt(1 / g, 3)}$ der Ruhrate.`);
+        ctx.setHelp({ task: 'γ-Werkstatt: Kurve untersuchen.', answer: `v = ${fmt(beta, 3)} c`, feedback: `γ = ${fmt(g, 3)}`, values: { 'v/c': fmt(beta, 3), γ: fmt(g, 3), '1/γ': fmt(1 / g, 3) } });
+      }
+      update();
+    }
+
+    function gammaPath() {
+      let d = '';
+      for (let i = 0; i <= 240; i++) {
+        const b = i / 240 * .995;
+        const g = KKRel.gammaBeta(b);
+        if (!Number.isFinite(g)) continue;
+        const x = 44 + b * 250;
+        const y = 148 - Math.min(g, 10) / 10 * 120;
+        d += (d ? ' L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+      }
+      return d;
+    }
+
+    function tasksTab() {
+      if (taskIdx >= TASKS.length) {
+        body.append(h('div', { class: 'sheet stack' },
+          h('h2', { class: 'ink' }, 'Alle Aufgaben geschafft!'),
+          h('p', {}, 'Die Wertetabelle und die Umkehrung sitzen. Schau dir noch die Grenzfälle an.'),
+          h('button', { class: 'btn', onclick: () => { tabBar.select(2); tab = 2; show(); } }, 'Zu den Grenzfällen')));
+        ctx.setHelp({ task: 'γ-Werkstatt: alle Aufgaben geschafft.', answer: '', feedback: '' });
+        return;
+      }
+      const T = TASKS[taskIdx];
+      const cardSlot = h('div');
+      const nextSlot = h('div');
+      const head = h('div', { class: 'row' },
+        h('span', { class: 'pixel red' }, `Aufgabe ${taskIdx + 1}/${TASKS.length}`),
+        h('span', { class: 'muted' }, mistakes ? `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'}` : 'noch kein Fehler'));
+      const done = (m) => {
+        mistakes += m;
+        persist();
+        nextSlot.innerHTML = '';
+        nextSlot.append(h('button', {
+          class: 'btn primary', onclick: () => {
+            taskIdx++;
+            persist();
+            if (taskIdx >= TASKS.length) {
+              ctx.finish(starsFrom(mistakes, 0, 2), `γ-Werkstatt geschafft! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alles auf Anhieb richtig.'} $γ$ und $v(γ)$ sind jetzt im Formelheft.`);
+              tabBar.markDone(1);
+              Store.data.parts['w2/gamma'] = {};
+              Store.save();
+            }
+            show();
+          }
+        }, taskIdx === TASKS.length - 1 ? 'Fertig' : 'Nächste Aufgabe'));
+        nextSlot.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
+      };
+      if (T.type === 'mc') {
+        cardSlot.append(mcq({ q: T.q, label: 'γ-Werkstatt', opts: T.opts, hint: T.hint, onDone: (first, m) => done(m) }));
+      } else {
+        cardSlot.append(numq({ q: T.q, label: 'γ-Werkstatt', unit: T.unit, answer: T.answer, tol: T.tol, checks: T.checks, hint: T.hint, solution: T.solution, onDone: (first, m) => done(m) }));
+      }
+      body.append(head, cardSlot, nextSlot, h('p', { class: 'muted', html: rich('Kontrollfrage: **Wer sieht die Uhr fliegen? Der misst die längere Zeit.**') }));
+    }
+
+    function limitsTab() {
+      ctx.setHelp({ task: 'γ-Werkstatt: alle Grenzfälle von v = 0 bis v > c.', answer: '', feedback: '' });
+      body.append(
+        h('div', { class: 'sheet lined stack' },
+          h('h2', { class: 'ink' }, 'Grenzfälle'),
+          h('p', { class: 'muted', html: rich('Was passiert mit $γ$ und der Zeitdilatation an den Rändern?') }),
+          h('div', { class: 'limits-grid' }, ...LIMITS.map(L => h('article', { class: 'limit-card note' },
+            h('span', { class: 'pixel ink', html: rich(L.h) }), h('div', { class: 'limit-fx', html: rich(L.t) }), h('p', {}, h('span', { html: rich(L.b) }))))),
+          h('div', { class: 'fb bad' }, h('div', { class: 'fb-h' }, 'Wichtig für die Schularbeit'), h('div', { html: rich('Die Mitschrift nennt bei $v → c$ „nahe schwarze Löcher“. Das ist **gravitative Zeitdilatation** aus der allgemeinen Relativitätstheorie: Dort krümmt die Masse die Raumzeit. Mit der speziellen Relativitätstheorie hat das nichts zu tun. Für die Schularbeit: sauber trennen.') }))),
+        why('**Warum ist $v = c$ für massebehaftete Körper unmöglich?** Die Formel liefert Division durch 0. Physikalisch bräuchte man unendlich viel Energie, um einen Körper mit Masse auf $c$ zu beschleunigen. Licht hat keine Ruhemasse – aber darum kann man für ein Photon auch kein Inertialsystem „mitbewegen“, in dem es ruht.', 'Warum kein Inertialsystem für Licht?')
+      );
+    }
+
+    function dailyTab() {
+      ctx.setHelp({ task: 'γ-Werkstatt: Alltagszahlen als Bonus (nur der sRT-Anteil).', answer: '', feedback: '' });
+      const table = h('div', { class: 'tbl-wrap' }, h('table', { class: 'vals' },
+        h('thead', {}, h('tr', {}, h('th', {}, 'Objekt'), h('th', { html: rich('$v$') }), h('th', { html: rich('$γ − 1$') }), h('th', {}, 'Effekt'))),
+        h('tbody', {}, ...DAILY.map(d => h('tr', {},
+          h('td', {}, d.what), h('td', {}, d.v), h('td', {}, d.γMinus1), h('td', { class: 'v' }, d.effect))))));
+      const sheet = h('div', { class: 'sheet lined stack' },
+        h('h2', { class: 'ink' }, 'Alltag – Bonus'),
+        h('p', { class: 'muted', html: rich('Diese Zahlen sind **nur der speziell-relativistische Anteil**. Sie zeigen, wie klein $γ − 1$ im Alltag ist. Näherung: $γ − 1 ≈ \\frac{v^2}{2c^2}$.') }),
+        table,
+        ...DAILY.map(d => h('p', { class: 'muted', html: rich(`**${d.what}:** ${d.note}`) })),
+        h('div', { class: 'note', html: rich('**GPS:** Die Satellitenuhren gehen wegen $v$ etwa 7 µs pro Tag langsamer. Die geringere Gravitation lässt sie aber etwa 45 µs pro Tag schneller gehen. Netto: etwa 38 µs pro Tag schneller. Ohne Korrektur wäre die Positionsbestimmung nach einem Tag um rund 10 km daneben.') }));
+      body.append(sheet,
+        why('**Warum ist die GPS-Korrektur so wichtig?** Licht legt in 38 µs etwa 11 km zurück. Schon ein winziger Zeitfehler wird über $c$ zu einem großen Positionsfehler. Deshalb korrigiert GPS beide Effekte: den speziell-relativistischen (Geschwindigkeit) und den allgemein-relativistischen (Gravitation).', 'GPS genauer'));
+    }
+
+    function persist() {
+      Store.data.parts['w2/gamma'] = { task: taskIdx, mistakes };
+      Store.save();
+    }
+
+    show();
+  });
+})();

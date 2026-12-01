@@ -7,11 +7,21 @@
 
 const APP = {
   name: 'Karo & Kosmos',
-  version: '1.1.1',
+  version: '1.2.0',
   date: '02.12.2026'
 };
 
 const CHANGELOG = [
+  {
+    v: '1.2.0', date: '02.12.2026', items: [
+      '**Welt 2 komplett:** γ-Faktor, Zeitdilatation und Längenkontraktion – mit beiden Schreibweisen aus der Mitschrift und der Brücke über die Eigenzeit.',
+      'Zehn Modi: Comic „Zweistein hat’s eilig“, Lichtuhr-Simulator, γ-Werkstatt, Herleitungs-Puzzle, Myon-Mission, Eigenzeit-Detektiv, Zuglänge messen, Fehlerjagd, Boss und Spickzettel.',
+      'Lichtuhr mit Regler bis 0,999 c, Tick-Zählern, Dreieck d/s/e und Umschalter Sicht RS1 / RS2.',
+      'Myonen aus 10 km: klassisch, Erdsystem und Myonsystem im direkten Vergleich.',
+      'Vier neue Formelheft-Einträge: γ, v aus γ, Zeitdilatation, Längenkontraktion.',
+      'Fehlerjagd mit den Stolperfallen der Mitschrift (d = e² − s², IMG_45849) und saubere Trennung von gravitativer Zeitdilatation.'
+    ]
+  },
   {
     v: '1.1.1', date: '02.12.2026', items: [
       'Sync-Zettel zeigt kein überflüssiges „null“ mehr an.'

@@ -1,0 +1,282 @@
+'use strict';
+/* =====================================================================
+   Welt 2 · Modus 7: Zuglänge messen
+   Bahnhof mit synchronisierten Uhren, Männchen und Farbpistolen.
+   Gemessen wird gleichzeitig im Bahnhofssystem. Im Zug sind die
+   Markierungen nicht gleichzeitig – Rätsel für Welt 3.
+   ===================================================================== */
+(() => {
+  const C = KKRel.C;
+
+  registerMode('w2', 'train', (root, ctx) => {
+    let beta = .8, L0 = 200, view = 'station', marked = false, riddleDone = false, mistakes = 0, frozen = false, phase = .5;
+    const saved = Store.data.parts['w2/train'] || {};
+    if (!ctx.done() && Number.isFinite(saved.beta)) { beta = saved.beta; L0 = saved.L0 || L0; marked = !!saved.marked; riddleDone = !!saved.riddleDone; mistakes = saved.mistakes || 0; view = saved.view || 'station'; }
+    if (ctx.done()) { marked = true; riddleDone = true; }
+    frozen = marked;
+
+    const g = () => KKRel.gammaBeta(beta);
+    const L = () => L0 / g();
+    const dtTrain = () => (beta * L0) / C; // Sekunden; v·L0/c²
+
+    const stageWrap = h('div', { class: 'train-wrap' });
+    const resultBox = h('div', { class: 'stack-s' });
+    const riddleBox = h('div', { class: 'stack-s' });
+    const controls = h('div', { class: 'sheet stack-s' });
+    const viewSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Sicht' });
+
+    [['station', 'Sicht Bahnhof'], ['train', 'Sicht Zug']].forEach(([k, l]) => {
+      const b = h('button', { class: 'chip', type: 'button', 'aria-pressed': String(view === k) }, l);
+      b.addEventListener('click', () => { view = k; $$('.chip', viewSeg).forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); persist(); drawNow(); Sound.play('click'); });
+      viewSeg.append(b);
+    });
+
+    const sv = slider({ id: 'train-v', label: 'Zuggeschwindigkeit $v$', min: 0, max: .9, step: .05, value: beta, show: b => `${fmt(b, 2)} c`, oninput: b => { beta = b; resetMark(); drawNow(); updateValues(); } });
+    const sl = slider({ id: 'train-l', label: 'Eigenlänge $L_0$', min: 100, max: 300, step: 10, value: L0, show: x => fmt(x, 0) + ' m', oninput: x => { L0 = x; resetMark(); drawNow(); updateValues(); } });
+    const fire = h('button', { class: 'btn primary', type: 'button' }, 'Gleichzeitig markieren');
+    fire.addEventListener('click', markNow);
+    const again = h('button', { class: 'btn small', type: 'button' }, 'Zurücksetzen');
+    again.addEventListener('click', () => { resetMark(); drawNow(); updateValues(); Sound.play('click'); });
+    controls.append(h('h3', {}, 'Einstellungen'), sv, sl, h('div', { class: 'row' }, fire, again), viewSeg,
+      h('p', { class: 'muted' }, 'Die Farbpistolen am Bahnhof feuern **gleichzeitig** in der Bahnhofszeit. Erst dann lässt sich die bewegte Länge messen.'),
+      h('p', { class: 'muted', html: rich('Kontrollfrage: **Wer sieht die Uhr fliegen? Der misst die längere Zeit.**') }));
+
+    root.append(
+      profSays('Anfang und Ende eines bewegten Zuges müssen **gleichzeitig** markiert werden. Am Bahnhof stehen deshalb viele Uhren, die synchron gehen, und Männchen mit Farbpistolen. Drück auf „Gleichzeitig markieren“ und schau, was der Zug davon hält.', { scale: 2 }),
+      stageWrap, resultBox, controls, riddleBox,
+      why('**Wie misst man eine bewegte Länge?** Man braucht zwei Markierungen **zur selben Zeit** im eigenen System: vorne und hinten. Am Bahnhof geht das mit einer Kette synchronisierter Uhren. Die Strecke zwischen den beiden Farbmarken ist die gemessene Zuglänge $L$.<br>**Warum ist das schwierig?** „Gleichzeitig“ ist relativ. Die beiden Schüsse sind im Bahnhofssystem gleichzeitig, im Zugsystem aber um $Δt_{Zug} = \\frac{v·L_0}{c^2}$ versetzt. Darum misst der Zug eine andere Länge – und beide Messungen sind richtig.', 'Warum gleichzeitig?')
+    );
+
+    /* ---------- Canvas ---------- */
+    const S = makeCanvas(stageWrap, .56, 440);
+    let cols = {};
+    const readCols = () => { cols = { text: cssVar('--text'), ink: cssVar('--ink'), red: cssVar('--red'), pencil: cssVar('--pencil'), sheet: cssVar('--sheet'), paper: cssVar('--paper'), grid: cssVar('--grid'), ok: cssVar('--ok'), beam: cssVar('--beam'), water: cssVar('--water') }; };
+    readCols();
+
+    function drawTrain(x, y, w, h, ghost = false) {
+      const c = S.ctx;
+      c.save();
+      c.globalAlpha = ghost ? .28 : 1;
+      c.fillStyle = ghost ? 'transparent' : cols.sheet;
+      c.strokeStyle = ghost ? cols.pencil : cols.text;
+      c.lineWidth = ghost ? 2 : 3;
+      c.beginPath();
+      if (c.roundRect) c.roundRect(x, y, w, h, 8); else c.rect(x, y, w, h);
+      if (!ghost) c.fill();
+      c.stroke();
+      if (!ghost) {
+        c.fillStyle = cols.water;
+        const n = Math.max(1, Math.floor(w / 46));
+        for (let i = 0; i < n; i++) {
+          const ww = Math.max(12, w / n - 10);
+          c.fillRect(x + 8 + i * (w - 16) / n, y + 8, Math.min(ww, (w - 16) / n - 6), h * .3);
+        }
+        c.fillStyle = cols.pencil;
+        for (let i = 0; i < Math.max(2, Math.floor(w / 38)); i++) {
+          const wx = x + 16 + i * (w - 30) / Math.max(1, Math.floor(w / 38) - 1 || 1);
+          c.beginPath(); c.arc(wx, y + h + 2, 7, 0, Math.PI * 2); c.fill();
+        }
+      }
+      c.restore();
+    }
+
+    function drawClockMan(cx, cy, raised, flash) {
+      const c = S.ctx;
+      c.strokeStyle = flash ? cols.red : cols.text;
+      c.fillStyle = flash ? cols.red : cols.ink;
+      c.lineWidth = 2;
+      // Uhr
+      c.beginPath(); c.arc(cx, cy, 10, 0, Math.PI * 2);
+      c.fillStyle = cols.sheet; c.fill(); c.strokeStyle = flash ? cols.red : cols.text; c.stroke();
+      c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx, cy - 6); c.stroke();
+      c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + 4, cy + 2); c.stroke();
+      // Männchen
+      const by = cy + 30;
+      c.fillStyle = flash ? cols.red : cols.ink;
+      c.beginPath(); c.arc(cx, cy + 14, 4, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.moveTo(cx, cy + 17); c.lineTo(cx, by); c.stroke();
+      c.beginPath(); c.moveTo(cx, by); c.lineTo(cx - 5, by + 8); c.moveTo(cx, by); c.lineTo(cx + 5, by + 8); c.stroke();
+      if (raised) {
+        c.beginPath(); c.moveTo(cx, cy + 20); c.lineTo(cx + 9, cy + 10); c.stroke();
+        c.fillStyle = cols.red;
+        c.beginPath(); c.arc(cx + 10, cy + 9, 3, 0, Math.PI * 2); c.fill();
+        // Farbspritzer
+        c.fillStyle = 'rgba(207,36,48,.8)';
+        c.beginPath(); c.arc(cx + 16, cy + 5, 2.5, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(cx + 22, cy + 1, 2, 0, Math.PI * 2); c.fill();
+      }
+    }
+
+    function drawStation(W, H) {
+      const c = S.ctx, x = S.ctx;
+      c.fillStyle = cols.paper; c.fillRect(0, 0, W, H);
+      c.fillStyle = 'rgba(90,140,210,.08)'; c.fillRect(0, 0, W, H);
+      const ground = H - 74;
+      // Bahnsteig + Lineal
+      c.strokeStyle = cols.text; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(10, ground); c.lineTo(W - 10, ground); c.stroke();
+      const scale = (W - 80) / 320; // px pro Meter (max 300 m)
+      c.strokeStyle = cols.grid; c.lineWidth = 1.5;
+      for (let m = 0; m <= 300; m += 50) {
+        const xx = 20 + m * scale;
+        c.beginPath(); c.moveTo(xx, ground - 4); c.lineTo(xx, ground + 8); c.stroke();
+        c.fillStyle = cols.pencil; c.font = '11px "Pixelify Sans", monospace';
+        c.fillText(m + ' m', xx - 8, ground + 22);
+      }
+      const trainW = Math.max(44, L() * scale);
+      const trainH = 54;
+      if (!frozen) {
+        phase += .0;
+      }
+      const total = W + trainW;
+      const tx = frozen ? (W - trainW) / 2 : -trainW + (phase % 1.2) * total;
+      const ty = ground - trainH - 12;
+      // Geisterzug L0
+      if (trainW < (W - 80) * .95) {
+        const ghostW = L0 * scale;
+        const gx = (W - ghostW) / 2;
+        drawTrain(gx, ty - 2, ghostW, trainH, true);
+        c.fillStyle = cols.pencil; c.font = '11px "Pixelify Sans", monospace';
+        c.fillText('L₀ (eigen)', gx + 4, ty - 8);
+      }
+      drawTrain(tx, ty, trainW, trainH);
+      // Uhr-Männchen-Kette
+      const n = 6;
+      for (let i = 0; i < n; i++) {
+        const cx = 30 + (i + .5) * (W - 60) / n;
+        drawClockMan(cx, ground - 150, marked, marked);
+      }
+      // Markierungen
+      if (marked) {
+        c.strokeStyle = cols.red; c.lineWidth = 3;
+        [tx, tx + trainW].forEach(mx => {
+          c.beginPath(); c.moveTo(mx, ty - 8); c.lineTo(mx, ground + 2); c.stroke();
+        });
+        c.fillStyle = cols.red;
+        c.font = '600 14px "Pixelify Sans", monospace';
+        c.fillText('vorne', tx - 12, ty - 14);
+        c.fillText('hinten', tx + trainW - 22, ty - 14);
+        c.fillStyle = 'rgba(207,36,48,.8)';
+        c.beginPath(); c.arc(tx, ty + 14, 5, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(tx + trainW, ty + 14, 5, 0, Math.PI * 2); c.fill();
+      }
+      // Beschriftung
+      c.fillStyle = cols.ink; c.font = '600 13px "Pixelify Sans", monospace';
+      c.fillText(marked ? `gemessen: L = ${fmt(L(), 1)} m` : 'Bahnhof: alle Uhren gleichzeitig', 14, 22);
+      c.fillStyle = cols.pencil; c.font = '12px "Patrick Hand", cursive';
+      c.fillText(`Zug: L₀ = ${fmt(L0, 0)} m · v = ${fmt(beta, 2)} c · γ = ${fmt(g(), 2)}`, 14, 40);
+      c.fillText('Skizze, nicht maßstäblich', W - 148, H - 10);
+    }
+
+    function drawTrainView(W, H) {
+      const c = S.ctx;
+      c.fillStyle = cols.paper; c.fillRect(0, 0, W, H);
+      const trainW = Math.min(W - 90, Math.max(120, L() * (W - 90) / 300));
+      const tx = (W - trainW) / 2, ty = H * .42;
+      drawTrain(tx, ty, trainW, 58);
+      c.fillStyle = cols.ink; c.font = '600 13px "Pixelify Sans", monospace';
+      c.fillText('Sicht Zug: Der Bahnhof fliegt vorbei', 14, 22);
+      // Zwei Markierungen mit unterschiedlichen Zeiten
+      c.strokeStyle = cols.red; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(tx, ty - 10); c.lineTo(tx, ty + 70); c.stroke();
+      c.beginPath(); c.moveTo(tx + trainW, ty - 10); c.lineTo(tx + trainW, ty + 70); c.stroke();
+      c.fillStyle = cols.red; c.font = '600 14px "Pixelify Sans", monospace';
+      c.fillText('vorne: t′ = 0', tx - 10, ty - 18);
+      c.fillText('hinten: t′ = ' + fmt(dtTrain() * 1e9, 0) + ' ns', tx + trainW - 88, ty - 18);
+      // Platform-Uhren mit Zeitunterschied
+      const n = 5;
+      for (let i = 0; i < n; i++) {
+        const cx = 40 + i * (W - 80) / (n - 1);
+        const cy = H - 62;
+        c.strokeStyle = cols.text; c.lineWidth = 2;
+        c.beginPath(); c.arc(cx, cy, 11, 0, Math.PI * 2); c.stroke();
+        const ang = -Math.PI / 2 + (i / (n - 1)) * Math.PI * .8;
+        c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + 7 * Math.cos(ang), cy + 7 * Math.sin(ang)); c.stroke();
+      }
+      c.fillStyle = cols.pencil; c.font = '12px "Patrick Hand", cursive';
+      c.fillText('Die Bahnhofsuhren sind im Zug nicht mehr synchron.', 14, H - 16);
+      c.fillStyle = cols.note || cols.beam;
+      c.fillStyle = cols.red; c.font = '600 14px "Pixelify Sans", monospace';
+      c.fillText(`Versatz: Δt_Zug = v·L₀/c² ≈ ${fmt(dtTrain() * 1e9, 0)} ns`, 14, 54);
+    }
+
+    function drawNow() {
+      const W = S.w, H = S.h;
+      if (view === 'station') drawStation(W, H); else drawTrainView(W, H);
+      updateValues();
+    }
+
+    function updateValues() {
+      const d = dtTrain();
+      ctx.setHelp({ values: { 'L₀': fmt(L0, 0) + ' m', 'v/c': fmt(beta, 2), γ: fmt(g(), 3), 'L = L₀/γ': fmt(L(), 1) + ' m', 'Δt_Zug = v·L₀/c²': fmt(d * 1e9, 0) + ' ns', Sicht: view === 'station' ? 'Bahnhof' : 'Zug' } });
+    }
+
+    function resetMark() {
+      marked = false; riddleDone = false; frozen = false; phase = .5;
+      resultBox.innerHTML = ''; riddleBox.innerHTML = '';
+      persist();
+    }
+
+    function markNote() {
+      const d = dtTrain();
+      const msg = rich(`Im Bahnhof: Die beiden Farbpistolen feuern zur selben Zeit. Die Strecke zwischen den Marken ist $L = ${fmt(L(), 1)}\\,\\text{m}$ – kürzer als die Eigenlänge $L_0 = ${fmt(L0, 0)}\\,\\text{m}$ (Faktor $γ = ${fmt(g(), 2)}$).<br>Im Zug sind die beiden Schüsse **nicht gleichzeitig**: $Δt_{Zug} = \\frac{v·L_0}{c^2} ≈ ${fmt(d * 1e9, 0)}\\,\\text{ns}$ versetzt.`);
+      return h('div', { class: 'note result-note', html: `<span class="pixel ink">Gleichzeitig markiert</span><br>${msg}` });
+    }
+
+    function markNow() {
+      if (marked) return;
+      marked = true; frozen = true;
+      Sound.play('stamp');
+      persist();
+      const d = dtTrain();
+      ctx.setHelp({ task: `Zuglänge messen: L₀ = ${fmt(L0, 0)} m, v = ${fmt(beta, 2)} c. Gleichzeitig im Bahnhof markiert.`, answer: `L = ${fmt(L(), 1)} m`, feedback: `Im Zug sind die Markierungen um ${fmt(d * 1e9, 0)} ns versetzt.` });
+      resultBox.innerHTML = '';
+      resultBox.append(markNote());
+      showRiddle();
+      updateValues();
+      drawNow();
+    }
+
+    function showRiddle() {
+      riddleBox.innerHTML = '';
+      if (riddleDone) {
+        riddleBox.append(h('div', { class: 'note', html: rich('**Rätsel gelöst:** Gleichzeitigkeit ist relativ. Die beiden Markierungen sind im Bahnhof gleichzeitig, im Zug nicht. Wie das genau zusammenhängt, kommt in **Welt 3**.') }));
+        return;
+      }
+      riddleBox.append(mcq({
+        q: 'Warum sieht der Zug die beiden Farbmarkierungen **nicht** als gleichzeitig?',
+        label: 'Das Rätsel',
+        opts: [
+          { t: 'Weil Gleichzeitigkeit relativ ist: Was im Bahnhof gleichzeitig ist, ist im Zug nicht gleichzeitig.', ok: true, why: 'Richtig. Die beiden Schüsse liegen im Bahnhof bei derselben Zeit $t$. Im Zugsystem ist der vordere Schuss um $Δt_{Zug} = v·L_0/c^2$ früher. Das ist die **Relativität der Gleichzeitigkeit** – Stoff von Welt 3.' },
+          { t: 'Weil die Farbpistolen zu langsam sind.', why: 'Die Pistolen sind nur eine Markierung. Entscheidend ist, **wann** die Ereignisse stattfinden, nicht wie schnell die Farbe fliegt.' },
+          { t: 'Weil der Zug kürzer ist.', why: 'Die Verkürzung ist die Folge, nicht die Ursache. Der Zug misst die Markierungen als nicht gleichzeitig, weil Gleichzeitigkeit vom Bezugssystem abhängt.' },
+          { t: 'Weil das Licht im Zug langsamer ist.', why: 'Nein: $c$ ist in beiden Systemen gleich. Die Zeitordnung der Ereignisse ändert sich, nicht die Lichtgeschwindigkeit.' }
+        ],
+        hint: 'Im Bahnhof haben alle Uhren dieselbe Zeit. Im Zug nicht.',
+        onDone: (first, m) => {
+          mistakes += m; riddleDone = true; persist();
+          if (!ctx.done()) {
+            ctx.finish(starsFrom(mistakes, 0, 1), `Zuglänge gemessen! ${mistakes ? mistakes + ' Fehlversuch.' : 'Das Rätsel auf Anhieb geknackt.'} Die Auflösung der Gleichzeitigkeit kommt in Welt 3.`);
+            Store.data.parts['w2/train'] = {};
+            Store.save();
+          }
+          showRiddle();
+        }
+      }));
+    }
+
+    function persist() {
+      Store.data.parts['w2/train'] = { beta, L0, marked, riddleDone, mistakes, view };
+      Store.save();
+    }
+
+    const stopLoop = loop(dt => {
+      if (!frozen && !marked) phase += dt / 7;
+      drawNow();
+    });
+    ctx.setHelp({ task: 'Zuglänge messen: Stelle v und L₀ ein und markiere Anfang und Ende gleichzeitig im Bahnhofssystem.', answer: '', feedback: '' });
+    drawNow();
+    if (marked) { resultBox.innerHTML = ''; resultBox.append(markNote()); showRiddle(); }
+    return () => { stopLoop(); S.dispose(); };
+  });
+})();

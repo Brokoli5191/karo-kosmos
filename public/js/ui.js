@@ -15,9 +15,9 @@ function topbar({ title, sub = '', back = 'karte', backLabel = 'Zurück', right 
   return bar;
 }
 
-function profSays(html, { scale = 3, who = 'Prof. Gamma', sprite = 'prof' } = {}) {
+function profSays(html, { scale = 3, who = 'Prof. Gamma', sprite = 'prof', over = null } = {}) {
   return h('div', { class: 'prof' },
-    Sprites.el(sprite, scale, { alt: who }),
+    Sprites.el(sprite, scale, { alt: who, over }),
     h('div', { class: 'bubble', html: `<span class="who">${esc(who)}</span>${rich(html)}` })
   );
 }

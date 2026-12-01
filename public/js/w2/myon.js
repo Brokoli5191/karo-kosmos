@@ -1,0 +1,280 @@
+'use strict';
+/* =====================================================================
+   Welt 2 · Modus 5: Myon-Mission
+   Myonen aus 10 km Höhe: klassisch, Erdsystem (Zeitdilatation),
+   Myonsystem (Längenkontraktion). Beide relativistischen Sichten
+   liefern dasselbe Messergebnis.
+   ===================================================================== */
+(() => {
+  const H = 10000;      // m
+  const BETA = .999;
+  const TAU0 = 2.2e-6;  // s
+  const FRAMES = [
+    { id: 'classic', name: 'klassisch', color: 'pencil' },
+    { id: 'earth', name: 'Erdsystem', color: 'ink' },
+    { id: 'muon', name: 'Myonsystem', color: 'red' }
+  ];
+  const QUESTIONS = [
+    { q: 'Klassisch käme nach $v·τ_0 ≈ 659\\,\\text{m}$ fast kein Myon unten an. Warum kommen im Erdsystem trotzdem viele an?',
+      opts: [
+        { t: 'Weil die Lebensdauer der bewegten Myonen im Erdsystem um $γ$ verlängert ist.', ok: true, why: 'Zeitdilatation: $τ = γ·τ_0 ≈ 22{,}4·2{,}2\\,\\text{µs} ≈ 49\\,\\text{µs}$. Die Myonen „leben“ länger und schaffen die 10 km.' },
+        { t: 'Weil die Myonen im Erdsystem schneller als $c$ fliegen.', why: 'Nein, $v = 0{,}999\\,c < c$. Die Geschwindigkeit ist fast $c$, aber nicht größer.' },
+        { t: 'Weil die Atmosphäre im Erdsystem kürzer ist.', why: 'Die Atmosphäre ist im **Myonsystem** kürzer. Im Erdsystem ist sie 10 km dick; dort erklärt die Zeitdilatation das Ankommen.' }
+      ], hint: 'Wer sieht die Myonen fliegen? Das Erdsystem – also läuft dort ihre Uhr langsamer.' },
+    { q: 'Wie erklärt das **Myon** dasselbe Ergebnis?',
+      opts: [
+        { t: 'In seinem System ist die Atmosphäre nur $10\\,\\text{km}/γ ≈ 447\\,\\text{m}$ dick.', ok: true, why: 'Längenkontraktion: $L = L_0/γ$. 447 m sind weniger als die klassische Reichweite 659 m, also kommen viele an.' },
+        { t: 'Seine Lebensdauer ist in seinem eigenen System verlängert.', why: 'Im eigenen Ruhesystem misst das Myon die **Eigenzeit** $τ_0 = 2{,}2\\,\\text{µs}$ – nicht verlängert. Die Verkürzung der Atmosphäre erklärt es.' },
+        { t: 'Es fliegt mit Überlichtgeschwindigkeit.', why: 'Nein. $v = 0{,}999\\,c$ bleibt unter $c$.' }
+      ], hint: 'Das Myon ruht in seinem eigenen System. Was bewegt sich dann? Die Atmosphäre.' },
+    { q: 'Wer misst die **Eigenzeit** des Myons?',
+      opts: [
+        { t: 'Das Myon selbst – in seinem Ruhesystem.', ok: true, why: 'Eigenzeit = Zeit der Uhr in ihrem eigenen Ruhesystem. Für das Myon ist das seine Lebensdauer $τ_0 = 2{,}2\\,\\text{µs}$.' },
+        { t: 'Der Beobachter auf der Erde.', why: 'Der sieht das Myon fliegen und misst die **längere** Zeit $τ = γ·τ_0$.' },
+        { t: 'Beide messen dieselbe Zeit.', why: 'Nein: $τ = γ·τ_0$. Die Eigenzeit ist immer die kleinste gemessene Zeit.' }
+      ], hint: 'Eigenzeit = die Uhr, die mit dem Objekt mitfliegt.' },
+    { q: 'Was folgt aus der Myon-Mission für die beiden relativistischen Sichten?',
+      opts: [
+        { t: 'Beide sagen dasselbe Messergebnis voraus – nur die Erklärung ist anders.', ok: true, why: 'Genau: Zeitdilatation im Erdsystem, Längenkontraktion im Myonsystem. Physik ist frame-unabhängig; messbare Ergebnisse sind es auch.' },
+        { t: 'Nur das Erdsystem hat recht, weil die Erde ruht.', why: 'Es gibt kein ausgezeichnetes Ruhesystem. Das Myonsystem ist genauso gültig.' },
+        { t: 'Im Myonsystem kommen mehr Myonen an als im Erdsystem.', why: 'Das wäre ein Widerspruch. Beide Systeme müssen dieselbe Anzahl am Boden zählen.' }
+      ], hint: 'Relativitätsprinzip: Kein Inertialsystem ist besonders.' }
+  ];
+
+  const fmtTime = x => {
+    if (!Number.isFinite(x)) return '∞';
+    if (x >= 1e3) return fmt(x / 1e3, 3) + ' µs';
+    return fmt(x, 3) + ' µs';
+  };
+
+  registerMode('w2', 'myon', (root, ctx) => {
+    let frame = 'earth', qIdx = 0, mistakes = 0, animT = 0;
+    const saved = Store.data.parts['w2/myon'] || {};
+    if (!ctx.done() && Number.isInteger(saved.q)) { qIdx = Math.min(saved.q, QUESTIONS.length); mistakes = saved.mistakes || 0; }
+    if (ctx.done()) qIdx = QUESTIONS.length;
+
+    const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Bezugssystem' });
+    const stageWrap = h('div', { class: 'muon-wrap' });
+    const taskBox = h('div', { class: 'sheet lined mission stack-s' });
+    const valBox = h('div', { class: 'sheet stack-s' });
+
+    FRAMES.forEach(F => {
+      const b = h('button', { class: 'chip', type: 'button', 'aria-pressed': String(frame === F.id), 'data-frame': F.id }, F.name);
+      b.addEventListener('click', () => { frame = F.id; animT = 0; $$('.chip', seg).forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); Sound.play('click'); renderAll(); });
+      seg.append(b);
+    });
+
+    root.append(
+      profSays('Myonen entstehen in etwa **10 km Höhe**, ihre mittlere Lebensdauer ist $τ_0 = 2{,}2\\,\\text{µs}$ im eigenen System. Mit $v = 0{,}999\\,c$ schaffen sie klassisch nur etwa **659 m**. Gemessen werden aber viele am Boden. Wie geht das?', { scale: 2 }),
+      seg, stageWrap, taskBox, valBox,
+      why('**Der Trick:** Es gibt nicht „die“ Zeit und „die“ Länge. Das **Erdsystem** sagt: Die Myonen leben wegen der Zeitdilatation länger ($τ = γ·τ_0$). Das **Myonsystem** sagt: Die Atmosphäre ist wegen der Längenkontraktion kürzer ($L = L_0/γ$). Beide kommen auf dieselbe Anzahl am Boden. Wer die Myonen fliegen sieht, misst die längere Zeit – das Myon selbst misst die Eigenzeit.', 'Beide Sichten'),
+      h('div', { class: 'note', html: rich('**Bonus (über dem Schulstoff):** Die Lebensdauer ist nur ein Mittelwert. Mit $N = N_0·e^{−t/τ_0}$ (t = Eigenzeit) kommen bei $0{,}995\\,c$ aus 10 km relativistisch etwa **22 %** an, klassisch etwa $2·10^{−7}$ – also praktisch keins.') })
+    );
+
+    /* ---------- Canvas ---------- */
+    const S = makeCanvas(stageWrap, .58, 470);
+    let cols = {};
+    const readCols = () => { cols = { text: cssVar('--text'), ink: cssVar('--ink'), red: cssVar('--red'), pencil: cssVar('--pencil'), sheet: cssVar('--sheet'), paper: cssVar('--paper'), grid: cssVar('--grid'), ok: cssVar('--ok'), beam: cssVar('--beam'), water: cssVar('--water') }; };
+    readCols();
+
+    const g = KKRel.gammaBeta(BETA);
+    const earth = KKRel.muonFraction({ h: H, beta: BETA, frame: 'earth', tau0: TAU0 });
+    const classic = KKRel.muonFraction({ h: H, beta: BETA, frame: 'classic', tau0: TAU0 });
+    const muon = KKRel.muonFraction({ h: H, beta: BETA, frame: 'muon', tau0: TAU0 });
+    const DATA = { classic, earth, muon };
+
+    // 42 sichtbare Myonen mit deterministischem "Zufall"
+    const parts = Array.from({ length: 42 }, (_, i) => {
+      const u = ((i * 37 + 11) % 101) / 101;
+      return { x: .08 + ((i * 53) % 89) / 100 * .84, u: Math.max(.01, u) };
+    });
+
+    function drawMuon(x, y, alpha, col) {
+      const c = S.ctx;
+      c.globalAlpha = alpha;
+      c.fillStyle = col;
+      c.beginPath(); c.arc(x, y, 4.2, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = cols.text; c.lineWidth = 1; c.stroke();
+      c.fillStyle = cols.pencil;
+      c.fillRect(x - 6, y + 5, 12, 1);
+      c.globalAlpha = 1;
+    }
+
+    function panelBase(x0, y0, w, h, label, color) {
+      const c = S.ctx;
+      c.fillStyle = cols.sheet;
+      c.beginPath(); c.roundRect ? c.roundRect(x0, y0, w, h, 7) : c.rect(x0, y0, w, h); c.fill();
+      c.strokeStyle = color; c.lineWidth = 2; c.stroke();
+      c.font = '600 13px "Pixelify Sans", monospace';
+      c.fillStyle = color;
+      c.fillText(label, x0 + 10, y0 + 19);
+    }
+
+    function draw(dt) {
+      animT += dt;
+      if (animT > 8.5) animT = 0;
+      const W = S.w, Hh = S.h, c = S.ctx;
+      c.clearRect(0, 0, W, Hh);
+      c.fillStyle = cols.paper; c.fillRect(0, 0, W, Hh);
+
+      if (frame === 'muon') drawMuonFrame(W, Hh);
+      else drawFallingFrame(W, Hh, frame);
+      updateValues();
+    }
+
+    function drawFallingFrame(W, Hh, fr) {
+      const c = S.ctx;
+      const D = DATA[fr];
+      const x0 = 10, y0 = 8, w = W - 20, h = Hh - 16;
+      panelBase(x0, y0, w, h, fr === 'classic' ? 'Klassisch: 10 km im Erdsystem' : 'Erdsystem: 10 km, Myonen fliegen', fr === 'classic' ? cols.pencil : cols.ink);
+      const top = y0 + 58, ground = y0 + h - 48;
+      // Atmosphäre
+      const grad = c.createLinearGradient(0, top, 0, ground);
+      grad.addColorStop(0, 'rgba(90,140,210,.25)');
+      grad.addColorStop(1, 'rgba(90,140,210,.04)');
+      c.fillStyle = grad; c.fillRect(x0 + 12, top, w - 24, ground - top);
+      c.strokeStyle = cols.text; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(x0 + 12, ground); c.lineTo(x0 + w - 12, ground); c.stroke();
+      c.fillStyle = cols.ink; c.font = '600 12px "Pixelify Sans", monospace';
+      c.fillText('Boden', x0 + 18, ground + 18);
+      c.fillStyle = cols.pencil; c.font = '12px "Patrick Hand", cursive';
+      c.fillText('10 km Atmosphäre', x0 + 18, top - 8);
+      c.fillText('τ = ' + (fr === 'classic' ? '2,2 µs' : 'γ·2,2 µs ≈ 49 µs'), x0 + w - 152, top - 8);
+
+      const prog = Math.min(1, animT / 5.5);
+      const n = parts.length;
+      let shown = 0;
+      parts.forEach((p, i) => {
+        // decaytijd in Erdzeit; klassisch τ0, relativistisch γτ0
+        const tau = fr === 'classic' ? TAU0 : D.tau;
+        const tFlight = D.t;
+        const decayFrac = Math.min(1, (-Math.log(p.u) * tau) / tFlight);
+        const yy = top + (ground - top) * prog;
+        const alive = prog <= decayFrac + .02;
+        if (alive) {
+          shown++;
+          drawMuon(x0 + 20 + p.x * (w - 44), yy, 1, fr === 'classic' ? cols.pencil : cols.ink);
+          c.strokeStyle = fr === 'classic' ? 'rgba(120,128,150,.35)' : 'rgba(34,54,176,.28)';
+          c.lineWidth = 1.5;
+          c.beginPath(); c.moveTo(x0 + 20 + p.x * (w - 44), Math.max(top, yy - 18)); c.lineTo(x0 + 20 + p.x * (w - 44), yy - 3); c.stroke();
+        }
+      });
+      c.font = '600 15px "Pixelify Sans", monospace';
+      c.fillStyle = fr === 'classic' ? cols.pencil : cols.ink;
+      c.fillText(`noch sichtbar: ${shown} / ${n}`, x0 + 18, y0 + h - 26);
+      c.fillText(`am Boden (erwartet): ${fmt(Math.round(1000 * D.fraction), 0)} / 1000`, x0 + 18, y0 + h - 10);
+    }
+
+    function drawMuonFrame(W, Hh) {
+      const c = S.ctx;
+      const x0 = 10, y0 = 8, w = W - 20, h = Hh - 16;
+      panelBase(x0, y0, w, h, 'Myonsystem: Die Atmosphäre kommt entgegen', cols.red);
+      const cy = y0 + h * .44;
+      const mx = x0 + w * .34;
+      // Myon ruht
+      c.fillStyle = cols.beam;
+      c.beginPath(); c.arc(mx, cy, 10, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = cols.text; c.lineWidth = 2; c.stroke();
+      c.fillStyle = cols.red; c.font = '600 13px "Pixelify Sans", monospace';
+      c.fillText('Myon ruht', mx - 34, cy + 30);
+      // Atmosphärenblock, bewegt sich nach unten/oben
+      const prog = Math.min(1, animT / 5.5);
+      const slabH = Math.max(26, Math.min(90, h * .2));
+      const groundY = (y0 + h - 44) - prog * ((y0 + h - 44) - (cy + slabH * .58));
+      const topY = groundY - slabH;
+      c.fillStyle = 'rgba(90,140,210,.20)';
+      c.fillRect(x0 + 12, topY, w - 24, slabH);
+      c.strokeStyle = cols.water; c.lineWidth = 2;
+      c.strokeRect(x0 + 12, topY, w - 24, slabH);
+      c.strokeStyle = cols.text; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(x0 + 12, groundY); c.lineTo(x0 + w - 12, groundY); c.stroke();
+      c.fillStyle = cols.text; c.font = '600 13px "Pixelify Sans", monospace';
+      c.fillText('Boden', x0 + 18, groundY + 18);
+      c.fillStyle = cols.red; c.font = '600 13px "Pixelify Sans", monospace';
+      c.fillText('Atmosphäre: 10 km / γ ≈ 447 m', x0 + 18, topY - 8);
+      c.fillStyle = cols.pencil; c.font = '12px "Patrick Hand", cursive';
+      c.fillText('Die Atmosphäre bewegt sich am ruhenden Myon vorbei – sie ist verkürzt.', x0 + 18, y0 + h - 26);
+      c.fillText('Skizze, nicht maßstäblich.', x0 + 18, y0 + h - 10);
+      // Maßstab
+      c.strokeStyle = cols.pencil; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(x0 + w - 30, topY); c.lineTo(x0 + w - 30, groundY); c.stroke();
+      c.beginPath(); c.moveTo(x0 + w - 36, topY); c.lineTo(x0 + w - 24, topY); c.stroke();
+      c.beginPath(); c.moveTo(x0 + w - 36, groundY); c.lineTo(x0 + w - 24, groundY); c.stroke();
+      c.fillStyle = cols.pencil; c.font = '12px "STIX Two Text", serif';
+      c.save(); c.translate(x0 + w - 36, (topY + groundY) / 2); c.rotate(-Math.PI / 2); c.fillText('L = 447 m', -34, 0); c.restore();
+    }
+
+    function updateValues() {
+      const D = DATA[frame];
+      ctx.setHelp({
+        values: {
+          System: frame === 'classic' ? 'klassisch' : frame === 'earth' ? 'Erdsystem' : 'Myonsystem',
+          'v/c': '0,999', γ: fmt(g, 2),
+          Höhe: frame === 'muon' ? fmt(D.h, 0) + ' m' : '10 000 m',
+          Lebensdauer: fmtTime(D.tau),
+          Flugzeit: fmtTime(D.t),
+          'Anteil am Boden': fmt(100 * D.fraction, 1) + ' %'
+        }
+      });
+    }
+
+    function renderAll() {
+      const D = DATA[frame];
+      const rows = [
+        ['Bezugssystem', FRAMES.find(f => f.id === frame).name],
+        ['$γ$', fmt(g, 3)],
+        ['Höhe / Atmosphäre', frame === 'muon' ? `${fmt(D.h, 0)} m (10 km / γ)` : '10 000 m'],
+        ['Lebensdauer im System', fmtTime(D.tau)],
+        ['Flugzeit bis zum Boden', fmtTime(D.t)],
+        ['Reichweite $v·τ$', D.range >= 1000 ? fmt(D.range / 1000, 2) + ' km' : fmt(D.range, 0) + ' m'],
+        ['Anteil, der ankommt', `${fmt(100 * D.fraction, 1)} %`],
+        ['von 1000 Myonen', fmt(Math.round(1000 * D.fraction), 0)]
+      ];
+      valBox.innerHTML = `<h3>Live-Werte <small class="muted">${rich('($v = 0{,}999\\,c$, $τ_0 = 2{,}2\\,\\text{µs}$)')}</small></h3>
+        <div class="tbl-wrap"><table class="vals"><tbody>${rows.map(([k, v]) => `<tr><td>${rich(k)}</td><td class="v">${v}</td></tr>`).join('')}</tbody></table></div>
+        ${frame === 'classic' ? `<div class="fb bad"><div class="fb-h">Klassisch</div><div>${rich('$v·τ_0 ≈ 659\\,\\text{m}$ – die 10 km sind unerreichbar. Gemessen werden aber viele Myonen. Die klassische Physik versagt.')}</div></div>` : ''}
+        ${frame === 'earth' ? `<div class="fb"><div class="fb-h">Erdsystem</div><div>${rich('$τ = γ·τ_0 ≈ 49\\,\\text{µs}$, Reichweite $≈ 14{,}7\\,\\text{km} > 10\\,\\text{km}$.')}</div></div>` : ''}
+        ${frame === 'muon' ? `<div class="fb"><div class="fb-h">Myonsystem</div><div>${rich('Atmosphäre $L = 10\\,\\text{km}/γ ≈ 447\\,\\text{m} < 659\\,\\text{m}$. Das Myon lebt im eigenen System $2{,}2\\,\\text{µs}$.')}</div></div>` : ''}`;
+      renderTask();
+    }
+
+    function renderTask() {
+      taskBox.innerHTML = '';
+      if (qIdx >= QUESTIONS.length) {
+        taskBox.append(h('h3', {}, 'Alle Fragen geschafft!'), h('p', {}, 'Du kannst die drei Systeme weiter vergleichen.'));
+        ctx.setHelp({ task: 'Myon-Mission: alle Fragen geschafft.', answer: '', feedback: '' });
+        return;
+      }
+      const Q = QUESTIONS[qIdx];
+      taskBox.append(h('div', { class: 'row' }, h('span', { class: 'pixel red' }, `Frage ${qIdx + 1}/${QUESTIONS.length}`), h('span', { class: 'muted' }, mistakes ? `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'}` : 'noch kein Fehler')));
+      ctx.setHelp({ task: Q.q, answer: '', feedback: '' });
+      taskBox.append(mcq({
+        q: Q.q, label: 'Myon-Mission', opts: Q.opts, hint: Q.hint,
+        onDone: (first, m) => {
+          mistakes += m; persist();
+          const next = h('button', { class: 'btn primary', type: 'button' }, qIdx === QUESTIONS.length - 1 ? 'Mission abschließen' : 'Nächste Frage');
+          next.addEventListener('click', () => {
+            qIdx++; persist();
+            if (qIdx >= QUESTIONS.length && !ctx.done()) {
+              ctx.finish(starsFrom(mistakes, 0, 2), `Myon-Mission geschafft! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alle Fragen auf Anhieb richtig.'} Beide Sichten liefern dasselbe Ergebnis.`);
+              Store.data.parts['w2/myon'] = {};
+              Store.save();
+            }
+            renderTask();
+          });
+          taskBox.append(h('div', { class: 'row' }, next));
+        }
+      }));
+      taskBox.append(h('p', { class: 'muted', html: rich('Kontrollfrage: **Wer sieht die Uhr fliegen? Der misst die längere Zeit.**') }));
+    }
+
+    function persist() {
+      Store.data.parts['w2/myon'] = { q: qIdx, mistakes };
+      Store.save();
+    }
+
+    const stopLoop = loop(dt => { draw(dt); });
+    renderAll();
+    return () => { stopLoop(); S.dispose(); };
+  });
+})();

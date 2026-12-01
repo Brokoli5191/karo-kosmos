@@ -1,0 +1,413 @@
+'use strict';
+/* =====================================================================
+   Welt 2 · Modus 1: Comic „Zweistein hat’s eilig“
+   Panels zum Durchtippen, dazwischen Vorhersage-Fragen.
+   ===================================================================== */
+(() => {
+  const spr = (name, x, y, s = 3, extra = '', over = null) => {
+    const i = Sprites.info(name, over);
+    return `<image href="${i.url}" x="${x}" y="${y}" width="${i.w * s}" height="${i.h * s}" class="pxi" ${extra}/>`;
+  };
+  const txt = (x, y, t, cls = 'svt', extra = '') => `<text x="${x}" y="${y}" class="${cls}" ${extra}>${t}</text>`;
+  const arrow = (x1, y1, x2, y2, cls = 'st-ink') => {
+    const a = Math.atan2(y2 - y1, x2 - x1), L = 8;
+    const p1 = [x2 - L * Math.cos(a - .45), y2 - L * Math.sin(a - .45)], p2 = [x2 - L * Math.cos(a + .45), y2 - L * Math.sin(a + .45)];
+    return `<g class="${cls}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><polyline points="${p1} ${x2},${y2} ${p2}"/></g>`;
+  };
+  const wrap = inner => `<svg viewBox="0 0 320 180" class="scene-svg" role="img" aria-hidden="true">${inner}</svg>`;
+
+  /* Lichtuhr: Spiegel oben/unten, Photon dazwischen */
+  const lightClock = (x, y, w, hgt, { phase = .35, tilt = 0, beams = false } = {}) => {
+    const cx = x + w / 2;
+    const py = y + hgt * (1 - phase);
+    let out = `<g transform="rotate(${tilt} ${cx} ${y + hgt / 2})">
+      <rect x="${x}" y="${y}" width="${w}" height="${hgt}" rx="4" class="fl-sheet st-text" stroke-width="2"/>
+      <line x1="${x + 6}" y1="${y}" x2="${x + w - 6}" y2="${y}" class="st-ink thick"/>
+      <line x1="${x + 6}" y1="${y + hgt}" x2="${x + w - 6}" y2="${y + hgt}" class="st-ink thick"/>`;
+    if (beams) {
+      out += `<line x1="${cx}" y1="${y}" x2="${cx}" y2="${y + hgt}" class="st-beam dash thin"/>`;
+    }
+    out += `<circle cx="${cx}" cy="${py}" r="4.5" class="fl-beam st-text" stroke-width="1.4"/>`;
+    out += `</g>`;
+    return out;
+  };
+
+  const SCENES = {
+    title: () => wrap(`
+      <g filter="url(#wobble2)">
+        <path d="M20 130 q30 -18 60 0 t60 0 t60 0" class="st-ink2 dash" fill="none"/>
+        ${arrow(22, 150, 120, 150, 'st-red thick')}
+      </g>
+      <g transform="rotate(8 205 82)">${spr('rocket', 176, 40, 4)}</g>
+      ${lightClock(238, 46, 34, 58, { phase: .6, tilt: -8, beams: true })}
+      ${spr('einstein', 12, 72, 4)}
+      ${spr('prof', 82, 92, 3, '', { h: '#ffd43b', H: '#dfa000' })}
+      ${txt(20, 62, 'Einstein', 'svt ink')}
+      ${txt(86, 86, 'Zweistein', 'svt ink')}
+      ${txt(20, 170, 'Eine Uhr aus Licht. Und eine Menge Ärger.', 'svt tiny')}
+    `),
+    constc: () => wrap(`
+      ${spr('lamp', 12, 82, 3)}
+      ${arrow(74, 108, 142, 108, 'st-beam thick')}
+      ${txt(78, 96, 'c', 'svm big')}
+      <g transform="rotate(0 210 80)">${spr('rocket', 204, 44, 3)}</g>
+      ${arrow(246, 80, 306, 80, 'st-beam thick')}
+      ${txt(256, 68, 'c', 'svm big')}
+      ${txt(18, 40, 'Lampe ruht', 'svt')}
+      ${txt(210, 34, 'Rakete 0,5 c', 'svt')}
+      ${txt(20, 152, 'Beide messen für dasselbe Licht: c = 3·10⁸ m/s.', 'svt')}
+      ${txt(20, 170, 'Nicht c + v, nicht c − v. Postulat 2.', 'svt tiny red')}
+    `),
+    clock: () => wrap(`
+      ${lightClock(112, 18, 96, 132, { phase: .52, beams: true })}
+      <line x1="222" y1="18" x2="222" y2="150" class="st-red"/>
+      <line x1="226" y1="24" x2="226" y2="144" class="st-red thin"/>
+      ${txt(232, 88, 'd', 'svm big red')}
+      ${txt(20, 40, 'Spiegel', 'svt')}
+      ${txt(20, 146, 'Spiegel', 'svt')}
+      ${txt(48, 172, '1 Tick = einmal d', 'svt ink')}
+      ${txt(122, 172, 'Photon', 'svt tiny')}
+      ${arrow(160, 172, 160, 120, 'st-beam')}
+    `),
+    rs1: () => wrap(`
+      ${lightClock(26, 26, 76, 116, { phase: .45, beams: true })}
+      ${txt(12, 162, 'Zweisteins System: Uhr ruht', 'svt')}
+      <circle cx="222" cy="80" r="34" class="fl-sheet st-ink" fill="none" stroke-width="3"/>
+      <line x1="222" y1="80" x2="222" y2="56" class="st-ink thick"/>
+      <line x1="222" y1="80" x2="242" y2="92" class="st-ink thick"/>
+      ${txt(206, 148, 'Δt′ = d / c', 'svm big')}
+      ${txt(180, 172, 'beide Ticks am selben Ort', 'svt tiny ink')}
+      ${arrow(112, 84, 180, 84, 'st-red')}
+    `),
+    rs2: () => wrap(`
+      <rect x="10" y="30" width="300" height="110" class="fl-paper-veil"/>
+      <line x1="18" y1="132" x2="302" y2="132" class="st-text dash"/>
+      <g transform="translate(86 0)">
+        ${lightClock(76, 36, 58, 96, { phase: .55, tilt: 0 })}
+      </g>
+      <g opacity=".35">
+        ${lightClock(220, 36, 58, 96, { phase: .55 })}
+      </g>
+      <line x1="105" y1="132" x2="249" y2="132" class="st-red thick"/>
+      ${txt(168, 150, 's = v·Δt″', 'svm red')}
+      <line x1="134" y1="36" x2="278" y2="84" class="st-beam thick"/>
+      <line x1="134" y1="36" x2="134" y2="132" class="st-ink dash thin"/>
+      ${txt(106, 96, 'd', 'svm')}
+      ${txt(214, 70, 'e = c·Δt″', 'svm')}
+      ${txt(18, 24, 'Einstein sieht die Uhr vorbeifliegen', 'svt ink')}
+      ${arrow(280, 112, 250, 112, 'st-text')}
+      ${txt(268, 108, 'v', 'svm')}
+    `),
+    pyth: () => wrap(`
+      <polygon points="46,146 258,146 46,38" class="fl-water" opacity=".28"/>
+      <line x1="46" y1="146" x2="258" y2="146" class="st-red thick"/>
+      <line x1="46" y1="146" x2="46" y2="38" class="st-ink thick"/>
+      <line x1="46" y1="38" x2="258" y2="146" class="st-beam thick"/>
+      <rect x="46" y="132" width="14" height="14" class="st-text" fill="none"/>
+      ${txt(146, 168, 's = v·Δt″', 'svm red')}
+      ${txt(18, 96, 'd', 'svm big')}
+      ${txt(150, 78, 'e = c·Δt″', 'svm big')}
+      ${txt(84, 30, 'd² = e² − s²', 'svm big ink')}
+      ${txt(88, 52, 'Nicht d = e² − s²!', 'svt tiny red')}
+    `),
+    algebra: () => wrap(`
+      <rect x="18" y="16" width="284" height="148" class="fl-note st-text" stroke-width="2"/>
+      ${txt(30, 44, '(c·Δt′)² = (c·Δt″)² − (v·Δt″)²', 'svm')}
+      ${txt(30, 76, 'c²·Δt′² = Δt″²·(c² − v²)', 'svm')}
+      ${txt(248, 78, '| : c²', 'svt red')}
+      ${txt(30, 108, 'Δt′² = Δt″²·(1 − v²/c²)', 'svm')}
+      ${txt(248, 110, '| √', 'svt red')}
+      ${txt(30, 140, 'Δt′ = Δt″·√(1 − v²/c²)', 'svm ink')}
+      ${txt(30, 158, 'Die Schritte stehen auch im Herleitungs-Puzzle.', 'svt tiny')}
+    `),
+    result: () => wrap(`
+      <g filter="url(#wobble2)">
+        <rect x="16" y="30" width="288" height="62" class="fl-sheet st-ink" fill="none" stroke-width="3" rx="4"/>
+        <rect x="16" y="104" width="288" height="48" class="fl-note" rx="4"/>
+      </g>
+      ${txt(30, 58, 'Δt″ = Δt′ ·', 'svm big')}
+      ${txt(218, 56, '1', 'svm big')}
+      <line x1="214" y1="64" x2="252" y2="64" class="st-text"/>
+      ${txt(204, 86, '√(1 − v²/c²)', 'svm')}
+      ${txt(30, 134, 'Δt″ = Δt′ · γ', 'svm big ink')}
+      ${txt(30, 158, 'Die bewegte Uhr tickt langsamer.', 'svt ink')}
+      ${spr('prof', 246, 108, 2, '', { h: '#ffd43b', H: '#dfa000' })}
+      ${txt(170, 62, '= γ', 'svm big red')}
+    `),
+    bridge: () => wrap(`
+      ${txt(20, 28, 'Mitschrift', 'svt tiny')}
+      ${txt(20, 58, 'Δt″ = Δt′·γ', 'svm big')}
+      ${arrow(156, 58, 188, 58, 'st-text')}
+      ${txt(196, 28, 'Formelheft', 'svt tiny')}
+      ${txt(196, 58, 'Δt = γ·Δt₀', 'svm big')}
+      <rect x="24" y="86" width="272" height="66" class="fl-note" rx="3" transform="rotate(-1 160 119)"/>
+      ${txt(34, 112, 'Δt₀ = Δt′ = Eigenzeit', 'svm ink')}
+      ${txt(34, 136, 'Uhr im eigenen Ruhesystem, beide Ticks am selben Ort.', 'svt tiny')}
+      ${txt(34, 150, 'Sie ist immer die kleinste gemessene Zeit.', 'svt tiny red')}
+      ${txt(20, 174, 'Wer die Uhr fliegen sieht, misst die längere Zeit.', 'svt ink')}
+    `),
+    limits: () => wrap(`
+      <line x1="40" y1="144" x2="286" y2="144" class="st-text"/>
+      <line x1="40" y1="144" x2="40" y2="26" class="st-text"/>
+      <path d="M40 142 C150 142 236 124 258 34" class="st-red thick"/>
+      ${txt(20, 20, 'γ', 'svm big')}
+      ${txt(286, 160, 'v/c', 'svt')}
+      ${txt(42, 162, '0', 'svt')}
+      ${txt(230, 162, '1', 'svt')}
+      ${txt(58, 128, 'γ = 1', 'svm')}
+      ${txt(150, 104, 'γ = 1,25', 'svm')}
+      ${txt(196, 46, 'γ → ∞', 'svm red')}
+      ${txt(16, 174, 'γ ≥ 1. Bei v = c Division durch 0; für v > c keine reelle Zahl.', 'svt tiny')}
+      <circle cx="40" cy="142" r="4" class="fl-ink"/>
+      <circle cx="196" cy="142" r="4" class="fl-ink"/>
+      <circle cx="256" cy="144" r="4" class="fl-red"/>
+    `),
+    everyclock: () => wrap(`
+      <g filter="url(#wobble2)">
+        <circle cx="66" cy="82" r="34" class="fl-red" opacity=".85"/>
+        <path d="M66 106 q-18 -18 -8 -30 q8 -10 8 2 q0 -12 8 -2 q10 12 -8 30z" class="fl-sheet"/>
+      </g>
+      <circle cx="166" cy="82" r="38" class="st-ink" fill="none" stroke-width="2"/>
+      <circle cx="166" cy="82" r="19" class="st-ink" fill="none" stroke-width="2"/>
+      <circle cx="166" cy="82" r="5" class="fl-red"/>
+      ${[0, 60, 120, 180, 240, 300].map((a, k) => {
+        const r1 = 24, r2 = 31, rad = a * Math.PI / 180;
+        return `<line x1="${166 + r1 * Math.cos(rad)}" y1="${82 + r1 * Math.sin(rad)}" x2="${166 + r2 * Math.cos(rad)}" y2="${82 + r2 * Math.sin(rad)}" class="st-ink"/>`;
+      }).join('')}
+      ${spr('muon', 250, 52, 4)}
+      ${txt(38, 142, 'Herz', 'svt')}
+      ${txt(140, 142, 'Atomuhr', 'svt')}
+      ${txt(238, 142, 'Myon', 'svt')}
+      ${txt(20, 170, 'Alle Uhren gleich? Sonst könnte man die eigene Bewegung feststellen.', 'svt tiny')}
+    `),
+    symmetry: () => wrap(`
+      <rect x="0" y="0" width="320" height="180" class="fl-space"/>
+      ${Array.from({ length: 26 }, (_, k) => `<rect x="${(k * 67) % 320}" y="${(k * 41) % 180}" width="2" height="2" class="fl-star"/>`).join('')}
+      <g transform="rotate(90 70 90)">${spr('rocket', 54, 40, 3)}</g>
+      <g transform="rotate(-90 250 90)">${spr('rocket', 234, 40, 3)}</g>
+      <g filter="url(#wobble2)">
+        <rect x="104" y="56" width="112" height="68" class="fl-note" rx="4"/>
+        <line x1="160" y1="64" x2="160" y2="116" class="st-text"/>
+      </g>
+      ${txt(112, 78, 'A: B ist langsam', 'svt')}
+      ${txt(112, 104, 'B: A ist langsam', 'svt')}
+      ${txt(112, 120, 'Beide haben recht.', 'svt tiny red')}
+      ${txt(20, 162, 'Aufgelöst in Welt 3 (Gleichzeitigkeit) und Welt 4 (Zwillinge).', 'svt light tiny')}
+    `),
+    length: () => wrap(`
+      <line x1="10" y1="126" x2="310" y2="126" class="st-text thick"/>
+      <g filter="url(#wobble2)">
+        <rect x="26" y="76" width="236" height="38" rx="6" class="fl-sheet st-ink" fill="none" stroke-width="2.6"/>
+        <rect x="34" y="86" width="52" height="18" rx="2" class="fl-water"/>
+        <rect x="94" y="86" width="52" height="18" rx="2" class="fl-water"/>
+        <rect x="154" y="86" width="52" height="18" rx="2" class="fl-water"/>
+        <rect x="214" y="86" width="30" height="18" rx="2" class="fl-water"/>
+        ${[50, 120, 190, 260].map(x => `<circle cx="${x}" cy="118" r="7" class="fl-ink"/>`).join('')}
+        <rect x="190" y="44" width="68" height="24" rx="4" class="fl-sheet st-red" fill="none" stroke-width="2.4"/>
+      </g>
+      ${txt(26, 62, 'L₀ (eigen) = 300 m', 'svm')}
+      ${txt(188, 36, 'L = L₀/γ', 'svm red')}
+      ${txt(16, 156, 'Für den Bahnsteig ist der Zug in Bewegungsrichtung kürzer.', 'svt')}
+      ${txt(16, 172, 'Quer zur Bewegung ändert sich nichts.', 'svt tiny')}
+      ${arrow(276, 110, 302, 110, 'st-red')}
+    `)
+  };
+
+  const PANELS = [
+    { s: 'title', cap: 'Zweistein hat eine **Lichtuhr** gebaut. Damit will er beweisen: Zeit vergeht für alle gleich – egal wie schnell man fliegt.',
+      say: { who: 'Zweistein', sprite: 'prof', over: { h: '#ffd43b', H: '#dfa000' }, html: 'Eine Uhr, die nur aus Licht und Spiegeln besteht. Perfekter geht’s nicht!' } },
+    { s: 'constc', cap: 'Erinnerung aus Welt 1: **Postulat 2**. Licht ist im Vakuum immer mit $c$ unterwegs – unabhängig von Quelle und Beobachter.',
+      q: { q: 'Zweistein fliegt mit $0{,}5\\,c$ und leuchtet nach vorne. Wie schnell kommt das Licht bei Einstein an?',
+        opts: [
+          { t: '$c$', ok: true, why: 'Genau: Die Geschwindigkeit der Quelle addiert sich nicht. Postulat 2.' },
+          { t: '$1{,}5\\,c$', why: 'Das wäre klassische Addition $c + v$. Sie gilt für Licht nicht.' },
+          { t: '$0{,}5\\,c$', why: 'Die Raketengeschwindigkeit überträgt sich nicht aufs Licht.' }
+        ],
+        hint: 'Lies Postulat 2 nochmal: unabhängig von der Bewegung der Quelle.' } },
+    { s: 'clock', cap: 'Die **Lichtuhr**: Ein Photon läuft zwischen zwei Spiegeln im Abstand $d$ hin und her. Jedes Auftreffen auf einen Spiegel ist ein **Tick**. 1 Tick = einmal die Strecke $d$.',
+      q: { q: 'Wie lange braucht das Photon in der ruhenden Uhr für **einen** Tick?',
+        opts: [
+          { t: '$Δt\' = \\frac{d}{c}$', ok: true, why: 'Ein Weg $d$ mit Geschwindigkeit $c$: $Δt = \\frac{\\text{Weg}}{\\text{Geschwindigkeit}} = \\frac{d}{c}$.' },
+          { t: '$Δt\' = \\frac{2d}{c}$', why: 'Das wäre ein **ganzer** Hin-und-Rück-Weg. Ein Tick ist nur einmal $d$.' },
+          { t: '$Δt\' = \\frac{c}{d}$', why: 'Gestürzt: Zeit ist Weg durch Geschwindigkeit, nicht Geschwindigkeit durch Weg.' }
+        ],
+        hint: 'Ein Tick = einmal von einem Spiegel zum anderen.' } },
+    { s: 'rs1', cap: 'Zweistein reist **mit** der Uhr. In seinem System ruht die Uhr, zwei aufeinanderfolgende Ticks passieren am **selben Ort**. Diese Zeit heißt **Eigenzeit** $Δt\' = \\frac{d}{c}$.',
+      say: { who: 'Einstein', sprite: 'einstein', html: 'Wenn du die Uhr fliegen siehst, misst du etwas anderes.' },
+      q: { q: 'Warum ist $Δt\' = \\frac{d}{c}$ die Eigenzeit?',
+        opts: [
+          { t: 'Weil beide Ticks am selben Ort in Zweisteins System passieren.', ok: true, why: 'Eigenzeit misst die Uhr in ihrem eigenen Ruhesystem. Beide Ereignisse (Tick 1, Tick 2) haben denselben Ort.' },
+          { t: 'Weil die Uhr aus Licht besteht.', why: 'Das ist zwar richtig, aber nicht der Grund. Entscheidend ist: Die Uhr ruht im eigenen System, beide Ticks am selben Ort.' },
+          { t: 'Weil Zweistein sich schneller bewegt.', why: 'Zweistein bewegt sich relativ zu Einstein, aber **nicht** relativ zu seiner Uhr. In seinem System ruht sie.' }
+        ],
+        hint: 'Eigenzeit = Zeit der Uhr in ihrem eigenen Ruhesystem.' } },
+    { s: 'rs2', cap: 'Einstein sieht die Uhr **vorbeifliegen**. Während $Δt\'\'$ legt die Uhr die Strecke $s = v·Δt\'\'$ zurück. Das Photon muss schräg laufen: $e = c·Δt\'\'$.',
+      say: { who: 'Zweistein', sprite: 'prof', over: { h: '#ffd43b', H: '#dfa000' }, html: 'Aber das Photon muss doch in der Uhr bleiben!' },
+      q: { q: 'Warum ist der Photonenweg $e$ länger als $d$?',
+        opts: [
+          { t: 'Weil die Uhr sich seitlich weiterbewegt, während das Photon unterwegs ist.', ok: true, why: 'Das Photon muss dem oberen Spiegel „nachlaufen“. Es fliegt schräg, also weiter als $d$.' },
+          { t: 'Weil sich die Lichtgeschwindigkeit addiert.', why: 'Nein: $c$ ist konstant. Der **Weg** wird länger, nicht die Geschwindigkeit.' },
+          { t: 'Weil die Uhr in Bewegungsrichtung verkürzt ist.', why: 'Die Verkürzung betrifft die Länge in Bewegungsrichtung. Hier ist $d$ **quer** zur Bewegung, darum bleibt $d$ gleich.' }
+        ],
+        hint: 'Der obere Spiegel ist inzwischen ein Stück weitergezogen.' } },
+    { s: 'pyth', cap: 'Rechtwinkliges Dreieck: Die schräge Strecke $e$ ist die **Hypotenuse**, $d$ und $s$ sind die Katheten. Also $d^2 = e^2 − s^2$. (Nicht $d = e^2 − s^2$ – die Quadrate fehlen!)',
+      q: { q: 'Welche Gleichung ist richtig?',
+        opts: [
+          { t: '$d^2 = e^2 − s^2$', ok: true, why: 'Pythagoras: $s^2 + d^2 = e^2$, umgestellt $d^2 = e^2 − s^2$.' },
+          { t: '$d = e^2 − s^2$', why: 'Hier fehlt das Quadrat bei $d$. Längen quadrieren sich im Pythagoras – die Einheiten müssen stimmen.' },
+          { t: '$e = d + s$', why: 'Das wäre keine rechteckige Ecke, sondern eine gerade Strecke. Bei einem rechtwinkligen Dreieck gilt Pythagoras.' }
+        ],
+        hint: 'Die längste Seite liegt gegenüber dem rechten Winkel.' } },
+    { s: 'algebra', cap: 'Einsetzen: $(c·Δt\')^2 = (c·Δt\'\')^2 − (v·Δt\'\')^2$. Rechts $Δt\'\'^2$ herausheben, dann durch $c^2$ teilen: $Δt\'^2 = Δt\'\'^2·(1 − v^2/c^2)$.',
+      q: { q: 'Was bleibt nach dem Teilen durch $c^2$ in der Klammer?',
+        opts: [
+          { t: '$1 − \\frac{v^2}{c^2}$', ok: true, why: '$c^2·Δt\'\'^2 − v^2·Δt\'\'^2 = Δt\'\'^2·(c^2 − v^2)$. Durch $c^2$ geteilt: $1 − v^2/c^2$.' },
+          { t: '$c^2 − v^2$', why: 'Das steht vor dem Teilen durch $c^2$ in der Klammer. Danach muss jeder Summand durch $c^2$.' },
+          { t: '$1 − \\frac{v}{c}$', why: 'Beim Teilen von $v^2$ durch $c^2$ bleibt $v^2/c^2$, nicht $v/c$.' }
+        ],
+        hint: 'Zähler und Nenner beide durch $c^2$ teilen.' } },
+    { s: 'result', cap: 'Wurzel ziehen und umstellen: $Δt\' = Δt\'\'·\\sqrt{1 − v^2/c^2}$ ⇒ $Δt\'\' = Δt\'·\\frac{1}{\\sqrt{1 − v^2/c^2}} = Δt\'·γ$. Die bewegte Uhr tickt langsamer.',
+      q: { q: 'Wer misst die längere Zeit $Δt\'\'$?',
+        opts: [
+          { t: 'Einstein, der die Uhr vorbeifliegen sieht.', ok: true, why: 'Kontrollfrage: **Wer sieht die Uhr fliegen? Der misst die längere Zeit.** Das ist Einstein (RS2).' },
+          { t: 'Zweistein, der mit der Uhr fliegt.', why: 'Zweistein ruht relativ zur Uhr. Er misst die **Eigenzeit** $Δt\'$ – die kürzere Zeit.' },
+          { t: 'Beide gleich, Zeit ist absolut.', why: 'Genau das ist die klassische Annahme, die hier scheitert: $Δt\'\' = γ·Δt\' > Δt\'$ für $v > 0$.' }
+        ],
+        hint: 'Wer sieht die Uhr fliegen?' } },
+    { s: 'bridge', cap: 'Schreibweisen: Mitschrift **$Δt\'\' = Δt\'·γ$**, Formelheft **$Δt = γ·Δt_0$**. Brücke: $Δt_0 = Δt\'$ = **Eigenzeit**. Sie ist die Zeit der Uhr in ihrem eigenen Ruhesystem, beide Ticks am selben Ort – und immer die kleinste gemessene Zeit.',
+      say: { who: 'Einstein', sprite: 'einstein', html: 'Wer die Uhr fliegen sieht, misst die längere Zeit.' },
+      q: { q: 'Welche Zeit ist die Eigenzeit $Δt_0$?',
+        opts: [
+          { t: 'Die Zeit, die die Uhr selbst misst – in ihrem Ruhesystem.', ok: true, why: 'Richtig. Beide Ticks passieren bei der Uhr, also am selben Ort. Das ist die Eigenzeit.' },
+          { t: 'Die Zeit, die der Beobachter misst, der die Uhr fliegen sieht.', why: 'Der sieht die Uhr bewegt und misst die **längere** Zeit $Δt = γ·Δt_0$.' },
+          { t: 'Immer die größere der beiden Zeiten.', why: 'Umgekehrt: Die Eigenzeit ist immer die **kleinste** gemessene Zeit.' }
+        ],
+        hint: 'Eigenzeit = Zeit der Uhr in ihrem eigenen Ruhesystem.' } },
+    { s: 'limits', cap: '$γ = \\frac{1}{\\sqrt{1 − v^2/c^2}}$ ist dimensionslos und immer $γ ≥ 1$. Bei $v = 0$ ist $γ = 1$. Bei $v = 0{,}8\\,c$ ist $γ = \\frac{5}{3}$. Für $v → c$ wächst $γ$ über alle Grenzen: Die bewegte Uhr steht fast still.',
+      q: { q: 'Was passiert mit der bewegten Uhr für $v → c$?',
+        opts: [
+          { t: 'Sie tickt fast nicht mehr; $γ → ∞$.', ok: true, why: '$1 − v^2/c^2 → 0$, also $γ → ∞$ und $Δt = γ·Δt_0 → ∞$.' },
+          { t: '$γ → 0$, die Uhr rast.', why: '$γ$ wächst, nicht schrumpft. Unter der Wurzel steht etwas Kleines, der Kehrwert wird groß.' },
+          { t: 'Die Zeit läuft rückwärts.', why: 'Für $v < c$ bleibt $γ$ positiv. Rückwärts läuft nichts.' }
+        ],
+        hint: 'Schau auf den Nenner: Was passiert mit $\\sqrt{1 − v^2/c^2}$?' } },
+    { s: 'everyclock', cap: 'Das gilt für **jede** Uhr: Herzschlag, Myonen-Zerfall, Atomuhr. Sonst könnte man mit zwei Uhrentypen die eigene Bewegung feststellen – und das widerspricht **Postulat 1**.',
+      q: { q: 'Warum muss die Zeitdilatation für alle Uhrtypen gelten?',
+        opts: [
+          { t: 'Sonst könnte man mit zwei verschiedenen Uhren eine absolute Bewegung nachweisen.', ok: true, why: 'Wenn eine Uhr langsamer ginge und eine andere nicht, wäre das ein Experiment, das ein „absolut ruhendes“ System verrät. Postulat 1 verbietet das.' },
+          { t: 'Weil alle Uhren mit Licht funktionieren.', why: 'Eine mechanische Uhr oder ein Herz funktioniert nicht mit Licht. Der Effekt muss trotzdem für alle gelten.' },
+          { t: 'Weil nur Atomuhren genau genug sind.', why: 'Genauigkeit ist eine praktische Frage. Das Prinzip gilt für jede Uhr.' }
+        ],
+        hint: 'Wenn zwei Uhrentypen unterschiedlich altern würden, könnte man die eigene Bewegung messen.' } },
+    { s: 'symmetry', cap: 'Verwirrend: Für Zweistein geht Einsteins Uhr langsamer – und für Einstein Zweisteins Uhr. **Beide haben recht**, solange sich keiner umdreht. Aufgelöst wird das in Welt 3 (Gleichzeitigkeit) und Welt 4 (Zwillinge).',
+      q: { q: 'Wer hat recht?',
+        opts: [
+          { t: 'Beide: In jedem Inertialsystem geht die Uhr des anderen langsamer.', ok: true, why: 'Die Situation ist symmetrisch. Solange beide gleichförmig fliegen, sieht jeder die andere Uhr langsamer. Das ist kein Widerspruch – sie vergleichen nur unterschiedliche Ereignisse.' },
+          { t: 'Nur Einstein, weil Zweistein sich bewegt.', why: '„Bewegt“ ist relativ. Für Zweistein bewegt sich Einstein genauso.' },
+          { t: 'Nur Zweistein, weil er die Uhr bei sich hat.', why: 'Die Uhr bei sich zu haben macht ihn nicht zum absoluten Beobachter. Beide Systeme sind gleichberechtigt.' }
+        ],
+        hint: 'Es gibt kein ausgezeichnetes Ruhesystem (Postulat 1).' } },
+    { s: 'length', cap: 'Bewegte Objekte sind außerdem in **Bewegungsrichtung** verkürzt: $L = \\frac{L_0}{γ}$. Quer zur Bewegung ändert sich nichts. Im Simulator kannst du beides selbst einstellen.',
+      say: { who: 'Zweistein', sprite: 'prof', over: { h: '#ffd43b', H: '#dfa000' }, html: 'Mein Zug ist doch nicht kürzer!' },
+      q: { q: 'In welche Richtung ist ein bewegter Zug verkürzt?',
+        opts: [
+          { t: 'Nur in Bewegungsrichtung.', ok: true, why: 'Die Längenkontraktion wirkt nur längs. Quer zur Bewegung bleibt die Länge gleich.' },
+          { t: 'In Bewegungsrichtung und quer dazu.', why: 'Quer passiert nichts. Sonst würde eine bewegte Kugel zur Ellipse – das ist nicht der Fall.' },
+          { t: 'Gar nicht, das ist nur ein Messfehler.', why: 'Nein: $L = L_0/γ$ ist ein echter Effekt. Beide Beobachter messen unterschiedliche Längen, weil sie unterschiedliche Gleichzeitigkeit benutzen.' }
+        ],
+        hint: 'Nur die Richtung, in die sich der Zug bewegt.' } }
+  ];
+
+  registerMode('w2', 'comic', (root, ctx) => {
+    let idx = 0;
+    let mistakes = 0;
+    const solved = new Set();
+    const saved = Store.data.parts['w2/comic'] || {};
+    if (Number.isInteger(saved.page) && saved.page > 0 && saved.page < PANELS.length && !ctx.done()) idx = saved.page;
+    if (Array.isArray(saved.solved)) saved.solved.forEach(i => solved.add(i));
+
+    const stage = h('div', { class: 'comic' });
+    const nav = h('div', { class: 'comic-nav' });
+    const prev = h('button', { class: 'btn', 'aria-label': 'Vorheriges Bild' }, '←');
+    const next = h('button', { class: 'btn primary', 'aria-label': 'Nächstes Bild' }, 'Weiter →');
+    const count = h('div', { class: 'comic-count pixel' });
+    nav.append(prev, count, next);
+    root.append(stage, nav, h('p', { class: 'kbd-hint center' }, 'Tippen oder Pfeiltasten.'));
+
+    function persist() {
+      Store.data.parts['w2/comic'] = { page: idx, solved: [...solved] };
+      Store.save();
+    }
+
+    function sayEl(say) {
+      if (!say) return null;
+      if (typeof say === 'string') return profSays(say, { scale: 2 });
+      return profSays(say.html, { scale: 2, who: say.who, sprite: say.sprite, over: say.over });
+    }
+
+    function show(dir = 0) {
+      const P = PANELS[idx];
+      ctx.setHelp({ task: P.cap + (P.q ? ' Frage: ' + P.q.q : ''), answer: '', feedback: '', values: { Bild: `${idx + 1} von ${PANELS.length}` } });
+      stage.innerHTML = '';
+      const panel = h('article', { class: 'panel' + (dir ? (dir > 0 ? ' in-r' : ' in-l') : '') },
+        h('div', { class: 'cap', html: rich(P.cap) }),
+        h('div', { class: 'scene', html: SCENES[P.s]() }),
+        sayEl(P.say)
+      );
+      if (P.q) {
+        const qWrap = h('div', { class: 'cq' });
+        if (solved.has(idx)) {
+          const right = P.q.opts.find(o => o.ok);
+          qWrap.append(h('div', { class: 'q-text', html: rich(P.q.q) }), feedback(true, { title: 'Schon gelöst: ' + plain(right.t), body: right.why }));
+        } else {
+          qWrap.append(mcq({
+            q: P.q.q, label: 'Vorhersage', opts: P.q.opts, hint: P.q.hint, compact: true,
+            onDone: (first, m) => { mistakes += m; solved.add(idx); persist(); updateNav(); }
+          }));
+        }
+        panel.append(qWrap);
+      }
+      stage.append(panel);
+      updateNav();
+      persist();
+    }
+    function updateNav() {
+      const P = PANELS[idx];
+      count.textContent = `${idx + 1} / ${PANELS.length}`;
+      prev.disabled = idx === 0;
+      const blocked = P.q && !solved.has(idx);
+      next.disabled = blocked;
+      next.textContent = idx === PANELS.length - 1 ? 'Comic abschließen' : (blocked ? 'Erst Frage lösen' : 'Weiter →');
+    }
+    function go(d) {
+      if (d > 0) {
+        if (next.disabled) return;
+        if (idx === PANELS.length - 1) {
+          ctx.finish(starsFrom(mistakes, 1, 3), `Comic geschafft! ${mistakes === 0 ? 'Alle Vorhersagen auf Anhieb richtig.' : `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'} bei den Vorhersagen.`}`);
+          Store.data.parts['w2/comic'] = { page: 0, solved: [] };
+          Store.save();
+          return;
+        }
+        idx++;
+      } else {
+        if (idx === 0) return;
+        idx--;
+      }
+      Sound.play('click');
+      show(d);
+      stage.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
+    }
+    prev.addEventListener('click', () => go(-1));
+    next.addEventListener('click', () => go(1));
+
+    const onKey = e => {
+      if (e.target.closest && e.target.closest('input, textarea')) return;
+      if (e.key === 'ArrowRight') go(1);
+      if (e.key === 'ArrowLeft') go(-1);
+    };
+    document.addEventListener('keydown', onKey);
+
+    show(0);
+    return () => document.removeEventListener('keydown', onKey);
+  });
+})();
