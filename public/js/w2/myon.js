@@ -136,7 +136,7 @@
       c.strokeStyle = cols.text; c.lineWidth = 3;
       c.beginPath(); c.moveTo(x0 + 12, ground); c.lineTo(x0 + w - 12, ground); c.stroke();
       c.fillStyle = cols.ink; c.font = '600 12px "Pixelify Sans", monospace';
-      c.fillText('Boden', x0 + 18, ground + 18);
+      c.fillText('Boden', x0 + w - 68, ground - 8);
       c.fillStyle = cols.pencil; c.font = '12px "Patrick Hand", cursive';
       c.fillText('10 km Atmosphäre', x0 + 18, top - 8);
       c.fillText('τ = ' + (fr === 'classic' ? '2,2 µs' : 'γ·2,2 µs ≈ 49 µs'), x0 + w - 152, top - 8);
@@ -159,10 +159,10 @@
           c.beginPath(); c.moveTo(x0 + 20 + p.x * (w - 44), Math.max(top, yy - 18)); c.lineTo(x0 + 20 + p.x * (w - 44), yy - 3); c.stroke();
         }
       });
-      c.font = '600 15px "Pixelify Sans", monospace';
+      c.font = '600 13px "Pixelify Sans", monospace';
       c.fillStyle = fr === 'classic' ? cols.pencil : cols.ink;
-      c.fillText(`noch sichtbar: ${shown} / ${n}`, x0 + 18, y0 + h - 26);
-      c.fillText(`am Boden (erwartet): ${fmt(Math.round(1000 * D.fraction), 0)} / 1000`, x0 + 18, y0 + h - 10);
+      c.fillText(`noch sichtbar: ${shown} / ${n}`, x0 + 18, y0 + h - 28);
+      c.fillText(`am Boden (erwartet): ${fmt(Math.round(1000 * D.fraction), 0)} / 1000`, x0 + 18, y0 + h - 12);
     }
 
     function drawMuonFrame(W, Hh) {
@@ -189,9 +189,9 @@
       c.strokeStyle = cols.text; c.lineWidth = 3;
       c.beginPath(); c.moveTo(x0 + 12, groundY); c.lineTo(x0 + w - 12, groundY); c.stroke();
       c.fillStyle = cols.text; c.font = '600 13px "Pixelify Sans", monospace';
-      c.fillText('Boden', x0 + 18, groundY + 18);
+      c.fillText('Boden', x0 + 18, groundY - 8);
       c.fillStyle = cols.red; c.font = '600 13px "Pixelify Sans", monospace';
-      c.fillText('Atmosphäre: 10 km / γ ≈ 447 m', x0 + 18, topY - 8);
+      c.fillText('Atmosphäre: 10 km / γ ≈ 447 m', x0 + 18, y0 + 38);
       c.fillStyle = cols.pencil; c.font = '12px "Patrick Hand", cursive';
       c.fillText('Die Atmosphäre bewegt sich am ruhenden Myon vorbei – sie ist verkürzt.', x0 + 18, y0 + h - 26);
       c.fillText('Skizze, nicht maßstäblich.', x0 + 18, y0 + h - 10);

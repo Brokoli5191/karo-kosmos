@@ -137,14 +137,15 @@
         const gx = (W - ghostW) / 2;
         drawTrain(gx, ty - 2, ghostW, trainH, true);
         c.fillStyle = cols.pencil; c.font = '11px "Pixelify Sans", monospace';
-        c.fillText('L₀ (eigen)', gx + 4, ty - 8);
+        c.fillText('L₀', gx + 6, ty + trainH - 7);
       }
       drawTrain(tx, ty, trainW, trainH);
       // Uhr-Männchen-Kette
       const n = 6;
+      const clockY = Math.max(84, ground - 120);
       for (let i = 0; i < n; i++) {
         const cx = 30 + (i + .5) * (W - 60) / n;
-        drawClockMan(cx, ground - 150, marked, marked);
+        drawClockMan(cx, clockY, marked, marked);
       }
       // Markierungen
       if (marked) {
@@ -154,8 +155,9 @@
         });
         c.fillStyle = cols.red;
         c.font = '600 14px "Pixelify Sans", monospace';
-        c.fillText('vorne', tx - 12, ty - 14);
-        c.fillText('hinten', tx + trainW - 22, ty - 14);
+        const labelY = Math.max(58, clockY - 26);
+        c.fillText('vorne', tx - 6, labelY);
+        c.fillText('hinten', tx + trainW - 24, labelY);
         c.fillStyle = 'rgba(207,36,48,.8)';
         c.beginPath(); c.arc(tx, ty + 14, 5, 0, Math.PI * 2); c.fill();
         c.beginPath(); c.arc(tx + trainW, ty + 14, 5, 0, Math.PI * 2); c.fill();
@@ -180,9 +182,9 @@
       c.strokeStyle = cols.red; c.lineWidth = 3;
       c.beginPath(); c.moveTo(tx, ty - 10); c.lineTo(tx, ty + 70); c.stroke();
       c.beginPath(); c.moveTo(tx + trainW, ty - 10); c.lineTo(tx + trainW, ty + 70); c.stroke();
-      c.fillStyle = cols.red; c.font = '600 14px "Pixelify Sans", monospace';
-      c.fillText('vorne: t′ = 0', tx - 10, ty - 18);
-      c.fillText('hinten: t′ = ' + fmt(dtTrain() * 1e9, 0) + ' ns', tx + trainW - 88, ty - 18);
+      c.fillStyle = cols.red; c.font = '600 13px "Pixelify Sans", monospace';
+      c.fillText('vorne: t′ = 0', tx, ty - 34);
+      c.fillText('hinten: t′ = ' + fmt(dtTrain() * 1e9, 0) + ' ns', Math.max(tx, tx + trainW - 86), ty - 14);
       // Platform-Uhren mit Zeitunterschied
       const n = 5;
       for (let i = 0; i < n; i++) {

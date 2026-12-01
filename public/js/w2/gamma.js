@@ -205,10 +205,13 @@
 
     function dailyTab() {
       ctx.setHelp({ task: 'γ-Werkstatt: Alltagszahlen als Bonus (nur der sRT-Anteil).', answer: '', feedback: '' });
-      const table = h('div', { class: 'tbl-wrap' }, h('table', { class: 'vals' },
+      const table = h('div', { class: 'tbl-wrap' }, h('table', { class: 'vals daily' },
         h('thead', {}, h('tr', {}, h('th', {}, 'Objekt'), h('th', { html: rich('$v$') }), h('th', { html: rich('$γ − 1$') }), h('th', {}, 'Effekt'))),
         h('tbody', {}, ...DAILY.map(d => h('tr', {},
-          h('td', {}, d.what), h('td', {}, d.v), h('td', {}, d.γMinus1), h('td', { class: 'v' }, d.effect))))));
+          h('td', { 'data-label': 'Objekt' }, d.what),
+          h('td', { 'data-label': 'v' }, d.v),
+          h('td', { 'data-label': 'γ − 1' }, d.γMinus1),
+          h('td', { class: 'v', 'data-label': 'Effekt' }, d.effect))))));
       const sheet = h('div', { class: 'sheet lined stack' },
         h('h2', { class: 'ink' }, 'Alltag – Bonus'),
         h('p', { class: 'muted', html: rich('Diese Zahlen sind **nur der speziell-relativistische Anteil**. Sie zeigen, wie klein $γ − 1$ im Alltag ist. Näherung: $γ − 1 ≈ \\frac{v^2}{2c^2}$.') }),

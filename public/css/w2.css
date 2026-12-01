@@ -77,3 +77,30 @@
   .limit-card { padding: 12px 10px; }
   .err-line { font-size: 1.02rem; }
 }
+
+/* Alltags-Tabelle: auf schmalen Geräten als Karten statt gequetschter Spalten */
+@media (max-width: 620px) {
+  table.vals.daily thead { display: none; }
+  table.vals.daily, table.vals.daily tbody, table.vals.daily tr, table.vals.daily td { display: block; width: 100%; }
+  table.vals.daily tr {
+    margin: 0 0 10px;
+    padding: 8px 10px;
+    background: var(--paper);
+    border: 1.5px solid var(--grid);
+    border-radius: 8px;
+  }
+  table.vals.daily td {
+    padding: 2px 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+  }
+  table.vals.daily td.v { text-align: left; }
+  table.vals.daily td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-family: var(--font-pixel);
+    font-size: .72rem;
+    color: var(--pencil);
+  }
+}
