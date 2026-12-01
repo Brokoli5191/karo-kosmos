@@ -1,0 +1,297 @@
+'use strict';
+/* =====================================================================
+   Bildschirme: Weltkarte, Welt-Übersicht, Modus-Rahmen, Formelheft, Info
+   ===================================================================== */
+
+/* Status-Zettel für den Sync */
+function syncStatusEl(withLogout = false) {
+  const el = h('div', { class: 'note sync-note', role: 'status' });
+  const draw = () => {
+    el.innerHTML = '';
+    const s = Sync.state, mail = Sync.email;
+    if (s === 'synced') el.append(h('span', {}, 'Synchronisiert · ', h('b', {}, mail || '')), withLogout ? h('button', { class: 'btn small', onclick: () => Sync.logout() }, 'Abmelden') : null);
+    else if (s === 'offline') el.append(h('span', {}, 'Offline – wird später synchronisiert'), withLogout ? h('button', { class: 'btn small', onclick: () => Sync.logout() }, 'Abmelden') : null);
+    else if (s === 'check') el.append(h('span', { class: 'muted' }, 'Sync wird geprüft …'));
+    else el.append(h('span', {}, 'Nicht angemeldet'), h('button', { class: 'btn small', onclick: () => Sync.login() }, 'Anmelden'));
+  };
+  draw();
+  el.off = Sync.on(draw);
+  return el;
+}
+
+/* ---------------- Weltkarte (Schulheft-Doppelseite) ---------------- */
+Router.add('karte', root => {
+  document.getElementById('app').classList.add('wide');
+  const s = Store.data.settings;
+
+  const soundBtn = h('button', { class: 'btn small', 'aria-pressed': String(!!s.sound) }, s.sound ? 'Ton: an' : 'Ton: aus');
+  soundBtn.addEventListener('click', () => {
+    s.sound = !s.sound; Store.save();
+    soundBtn.textContent = s.sound ? 'Ton: an' : 'Ton: aus';
+    soundBtn.setAttribute('aria-pressed', String(s.sound));
+    if (s.sound) { Sound.unlock(); Sound.play('ok'); }
+  });
+  const themeBtn = h('button', { class: 'btn small' }, Theme.isDark() ? 'Tagpapier' : 'Nachtpapier');
+  themeBtn.addEventListener('click', () => {
+    Theme.set(Theme.isDark() ? 'light' : 'dark');
+    themeBtn.textContent = Theme.isDark() ? 'Tagpapier' : 'Nachtpapier';
+    Sound.play('click');
+  });
+
+  const head = h('div', { class: 'map-head' },
+    h('div', { class: 'logo-wrap' },
+      h('h1', { class: 'logo' }, h('span', { class: 'l1' }, 'KARO'), h('span', { class: 'amp' }, '&'), h('span', { class: 'l2' }, 'KOSMOS')),
+      h('p', { class: 'muted sub' }, 'Mein Physik-Lernheft für die Schularbeit')
+    ),
+    h('div', { class: 'row tools' }, soundBtn, themeBtn)
+  );
+
+  const nodes = WORLD_INDEX.map((wi, idx) => {
+    const playable = isWorldPlayable(wi.id);
+    const st = Progress.worldStars(wi.id);
+    const stat = playable
+      ? `<span class="wstat">${starsHTML(Math.round(st.max ? 3 * st.got / st.max : 0))}<span class="cnt">${st.got}/${st.max}</span></span>`
+      : `<span class="wstat wip">${Sprites.img('lock', 2)} in Arbeit</span>`;
+    const btn = h('button', { class: 'wbtn', type: 'button', 'aria-label': `Welt ${wi.num}: ${wi.full}${playable ? '' : ' (in Arbeit)'}` });
+    btn.innerHTML = `
+      <span class="disc">${Sprites.img(wi.icon, 3)}<span class="dnum">${wi.num}</span></span>
+      <span class="wlab"><span class="wnum">Welt ${wi.num}</span><span class="wtitle">${esc(wi.title)}</span>${stat}</span>`;
+    btn.addEventListener('click', () => {
+      if (playable) { Sound.play('click'); Router.go(wi.id); }
+      else {
+        Sound.play('no');
+        btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake');
+        toast(`Welt ${wi.num} ist noch in Arbeit.`);
+      }
+    });
+    return h('li', { class: `wnode ${idx % 2 ? 'zr' : 'zl'} ${playable ? 'open' : 'locked'}` }, btn);
+  });
+
+  const pageL = h('section', { class: 'page page-l', 'aria-label': 'Seite 1' },
+    h('div', { class: 'page-h' }, h('span', { class: 'pixel' }, 'Weltkarte'), h('span', { class: 'muted' }, 'S. 1')),
+    frag('<svg class="trail" aria-hidden="true"></svg>'),
+    h('ol', { class: 'nodes' }, nodes.slice(0, 5))
+  );
+  const formelCount = (() => { const all = allFormulas(); return { got: unlockedFormulaIds().size, all: all.length }; })();
+  const extras = h('div', { class: 'extras' },
+    h('button', { class: 'note-btn note tape', type: 'button', onclick: () => Router.go('formelheft') },
+      h('span', { class: 'pixel ink big' }, 'Mein Formelheft'),
+      h('span', {}, `${formelCount.got} von ${formelCount.all} Formeln freigeschaltet`)),
+    h('button', { class: 'note-btn note tilt-r info-note', type: 'button', onclick: () => Router.go('info') },
+      h('span', { class: 'pixel ink' }, `Version ${APP.version}`),
+      h('span', {}, 'Changelog & Einstellungen'))
+  );
+  const pageR = h('section', { class: 'page page-r', 'aria-label': 'Seite 2' },
+    h('div', { class: 'page-h' }, h('span', { class: 'pixel' }, 'Weltkarte'), h('span', { class: 'muted' }, 'S. 2')),
+    frag('<svg class="trail" aria-hidden="true"></svg>'),
+    h('ol', { class: 'nodes', start: '6' }, nodes.slice(5)),
+    extras
+  );
+  const spread = h('div', { class: 'spread' }, pageL, h('div', { class: 'binding', 'aria-hidden': 'true' }), pageR);
+
+  const syncNote = syncStatusEl();
+  root.append(head, syncNote, spread,
+    h('p', { class: 'footer-note' }, `Karo & Kosmos · Version ${APP.version} (${APP.date}) · `, h('a', { href: '#info' }, 'Changelog')));
+
+  if (!Store.available) root.prepend(h('div', { class: 'note', style: { marginBottom: '14px' } }, 'Hinweis: Dein Browser erlaubt hier kein Speichern. Du kannst trotzdem spielen, der Fortschritt geht aber beim Schließen verloren.'));
+
+  function drawTrails() {
+    for (const page of [pageL, pageR]) {
+      const svg = page.querySelector('svg.trail');
+      const pr = page.getBoundingClientRect();
+      const pts = $$('.disc', page).map(d => { const r = d.getBoundingClientRect(); return [r.left - pr.left + r.width / 2, r.top - pr.top + r.height / 2]; });
+      svg.setAttribute('viewBox', `0 0 ${pr.width} ${pr.height}`);
+      svg.setAttribute('width', pr.width); svg.setAttribute('height', pr.height);
+      if (pts.length < 2) { svg.innerHTML = ''; continue; }
+      let d = `M${pts[0][0]} ${pts[0][1]}`;
+      for (let i = 1; i < pts.length; i++) {
+        const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+        const my = (y0 + y1) / 2;
+        d += ` C${x0} ${my} ${x1} ${my} ${x1} ${y1}`;
+      }
+      svg.innerHTML = `<path d="${d}" class="trail-path"/>`;
+    }
+  }
+  requestAnimationFrame(drawTrails);
+  const onR = () => drawTrails();
+  window.addEventListener('resize', onR);
+  document.fonts && document.fonts.ready.then(drawTrails).catch(() => {});
+  return () => { window.removeEventListener('resize', onR); syncNote.off(); };
+});
+
+/* ---------------- Welt-Übersicht ---------------- */
+Router.add('world', (root, p) => {
+  const w = WORLDS[p.world];
+  if (!w || !isWorldPlayable(p.world)) {
+    root.append(topbar({ title: 'Welt ' + (p.world || '').slice(1), back: 'karte', backLabel: 'Karte' }),
+      h('div', { class: 'sheet stack' }, h('h2', {}, 'In Arbeit'), h('p', {}, 'Diese Welt wird gerade gebaut.')));
+    return;
+  }
+  const st = Progress.worldStars(w.id);
+  root.append(
+    topbar({ title: `Welt ${w.num}`, sub: w.full, back: 'karte', backLabel: 'Karte' }),
+    h('div', { class: 'world-head stack' },
+      h('h1', { class: 'world-title' }, w.title),
+      h('div', { class: 'row' }, h('span', { html: starsHTML(st.max ? Math.round(3 * st.got / st.max) : 0) }), h('span', { class: 'muted' }, `${st.got} von ${st.max} Sternen`)),
+      w.intro ? profSays(w.intro) : null
+    )
+  );
+  const list = h('ol', { class: 'mode-list' });
+  w.modes.forEach((m, i) => {
+    const pr = Progress.mode(w.id, m.id);
+    const locked = m.requires && !Progress.isDone(w.id, m.requires);
+    const card = h('button', { class: `mode-card ${locked ? 'locked' : ''} ${i % 3 === 1 ? 'tape right' : ''} ${i % 3 === 2 ? 'dogear' : ''}`, type: 'button' });
+    card.innerHTML = `
+      <span class="ico">${Sprites.img(locked ? 'lock' : m.icon, locked ? 3 : 3)}</span>
+      <span class="txt">
+        <span class="nr">Modus ${i + 1}</span>
+        <h3>${esc(m.title)}</h3>
+        <span class="desc">${rich(locked ? (m.lockedText || 'Noch gesperrt.') : m.desc)}</span>
+        ${m.stars ? `<span>${starsHTML(pr.stars || 0)}</span>` : ''}
+      </span>
+      ${pr.done ? '<span class="badge">geschafft</span>' : ''}`;
+    card.addEventListener('click', () => {
+      if (locked) { Sound.play('no'); toast(m.lockedText || 'Noch gesperrt.'); return; }
+      Sound.play('click');
+      Router.go(`${w.id}-${m.id}`);
+    });
+    list.append(h('li', {}, card));
+  });
+  root.append(list,
+    h('div', { class: 'row', style: { justifyContent: 'center', marginTop: '22px' } },
+      h('button', { class: 'btn', onclick: () => Router.go('formelheft') }, 'Mein Formelheft'),
+      h('button', { class: 'btn ghost', onclick: () => Router.go('karte') }, 'Zur Weltkarte')));
+});
+
+/* ---------------- Modus-Rahmen ---------------- */
+Router.add('mode', (root, p) => {
+  const w = WORLDS[p.world];
+  const idx = w ? w.modes.findIndex(x => x.id === p.mode) : -1;
+  const m = idx >= 0 ? w.modes[idx] : null;
+  if (!m || !m.render) { Router.go(p.world || 'karte'); return; }
+  const askBtn = h('button', { class: 'btn small ask-top', type: 'button', onclick: () => openAsk() }, 'Frag Claude');
+  root.append(topbar({ title: m.title, sub: `Welt ${w.num} · Modus ${idx + 1}`, back: w.id, backLabel: 'Welt', right: askBtn }));
+  if (m.requires && !Progress.isDone(w.id, m.requires)) {
+    root.append(h('div', { class: 'sheet stack center' },
+      h('div', { html: Sprites.img('lock', 5) }),
+      h('h2', {}, 'Noch gesperrt'),
+      h('p', { html: rich(m.lockedText || '') }),
+      h('button', { class: 'btn primary', onclick: () => Router.go(`${w.id}-${m.requires}`) }, 'Dorthin')));
+    return;
+  }
+  const body = h('div', { class: 'mode-body' });
+  root.append(body);
+  Help.reset({ world: w, mode: m });
+  Help.set({ task: m.title + ': ' + plain(m.desc) });
+  const ctx = {
+    world: w, mode: m,
+    setHelp: o => Help.set(o),
+    finish: (stars, msg) => finishMode(w.id, m.id, stars, { msg }),
+    part: k => Progress.part(w.id, m.id, k),
+    setPart: (k, v) => Progress.setPart(w.id, m.id, k, v),
+    done: () => Progress.isDone(w.id, m.id)
+  };
+  return m.render(body, ctx);
+});
+
+/* ---------------- Formelheft ---------------- */
+Router.add('formelheft', root => {
+  const unlocked = unlockedFormulaIds();
+  const all = allFormulas();
+  root.append(
+    topbar({ title: 'Mein Formelheft', sub: `${unlocked.size} von ${all.length} Formeln`, back: 'karte', backLabel: 'Karte' }),
+    h('div', { class: 'note crumbs', html: rich('Jede Formel erscheint hier, sobald du den passenden Modus geschafft hast. Die Schreibweise ist dieselbe wie in deinem Heft.') })
+  );
+  for (const wi of WORLD_INDEX) {
+    const w = WORLDS[wi.id];
+    const sec = h('section', { class: 'fbook-sec stack' }, h('h2', { class: 'fbook-h' }, h('span', { class: 'wn' }, `Welt ${wi.num}`), ' ', wi.title));
+    if (!w || !w.formulas || !w.formulas.length) {
+      sec.append(h('p', { class: 'muted wip-line' }, 'in Arbeit'));
+      root.append(sec);
+      continue;
+    }
+    const grid = h('div', { class: 'fbook-grid' });
+    for (const f of w.formulas) {
+      const mode = w.modes.find(x => x.id === f.unlock);
+      if (unlocked.has(f.id)) {
+        grid.append(h('article', { class: 'fcard sheet' },
+          h('h3', {}, f.title),
+          f.tex ? h('div', { html: TeX.block(f.tex) }) : null,
+          f.text ? h('div', { class: 'ftext', html: rich(f.text) }) : null,
+          f.note ? h('p', { class: 'muted fnote', html: rich(f.note) }) : null,
+          h('span', { class: 'fsrc' }, 'aus: ' + (mode ? mode.title : f.unlock))
+        ));
+      } else {
+        const go = h('button', { class: 'btn small', onclick: () => Router.go(`${wi.id}-${f.unlock}`) }, 'Hinspielen');
+        grid.append(h('article', { class: 'fcard sheet locked' },
+          h('h3', {}, f.title),
+          h('div', { class: 'cover note' }, h('span', { html: Sprites.img('lock', 2) }), h('span', {}, 'Freischalten mit: ', h('b', {}, mode ? mode.title : f.unlock)), go)
+        ));
+      }
+    }
+    sec.append(grid);
+    root.append(sec);
+  }
+});
+
+/* ---------------- Info: Version, Changelog, Einstellungen ---------------- */
+Router.add('info', root => {
+  const s = Store.data.settings;
+  let infoSync = null;
+  root.append(topbar({ title: 'Info & Changelog', sub: `Version ${APP.version}`, back: 'karte', backLabel: 'Karte' }));
+
+  const themeChips = h('div', { class: 'seg', role: 'group', 'aria-label': 'Papier' });
+  [['auto', 'wie System'], ['light', 'Tagpapier'], ['dark', 'Nachtpapier']].forEach(([k, l]) => {
+    const c = h('button', { class: 'chip', 'aria-pressed': String(s.theme === k) }, l);
+    c.addEventListener('click', () => { Theme.set(k); $$('.chip', themeChips).forEach(x => x.setAttribute('aria-pressed', 'false')); c.setAttribute('aria-pressed', 'true'); });
+    themeChips.append(c);
+  });
+  const soundChips = h('div', { class: 'seg', role: 'group', 'aria-label': 'Ton' });
+  [[false, 'Ton aus'], [true, 'Ton an']].forEach(([k, l]) => {
+    const c = h('button', { class: 'chip', 'aria-pressed': String(!!s.sound === k) }, l);
+    c.addEventListener('click', () => { s.sound = k; Store.save(); $$('.chip', soundChips).forEach(x => x.setAttribute('aria-pressed', 'false')); c.setAttribute('aria-pressed', 'true'); if (k) { Sound.unlock(); Sound.play('ok'); } });
+    soundChips.append(c);
+  });
+
+  const resetWrap = h('div', { class: 'row' });
+  const resetBtn = h('button', { class: 'btn red small' }, 'Fortschritt löschen');
+  resetBtn.addEventListener('click', () => {
+    resetWrap.innerHTML = '';
+    resetWrap.append(h('span', {}, Sync.email ? 'Wirklich alle Sterne und Formeln löschen, auch auf deinen anderen Geräten?' : 'Wirklich alle Sterne und Formeln löschen?'),
+      h('button', { class: 'btn red small', onclick: async () => { const r = await Sync.reset(); toast(r === 'pending' ? 'Gelöscht. Der Server folgt beim nächsten Sync.' : 'Fortschritt gelöscht.'); Router.go('karte'); } }, 'Ja, löschen'),
+      h('button', { class: 'btn small', onclick: () => { resetWrap.innerHTML = ''; resetWrap.append(resetBtn); } }, 'Abbrechen'));
+  });
+  resetWrap.append(resetBtn);
+
+  root.append(h('div', { class: 'stack' },
+    h('section', { class: 'sheet lined stack' },
+      h('h2', {}, 'Einstellungen'),
+      h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Papier'), themeChips),
+      h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Ton'), soundChips),
+      h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Sync'), h('p', { class: 'muted' }, 'Spielen geht ohne Login. Angemeldet hast du am PC und am Handy denselben Stand.'), (infoSync = syncStatusEl(true))),
+      h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Speicher'),
+        h('p', { class: 'muted' }, Store.available ? 'Dein Fortschritt wird in diesem Browser gespeichert, mit Login zusätzlich am Server.' : 'Speichern ist hier nicht möglich. Das Spiel läuft trotzdem.'),
+        resetWrap)
+    ),
+    h('section', { class: 'sheet lined stack' },
+      h('h2', {}, 'Changelog'),
+      ...CHANGELOG.map(c => h('div', { class: 'stack-s' },
+        h('h3', { class: 'ink' }, `Version ${c.v} · ${c.date}`),
+        h('ul', { class: 'clog' }, ...c.items.map(t => h('li', { html: rich(t) })))))
+    ),
+    h('section', { class: 'sheet lined stack-s' },
+      h('h2', {}, 'Über das Heft'),
+      h('p', {}, 'Ein Lernspiel für die Physik-Schularbeit (Oberstufe). Welt für Welt kommt dazu.'),
+      h('p', { class: 'muted' }, 'Schriften: Pixelify Sans, Patrick Hand, STIX Two Text (Google Fonts).')
+    )
+  ));
+  return () => infoSync && infoSync.off();
+});
+
+/* ---------------- Sprite-Bogen (Kontrolle, nicht verlinkt) ---------------- */
+Router.add('sprites', root => {
+  root.append(topbar({ title: 'Sprite-Bogen', back: 'karte', backLabel: 'Karte' }));
+  const g = h('div', { class: 'row' });
+  Object.keys(SPR).forEach(n => g.append(h('div', { class: 'sheet center', style: { padding: '8px' }, html: `${Sprites.img(n, 4)}<br><small>${n}</small>` })));
+  root.append(g);
+});

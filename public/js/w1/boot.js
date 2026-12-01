@@ -1,0 +1,383 @@
+'use strict';
+/* =====================================================================
+   Welt 1 · Modus 2: Boot-Rennen (quer gegen längs)
+   Fluss = Äther, Strömung v = Ätherwind, Boot fährt mit c relativ zum Wasser.
+   Strecke d = 100 m hin und zurück.
+   ===================================================================== */
+(() => {
+  const D = 100; // m
+  const PICKS = [
+    { id: 'quer', t: 'Quer-Boot' },
+    { id: 'laengs', t: 'Längs-Boot' },
+    { id: 'tie', t: 'Gleichzeitig' },
+    { id: 'none', t: 'Keines kommt zurück' }
+  ];
+
+  function physics(c, v) {
+    const r = { c, v, b: v / c };
+    if (v < c) {
+      r.gamma = 1 / Math.sqrt(1 - (v * v) / (c * c));
+      r.g2 = r.gamma * r.gamma;
+      r.ceff = Math.sqrt(c * c - v * v);
+      r.tq = 2 * D / r.ceff;
+      r.t1 = D / (c + v); r.t2 = D / (c - v);
+      r.tl = r.t1 + r.t2;
+      r.ratio = r.tq / r.tl;
+      r.winner = v === 0 ? 'tie' : 'quer';
+    } else {
+      r.gamma = v === c ? Infinity : NaN;
+      r.g2 = r.gamma * r.gamma;
+      r.ceff = v === c ? 0 : NaN;
+      r.tq = Infinity; r.t1 = D / (c + v); r.t2 = Infinity; r.tl = Infinity;
+      r.ratio = NaN;
+      r.winner = 'none';
+    }
+    return r;
+  }
+
+  const MISSIONS = [
+    { title: 'Ruhiges Wasser', c: 5, v: 0,
+      q: 'Kein Strom: $v = 0$, $c = 5$ m/s. Wer ist zuerst zurück?',
+      why: {
+        quer: 'Ohne Strömung muss das Quer-Boot gar nicht schräg halten. Beide fahren $2d$ mit $c$. Kein Vorteil für quer.',
+        laengs: 'Ohne Strömung gibt es kein „mit“ und „gegen“. Beide fahren $2d$ mit $c$.',
+        none: 'Ohne Strömung kommen natürlich beide zurück, beide sogar nach $2d/c$.'
+      },
+      hint: 'Ohne Strömung fahren beide dieselbe Strecke $2d$ mit derselben Geschwindigkeit $c$.',
+      after: 'Beide brauchen $Δt = 2d/c = 40$ s. Mit $v = 0$ ist $γ = 1$, also $Δt_{quer} = Δt_{längs}$.' },
+    { title: 'Normale Strömung', c: 5, v: 3,
+      q: '$c = 5$ m/s, Strömung $v = 3$ m/s. Wer ist zuerst zurück?',
+      why: {
+        laengs: 'Hin ist das Längs-Boot mit 8 m/s schnell, zurück aber nur mit 2 m/s, und das **viel länger**: 12,5 s hin, 50 s zurück. Der Rückweg kostet mehr, als der Hinweg spart.',
+        tie: 'Gleich wären sie nur ohne Strömung. Hier verliert das Längs-Boot auf dem Rückweg viel Zeit.',
+        none: 'Solange $v < c$ ist, schaffen es beide zurück. Kritisch wird es erst bei $v ≥ c$.'
+      },
+      hint: 'Rechne längs: hin $100/8$ s, zurück $100/2$ s. Quer: $c_{eff} = \\sqrt{25 − 9} = 4$ m/s.',
+      after: 'Quer: $c_{eff} = \\sqrt{c^2 − v^2} = 4$ m/s, also $Δt_{quer} = 200/4 = 50$ s. Längs: $100/8 + 100/2 = 12{,}5 + 50 = 62{,}5$ s. Verhältnis $50 : 62{,}5 = 0{,}8 = \\sqrt{1 − v^2/c^2}$.' },
+    { title: 'Starke Strömung', c: 5, v: 4.5,
+      q: 'Jetzt $v = 4{,}5$ m/s $= 0{,}9\\,c$. Wer ist zuerst zurück?',
+      why: {
+        laengs: 'Je stärker die Strömung, desto schlimmer der Rückweg: zurück nur noch mit 0,5 m/s!',
+        tie: 'Mit Strömung nie gleich: Der Unterschied wird mit wachsendem $v$ sogar größer.',
+        none: 'Noch ist $v < c$: Beide kommen zurück, nur langsam.'
+      },
+      hint: 'Längs zurück: $c − v = 0{,}5$ m/s. Das dauert 200 s für 100 m.',
+      after: 'Quer: $Δt_{quer} = \\frac{2d}{c}·γ ≈ 40·2{,}29 ≈ 91{,}8$ s. Längs: $Δt_{längs} = \\frac{2d}{c}·γ^2 ≈ 40·5{,}26 ≈ 210{,}5$ s.',
+      follow: {
+        q: 'Um welchen Faktor braucht das Längs-Boot länger als das Quer-Boot?',
+        opts: [
+          { t: 'um den Faktor $γ$', ok: true, why: '$\\frac{Δt_{längs}}{Δt_{quer}} = \\frac{(2d/c)·γ^2}{(2d/c)·γ} = γ ≈ 2{,}29$.' },
+          { t: 'um den Faktor $γ^2$', why: '$γ^2$ steckt in $Δt_{längs}$ selbst. Beim **Verhältnis** kürzt sich ein $γ$ mit dem $γ$ von $Δt_{quer}$ weg.' },
+          { t: 'um den Faktor 2', why: 'Die 2 steckt in $2d$ (hin und zurück) und kürzt sich im Verhältnis weg.' },
+          { t: 'um den Faktor $\\sqrt{1 − v^2/c^2}$', why: 'Das ist $1/γ$, also das Verhältnis **quer durch längs**. Gefragt ist längs durch quer.' }
+        ],
+        hint: 'Schreib beide Zeiten mit $γ$ an und dividiere.'
+      } },
+    { title: 'Grenzfall v = c', c: 5, v: 5,
+      q: 'Die Strömung ist so schnell wie das Boot: $v = c = 5$ m/s. Was passiert?',
+      why: {
+        quer: 'Das Quer-Boot müsste so schräg halten, dass $c·\\sin α = v = c$, also $α = 90°$: Es zeigt genau gegen die Strömung und kommt keinen Meter quer voran ($c_{eff} = 0$).',
+        laengs: 'Hin fliegt das Längs-Boot mit $2c$ davon, aber zurück hat es $c − v = 0$: Es steht still. In der Formel: Division durch 0.',
+        tie: 'Gleichzeitig wäre nur bei $v = 0$. Hier schafft es keines.'
+      },
+      hint: 'Schau auf die Nenner: $\\sqrt{c^2 − v^2}$ und $c − v$. Was ergibt sich bei $v = c$?',
+      after: 'Bei $v = c$: Längs zurück mit $c − v = 0$ → Division durch 0, es kommt **nie** zurück. Quer: $\\sqrt{c^2 − v^2} = 0$, auch das Quer-Boot kommt nicht hinüber. Für $v > c$ wird die Wurzel negativ: keine reelle Lösung.' }
+  ];
+
+  registerMode('w1', 'boot', (root, ctx) => {
+    let c = 5, v = 3;
+    let missionIdx = 0, mistakes = 0, mode = 'mission';
+    let race = null;           // aktives Rennen
+    let lastResult = null;
+    const savedM = Store.data.parts['w1/boot'] || {};
+    if (Number.isInteger(savedM.m) && savedM.m < MISSIONS.length && !ctx.done()) { missionIdx = savedM.m; mistakes = savedM.mistakes || 0; }
+
+    const tabBar = tabs([{ label: 'Missionen', done: ctx.done() }, { label: 'Freies Spiel' }], i => { mode = i ? 'free' : 'mission'; setupMode(); });
+    const missionBox = h('div', { class: 'sheet lined mission stack-s' });
+    const stageWrap = h('div', { class: 'river-wrap' });
+    const ctrl = h('div', { class: 'sheet stack-s' });
+    const resultBox = h('div', { class: 'stack-s' });
+    const valBox = h('div', { class: 'sheet stack-s' });
+    root.append(tabBar, missionBox, stageWrap, resultBox, ctrl, valBox,
+      why('**Warum ist das Quer-Boot schneller?** Das Längs-Boot fährt hin mit $c + v$, zurück mit $c − v$. Klingt ausgeglichen, ist es aber nicht: Gegen die Strömung ist es **länger** unterwegs, darum zählt die langsame Geschwindigkeit länger. Rechnerisch: $Δt_{längs} = \\frac{d}{c+v} + \\frac{d}{c−v} = \\frac{2dc}{c^2 − v^2} = \\frac{2d}{c}·γ^2$.<br>Das Quer-Boot muss zwar schräg gegen die Strömung halten (Pythagoras: $c^2 = v^2 + c_{eff}^2$), verliert dadurch aber weniger: $Δt_{quer} = \\frac{2d}{\\sqrt{c^2 − v^2}} = \\frac{2d}{c}·γ$. Weil $γ ≥ 1$, ist $γ ≤ γ^2$.'),
+      why('**Grenzfälle:** Bei $v = c$ ist $c − v = 0$: Das Längs-Boot kommt nie zurück (Division durch 0). Auch $\\sqrt{c^2 − v^2} = 0$: Das Quer-Boot kommt nicht mehr hinüber. Bei $v > c$ wird $c^2 − v^2$ negativ, die Wurzel hat keine reelle Lösung. Übertragen aufs Licht hieße das: Der Ätherwind dürfte nie schneller als das Licht sein. Mit 30 km/s gegenüber 300 000 km/s war man davon aber weit entfernt.', 'Warum? (Grenzfälle)'));
+
+    /* ---------- Regler ---------- */
+    const sc = slider({ id: 'boot-c', label: 'Boot $c$ (relativ zum Wasser)', min: 1, max: 10, step: .5, value: c, show: x => fmt(x, 1) + ' m/s', oninput: x => { c = x; changed(); } });
+    const sv = slider({ id: 'boot-v', label: 'Strömung $v$', min: 0, max: 12, step: .1, value: v, show: x => fmt(x, 1) + ' m/s', oninput: x => { v = x; changed(); } });
+    const presets = h('div', { class: 'seg', role: 'group', 'aria-label': 'v als Vielfaches von c' });
+    [[0, 'v = 0'], [.6, '0,6 c'], [.9, '0,9 c'], [.99, '0,99 c'], [1, 'v = c'], [1.2, '1,2 c']].forEach(([f, l]) => {
+      const b = h('button', { class: 'chip', type: 'button' }, l);
+      b.addEventListener('click', () => { v = Math.round(f * c * 100) / 100; sv.set(v); changed(); Sound.play('click'); });
+      presets.append(b);
+    });
+    const startBtn = h('button', { class: 'btn primary', type: 'button' }, 'Rennen starten');
+    const fastBtn = h('button', { class: 'btn small', type: 'button', disabled: true }, 'Vorspulen ×4');
+    startBtn.addEventListener('click', () => startRace());
+    fastBtn.addEventListener('click', () => { if (race) { race.speed = race.speed === 1 ? 4 : 1; fastBtn.textContent = race.speed === 1 ? 'Vorspulen ×4' : 'Normal'; } });
+    ctrl.append(h('h3', {}, 'Regler'), sc, sv, h('div', { class: 'stack-s' }, h('span', { class: 'muted' }, 'Schnell einstellen:'), presets), h('div', { class: 'row' }, startBtn, fastBtn));
+
+    function lockSliders(lock) {
+      [sc.input, sv.input].forEach(i => i.disabled = lock);
+      $$('button', presets).forEach(b => b.disabled = lock);
+    }
+
+    /* ---------- Werte-Tabelle ---------- */
+    function renderValues() {
+      const p = physics(c, v);
+      const ok = v < c;
+      ctx.setHelp({ values: { d: '100 m', c: fmt(c, 1) + ' m/s', v: fmt(v, 1) + ' m/s', 'v/c': fmt(p.b, 3), 'γ': ok ? fmt(p.gamma, 3) : 'nicht definiert', 'Δt_quer': ok ? fmt(p.tq, 1) + ' s' : '∞', 'Δt_längs': ok ? fmt(p.tl, 1) + ' s' : '∞' } });
+      const row = (k, val, note = '') => `<tr><td>${rich(k)}${note ? `<br><small class="muted">${note}</small>` : ''}</td><td class="v">${val}</td></tr>`;
+      valBox.innerHTML = `<h3>Live-Werte <small class="muted">(d = 100 m)</small></h3>
+        <div class="tbl-wrap"><table class="vals"><tbody>
+        ${row('$v/c$', fmt(p.b, 3))}
+        ${row('$γ = \\frac{1}{\\sqrt{1 − v^2/c^2}}$', ok ? fmt(p.gamma, 3) : (v === c ? '∞' : 'nicht reell'))}
+        ${row('$γ^2$', ok ? fmt(p.g2, 3) : (v === c ? '∞' : 'nicht reell'))}
+        ${row('quer: $c_{eff} = \\sqrt{c^2 − v^2}$', ok ? fmt(p.ceff, 2) + ' m/s' : (v === c ? '0 m/s' : 'nicht reell'))}
+        ${row('längs: $c + v$ / $c − v$', `${fmt(c + v, 2)} / ${fmt(c - v, 2)} m/s`)}
+        ${row('$Δt_{quer} = \\frac{2d}{c}·γ$', ok ? fmt(p.tq, 1) + ' s' : '∞')}
+        ${row('$Δt_{längs} = \\frac{2d}{c}·γ^2$', ok ? fmt(p.tl, 1) + ' s' : '∞')}
+        ${row('$\\frac{Δt_{quer}}{Δt_{längs}} = \\sqrt{1 − v^2/c^2}$', ok ? fmt(p.ratio, 3) : '–')}
+        </tbody></table></div>
+        ${v > c ? `<div class="fb bad"><div class="fb-h">v > c</div><div>${rich('$c^2 − v^2 < 0$: Unter der Wurzel steht eine negative Zahl. Das Quer-Boot kann nicht mehr gerade hinüber, das Längs-Boot wird flussabwärts abgetrieben.')}</div></div>` : ''}
+        ${v === c ? `<div class="fb bad"><div class="fb-h">v = c</div><div>${rich('$c − v = 0$: Division durch 0. Das Längs-Boot kommt nie zurück, das Quer-Boot kommt nicht hinüber.')}</div></div>` : ''}`;
+    }
+
+    /* ---------- Missionen ---------- */
+    function renderMission() {
+      missionBox.innerHTML = '';
+      if (mode === 'free') {
+        ctx.setHelp({ task: 'Boot-Rennen, freies Spiel: c und v einstellen und das Rennen quer gegen längs beobachten.', answer: '', feedback: '' });
+        missionBox.append(h('h3', {}, 'Freies Spiel'), h('p', { html: rich('Stell $c$ und $v$ ein und starte das Rennen. Probier auch die Grenzfälle $v → c$ und $v > c$!') }));
+        return;
+      }
+      if (missionIdx >= MISSIONS.length) {
+        missionBox.append(h('h3', {}, 'Alle Missionen geschafft!'), h('p', {}, 'Im freien Spiel kannst du weiter experimentieren.'));
+        return;
+      }
+      const M = MISSIONS[missionIdx];
+      ctx.setHelp({ task: `Mission ${missionIdx + 1}: ${M.q}`, answer: '', feedback: '' });
+      const head = h('div', { class: 'row' }, h('span', { class: 'pixel red' }, `Mission ${missionIdx + 1}/${MISSIONS.length}`), h('h3', {}, M.title));
+      const q = h('div', { class: 'q-text', html: rich(M.q) });
+      const opts = h('div', { class: 'pick-grid' });
+      const fb = h('div');
+      const card = h('div', { class: 'q-card' }, q, opts, fb);
+      PICKS.forEach(pk => {
+        const b = h('button', { class: 'opt', type: 'button' }, h('span', { html: pk.t }));
+        b.addEventListener('click', () => {
+          if (race || b.classList.contains('wrong') || card.dataset.done) return;
+          fb.innerHTML = '';
+          const right = physics(M.c, M.v).winner;
+          if (pk.id === right) {
+            card.dataset.done = '1';
+            b.classList.add('right');
+            $$('.opt', opts).forEach(x => x.disabled = true);
+            stamp(card, true); Sound.play('ok');
+            fb.append(feedback(true, { title: 'Richtig vorhergesagt! Schau zu …' }));
+            startRace(() => missionAfterRace(M, fb));
+          } else {
+            mistakes++;
+            b.classList.add('wrong'); b.disabled = true;
+            stamp(card, false); Sound.play('no');
+            ctx.setHelp({ answer: pk.t, feedback: 'Falsch. ' + (M.why[pk.id] || '') + ' Tipp: ' + M.hint });
+            fb.append(feedback(false, { title: 'Nicht ganz – nochmal!', body: M.why[pk.id] || '', hint: M.hint }));
+            persist();
+          }
+        });
+        opts.append(b);
+      });
+      missionBox.append(head, card);
+      c = M.c; v = M.v; sc.set(c); sv.set(v); changed(true);
+    }
+    function missionAfterRace(M, fb) {
+      fb.innerHTML = '';
+      fb.append(feedback(true, { title: 'Auswertung', body: M.after }));
+      const nextBtn = h('button', { class: 'btn primary', type: 'button' }, missionIdx === MISSIONS.length - 1 ? 'Missionen abschließen' : 'Nächste Mission');
+      nextBtn.addEventListener('click', () => {
+        missionIdx++;
+        persist();
+        if (missionIdx >= MISSIONS.length) {
+          ctx.finish(starsFrom(mistakes, 1, 3), `Boot-Rennen geschafft! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alles auf Anhieb richtig.'} Im freien Spiel kannst du weiter experimentieren.`);
+          tabBar.markDone(0);
+          Store.data.parts['w1/boot'] = { m: 0, mistakes: 0 };
+          Store.save();
+        }
+        renderMission();
+        missionBox.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
+      });
+      if (M.follow) {
+        fb.append(mcq({ q: M.follow.q, label: 'Zusatzfrage', opts: M.follow.opts, hint: M.follow.hint,
+          onDone: (first, m) => { mistakes += m; persist(); fb.append(nextBtn); } }));
+      } else fb.append(nextBtn);
+    }
+    function persist() {
+      if (ctx.done() && mode === 'free') return;
+      Store.data.parts['w1/boot'] = { m: missionIdx, mistakes };
+      Store.save();
+    }
+    function setupMode() {
+      stopRace();
+      lockSliders(mode === 'mission' && missionIdx < MISSIONS.length);
+      renderMission();
+      changed(true);
+    }
+
+    /* ---------- Canvas & Animation ---------- */
+    const S = makeCanvas(stageWrap, .95, 460);
+    let cols = {}, frame = 0;
+    const readCols = () => { cols = { water: cssVar('--water'), water2: cssVar('--water-2'), grass: cssVar('--grass'), sand: cssVar('--sand'), text: cssVar('--text'), ink: cssVar('--ink'), red: cssVar('--red'), beam: cssVar('--beam'), paper: cssVar('--paper'), sheet: cssVar('--sheet') }; };
+    readCols();
+    const boatBlue = Sprites.canvas('boat');
+    const boatRed = Sprites.canvas('boat', { b: '#d8343a', B: '#ff9a9a' });
+    let flowOff = 0;
+
+    function geo() {
+      const W = S.w, H = S.h;
+      const dpx = Math.min(W - 96, H - 56);
+      const yTop = (H - dpx) / 2, yBot = yTop + dpx;
+      return { W, H, dpx, yTop, yBot, xq: 36, yl: (yTop + yBot) / 2 + dpx * .14, xl0: W - dpx - 20 };
+    }
+    function startRace(onEnd) {
+      stopRace();
+      const p = physics(c, v);
+      let k; // reale Sekunden pro simulierter Sekunde
+      if (v < c) k = 3.6 / p.tq; else k = 1.6 / p.t1;
+      race = { p, k, t: 0, speed: 1, onEnd, ended: false, tEnd: v < c ? Math.max(p.tq, p.tl) : p.t1 + 3 / k };
+      lastResult = null;
+      resultBox.innerHTML = '';
+      startBtn.disabled = true; fastBtn.disabled = false; fastBtn.textContent = 'Vorspulen ×4';
+      lockSliders(true);
+    }
+    function stopRace() { race = null; startBtn.disabled = false; fastBtn.disabled = true; }
+    function endRace() {
+      const r = race; race = null;
+      startBtn.disabled = false; fastBtn.disabled = true;
+      lockSliders(mode === 'mission' && missionIdx < MISSIONS.length);
+      lastResult = r.p;
+      showResult(r.p);
+      if (r.onEnd) r.onEnd();
+    }
+    function showResult(p) {
+      resultBox.innerHTML = '';
+      let body;
+      if (p.winner === 'none') body = v === c ? 'Bei $v = c$ kommt **keines** zurück: Längs steht auf dem Rückweg still, quer kommt nicht hinüber.' : 'Bei $v > c$ kommt **keines** zurück: Beide werden flussabwärts abgetrieben.';
+      else if (p.winner === 'tie') body = `Gleichstand: beide ${fmt(p.tq, 1)} s.`;
+      else body = `Quer: **${fmt(p.tq, 1)} s** · Längs: **${fmt(p.tl, 1)} s**. Quer gewinnt mit dem Faktor $γ = ${fmt(p.gamma, 3)}$.`;
+      resultBox.append(h('div', { class: 'note result-note', html: `<span class="pixel ink">Ergebnis</span><br>${rich(body)}` }));
+    }
+    function changed(silent) {
+      renderValues();
+      if (!silent) { resultBox.innerHTML = ''; lastResult = null; }
+    }
+
+    function draw(dt) {
+      if (++frame % 30 === 0) readCols();
+      const g = geo(), x = S.ctx;
+      const scaleK = race ? race.k : 3.6 / (2 * D / c);
+      const pxPerM = g.dpx / D;
+      flowOff = (flowOff + v * pxPerM * scaleK * dt * (race ? race.speed : 1)) % 40;
+      // Hintergrund: Ufer + Fluss
+      x.fillStyle = cols.grass; x.fillRect(0, 0, g.W, g.H);
+      x.fillStyle = cols.sand; x.fillRect(0, g.yTop - 10, g.W, 10); x.fillRect(0, g.yBot, g.W, 10);
+      x.fillStyle = cols.water; x.fillRect(0, g.yTop, g.W, g.dpx);
+      // Strömungsstriche
+      x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 2;
+      for (let row = 0; row < 9; row++) {
+        const yy = g.yTop + 12 + row * (g.dpx - 24) / 8;
+        for (let col = -1; col < g.W / 40 + 1; col++) {
+          const xx = col * 40 + ((row % 2) * 20) + flowOff;
+          x.beginPath(); x.moveTo(xx, yy); x.lineTo(xx + 14, yy); x.stroke();
+        }
+      }
+      // Bahnen
+      x.setLineDash([5, 6]); x.lineWidth = 2;
+      x.strokeStyle = 'rgba(255,255,255,.9)';
+      x.beginPath(); x.moveTo(g.xq, g.yBot); x.lineTo(g.xq, g.yTop); x.stroke();
+      x.beginPath(); x.moveTo(g.xl0, g.yl); x.lineTo(g.xl0 + g.dpx, g.yl); x.stroke();
+      x.setLineDash([]);
+      // Stege / Bojen
+      const flag = (fx, fy, col) => { x.fillStyle = '#5e3a1a'; x.fillRect(fx - 1, fy - 14, 3, 16); x.fillStyle = col; x.fillRect(fx + 2, fy - 14, 9, 6); };
+      flag(g.xq + 10, g.yBot + 6, '#2a46c9'); flag(g.xq + 10, g.yTop - 2, '#2a46c9');
+      flag(g.xl0 - 2, g.yl - 12, '#d8343a'); flag(g.xl0 + g.dpx + 4, g.yl - 12, '#d8343a');
+      // Texte
+      x.font = '600 13px "Pixelify Sans", monospace';
+      x.fillStyle = '#ffffff';
+      x.fillText('→ Strömung v = ' + fmt(v, 1) + ' m/s', g.xl0 + 6, g.yBot - 10);
+      x.font = '14px "Patrick Hand", cursive';
+      x.fillStyle = cols.text;
+      x.fillText('d = 100 m', g.xq + 26, Math.max(14, g.yTop - 14));
+
+      // Bootspositionen
+      const p = race ? race.p : physics(c, v);
+      let t = 0;
+      if (race) {
+        race.t += dt * race.speed / race.k;
+        t = race.t;
+      }
+      const qs = quer(g, p, t), ls = laengs(g, p, t);
+      drawBoat(boatBlue, qs.x, qs.y, qs.th);
+      drawBoat(boatRed, ls.x, ls.y, ls.th);
+      // Vektor-Skizze für das Quer-Boot
+      vectorSketch(g, p);
+      // Uhr
+      x.font = '600 14px "Pixelify Sans", monospace';
+      x.fillStyle = cols.text;
+      const clock = race ? 't = ' + fmt(t, 1) + ' s' : (lastResult ? 'fertig' : 'bereit');
+      x.fillText(clock, g.W - 96, g.H - 8);
+      x.fillStyle = '#2a46c9'; x.fillText('quer', 6, g.H - 8);
+      x.fillStyle = '#d8343a'; x.fillText('längs', 52, g.H - 8);
+      if (race && t >= race.tEnd) endRace();
+    }
+    function drawBoat(cv, bx, by, th) {
+      const s = S.w > 520 ? 3 : 2, x = S.ctx;
+      x.save(); x.translate(bx, by); x.rotate(th);
+      x.drawImage(cv, -cv.width * s / 2, -cv.height * s / 2, cv.width * s, cv.height * s);
+      x.restore();
+    }
+    function quer(g, p, t) {
+      if (p.v < p.c) {
+        const half = p.tq / 2, a = Math.asin(p.v / p.c);
+        if (t <= half) return { x: g.xq, y: g.yBot - (t / half) * g.dpx, th: -a };
+        const tt = Math.min(t - half, half);
+        return { x: g.xq, y: g.yTop + (tt / half) * g.dpx, th: Math.PI + a };
+      }
+      // v ≥ c: zeigt voll gegen die Strömung, treibt ab
+      const drift = (p.v - p.c) * (g.dpx / D) * t;
+      return { x: Math.min(g.W - 14, g.xq + drift), y: g.yBot - 10, th: -Math.PI / 2 };
+    }
+    function laengs(g, p, t) {
+      const pxm = g.dpx / D;
+      if (t <= p.t1) return { x: g.xl0 + (t / p.t1) * g.dpx, y: g.yl, th: Math.PI / 2 };
+      if (p.v < p.c) {
+        const tt = Math.min(t - p.t1, p.t2);
+        return { x: g.xl0 + g.dpx - (tt / p.t2) * g.dpx, y: g.yl, th: -Math.PI / 2 };
+      }
+      const back = (p.c - p.v) * pxm * (t - p.t1); // ≤ 0: steht oder treibt ab
+      return { x: Math.min(g.W - 10, g.xl0 + g.dpx - back), y: g.yl, th: -Math.PI / 2 };
+    }
+    function vectorSketch(g, p) {
+      if (!(p.v < p.c) || p.v === 0) return;
+      const x = S.ctx, L = Math.min(60, g.dpx * .3);
+      const ox = g.W - 66, oy = g.yTop + L + 30;
+      const ceff = Math.sqrt(1 - p.b * p.b) * L, vv = p.b * L;
+      const ax = ox - vv, ay = oy - ceff; // Spitze von c (relativ zum Wasser)
+      x.fillStyle = 'rgba(255,255,255,.82)';
+      x.fillRect(ox - vv - 30, oy - L - 18, vv + 92, L + 30);
+      const arrow = (x1, y1, x2, y2, col, lab, lx, ly) => {
+        x.strokeStyle = col; x.fillStyle = col; x.lineWidth = 2.4;
+        x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke();
+        const an = Math.atan2(y2 - y1, x2 - x1);
+        x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - 7 * Math.cos(an - .45), y2 - 7 * Math.sin(an - .45)); x.lineTo(x2 - 7 * Math.cos(an + .45), y2 - 7 * Math.sin(an + .45)); x.closePath(); x.fill();
+        x.font = 'italic 15px "STIX Two Text", serif'; x.fillText(lab[0], lx, ly);
+        if (lab.length > 1) { x.font = '11px "STIX Two Text", serif'; x.fillText(lab.slice(2), lx + 7, ly + 4); }
+      };
+      arrow(ox, oy, ax, ay, '#2a46c9', 'c', (ox + ax) / 2 - 14, (oy + ay) / 2);
+      arrow(ax, ay, ox, ay, '#d8343a', 'v', (ax + ox) / 2 - 3, ay - 5);
+      arrow(ox, oy, ox, ay, '#1d7a4a', 'c_eff', ox + 5, (oy + ay) / 2 + 6);
+    }
+
+    const stopLoop = loop(dt => draw(dt));
+    setupMode();
+    return () => { stopLoop(); S.dispose(); };
+  });
+})();

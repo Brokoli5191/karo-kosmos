@@ -1,0 +1,234 @@
+'use strict';
+/* =====================================================================
+   Welt 1 · Modus 6: Boss – Schularbeit
+   Teil A Multiple Choice (je 1 P), Teil B Rechnen (je 2 P),
+   Teil C Erklären (je 3 P, Selbstvergleich mit Musterlösung).
+   Fehler werden erklärt, man darf nochmal: 1. Versuch volle Punkte,
+   danach weniger.
+   ===================================================================== */
+(() => {
+  const MC = [
+    { mode: 'comic', q: 'Warum suchte man im 19. Jahrhundert nach einem Äther?',
+      opts: [
+        { t: 'Licht ist eine Welle, und man glaubte, jede Welle braucht ein Medium.', ok: true, why: 'Genau: Interferenz zeigt die Wellennatur, und Schall oder Wasserwellen brauchen ein Medium. Also suchte man das Medium des Lichts.' },
+        { t: 'Man hielt Licht für einen Teilchenstrom, der Luft braucht.', why: 'Die Äther-Idee kam gerade aus dem **Wellen**bild (Interferenz). Außerdem kommt Licht durch das luftleere All.' },
+        { t: 'Man wollte damit beweisen, dass die Erde um die Sonne läuft.', why: 'Dass die Erde um die Sonne läuft, war längst bekannt. Der Äther wurde angenommen, weil man glaubte, jede Welle brauche ein Medium.' }
+      ], hint: 'Was zeigt Interferenz über Licht? Und was brauchen Schall- und Wasserwellen?' },
+    { mode: 'boot', q: 'Wie schnell wäre Licht nach der Äther-Theorie relativ zur Erde, wenn es **quer** zum Ätherwind läuft?',
+      opts: [
+        { t: '$c$', why: 'Das wäre ohne Ätherwind, oder nach Einstein. Im Äther-Bild muss man den Wind mitrechnen.' },
+        { t: '$c + v$', why: 'Das gilt **längs**, mit dem Wind.' },
+        { t: '$\\sqrt{c^2 − v^2}$', ok: true, why: 'Pythagoras wie beim Quer-Boot: $c^2 = v^2 + c_{eff}^2$.' },
+        { t: '$c − v$', why: 'Das gilt **längs**, gegen den Wind.' }
+      ], hint: 'Denk an das Quer-Boot, das schräg gegen die Strömung halten muss.' },
+    { mode: 'labor', q: 'Du verschiebst einen Spiegel des Interferometers um $λ/2$. Was passiert?',
+      opts: [
+        { t: 'Der Lichtweg ändert sich um $λ$: Genau ein Streifen wandert durch.', ok: true, why: 'Hin und zurück: $2·λ/2 = λ$, also genau ein Streifen.' },
+        { t: 'Der Lichtweg ändert sich um $λ/2$: ein halber Streifen.', why: 'Das Licht läuft den Arm hin **und** zurück, der Weg ändert sich also um $2·λ/2 = λ$.' },
+        { t: 'Nichts, $λ/2$ ist viel zu wenig.', why: 'Im Gegenteil: Genau diese Empfindlichkeit macht das Interferometer so wertvoll.' }
+      ], hint: 'Hin und zurück!' },
+    { mode: 'comic', q: 'Welches Ergebnis fanden Michelson und Morley 1887?',
+      opts: [
+        { t: 'Höchstens ca. 0,02 Streifen statt der erwarteten 0,4: ein Nullresultat.', ok: true, why: 'Richtig: maximal ca. 0,02, im Mittel deutlich unter 0,01.' },
+        { t: 'Wie erwartet etwa 0,4 Streifen.', why: '0,4 war die **Erwartung** mit Äther. Gemessen wurde fast nichts.' },
+        { t: 'Etwa 4 Streifen, zehnmal mehr als erwartet.', why: 'Nein, die Verschiebung war viel **kleiner**, nicht größer.' }
+      ], hint: 'Das Experiment ist berühmt, weil die Erwartung nicht eintraf.' },
+    { mode: 'sorter', q: 'Wie lautet das **2. Postulat** der speziellen Relativitätstheorie?',
+      opts: [
+        { t: 'Die Lichtgeschwindigkeit im Vakuum ist in allen Inertialsystemen gleich, unabhängig von der Bewegung von Quelle und Beobachter.', ok: true, why: 'Genau, die Konstanz der Lichtgeschwindigkeit.' },
+        { t: 'Die Naturgesetze sind in allen Inertialsystemen gleich.', why: 'Das ist **Postulat 1**, das Relativitätsprinzip.' },
+        { t: 'Nichts kann schneller sein als das Licht.', why: 'Das ist kein Postulat, sondern wird erst später aus der Theorie gefolgert.' },
+        { t: 'Licht breitet sich im ruhenden Äther mit $c$ aus.', why: 'Das ist die klassische Äther-Vorstellung, die Einstein gerade abgeschafft hat.' }
+      ], hint: 'Postulat 2 handelt von $c$.' },
+    { mode: 'labor', q: 'Warum verwendeten Michelson und Morley keinen Laser?',
+      opts: [
+        { t: 'Laser gibt es erst ab 1960.', ok: true, why: 'Richtig: 1887 gab es nur Lampenlicht.' },
+        { t: 'Laserlicht kann nicht interferieren.', why: 'Im Gegenteil: Laserlicht ist kohärent und interferiert besonders gut. Darum nutzen Schulversuche heute Laser.' },
+        { t: 'Ein Laser wäre zu ungenau gewesen.', why: 'Mit einem Laser wäre es sogar einfacher gewesen. Es gab ihn 1887 schlicht noch nicht.' }
+      ], hint: 'Denk an die Jahreszahl.' },
+    { mode: 'comic', q: 'Welcher Rettungsversuch für den Äther kommt in Welt 2 als echter Effekt wieder?',
+      opts: [
+        { t: 'Die Lorentz-FitzGerald-Kontraktion: Der Arm in Bewegungsrichtung ist um den Faktor $γ$ verkürzt.', ok: true, why: 'Richtig. Damals ad hoc angenommen, in Welt 2 als Längenkontraktion $L = L_0/γ$ sauber begründet.' },
+        { t: 'Die Äthermitführung durch die Erde.', why: 'Die Äthermitführung wurde **widerlegt**.' },
+        { t: 'Messungen zu anderen Jahreszeiten.', why: 'Das war eine Wiederholung des Experiments, kein Rettungsversuch. Auch sie ergab null.' }
+      ], hint: 'Einer der Rettungsversuche hat mit einer Verkürzung zu tun.' }
+  ];
+
+  const CALC = [
+    { mode: 'boot', q: 'Boot: $d = 100$ m, $c = 5$ m/s, Strömung $v = 3$ m/s. Berechne $Δt_{quer}$.', unit: 's', answer: 50, tol: .2,
+      checks: [
+        { test: v => Math.abs(v - 40) < .2, msg: 'Du hast die Strömung ignoriert: $2d/c$ gilt nur für $v = 0$. Quer fährt das Boot effektiv mit $\\sqrt{c^2 − v^2}$.' },
+        { test: v => Math.abs(v - 25) < .2, msg: 'Das ist nur **eine** Richtung. Hin und zurück!' },
+        { test: v => Math.abs(v - 62.5) < .2, msg: 'Das ist $Δt_{längs}$. Gefragt ist quer.' }
+      ],
+      hint: 'Zuerst $c_{eff} = \\sqrt{c^2 − v^2}$, dann $Δt = 2d/c_{eff}$.',
+      solution: '$c_{eff} = \\sqrt{25 − 9} = 4$ m/s, $Δt_{quer} = \\frac{2·100\\,\\text{m}}{4\\,\\text{m/s}} = 50$ s.' },
+    { mode: 'boot', q: 'Gleiche Werte: Berechne $Δt_{längs}$.', unit: 's', answer: 62.5, tol: .2,
+      checks: [
+        { test: v => Math.abs(v - 40) < .2, msg: 'Hin- und Rückweg heben sich **nicht** auf: Gegen die Strömung bist du viel länger unterwegs.' },
+        { test: v => Math.abs(v - 50) < .2, msg: 'Das ist $Δt_{quer}$.' },
+        { test: v => Math.abs(v - 12.5) < .2, msg: 'Das ist nur der Hinweg. Hin **und** zurück addieren.' }
+      ],
+      hint: 'Hin mit $c + v = 8$ m/s, zurück mit $c − v = 2$ m/s.',
+      solution: '$Δt_{längs} = \\frac{100}{8} + \\frac{100}{2} = 12{,}5 + 50 = 62{,}5$ s. Kontrolle: $\\frac{2d}{c}·γ^2 = 40·1{,}5625 = 62{,}5$ s.' },
+    { mode: 'boot', q: 'Berechne $γ$ für $v = 0{,}6\\,c$.', unit: '', answer: 1.25, tol: .005,
+      checks: [
+        { test: v => Math.abs(v - .8) < .005, msg: '0,8 ist $\\sqrt{1 − v^2/c^2}$, also $1/γ$. $γ$ ist der Kehrwert.' },
+        { test: v => Math.abs(v - 1.5625) < .005, msg: 'Das ist $γ^2$.' },
+        { test: v => Math.abs(v - 1.581) < .01, msg: 'Hast du $v/c$ quadriert? Unter der Wurzel steht $1 − v^2/c^2 = 1 − 0{,}36$.' }
+      ],
+      hint: '$v^2/c^2 = 0{,}36$.',
+      solution: '$γ = \\frac{1}{\\sqrt{1 − 0{,}36}} = \\frac{1}{0{,}8} = 1{,}25$' },
+    { mode: 'labor', q: 'Erwartete Streifenverschiebung 1887: $d = 11$ m, $v = 3·10^4$ m/s, $c = 3·10^8$ m/s, $λ = 550$ nm. Berechne $N = \\frac{2d·v^2}{c^2·λ}$.', unit: 'Streifen', answer: .4, tol: .02,
+      checks: [
+        { test: v => Math.abs(v - .2) < .02, msg: 'Du hast den Faktor 2 weggelassen. Die Drehung um 90° tauscht die Arme, darum verdoppelt sich der Effekt.' },
+        { test: v => v > 0 && v < 1e-6, msg: 'Einheiten! $λ$ muss in Metern stehen: $550\\,\\text{nm} = 5{,}5·10^{−7}$ m.' },
+        { test: v => v > 1000, msg: 'Hast du $v$ und $c$ quadriert? $(v/c)^2 = 10^{−8}$.' }
+      ],
+      hint: '$(v/c)^2 = 10^{−8}$ und $λ = 5{,}5·10^{−7}$ m.',
+      solution: '$N = \\frac{2·11·10^{−8}}{5{,}5·10^{−7}} = \\frac{2{,}2·10^{−7}}{5{,}5·10^{−7}} = 0{,}4$' },
+    { mode: 'labor', q: 'Gleiche Werte: Wie groß ist der Gangunterschied **pro Stellung**, $Δs ≈ d·v^2/c^2$, in nm?', unit: 'nm', answer: 110, tol: 2,
+      checks: [
+        { test: v => Math.abs(v - 220) < 3, msg: '220 nm ist der Wert für beide Stellungen zusammen (nach der Drehung). Gefragt ist eine Stellung.' },
+        { test: v => Math.abs(v - 11) < .5 || Math.abs(v - 1100) < 15, msg: 'Prüf die Zehnerpotenz: $11·10^{−8}$ m $= 1{,}1·10^{−7}$ m.' }
+      ],
+      hint: '$11\\,\\text{m}·10^{−8}$, dann in nm umrechnen.',
+      solution: '$Δs ≈ 11\\,\\text{m}·10^{−8} = 1{,}1·10^{−7}\\,\\text{m} = 110$ nm' },
+    { mode: 'labor', q: 'Ein Spiegel wird um $Δx = 1{,}1$ µm verschoben ($λ = 550$ nm). Wie viele Streifen wandern durch?', unit: 'Streifen', answer: 4, tol: .02,
+      checks: [
+        { test: v => Math.abs(v - 2) < .02, msg: 'Der Weg zählt doppelt (hin und zurück): Wegänderung $2Δx$.' },
+        { test: v => Math.abs(v - 8) < .02, msg: 'Pro Streifen braucht es $λ/2$: $N = 2Δx/λ$, nicht $4Δx/λ$.' }
+      ],
+      hint: '$N = \\frac{2Δx}{λ}$ mit $Δx = 1100$ nm.',
+      solution: '$N = \\frac{2·1100\\,\\text{nm}}{550\\,\\text{nm}} = 4$' }
+  ];
+
+  const EXPLAIN = [
+    { mode: 'labor', id: 'e1', q: 'Erkläre, warum Michelson und Morley ihren Apparat um 90° gedreht haben.',
+      keys: ['Die Arme lassen sich nie exakt gleich lang bauen.', 'Man misst deshalb die **Veränderung** der Streifen beim Drehen, nicht ihre Lage.', 'Die Drehung vertauscht die Rollen der Arme (längs ↔ quer).', 'Der Baufehler fällt beim Vergleich heraus, der Äther-Effekt würde sich verdoppeln: $N = \\frac{2d·v^2}{c^2·λ}$.'] },
+    { mode: 'boot', id: 'e2', q: 'Erkläre mit der Boot-Analogie, warum das Quer-Boot zuerst zurück ist.',
+      keys: ['Längs: hin mit $c + v$, zurück mit $c − v$.', 'Gegen die Strömung ist das Boot länger unterwegs: Der Rückweg kostet mehr Zeit, als der Hinweg spart.', 'Quer: schräg gegen die Strömung halten, $c_{eff} = \\sqrt{c^2 − v^2}$ in beide Richtungen.', '$\\frac{Δt_{quer}}{Δt_{längs}} = \\sqrt{1 − v^2/c^2} < 1$'] },
+    { mode: 'sorter', id: 'e3', q: 'Was bedeutet das Nullresultat, und welche Antwort gab Einstein 1905?',
+      keys: ['Kein messbarer Ätherwind: Licht ist in alle Richtungen gleich schnell.', 'Die Rettungsversuche waren widerlegt (Äthermitführung) oder ad hoc (Lorentz-FitzGerald).', 'Einstein: Es gibt keinen Äther und kein ausgezeichnetes Ruhesystem.', 'Postulat 1 (Relativitätsprinzip) und Postulat 2 (Konstanz von $c$).'] }
+  ];
+
+  const GRADES = [[87.5, 'Sehr gut (1)'], [75, 'Gut (2)'], [62.5, 'Befriedigend (3)'], [50, 'Genügend (4)'], [0, 'Nicht genügend (5)']];
+
+  registerMode('w1', 'boss', (root, ctx) => {
+    const W = WORLDS.w1;
+    const pts = {};          // Aufgabe → erreichte Punkte (undefined = offen)
+    const saved = (Store.data.parts['w1/boss'] || {}).pts || {};
+    ctx.setHelp({ task: 'Schularbeit-Simulation zu Welt 1 (Michelson-Morley & Postulate).' });
+    const max = {};
+    let n = 0;
+    const paper = h('div', { class: 'test-paper sheet' });
+    paper.append(
+      h('div', { class: 'test-head' },
+        h('div', { class: 'pixel red' }, 'Schularbeit · Physik'),
+        h('h2', {}, 'Michelson-Morley & Postulate'),
+        h('div', { class: 'test-meta' }, h('span', {}, 'Name: ', h('span', { class: 'hand-line' }, 'ich')), h('span', {}, 'Punkte: ', h('b', { class: 'pts-total' }, '0'), ' / 28'))),
+      h('p', { class: 'muted' }, 'Falsche Antworten werden erklärt, du darfst nochmal. Beim 1. Versuch gibt es volle Punkte, danach weniger. Am Ende abgeben.'));
+    const submit = h('button', { class: 'btn primary block', disabled: true }, 'Schularbeit abgeben');
+    const status = h('p', { class: 'muted center' });
+    const result = h('div');
+
+    function update() {
+      const got = Object.values(pts).reduce((a, b) => a + (b || 0), 0);
+      $('.pts-total', paper).textContent = fmt(got, 2);
+      const open = Object.keys(max).filter(k => pts[k] === undefined).length;
+      submit.disabled = open > 0;
+      status.textContent = open ? `Noch ${open} Aufgabe${open === 1 ? '' : 'n'} offen.` : 'Alles bearbeitet. Du kannst abgeben.';
+    }
+    function task(key, points, el, label) {
+      n++;
+      max[key] = points;
+      const badge = h('span', { class: 'pbox' }, `__ / ${fmt(points)} P`);
+      const wrap = h('section', { class: 'task' }, h('div', { class: 'task-h' }, h('span', { class: 'tnum pixel' }, n + '.'), h('span', { class: 'tlabel' }, label), badge), el);
+      wrap.setPts = p => { pts[key] = p; Store.data.parts['w1/boss'] = { pts: Object.assign({}, pts) }; Store.save(); badge.textContent = `${fmt(p, 2)} / ${fmt(points)} P`; badge.classList.add(p >= points ? 'full' : p > 0 ? 'part' : 'zero'); update(); };
+      if (saved[key] !== undefined) { el.replaceWith(h('p', { class: 'muted' }, 'Schon bearbeitet (Zwischenstand gespeichert).')); wrap.setPts(saved[key]); }
+      return wrap;
+    }
+
+    paper.append(h('h3', { class: 'part-h' }, 'Teil A · Multiple Choice'));
+    MC.forEach((m, i) => {
+      let t;
+      const el = mcq({ q: m.q, opts: m.opts, hint: m.hint, onDone: (first, mis) => t.setPts(mis === 0 ? 1 : mis === 1 ? .5 : 0) });
+      t = task('mc' + i, 1, el, 'Multiple Choice');
+      t.dataset.mode = m.mode;
+      paper.append(t);
+    });
+    paper.append(h('h3', { class: 'part-h' }, 'Teil B · Rechnen'));
+    CALC.forEach((c, i) => {
+      let t;
+      const el = numq(Object.assign({}, c, { onDone: (first, mis, revealed) => t.setPts(revealed ? 0 : mis === 0 ? 2 : mis === 1 ? 1 : .5) }));
+      t = task('r' + i, 2, el, 'Rechenaufgabe');
+      t.dataset.mode = c.mode;
+      paper.append(t);
+    });
+    paper.append(h('h3', { class: 'part-h' }, 'Teil C · Erklären'));
+    EXPLAIN.forEach((e, i) => {
+      let t;
+      const ta = h('textarea', { class: 'answer', id: 'boss-' + e.id, placeholder: 'Schreib hier deine Erklärung (wie bei der Schularbeit) …' });
+      ta.value = Progress.draft('w1-boss-' + e.id);
+      ta.addEventListener('input', () => Progress.draft('w1-boss-' + e.id, ta.value));
+      const reveal = h('button', { class: 'btn small' }, 'Musterlösung zeigen');
+      const sol = h('div', { class: 'stack-s', hidden: true });
+      const checks = e.keys.map((k, j) => {
+        const id = `boss-${e.id}-k${j}`;
+        const cb = h('input', { type: 'checkbox', id });
+        return { cb, row: h('label', { class: 'key-row', for: id }, cb, h('span', { html: rich(k) })) };
+      });
+      const rate = h('button', { class: 'btn small primary' }, 'Punkte übernehmen');
+      sol.append(h('div', { class: 'pixel ink' }, 'Musterlösung: Diese Punkte sollten vorkommen'), ...checks.map(c => c.row),
+        h('p', { class: 'muted' }, 'Hak ehrlich ab, was in deiner Erklärung steckt (sinngemäß reicht).'), rate);
+      reveal.addEventListener('click', () => { sol.hidden = false; reveal.hidden = true; Sound.play('click'); });
+      rate.addEventListener('click', () => {
+        const k = checks.filter(c => c.cb.checked).length;
+        const p = Math.round(k * .75 * 4) / 4;
+        checks.forEach(c => c.cb.disabled = true);
+        rate.disabled = true;
+        t.setPts(p);
+        const missing = checks.filter(c => !c.cb.checked);
+        sol.append(feedback(k === e.keys.length, {
+          title: k === e.keys.length ? 'Vollständig!' : `${k} von ${e.keys.length} Punkten drin.`,
+          body: missing.length ? 'Das fehlte noch: ' + missing.map(c => c.row.textContent).join(' · ') : 'Alle Kernpunkte erklärt.',
+          hint: missing.length ? 'Lies die fehlenden Punkte nochmal und formuliere sie in eigenen Worten.' : ''
+        }));
+      });
+      const el = h('div', { class: 'q-card' }, h('div', { class: 'q-text', html: rich(e.q) }), ta, h('div', { class: 'row' }, reveal), sol);
+      t = task('e' + i, 3, el, 'Erklären');
+      t.dataset.mode = e.mode;
+      paper.append(t);
+    });
+
+    submit.addEventListener('click', () => {
+      const got = Object.values(pts).reduce((a, b) => a + b, 0), total = 28;
+      const pct = 100 * got / total;
+      const grade = GRADES.find(g => pct >= g[0])[1];
+      const stars = pct >= 90 ? 3 : pct >= 70 ? 2 : 1;
+      const weak = {};
+      $$('.task', paper).forEach(t => {
+        const key = Object.keys(max)[$$('.task', paper).indexOf(t)];
+        if (pts[key] < max[key]) weak[t.dataset.mode] = (weak[t.dataset.mode] || 0) + 1;
+      });
+      result.innerHTML = '';
+      result.append(h('div', { class: 'sheet stack grade-card', style: { position: 'relative' } },
+        h('h2', {}, 'Ergebnis'),
+        h('div', { class: 'big-num' }, `${fmt(got, 2)} / ${total} Punkte · ${fmt(pct, 0)} %`),
+        h('div', { class: 'grade pixel' }, grade),
+        h('p', { class: 'muted' }, 'Notenschlüssel nur als Beispiel (87,5 / 75 / 62,5 / 50 %). Deine Lehrkraft legt ihren eigenen fest.'),
+        Object.keys(weak).length ? h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Zum Wiederholen:'),
+          h('div', { class: 'row' }, ...Object.keys(weak).map(m => h('button', { class: 'btn small', onclick: () => Router.go('w1-' + m) }, W.modes.find(x => x.id === m).title)))) : h('p', {}, 'Keine Schwachstellen. Stark!')));
+      const st = h('div', { class: 'stamp stay' + (pct >= 50 ? '' : ' no') }, pct >= 50 ? grade.split(' (')[0].toUpperCase() : 'NOCHMAL!');
+      $('.grade-card', result).append(st);
+      submit.disabled = true;
+      Store.data.parts['w1/boss'] = {};
+      Store.save();
+      ctx.finish(stars, `Schularbeit abgegeben: ${fmt(got, 2)} von ${total} Punkten (${grade}). Der Spickzettel ist jetzt freigeschaltet.`);
+      result.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
+    });
+
+    root.append(paper, status, submit, result);
+    update();
+  });
+})();

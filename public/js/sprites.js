@@ -1,0 +1,521 @@
+'use strict';
+/* =====================================================================
+   Pixel-Sprites: Zeilen aus Buchstaben, jeder Buchstabe = eine Farbe.
+   '.' = durchsichtig. Gerendert einmal auf Canvas, dann als data-URL.
+   ===================================================================== */
+const PAL = {
+  k: '#1a1c33', w: '#ffffff', W: '#dfe5f1', g: '#9aa3b5', G: '#5d6577',
+  s: '#f6c89a', S: '#d99b70', h: '#f4f4ef', H: '#c3c8d3',
+  b: '#2a46c9', B: '#7d9bf2', c: '#a8e6ff', C: '#5fb7e0',
+  r: '#d8343a', R: '#93181f', y: '#ffd43b', Y: '#f29b1d', o: '#ff7a1a',
+  e: '#55b04f', E: '#2f7a33', n: '#9a6232', N: '#5e3a1a', q: '#2a2522',
+  p: '#fff6d8', l: '#eef1f7', L: '#c0c7d6', v: '#8a5cd6', t: '#b9f04a'
+};
+
+const SPR = {
+  /* Prof. Gamma – Cartoon-Prof mit wilden weißen Haaren */
+  prof: [
+    '...h..hh.hh.h...h.',
+    '.h.hhhhhhhhhhhhh..',
+    'hhhhhhhhhhhhhhhhhh',
+    'hhhhhhHHHHHHHhhhhh',
+    'hhhhHsssssssssHhhh',
+    '.hhhsHHHsssHHHshh.',
+    'hhhsskksssskksssh.',
+    '.hhsswksssswksssh.',
+    '..hsssssSSssssshh.',
+    '...ssssSSSSsssss..',
+    '...sshhhhhhhhss...',
+    '...shhHhhhhHhhs...',
+    '....shhhhhhhhs....',
+    '.....sssrrsss.....',
+    '......sssssS......',
+    '...LllllwwllllL...',
+    '..LlllllwwlllllL..',
+    '.LllllllwwllbllllL',
+    '.LllllllwwllbllllL',
+    '.LlllllllllllllllL',
+    '.LllllllllllllllLL',
+    '.kkkkkkkkkkkkkkkk.'
+  ],
+  michelson: [
+    '...qqqqqq...',
+    '..qqqqqqqq..',
+    '..qsssssqq..',
+    '..ssssssss..',
+    '..skssssks..',
+    '..ssssSsss..',
+    '..sqqqqqqs..',
+    '...ssssss...',
+    '....ssss....',
+    '..NNNwwNNN..',
+    '.NNNNwrwNNNN',
+    '.NNNNwrwNNNN',
+    '.NNNNNrNNNNN',
+    '.NNNNNNNNNNN',
+    '.kkkkkkkkkkk'
+  ],
+  morley: [
+    '...HHHHHH...',
+    '..HHHHHHHH..',
+    '..HssssssH..',
+    '..ssssssss..',
+    '..skssssks..',
+    '..ssssSsss..',
+    '..HHHHHHHH..',
+    '..HHHrrHHH..',
+    '...HHHHHH...',
+    '..GGGHHGGG..',
+    '.GGGGwwwGGGG',
+    '.GGGGwwwGGGG',
+    '.GGGGGwGGGGG',
+    '.GGGGGGGGGGG',
+    '.kkkkkkkkkkk'
+  ],
+  einstein: [
+    '.q.qqqqq.q..',
+    'qqqqqqqqqqq.',
+    'qqqssssssqq.',
+    '.qssssssssq.',
+    '..skssssks..',
+    '..ssssSsss..',
+    '..sqqqqqqs..',
+    '...ssssss...',
+    '....ssss....',
+    '..GGGwwGGG..',
+    '.GGGGbwbGGGG',
+    '.GGGGwwwGGGG',
+    '.GGGGGGGGGGG',
+    '.GGGGGGGGGGG',
+    '.kkkkkkkkkkk'
+  ],
+  /* Boot von oben, Bug zeigt nach oben */
+  boat: [
+    '....k....',
+    '...kwk...',
+    '..kwbwk..',
+    '..kbbbk..',
+    '.kbbBbbk.',
+    '.kbbBbbk.',
+    '.kbnnnbk.',
+    '.kbbbbbk.',
+    '.kbbsbbk.',
+    '.kbbsbbk.',
+    '.kbnnnbk.',
+    '.kbbbbbk.',
+    '.kbbbbbk.',
+    '..kbbbk..',
+    '...kkk...'
+  ],
+  lamp: [
+    '....yy....',
+    '...yYYy...',
+    '...yYoy...',
+    '....yy....',
+    '..kccccck.',
+    '..kc.y.ck.',
+    '..kcyYyck.',
+    '..kccccck.',
+    '...kGGGk..',
+    '..kggggggk',
+    '.kGGGGGGGk',
+    '..kgggggk.',
+    '.kkkkkkkkk'
+  ],
+  laser: [
+    'kkkkkkkkkkkkk...',
+    'kGGGGGGGGGGGk...',
+    'kGgggggggggGkkk.',
+    'kGgrgyggggGGkrrr',
+    'kGgggggggggGkkk.',
+    'kGGGGGGGGGGGk...',
+    'kkkkkkkkkkkkk...',
+    '..kk......kk....'
+  ],
+  mirror: [
+    'kkkkkkkkkk',
+    'kWWcccccck',
+    'kWccccccck',
+    'kcWcccccck',
+    'kccWcccWck',
+    'kcccWccWck',
+    'kccccWccck',
+    'kcccccWcck',
+    'kccccccWck',
+    'kkkkkkkkkk',
+    '....GG....',
+    '..GGGGGG..'
+  ],
+  splitter: [
+    '.........kc',
+    '........kcW',
+    '.......kcWk',
+    '......kcWk.',
+    '.....kcWk..',
+    '....kcWk...',
+    '...kcWk....',
+    '..kcWk.....',
+    '.kcWk......',
+    'kcWk.......',
+    'cWk...GG...',
+    '.....GGGG..'
+  ],
+  screen: [
+    'kkkkkkkkkk',
+    'kwtwtwtwtk',
+    'kwtwtwtwtk',
+    'kwtwtwtwtk',
+    'kwtwtwtwtk',
+    'kwtwtwtwtk',
+    'kwtwtwtwtk',
+    'kkkkkkkkkk',
+    '....GG....',
+    '...GGGG...'
+  ],
+  photon: [
+    '..y..',
+    '.yYy.',
+    'yYwYy',
+    '.yYy.',
+    '..y..'
+  ],
+  star: [
+    '.....k.....',
+    '....kyk....',
+    '....kyk....',
+    'kkkkyyykkkk',
+    'kyyyyyyyyyk',
+    '.kyyyyyyyk.',
+    '..kyyyyyk..',
+    '..kyykyyk..',
+    '.kyyk.kyyk.',
+    '.kkk...kkk.'
+  ],
+  lock: [
+    '...kkkk...',
+    '..kGggGk..',
+    '..kg..gk..',
+    '..kg..gk..',
+    '.kkkkkkkk.',
+    '.kyyyyyyk.',
+    '.kyYkkYyk.',
+    '.kyykkyyk.',
+    '.kyyykyyk.',
+    '.kYYYYYYk.',
+    '.kkkkkkkk.'
+  ],
+  earth: [
+    '....kkkk....',
+    '..kkbbeekk..',
+    '.kbbbeeebbk.',
+    '.kbeebbbbbk.',
+    'kbeeeebbbeek',
+    'kbbeeebbbeek',
+    'kbbbebbbbbbk',
+    'kbbbbbbeebbk',
+    '.kbbbbeeeebk',
+    '.kbbbbbeebk.',
+    '..kkbbbbkk..',
+    '....kkkk....'
+  ],
+  sun: [
+    '......y.......',
+    '..y...y...y...',
+    '...y.kkkk.y...',
+    '....kyyyyk....',
+    '..kkyYYYYykk..',
+    '..kyYYYYYYyk..',
+    'yykyYYYYYYykyy',
+    '..kyYYYYYYyk..',
+    '..kkyYYYYykk..',
+    '....kyyyyk....',
+    '...y.kkkk.y...',
+    '..y...y...y...',
+    '......y.......'
+  ],
+  rocket: [
+    '.....kk.....',
+    '....kwwk....',
+    '...kwwwwk...',
+    '...kwccwk...',
+    '...kwccwk...',
+    '...kwwwwk...',
+    '..kkwrrwkk..',
+    '.krkwwwwkrk.',
+    'krrkwwwwkrrk',
+    'kkk.kyyk.kkk',
+    '.....yo.....',
+    '.....o......'
+  ],
+  /* --- Welt-Symbole 14x14 --- */
+  iW1: [
+    '...kkkkkkk....',
+    '...kWcccck....',
+    '......y.......',
+    '......y.......',
+    '......y.....kk',
+    '......y.....kc',
+    'oy....yC....kc',
+    'yyyyyyCyyyyykc',
+    'oy...Cy.....kc',
+    '......y.....kc',
+    '......y.....kk',
+    '......y.......',
+    '....kkkkk.....',
+    '....ktttk.....'
+  ],
+  iW2: [
+    '....kkkkkk....',
+    '..kkwwwwwwkk..',
+    '.kwwwwkwwwwwk.',
+    '.kwwwwkwwwwwk.',
+    'kwwwwwkwwwwwwk',
+    'kwwwwwkwwwwwwk',
+    'kwwwwwkkkkwwwk',
+    'kwwwwwwwwwwwwk',
+    'kwwwwwwwwwwwwk',
+    '.kwwwwwwwwwwk.',
+    '.kwwwwwwwwwwk.',
+    '..kkwwwwwwkk..',
+    '....kkkkkk....',
+    '..............'
+  ],
+  iW3: [
+    '........kk....',
+    '.......kyk....',
+    '......kyyk....',
+    '.....kyyk.....',
+    '....kyyk......',
+    '...kyyyyyyk...',
+    '...kkkkyyyk...',
+    '......kyyk....',
+    '.....kyyk.....',
+    '....kyyk......',
+    '....kyk.......',
+    '...kyk........',
+    '...kk.........',
+    '..............'
+  ],
+  iW4: [
+    '......kk......',
+    '.....kwwk.....',
+    '....kwwwwk....',
+    '....kwccwk....',
+    '....kwccwk....',
+    '....kwwwwk....',
+    '...kkwrrwkk...',
+    '..krkwwwwkrk..',
+    '.krrkwwwwkrrk.',
+    '.kkk.kyyk.kkk.',
+    '......yo......',
+    '.....oyo......',
+    '......o.......',
+    '..............'
+  ],
+  iW5: [
+    '..............',
+    '..............',
+    '.k...k...k....',
+    '.kk..kk..kk...',
+    '..k...k...k...',
+    '..kk..kk..kk..',
+    '...k...k...k..',
+    '..kk..kk..kk..',
+    '..k...k...k...',
+    '.kk..kk..kk...',
+    '.k...k...k....',
+    '..............',
+    '.rrrrrbbbbbbb.',
+    '..............'
+  ],
+  iW6: [
+    '..............',
+    '..............',
+    '....kkkkkk....',
+    '..kkwwwwwwkk..',
+    '.kwwwkkkkwwwk.',
+    'kwwwkbbbbkwwwk',
+    'kwwkbbkkbbkwwk',
+    'kwwkbbkkbbkwwk',
+    'kwwwkbbbbkwwwk',
+    '.kwwwkkkkwwwk.',
+    '..kkwwwwwwkk..',
+    '....kkkkkk....',
+    '..............',
+    '..............'
+  ],
+  iW7: [
+    '......k.......',
+    '.....kyk......',
+    '.....kyk......',
+    '.kkkkyYykkkk..',
+    '.kyyyYYYyyyk..',
+    '..kyyYYYyyk...',
+    '...kyyyyyk....',
+    '...kyykyyk....',
+    '..kyyk.kyyk...',
+    '..kkk...kkk...',
+    '..........r...',
+    '.........rRr..',
+    '..........r...',
+    '..............'
+  ],
+  iW8: [
+    '..............',
+    '....kkkkk.k...',
+    '..kk.....kkk..',
+    '.k.......kkkk.',
+    '.k............',
+    'k.............',
+    'k......rr.....',
+    'k......rr.....',
+    'k............k',
+    '.k..........k.',
+    '.k..........k.',
+    '..kk......kk..',
+    '....kkkkkk....',
+    '..............'
+  ],
+  iW9: [
+    '..............',
+    '...kkkkkkkk...',
+    '.kk........kk.',
+    'k.....yy.....k',
+    'k....yYYy....k',
+    'k....yYYy...bbk',
+    '.kk...yy...kbbk',
+    '...kkkkkkkk...',
+    '..............',
+    '..............',
+    '..............',
+    '..............',
+    '..............',
+    '..............'
+  ],
+  /* --- Modus-Symbole --- */
+  iComic: [
+    '..kkkkkkkkkk..',
+    '.kwwwwwwwwwwk.',
+    'kwwkkwwkkwkkwk',
+    'kwwwwwwwwwwwwk',
+    'kwwkkkwkkkwwwk',
+    'kwwwwwwwwwwwwk',
+    '.kwwwwwwwwwwk.',
+    '..kkkwwkkkkk..',
+    '....kwk.......',
+    '....kk........',
+    '..............'
+  ],
+  iPuzzle: [
+    '.....kk.......',
+    '....kyyk......',
+    '.kkkkyykkkk...',
+    '.kyyyyyyyyk...',
+    '.kyyyyyyyykk..',
+    '.kyyyyyyyyyyk.',
+    '.kyyyyyyyyyyk.',
+    '.kyyyyyyyykk..',
+    '.kyyyyyyyyk...',
+    '.kkkkyykkkk...',
+    '....kyyk......',
+    '.....kk.......'
+  ],
+  iSort: [
+    '..............',
+    '.kkkk.kkkk.kkkk',
+    '.kbbk.krrk.kyyk',
+    '.kbbk.krrk.kyyk',
+    '.kkkk.kkkk.kkkk',
+    '..............',
+    'kkkkkkkkkkkkkkk',
+    'kwwwwkwwwwkwwwk',
+    'kwbwwkwrwwkwywk',
+    'kwwwwkwwwwkwwwk',
+    'kkkkkkkkkkkkkkk'
+  ],
+  iBoss: [
+    '.kkkkkkkkkk...',
+    '.kwwwwwwwwkk..',
+    '.kwkkkkkwwwwk.',
+    '.kwwwwwwwwwwk.',
+    '.kwkkkkkkwwwk.',
+    '.kwwwwwwwwwwk.',
+    '.kwkkkkwwrrwk.',
+    '.kwwwwwwrwwrk.',
+    '.kwkkkkkwrrwk.',
+    '.kwwwwwwwwwwk.',
+    '.kwwwwwwwwwwk.',
+    '.kkkkkkkkkkkk.'
+  ],
+  iSpick: [
+    '..kkkkkkkk....',
+    '..kyyyyyykk...',
+    '..kybbbyyyk...',
+    '..kyyyyyyyk...',
+    '..kybbbbyyk...',
+    '..kyyyyyyyk...',
+    '..kybbyyyyk...',
+    '..kyyyyyyyk...',
+    '..kkkkkkkkk...'
+  ]
+};
+
+/* Sprites mit automatischer dunkler Kontur (damit helle Haare auf Papier sichtbar bleiben) */
+const OUTLINE = { prof: '#3b4057', michelson: '#3b4057', morley: '#3b4057', einstein: '#3b4057', boat: null };
+
+const Sprites = (() => {
+  const cache = new Map();
+  function canvas(name, over) {
+    const key = name + (over ? JSON.stringify(over) : '');
+    if (cache.has(key)) return cache.get(key).cv;
+    const rows = SPR[name];
+    if (!rows) return null;
+    const ol = OUTLINE[name] || null, o = ol ? 1 : 0;
+    const w0 = Math.max(...rows.map(r => r.length)), h0 = rows.length;
+    const w = w0 + 2 * o, hgt = h0 + 2 * o;
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = hgt;
+    const ctx = cv.getContext('2d');
+    const pal = Object.assign({}, PAL, over || {});
+    const solid = (x, y) => { const r = rows[y]; if (!r) return false; const ch = r[x]; return !!ch && ch !== '.' && ch !== ' ' && !!pal[ch]; };
+    rows.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) {
+        if (!solid(x, y)) continue;
+        ctx.fillStyle = pal[row[x]];
+        ctx.fillRect(x + o, y + o, 1, 1);
+      }
+    });
+    if (ol) {
+      ctx.fillStyle = ol;
+      for (let y = -1; y <= h0; y++) for (let x = -1; x <= w0; x++) {
+        if (solid(x, y)) continue;
+        if (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1)) ctx.fillRect(x + o, y + o, 1, 1);
+      }
+    }
+    let url = '';
+    try { url = cv.toDataURL(); } catch (e) { url = ''; }
+    cache.set(key, { cv, url, w, h: hgt });
+    return cv;
+  }
+  function info(name, over) {
+    canvas(name, over);
+    return cache.get(name + (over ? JSON.stringify(over) : ''));
+  }
+  /** <img>-HTML in ganzzahliger Vergrößerung */
+  function img(name, scale = 3, { cls = '', alt = '', over = null, title = '' } = {}) {
+    const i = info(name, over);
+    if (!i) return '';
+    return `<img class="px ${cls}" src="${i.url}" width="${i.w * scale}" height="${i.h * scale}" alt="${esc(alt)}"${alt ? '' : ' aria-hidden="true"'}${title ? ` title="${esc(title)}"` : ''}>`;
+  }
+  function el(name, scale = 3, opts) { return frag(img(name, scale, opts)); }
+  return { canvas, info, img, el };
+})();
+
+/** Sterne-Leiste */
+function starsHTML(n, max = 3, big = false) {
+  let out = `<span class="stars${big ? ' big' : ''}" role="img" aria-label="${n} von ${max} Sternen">`;
+  for (let i = 0; i < max; i++) {
+    out += Sprites.img('star', big ? 4 : 2, { over: i < n ? null : { y: 'rgba(0,0,0,0)', k: '#8a93a8' } });
+  }
+  return out + '</span>';
+}

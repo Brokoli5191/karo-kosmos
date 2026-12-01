@@ -1,0 +1,22 @@
+{
+  // Karo & Kosmos – Worker mit Static Assets. Jeder Push auf main geht über Workers Builds live.
+  "name": "karo-kosmos",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-11-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // /api/* läuft immer zuerst durch den Worker
+    "run_worker_first": ["/api/*"]
+  },
+  // Nur die eigene Domain (wird im Dashboard als Custom Domain verbunden)
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {
+    // Werte aus Zero Trust → Settings bzw. der Access-Application (siehe README)
+    "TEAM_DOMAIN": "",
+    "POLICY_AUD": ""
+  }
+  // KV kommt dazu, sobald die Namespace-ID da ist:
+  // ,"kv_namespaces": [{ "binding": "PROGRESS", "id": "<KV-ID>" }]
+}

@@ -1,0 +1,378 @@
+'use strict';
+/* =====================================================================
+   Welt 1 · Modus 1: Comic „Die Jagd nach dem Äther“
+   Panels zum Durchtippen (Knöpfe oder Pfeiltasten), dazwischen
+   Vorhersage-Fragen, die erst gelöst werden müssen.
+   ===================================================================== */
+(() => {
+  /* ---------- Szenen-Bausteine (SVG, viewBox 320 x 180) ---------- */
+  const spr = (name, x, y, s = 3, extra = '', over = null) => {
+    const i = Sprites.info(name, over);
+    return `<image href="${i.url}" x="${x}" y="${y}" width="${i.w * s}" height="${i.h * s}" class="pxi" ${extra}/>`;
+  };
+  const txt = (x, y, t, cls = 'svt', extra = '') => `<text x="${x}" y="${y}" class="${cls}" ${extra}>${t}</text>`;
+  const arrow = (x1, y1, x2, y2, cls = 'st-ink') => {
+    const a = Math.atan2(y2 - y1, x2 - x1), L = 8;
+    const p1 = [x2 - L * Math.cos(a - .45), y2 - L * Math.sin(a - .45)], p2 = [x2 - L * Math.cos(a + .45), y2 - L * Math.sin(a + .45)];
+    return `<g class="${cls}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><polyline points="${p1} ${x2},${y2} ${p2}"/></g>`;
+  };
+  const fringes = (x, y, w, hgt, shift = 0, n = 6) => {
+    let out = `<rect x="${x}" y="${y}" width="${w}" height="${hgt}" class="fl-dark"/>`;
+    const p = w / n;
+    for (let k = -1; k <= n; k++) {
+      const fx = x + (k + shift) * p;
+      const x0 = Math.max(x, fx), x1 = Math.min(x + w, fx + p * .5);
+      if (x1 > x0) out += `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="${hgt}" class="fl-fringe"/>`;
+    }
+    return out + `<rect x="${x}" y="${y}" width="${w}" height="${hgt}" class="st-text" fill="none"/>`;
+  };
+  const wrap = inner => `<svg viewBox="0 0 320 180" class="scene-svg" role="img" aria-hidden="true">${inner}</svg>`;
+
+  const SCENES = {
+    title: () => wrap(`
+      <g filter="url(#wobble)">
+        <circle cx="236" cy="78" r="34" class="st-ink" fill="none" stroke-width="4"/>
+        <line x1="260" y1="102" x2="292" y2="140" class="st-ink" stroke-width="7"/>
+        <path d="M150 40 q10 -12 20 0 t20 0 t20 0" class="st-beam" fill="none"/>
+        <path d="M150 120 q10 -12 20 0 t20 0 t20 0" class="st-beam" fill="none"/>
+      </g>
+      ${txt(222, 90, '?', 'svt big ink')}
+      ${txt(120, 80, '?', 'svt big red')}
+      ${spr('prof', 18, 60, 4)}
+    `),
+    wave: () => wrap(`
+      ${spr('lamp', 6, 70, 3)}
+      <g filter="url(#wobble2)">
+        <line x1="110" y1="10" x2="110" y2="70" class="st-text" stroke-width="5"/>
+        <line x1="110" y1="80" x2="110" y2="100" class="st-text" stroke-width="5"/>
+        <line x1="110" y1="110" x2="110" y2="170" class="st-text" stroke-width="5"/>
+        ${[20, 40, 60, 80, 100].map(r => `<path d="M110 ${75 - r} A${r} ${r} 0 0 1 110 ${75 + r}" class="st-ink thin" fill="none" transform="translate(0,0)"/><path d="M110 ${105 - r} A${r} ${r} 0 0 1 110 ${105 + r}" class="st-ink2 thin" fill="none"/>`).join('')}
+        ${[45, 65].map(x => `<line x1="${x}" y1="70" x2="${x}" y2="110" class="st-beam thin"/>`).join('')}
+      </g>
+      ${fringes(262, 20, 28, 140, 0, 1).replace(/width="(\d+\.?\d*)" height="140" class="fl-fringe"/g, 'width="$1" height="140" class="fl-fringe"')}
+      ${Array.from({ length: 7 }, (_, k) => `<rect x="262" y="${22 + k * 20}" width="28" height="10" class="fl-fringe"/>`).join('')}
+      ${txt(236, 176, 'Schirm: hell – dunkel – hell', 'svt tiny')}
+    `),
+    medium: () => wrap(`
+      <g filter="url(#wobble2)">
+        <rect x="14" y="70" width="24" height="40" class="st-text fl-sheet"/>
+        <polygon points="38,70 62,52 62,128 38,110" class="st-text fl-sheet"/>
+        ${[16, 30, 44].map(r => `<path d="M${70 + r * .3} ${90 - r} q${r * .7} ${r} 0 ${2 * r}" class="st-ink" fill="none"/>`).join('')}
+        ${Array.from({ length: 24 }, (_, k) => `<circle cx="${80 + (k % 6) * 13 + (k % 2) * 4}" cy="${58 + Math.floor(k / 6) * 18}" r="1.8" class="fl-pencil"/>`).join('')}
+        <path d="M176 112 q12 -14 24 0 t24 0 t24 0 t24 0 t24 0 t24 0" class="st-water" fill="none" stroke-width="4"/>
+        <rect x="176" y="114" width="144" height="56" class="fl-water" opacity=".55"/>
+        <circle cx="236" cy="99" r="9" class="fl-red st-text"/>
+      </g>
+      ${txt(66, 160, 'Schall: Luft', 'svt')}
+      ${txt(200, 160, 'Wellen: Wasser', 'svt')}
+      ${txt(150, 40, 'Licht: ???', 'svt big red')}
+    `),
+    ether: () => wrap(`
+      <rect x="0" y="0" width="320" height="180" class="fl-space"/>
+      ${Array.from({ length: 60 }, (_, k) => `<rect x="${(k * 53) % 320}" y="${(k * 37) % 180}" width="2" height="2" class="fl-star"/>`).join('')}
+      ${Array.from({ length: 140 }, (_, k) => `<circle cx="${(k % 20) * 16 + 8}" cy="${Math.floor(k / 20) * 26 + 12}" r="1.6" class="fl-ether"/>`).join('')}
+      ${spr('sun', 130, 62, 4)}
+      ${txt(14, 26, 'Äther: ruht, füllt alles', 'svt light')}
+    `),
+    orbit: () => wrap(`
+      <rect x="0" y="0" width="320" height="180" class="fl-space"/>
+      ${Array.from({ length: 40 }, (_, k) => `<rect x="${(k * 71) % 320}" y="${(k * 29) % 180}" width="2" height="2" class="fl-star"/>`).join('')}
+      <g filter="url(#wobble2)"><ellipse cx="160" cy="92" rx="118" ry="62" class="st-light dash" fill="none"/></g>
+      ${spr('sun', 139, 71, 3)}
+      ${spr('earth', 258, 112, 3)}
+      ${arrow(276, 112, 232, 56, 'st-red thick')}
+      ${txt(196, 50, '30 km/s', 'svt light')}
+      ${[0, 1, 2].map(k => arrow(60 + k * 22, 150 - k * 8, 30 + k * 22, 165 - k * 8, 'st-ether')).join('')}
+      ${txt(14, 26, '„Ätherwind“?', 'svt light')}
+    `),
+    addition: () => wrap(`
+      <g filter="url(#wobble2)">
+        <rect x="132" y="70" width="56" height="40" rx="6" class="st-text fl-sheet"/>
+      </g>
+      ${txt(141, 95, 'Labor', 'svt')}
+      ${arrow(188, 90, 296, 90, 'st-beam thick')}
+      ${arrow(132, 90, 24, 90, 'st-beam thick')}
+      ${arrow(160, 70, 160, 14, 'st-beam thick')}
+      ${txt(236, 82, 'c − v', 'svm')}
+      ${txt(48, 82, 'c + v', 'svm')}
+      ${txt(168, 34, '√(c² − v²)', 'svm')}
+      ${arrow(188, 90, 220, 90, 'st-red thick')}
+      ${txt(196, 116, 'Erde: v', 'svt red')}
+      ${[0, 1, 2].map(k => arrow(250 - k * 70, 150, 214 - k * 70, 150, 'st-ether2')).join('')}
+      ${txt(100, 172, 'Ätherwind (relativ zur Erde)', 'svt tiny')}
+    `),
+    tiny: () => wrap(`
+      ${txt(20, 46, 'v / c = 30 km/s : 300 000 km/s', 'svm')}
+      ${txt(20, 76, '      = 10⁻⁴', 'svm big')}
+      ${txt(20, 116, '(v / c)² = 10⁻⁸', 'svm big red')}
+      ${txt(20, 146, '= 0,000 000 01', 'svm')}
+      ${spr('prof', 248, 74, 3)}
+      <g class="fl-water"><path d="M244 80 q-4 8 0 10 q4 -2 0 -10z"/><path d="M304 86 q-4 8 0 10 q4 -2 0 -10z"/></g>
+    `),
+    boats: () => wrap(`
+      <rect x="0" y="22" width="320" height="136" class="fl-water"/>
+      <rect x="0" y="0" width="320" height="22" class="fl-grass"/><rect x="0" y="158" width="320" height="22" class="fl-grass"/>
+      ${Array.from({ length: 12 }, (_, k) => `<line x1="${(k * 61) % 300}" y1="${36 + (k * 23) % 110}" x2="${(k * 61) % 300 + 22}" y2="${36 + (k * 23) % 110}" class="st-flow"/>`).join('')}
+      ${arrow(120, 40, 170, 40, 'st-text thick')}
+      ${txt(178, 45, 'Strömung v', 'svt')}
+      <g transform="rotate(-25 54 90)">${spr('boat', 40, 68, 3)}</g>
+      <line x1="54" y1="150" x2="54" y2="30" class="st-text dash"/>
+      ${txt(18, 176, 'quer', 'svt')}
+      <g transform="rotate(90 200 112)">${spr('boat', 186, 90, 3, '', { b: '#d8343a', B: '#ff9a9a' })}</g>
+      <line x1="130" y1="112" x2="300" y2="112" class="st-red dash"/>
+      ${txt(240, 140, 'längs', 'svt red')}
+    `),
+    interferometer: () => wrap(`
+      <g filter="url(#wobble2)">
+        <line x1="40" y1="100" x2="270" y2="100" class="st-beam thick"/>
+        <line x1="150" y1="22" x2="150" y2="160" class="st-beam thick"/>
+        <line x1="135" y1="115" x2="165" y2="85" class="st-ink" stroke-width="5"/>
+        <rect x="270" y="80" width="8" height="40" class="fl-ink"/>
+        <rect x="130" y="14" width="40" height="8" class="fl-ink"/>
+      </g>
+      ${spr('lamp', 8, 80, 3)}
+      ${fringes(128, 160, 44, 14, 0, 4)}
+      ${txt(176, 96, 'Strahlteiler', 'svt tiny')}
+      ${txt(240, 140, 'Spiegel 1', 'svt tiny')}
+      ${txt(176, 22, 'Spiegel 2', 'svt tiny')}
+      ${txt(182, 172, 'Schirm', 'svt tiny')}
+    `),
+    cleveland: () => wrap(`
+      <g filter="url(#wobble2)">
+        <path d="M40 120 h240 v34 q-120 16 -240 0 z" class="fl-mercury st-text"/>
+        <rect x="60" y="100" width="200" height="22" class="fl-stone st-text"/>
+        <line x1="90" y1="96" x2="230" y2="96" class="st-beam"/>
+        ${[96, 132, 168, 204].map(x => `<rect x="${x}" y="86" width="8" height="12" class="fl-ink"/>`).join('')}
+      </g>
+      ${spr('michelson', 6, 102, 3)}
+      ${spr('morley', 278, 102, 3)}
+      ${txt(64, 172, 'Quecksilber', 'svt tiny')}
+      ${txt(196, 172, 'Steinplatte ≈ 1,5 m', 'svt tiny')}
+      ${txt(80, 40, 'Cleveland, Juli 1887', 'svt big')}
+    `),
+    predict: () => wrap(`
+      ${txt(30, 30, '0°', 'svt')}
+      ${fringes(30, 40, 110, 70, 0, 4)}
+      <line x1="85" y1="34" x2="85" y2="116" class="st-red"/>
+      ${txt(180, 30, '90° gedreht', 'svt')}
+      ${fringes(180, 40, 110, 70, 0, 4)}
+      <rect x="180" y="40" width="110" height="70" class="fl-paper-veil"/>
+      ${txt(222, 88, '?', 'svt huge red')}
+      ${txt(30, 150, 'Erwartung: Verschiebung um 0,4 Streifen', 'svt')}
+    `),
+    nullres: () => wrap(`
+      ${txt(30, 30, '0°', 'svt')}
+      ${fringes(30, 40, 110, 70, 0, 4)}
+      <line x1="85" y1="34" x2="85" y2="116" class="st-red"/>
+      ${txt(180, 30, '90° gedreht', 'svt')}
+      ${fringes(180, 40, 110, 70, 0, 4)}
+      <line x1="235" y1="34" x2="235" y2="116" class="st-red"/>
+      <line x1="245.5" y1="44" x2="245.5" y2="106" class="st-red dash"/>
+      ${txt(30, 150, 'erwartet 0,4 · gemessen < 0,02', 'svt')}
+      <g transform="rotate(-10 250 150)">${txt(206, 160, 'NULL', 'svt huge red stampy')}</g>
+    `),
+    rescue: () => wrap(`
+      ${spr('earth', 40, 60, 4)}
+      <g filter="url(#wobble2)">
+        <ellipse cx="64" cy="84" rx="50" ry="44" class="st-ether dash" fill="none"/>
+        <line x1="10" y1="30" x2="120" y2="140" class="st-red" stroke-width="5"/>
+        <line x1="120" y1="30" x2="10" y2="140" class="st-red" stroke-width="5"/>
+        <rect x="170" y="60" width="130" height="14" class="fl-ink"/>
+        <rect x="170" y="110" width="100" height="14" class="fl-red"/>
+      </g>
+      ${arrow(300, 92, 274, 92, 'st-text')}
+      ${txt(22, 168, 'Mitführung: widerlegt', 'svt tiny')}
+      ${txt(176, 52, 'L₀', 'svm')}
+      ${txt(176, 146, 'L₀ / γ', 'svm red')}
+      ${txt(170, 168, 'ad hoc!', 'svt red')}
+    `),
+    einstein: () => wrap(`
+      ${spr('einstein', 18, 60, 5)}
+      <g transform="rotate(-3 180 50)"><rect x="110" y="18" width="190" height="62" class="fl-note"/>${txt(120, 44, '1. Naturgesetze überall', 'svt')}${txt(136, 66, 'gleich', 'svt')}</g>
+      <g transform="rotate(2 180 120)"><rect x="110" y="96" width="190" height="62" class="fl-note"/>${txt(120, 122, '2. c ist für alle gleich', 'svt')}${txt(136, 144, '(Quelle egal)', 'svt')}</g>
+      ${txt(22, 176, '1905', 'svt big ink')}
+    `),
+    rocket: () => wrap(`
+      <rect x="0" y="0" width="320" height="180" class="fl-space"/>
+      ${Array.from({ length: 30 }, (_, k) => `<rect x="${(k * 67) % 320}" y="${(k * 41) % 180}" width="2" height="2" class="fl-star"/>`).join('')}
+      <g transform="rotate(90 40 90)">${spr('rocket', 22, 72, 3)}</g>
+      ${arrow(70, 128, 120, 128, 'st-light thick')}
+      ${txt(76, 152, '0,5 c', 'svm light')}
+      <polygon points="76,90 250,70 250,110" class="fl-beam" opacity=".55"/>
+      ${spr('prof', 262, 70, 2)}
+      ${txt(150, 40, 'c ? 1,5 c ? 0,5 c ?', 'svm light')}
+    `),
+    teaser: () => wrap(`
+      ${spr('iW2', 30, 40, 6)}
+      <g filter="url(#wobble2)">
+        <rect x="140" y="80" width="150" height="20" class="fl-stone st-text"/>
+        ${Array.from({ length: 11 }, (_, k) => `<line x1="${145 + k * 14}" y1="80" x2="${145 + k * 14}" y2="${k % 5 ? 88 : 94}" class="st-text"/>`).join('')}
+      </g>
+      ${txt(68, 148, '?', 'svt huge red')}
+      ${txt(206, 136, '?', 'svt huge red')}
+      ${txt(150, 40, 'Weiter in Welt 2 …', 'svt big ink')}
+    `)
+  };
+
+  /* ---------- Panels ---------- */
+  const PANELS = [
+    { s: 'title', cap: 'Ende des 19. Jahrhunderts. Eine Frage beschäftigt die Physik:',
+      say: 'Worin schwingt eigentlich Licht? Komm mit auf die **Jagd nach dem Äther**!' },
+    { s: 'wave', cap: 'Licht zeigt **Interferenz**: Zwei Lichtwellen können sich verstärken (hell) oder auslöschen (dunkel). Das können nur Wellen.',
+      say: 'Licht ist also eine Welle. So weit, so gut …' },
+    { s: 'medium', cap: 'Alle bekannten Wellen brauchen ein **Medium**: Schall braucht Luft, Wasserwellen brauchen Wasser.',
+      q: { q: 'Was folgerte man damals daraus für Licht?',
+        opts: [
+          { t: 'Licht braucht auch ein Medium: einen unsichtbaren Stoff, den „Äther“.', ok: true, why: 'Genau so dachte man: Wenn jede Welle ein Medium braucht, dann auch Licht. Dieses Medium nannte man **Äther**.' },
+          { t: 'Licht breitet sich in Luft aus, so wie Schall.', why: 'Licht kommt auch durch den luftleeren Weltraum von der Sonne zu uns. Luft kann also nicht das Medium sein.' },
+          { t: 'Licht braucht gar kein Medium.', why: 'Das ist die **heutige** Sicht! Damals war das undenkbar, weil jede bekannte Welle ein Medium brauchte.' }
+        ],
+        hint: 'Denk wie jemand um 1880: Welle ⇒ Medium. Und durch den Weltraum muss Licht ja auch kommen.' } },
+    { s: 'ether', cap: 'Die **Äther-Hypothese**: Ein ruhender Äther füllt den ganzen Raum, auch das Vakuum. Licht läuft mit $c$ relativ zum Äther.',
+      say: 'Der Äther wäre damit ein ausgezeichnetes, „absolut ruhendes“ Bezugssystem.' },
+    { s: 'orbit', cap: 'Die Erde fliegt mit etwa **30 km/s** um die Sonne, also mitten durch den ruhenden Äther.',
+      q: { q: 'Was müsste man dann auf der Erde bemerken?',
+        opts: [
+          { t: 'Einen „Ätherwind“, so wie Fahrtwind beim Radfahren.', ok: true, why: 'Genau: Wer bei Windstille radelt, spürt Gegenwind. Wer durch ruhenden Äther fliegt, hätte einen **Ätherwind**. Und damit wäre $c$ relativ zur Erde richtungsabhängig.' },
+          { t: 'Nichts, denn der Äther ruht ja.', why: 'Gerade weil der Äther ruht und die Erde sich bewegt, gibt es eine **Relativbewegung**. Die würde man als Wind spüren, so wie Fahrtwind auf dem Rad bei Windstille.' },
+          { t: 'Dass die Erde langsamer wird.', why: 'Darum ging es nicht. Entscheidend ist die **Relativbewegung**: Die Erde bewegt sich, der Äther ruht, also weht relativ zur Erde ein Ätherwind.' }
+        ],
+        hint: 'Stell dir vor, du radelst bei völliger Windstille. Was spürst du im Gesicht?' } },
+    { s: 'addition', cap: 'Mit Ätherwind gilt die klassische Geschwindigkeitsaddition $u\' = u − v$: Licht wäre relativ zur Erde je nach Richtung verschieden schnell.',
+      q: { q: 'Licht läuft **in Bewegungsrichtung der Erde**, also gegen den Ätherwind. Welche Geschwindigkeit hätte es relativ zur Erde?',
+        opts: [
+          { t: '$c − v$', ok: true, why: 'Richtig: Relativ zum Äther läuft das Licht mit $c$, die Erde „fährt mit $v$ hinterher“. Also $u\' = c − v$.' },
+          { t: '$c + v$', why: '$c + v$ gilt für Licht, das **entgegen** der Bewegungsrichtung der Erde läuft (mit dem Ätherwind). Hier läuft es in Bewegungsrichtung: Die Erde holt ein Stück auf.' },
+          { t: '$c$', why: 'Das ist die richtige Antwort nach **Einstein**, aber nicht nach der Äther-Theorie. Mit $u\' = u − v$ kommt etwas anderes heraus.' },
+          { t: '$\\sqrt{c^2 − v^2}$', why: 'Diesen Wert bekommt man **quer** zum Ätherwind (Pythagoras). Hier geht es um die Richtung längs.' }
+        ],
+        hint: 'Setz in $u\' = u − v$ für $u$ die Lichtgeschwindigkeit $c$ ein.' } },
+    { s: 'tiny', cap: 'Das Problem: $v/c = 30\\,\\text{km/s} : 300\\,000\\,\\text{km/s} = 10^{−4}$. Der erwartete Effekt hat sogar nur die Größenordnung $(v/c)^2 = 10^{−8}$.',
+      say: 'Ein Hundertmillionstel! Dafür braucht es ein irre empfindliches Messgerät …' },
+    { s: 'boats', cap: 'Eine Analogie: Ein Fluss (= Äther) strömt mit $v$. Zwei Boote fahren mit $c$ relativ zum Wasser je die Strecke $d$ hin und zurück, eines **quer**, eines **längs** zum Fluss.',
+      q: { q: 'Welches Boot ist zuerst wieder am Start?',
+        opts: [
+          { t: 'Das Quer-Boot', ok: true, why: 'Richtig! Das Längs-Boot verliert auf dem Rückweg gegen die Strömung mehr Zeit, als es auf dem Hinweg gewinnt. Nachrechnen kannst du das im **Boot-Rennen**.' },
+          { t: 'Das Längs-Boot', why: 'Klingt fair (hin schneller, zurück langsamer). Aber gegen die Strömung ist das Boot **länger** unterwegs, also wirkt die langsame Geschwindigkeit länger als die schnelle. Insgesamt verliert es Zeit.' },
+          { t: 'Beide gleichzeitig', why: 'Das stimmt nur ohne Strömung ($v = 0$). Mit Strömung werden beide langsamer, das Längs-Boot aber stärker.' }
+        ],
+        hint: 'Rechne ein Beispiel: $d = 100$ m, $c = 5$ m/s, $v = 3$ m/s. Längs: hin mit 8 m/s, zurück mit 2 m/s. Wie lange dauert das?' } },
+    { s: 'interferometer', cap: 'Michelson baute dafür ein **Interferometer**: Ein Strahlteiler teilt das Licht auf zwei senkrechte Arme, Spiegel werfen es zurück, am Schirm überlagern sich beide Teile zu Interferenzstreifen.',
+      say: 'Ändert sich die Laufzeit in einem Arm, wandern die Streifen. Schon $λ/2$ Spiegelverschiebung schiebt einen ganzen Streifen weiter!' },
+    { s: 'cleveland', cap: '**Cleveland, Juli 1887.** Michelson und Morley bauen alles auf eine Steinplatte (ca. 1,5 m), die auf **Quecksilber** schwimmt: langsam drehbar, kaum Erschütterungen. Durch Mehrfachreflexion ist der Lichtweg effektiv $d ≈ 11$ m lang.',
+      say: 'Das Licht kommt aus einer **Lampe**. Laser gibt es erst ab 1960!' },
+    { s: 'predict', cap: 'Erwartung mit Äther ($d ≈ 11$ m, $v = 30$ km/s, $λ ≈ 550$ nm): Beim Drehen um 90° sollten die Streifen um $N = \\frac{2d·v^2}{c^2·λ} ≈ 0{,}4$ wandern. Gemessen wird mittags und abends.',
+      q: { q: 'Was haben Michelson und Morley beobachtet?',
+        opts: [
+          { t: 'Etwa 0,4 Streifen. Der Äther ist bewiesen!', why: 'Das wäre die **Erwartung** gewesen. Tatsächlich war es viel weniger.' },
+          { t: 'Viel mehr als 0,4 Streifen.', why: 'Eher das Gegenteil: Die Verschiebung war viel **kleiner** als erwartet.' },
+          { t: 'Fast nichts: höchstens etwa 0,02 Streifen.', ok: true, why: 'Genau: höchstens ca. 0,02 Streifen, im Mittel deutlich unter 0,01. Das ist weit unter 0,4, also ein **Nullresultat**.' }
+        ],
+        hint: 'Das Experiment ist berühmt, weil es **nicht** das erwartete Ergebnis brachte.' } },
+    { s: 'nullres', cap: 'Das **Nullresultat**: maximal ca. 0,02 Streifen, im Mittel deutlich unter 0,01, erwartet waren 0,4. Idee für spätere Wiederholungen: zu anderen Jahreszeiten messen, falls die Erde gerade zufällig mit dem Äther mitläuft. Seitdem wurde immer genauer gemessen: immer null.',
+      say: 'Kein Ätherwind. Nirgends.' },
+    { s: 'rescue', cap: 'Rettungsversuche: Die **Äthermitführung** (die Erde zieht den Äther mit) wurde widerlegt. **Lorentz und FitzGerald**: Der Arm in Bewegungsrichtung schrumpft um den Faktor $γ$. Das erklärt das Nullresultat, ist aber **ad hoc**, also nur für diesen Zweck angenommen.',
+      say: 'Merk dir die Schrumpfung! In Welt 2 kommt sie als **Längenkontraktion** zurück, dann aber gut begründet.' },
+    { s: 'einstein', cap: '**1905: Albert Einstein** (26, Patentamt Bern). Es gibt keinen Äther und kein ausgezeichnetes Ruhesystem. Stattdessen zwei **Postulate**:',
+      list: ['**1. Relativitätsprinzip:** Die Naturgesetze sind in allen Inertialsystemen gleich. Kein Experiment kann eine „absolute“ Geschwindigkeit messen.',
+        '**2. Konstanz der Lichtgeschwindigkeit:** $c$ im Vakuum ($≈ 3·10^8$ m/s) ist in allen Inertialsystemen gleich, unabhängig von der Bewegung von Quelle und Beobachter.'] },
+    { s: 'rocket', cap: 'Teste Postulat 2!',
+      q: { q: 'Ein Raumschiff fliegt mit $0{,}5\\,c$ auf dich zu und schaltet seinen Scheinwerfer ein. Wie schnell kommt das Licht bei dir an?',
+        opts: [
+          { t: '$1{,}5\\,c$', why: 'Das wäre klassische Addition ($c + v$). Genau die gilt für Licht **nicht**: Postulat 2.' },
+          { t: '$c$', ok: true, why: 'Richtig: Licht ist im Vakuum immer mit $c$ unterwegs, egal wie schnell sich die Quelle bewegt.' },
+          { t: '$0{,}5\\,c$', why: 'Die Geschwindigkeit des Raumschiffs überträgt sich nicht aufs Licht, weder addiert noch abgezogen. Licht hat immer $c$.' }
+        ],
+        hint: 'Lies Postulat 2 nochmal: „unabhängig von der Bewegung von Quelle und Beobachter“.' } },
+    { s: 'teaser', cap: 'Die Folgen: Die klassische Addition $u\' = u − v$ gilt für Licht nicht. Und wenn $c$ für alle gleich ist, dann können **Zeit und Länge nicht mehr absolut** sein.',
+      say: 'Wie das genau geht? Das ist Welt 2: Zeitdilatation und Längenkontraktion!' }
+  ];
+
+  registerMode('w1', 'comic', (root, ctx) => {
+    let idx = 0;
+    let mistakes = 0;
+    const solved = new Set();
+    const saved = Store.data.parts['w1/comic'] || {};
+    if (Number.isInteger(saved.page) && saved.page > 0 && saved.page < PANELS.length && !ctx.done()) idx = saved.page;
+    if (Array.isArray(saved.solved)) saved.solved.forEach(i => solved.add(i));
+
+    const stage = h('div', { class: 'comic' });
+    const nav = h('div', { class: 'comic-nav' });
+    const prev = h('button', { class: 'btn', 'aria-label': 'Vorheriges Bild' }, '←');
+    const next = h('button', { class: 'btn primary', 'aria-label': 'Nächstes Bild' }, 'Weiter →');
+    const count = h('div', { class: 'comic-count pixel' });
+    nav.append(prev, count, next);
+    root.append(stage, nav, h('p', { class: 'kbd-hint center' }, 'Tippen oder Pfeiltasten.'));
+
+    function persist() {
+      Store.data.parts['w1/comic'] = { page: idx, solved: [...solved] };
+      Store.save();
+    }
+
+    function show(dir = 0) {
+      const P = PANELS[idx];
+      ctx.setHelp({ task: P.cap + (P.list ? ' ' + P.list.join(' ') : '') + (P.q ? ' Frage: ' + P.q.q : ''), answer: '', feedback: '', values: { Bild: `${idx + 1} von ${PANELS.length}` } });
+      stage.innerHTML = '';
+      const panel = h('article', { class: 'panel' + (dir ? (dir > 0 ? ' in-r' : ' in-l') : '') },
+        h('div', { class: 'cap', html: rich(P.cap) }),
+        h('div', { class: 'scene', html: SCENES[P.s]() }),
+        P.say ? h('div', { class: 'say' }, profSays(P.say, { scale: 2 })) : null,
+        P.list ? h('div', { class: 'post-list' }, ...P.list.map((t, k) => h('div', { class: 'note ' + (k ? 'tilt-r' : ''), html: rich(t) }))) : null
+      );
+      if (P.q) {
+        const qWrap = h('div', { class: 'cq' });
+        if (solved.has(idx)) {
+          const right = P.q.opts.find(o => o.ok);
+          qWrap.append(h('div', { class: 'q-text', html: rich(P.q.q) }), feedback(true, { title: 'Schon gelöst: ' + right.t.replace(/\$/g, ''), body: right.why }));
+        } else {
+          qWrap.append(mcq({
+            q: P.q.q, label: 'Vorhersage', opts: P.q.opts, hint: P.q.hint, compact: true,
+            onDone: (first, m) => { mistakes += m; solved.add(idx); persist(); updateNav(); }
+          }));
+        }
+        panel.append(qWrap);
+      }
+      stage.append(panel);
+      updateNav();
+      persist();
+    }
+    function updateNav() {
+      const P = PANELS[idx];
+      count.textContent = `${idx + 1} / ${PANELS.length}`;
+      prev.disabled = idx === 0;
+      const blocked = P.q && !solved.has(idx);
+      next.disabled = blocked;
+      next.textContent = idx === PANELS.length - 1 ? 'Comic abschließen' : (blocked ? 'Erst Frage lösen' : 'Weiter →');
+    }
+    function go(d) {
+      if (d > 0) {
+        if (next.disabled) return;
+        if (idx === PANELS.length - 1) {
+          ctx.finish(starsFrom(mistakes, 1, 3), `Comic geschafft! ${mistakes === 0 ? 'Alle Vorhersagen auf Anhieb richtig.' : `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'} bei den Vorhersagen.`}`);
+          Store.data.parts['w1/comic'] = { page: 0, solved: [] };
+          Store.save();
+          return;
+        }
+        idx++;
+      } else {
+        if (idx === 0) return;
+        idx--;
+      }
+      Sound.play('click');
+      show(d);
+      stage.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
+    }
+    prev.addEventListener('click', () => go(-1));
+    next.addEventListener('click', () => go(1));
+
+    const onKey = e => {
+      if (e.target.closest && e.target.closest('input, textarea')) return;
+      if (e.key === 'ArrowRight') go(1);
+      if (e.key === 'ArrowLeft') go(-1);
+    };
+    document.addEventListener('keydown', onKey);
+
+    show(0);
+    return () => document.removeEventListener('keydown', onKey);
+  });
+})();
