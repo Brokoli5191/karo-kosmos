@@ -7,11 +7,16 @@
 
 const APP = {
   name: 'Karo & Kosmos',
-  version: '1.1.0',
+  version: '1.1.1',
   date: '02.12.2026'
 };
 
 const CHANGELOG = [
+  {
+    v: '1.1.1', date: '02.12.2026', items: [
+      'Sync-Zettel zeigt kein überflüssiges „null“ mehr an.'
+    ]
+  },
   {
     v: '1.1.0', date: '02.12.2026', items: [
       'Umzug auf eigene Seite (Cloudflare) mit Login nur für den Sync: PC und Handy haben denselben Stand. Spielen geht weiter ohne Login.',

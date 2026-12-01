@@ -9,8 +9,14 @@ function syncStatusEl(withLogout = false) {
   const draw = () => {
     el.innerHTML = '';
     const s = Sync.state, mail = Sync.email;
-    if (s === 'synced') el.append(h('span', {}, 'Synchronisiert · ', h('b', {}, mail || '')), withLogout ? h('button', { class: 'btn small', onclick: () => Sync.logout() }, 'Abmelden') : null);
-    else if (s === 'offline') el.append(h('span', {}, 'Offline – wird später synchronisiert'), withLogout ? h('button', { class: 'btn small', onclick: () => Sync.logout() }, 'Abmelden') : null);
+    if (s === 'synced') {
+      el.append(h('span', {}, 'Synchronisiert · ', h('b', {}, mail || '')));
+      if (withLogout) el.append(h('button', { class: 'btn small', onclick: () => Sync.logout() }, 'Abmelden'));
+    }
+    else if (s === 'offline') {
+      el.append(h('span', {}, 'Offline – wird später synchronisiert'));
+      if (withLogout) el.append(h('button', { class: 'btn small', onclick: () => Sync.logout() }, 'Abmelden'));
+    }
     else if (s === 'check') el.append(h('span', { class: 'muted' }, 'Sync wird geprüft …'));
     else el.append(h('span', {}, 'Nicht angemeldet'), h('button', { class: 'btn small', onclick: () => Sync.login() }, 'Anmelden'));
   };
