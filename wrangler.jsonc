@@ -14,9 +14,10 @@
   "preview_urls": false,
   "vars": {
     // Werte aus Zero Trust → Settings bzw. der Access-Application (siehe README)
-    "TEAM_DOMAIN": "",
-    "POLICY_AUD": ""
-  }
-  // KV kommt dazu, sobald die Namespace-ID da ist:
-  // ,"kv_namespaces": [{ "binding": "PROGRESS", "id": "<KV-ID>" }]
+    "TEAM_DOMAIN": "brokoli5191.cloudflareaccess.com",
+    "POLICY_AUD": "44ae0d6f1a2faa6551d1642cede10fdf013942b69556eee419daaf337b82e6fa"
+  },
+  "kv_namespaces": [
+    { "binding": "PROGRESS", "id": "43176085cd3743db944e6075304a6050" }
+  ]
 }
