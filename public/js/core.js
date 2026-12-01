@@ -7,11 +7,22 @@
 
 const APP = {
   name: 'Karo & Kosmos',
-  version: '1.2.0',
+  version: '1.4.0',
   date: '02.12.2026'
 };
 
 const CHANGELOG = [
+  {
+    v: '1.4.0', date: '02.12.2026', items: [
+      '**Welt 4 komplett:** Verknüpfung relativistischer Effekte – Garagen-Paradoxon, Sternreise und Zwillingsparadoxon. Einstein bleibt auf der Erde, Zweistein reist.',
+      'Neun Modi: Comic „Zweistein reist, Einstein wartet“, Rezept-Trainer, Garagen-Paradoxon, Raumschiff-Reise, Zwillings-Reise, Paradox-Gericht, Fehlerjagd, Boss „Generalprobe Relativität“ (Welt 1–4) und Spickzettel.',
+      'Das **Rezept** für Verknüpfungsaufgaben zieht sich durch alle Modi; der Rezept-Trainer prüft jeden Schritt einzeln, mit Zufallszahlen.',
+      'Garage mit Umschalter Garagen- / Autosystem, Tor-Uhren, E1/E2 mit Zeitstempeln und Aufgabe $v_{min}$. Sternreise mit beiden Sichten nebeneinander und der Auflösung $3{,}6 + 6{,}4 = 10$.',
+      'Zwillings-Reise mit Altersanzeigen, animiertem Gleichzeitigkeitssprung, Reglern für Entfernung und $v$ sowie Geburtstagsgrüße-Zähler (Teaser für Welt 5).',
+      'Garage und Raumschiff sind als **Standardbeispiel** gekennzeichnet (keine Buchseiten im Projekt).',
+      'Drei neue Formelheft-Einträge: Reise, Altersunterschied der Zwillinge, Gleichzeitigkeitssprung (Bonus).'
+    ]
+  },
   {
     v: '1.2.0', date: '02.12.2026', items: [
       '**Welt 2 komplett:** γ-Faktor, Zeitdilatation und Längenkontraktion – mit beiden Schreibweisen aus der Mitschrift und der Brücke über die Eigenzeit.',
