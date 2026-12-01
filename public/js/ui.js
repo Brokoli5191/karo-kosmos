@@ -355,7 +355,7 @@ function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
     res.improved && !res.firstTime ? h('p', { class: 'muted' }, 'Neuer Bestwert!') : null,
     formulas.length ? h('div', { class: 'note stack-s', style: { textAlign: 'left' } },
       h('div', { class: 'pixel ink' }, formulas.length === 1 ? 'Neu im Formelheft:' : 'Neu im Formelheft:'),
-      ...formulas.map(f => h('div', { html: `<b>${esc(f.title)}</b>${f.tex ? TeX.block(f.tex) : ''}` }))
+      ...formulas.map(f => h('div', { html: `<b>${esc(f.title)}</b>${f.tex ? TeX.block(f.tex) : f.text ? `<div class="ftext">${rich(f.text)}</div>` : ''}` }))
     ) : null,
     h('div', { class: 'row', style: { justifyContent: 'center' } },
       h('button', { class: 'btn primary', onclick: () => Router.go(worldId) }, 'Zur Welt ' + w.num),

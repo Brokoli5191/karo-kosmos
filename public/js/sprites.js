@@ -536,6 +536,46 @@ const SPR = {
     '.krk.....krk.',
     'krk.......krk',
     'kk.........kk'
+  ],
+  /* --- Welt 3 --- */
+  /* Auge, in das ein Lichtstrahl fällt: „Sehen oder Passieren?“ */
+  eye: [
+    '.....kkkkkkk..',
+    '....kwwwwwwwk.',
+    'y..kwwwkkkwwwk',
+    '.y.kwwkbbbkwwk',
+    'yyykwwkbkbkwwk',
+    '.y.kwwkbbbkwwk',
+    'y..kwwwkkkwwwk',
+    '....kwwwwwwwk.',
+    '.....kkkkkkk..'
+  ],
+  /* drei Zuguhren auf einer Schiene, die hintere (links) geht vor */
+  clockchain: [
+    '.kkk...kkk...kkk.',
+    'kykyk.kwkwk.kwkwk',
+    'kykkk.kwkwk.kkkwk',
+    'kyyyk.kwwwk.kwwwk',
+    '.kkk...kkk...kkk.',
+    '..k.....k.....k..',
+    'kkkkkkkkkkkkkkkkk'
+  ],
+  /* Richterhammer: „Reihenfolge-Richter“ */
+  gavel: [
+    '.kkkkkkk......',
+    '.knnnnnk......',
+    'kknNNNnkk.....',
+    'kknnnnnkk.....',
+    '.knnnnnk......',
+    '.kkkkkkk......',
+    '.....knk......',
+    '......knk.....',
+    '.......knk....',
+    '........knk...',
+    '.........kk...',
+    '..kkkkkkk.....',
+    '.kGGGGGGGk....',
+    '.kkkkkkkkk....'
   ]
 };
 

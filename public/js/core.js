@@ -7,11 +7,22 @@
 
 const APP = {
   name: 'Karo & Kosmos',
-  version: '1.2.0',
+  version: '1.3.0',
   date: '02.12.2026'
 };
 
 const CHANGELOG = [
+  {
+    v: '1.3.0', date: '02.12.2026', items: [
+      '**Welt 3 komplett:** Relativität der Gleichzeitigkeit – mit Einstein am Bahnsteig und Zweistein im Zug.',
+      'Neun Modi: Comic „Zwei Blitze, ein Zug“, Lampen-Labor, Sehen oder Passieren?, Uhrenkette, Reihenfolge-Richter, Zuglänge: Die Auflösung, Fehlerjagd, Boss und Spickzettel.',
+      'Lampen-Labor mit Regler $v$, Umschalter Zug/Bahnsteig, Zeitstempeln, Zuguhren an beiden Enden und Stempel GLEICHZEITIG / NICHT GLEICHZEITIG.',
+      'Das Zuglängen-Rätsel aus Welt 2 ist aufgelöst: beide Markier-Versionen aus beiden Systemen (80/64 m und 100/125 m).',
+      'Beide Merksätze der Mitschrift (IMG_45846) werden in korrigierter Form gelehrt; die Originalform steckt in der Fehlerjagd.',
+      'Drei neue Formelheft-Einträge: Gleichzeitigkeit, Vorsprung der hinteren Uhr (Bonus), Bedingung für kippende Reihenfolge.',
+      'Abschluss-Dialog zeigt jetzt auch Formelheft-Einträge ohne Formel (z. B. Postulate, Gleichzeitigkeit).'
+    ]
+  },
   {
     v: '1.2.0', date: '02.12.2026', items: [
       '**Welt 2 komplett:** γ-Faktor, Zeitdilatation und Längenkontraktion – mit beiden Schreibweisen aus der Mitschrift und der Brücke über die Eigenzeit.',
