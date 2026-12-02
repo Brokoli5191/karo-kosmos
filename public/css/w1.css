@@ -263,6 +263,12 @@
 .bin-f .bn { color: var(--red); }
 .bin .bc { font-family: var(--font-math); font-size: 1.1rem; color: var(--pencil); }
 .bin:active { transform: translateY(2px); }
+/* Gelöste Karte: Aussage liegt, der gewählte Stapel ist markiert */
+.scard.sorted { cursor: default; transform: none; }
+.bin[disabled] { cursor: default; }
+.bin[disabled]:not(.chosen) { opacity: .5; }
+.bin.chosen { background: var(--ink-wash); }
+.bin.chosen::before { border-width: 4px; }
 
 /* ---------- Boss: Schularbeit ---------- */
 .test-paper { display: flex; flex-direction: column; gap: 18px; padding: 20px 14px 22px 26px; }

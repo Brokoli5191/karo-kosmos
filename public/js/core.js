@@ -7,11 +7,21 @@
 
 const APP = {
   name: 'Karo & Kosmos',
-  version: '1.2.4',
+  version: '1.2.5',
   date: '02.12.2026'
 };
 
 const CHANGELOG = [
+  {
+    v: '1.2.5', date: '02.12.2026', items: [
+      '**Eine Frage pro Screen:** In allen Modi von Welt 1 und 2 steht immer nur eine Frage am Bildschirm, mit „Zurück“ und „Weiter“ (der Knopf leuchtet, sobald die Frage gelöst ist). Das gilt für Labor-Aufträge, Missionen, Sortierkarten, Lückentexte (jetzt Satz für Satz), Detektiv-Fälle, Fehlerjagd und die Schularbeit („Aufgabe 3 von 16“, frei blätterbar). Simulationen bleiben über den Fragen sichtbar.',
+      '**Frag Claude kennt die Frage:** Jede Frage – auch Ziehen und Ordnen, Lückensätze, Sortierkarten und Erklär-Aufgaben – schickt ihre eigene, vollständige Aufgabe samt deinen Antworten mit. Der Knopf oben nimmt die Frage am Schirm, auch nach „Zurück“. Keine Spielangaben wie Welt oder Level im Text für Claude; bei Erklär-Aufgaben bekommt Claude deinen Text zum Rückmelden.',
+      'Im Frag-Claude-Fenster steht der ganze Kontext. „Nur kopieren“ nimmt ihn ungekürzt, der Link bekommt bei Bedarf eine gekürzte Fassung.',
+      '**Klarere Fragen:** Gegebene Werte, Größen und Beobachter stehen jetzt in jeder Frage selbst (z. B. was $u$, $u\'$ und $v$ bedeuten, wer welche Länge misst, in welcher Einheit die Antwort gefragt ist). Comic-Texte verraten die Antwort nicht mehr vorab, zu kurze Ablenker sind ausgeglichen.',
+      '**Nichts geht verloren:** Nach dem Neuladen (Android-Zurück) bist du wieder bei derselben Frage, gelöste Fragen bleiben gelöst – auch mitten im Labor, im Lückentext oder in der Schularbeit (samt abgehakter Kernpunkte).',
+      'Myon-Mission: Das Umschalten des Bezugssystems setzt die offene Frage nicht mehr zurück. Am Laptop lassen sich die Bauteile im Labor jetzt auch mit der Maus ziehen.'
+    ]
+  },
   {
     v: '1.2.4', date: '02.12.2026', items: [
       '**Formelheft daneben (Laptop):** Ab Laptop-Breite klappt der Heft-Knopf das Formelheft als Spalte rechts neben die Aufgaben – du siehst Schularbeit und Formeln gleichzeitig. Die Spalte bleibt offen, auch wenn du zwischen Aufgaben und Modi wechselst, bis du sie schließt.',

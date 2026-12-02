@@ -247,28 +247,27 @@
       Sound.play('stamp');
       persist();
       const d = dtTrain();
-      ctx.setHelp({ task: `Zuglänge messen: L₀ = ${fmt(L0, 0)} m, v = ${fmt(beta, 2)} c. Gleichzeitig im Bahnhof markiert.`, answer: `L = ${fmt(L(), 1)} m`, feedback: `Im Zug sind die Markierungen um ${fmt(d * 1e9, 0)} ns versetzt.` });
+      ctx.setHelp({ task: `Zuglänge messen: Ein Zug mit Eigenlänge L0 = ${fmt(L0, 0)} m fährt mit v = ${fmt(beta, 2)}c an einem Bahnhof vorbei. Zuganfang und Zugende wurden gleichzeitig nach Bahnhofszeit markiert, der Abstand der Marken ist L = ${fmt(L(), 1)} m. Im Zug sind die Markierungen um ${fmt(d * 1e9, 0)} ns versetzt.`, answer: '', feedback: '' });
       resultBox.innerHTML = '';
       resultBox.append(markNote());
       showRiddle();
       updateValues();
       drawNow();
+      riddleBox.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
     }
 
+    /* Für „Frag Claude“: die ganze Situation mit den eingestellten Werten (ohne Spielangaben) */
+    const riddleTask = () => `Ein Zug mit der Eigenlänge L0 = ${fmt(L0, 0)} m fährt mit v = ${fmt(beta, 2)}c (γ ≈ ${fmt(g(), 3)}) an einem Bahnhof vorbei. Am Bahnsteig steht eine Kette synchronisierter Uhren mit Männchen. Die beiden Männchen beim Zuganfang und beim Zugende markieren die Stelle genau gleichzeitig nach Bahnhofszeit; der Abstand der Marken ist die im Bahnhof gemessene Zuglänge L = L0/γ ≈ ${fmt(L(), 1)} m. Im Zugsystem finden die beiden Markierungen aber nicht gleichzeitig statt (Versatz v·L0/c² ≈ ${fmt(dtTrain() * 1e9, 0)} ns). Warum sind die beiden Markierungen im Zugsystem nicht gleichzeitig?`;
     function showRiddle() {
       riddleBox.innerHTML = '';
-      if (riddleDone) {
-        riddleBox.append(h('div', { class: 'note', html: rich('**Rätsel gelöst:** Gleichzeitigkeit ist relativ. Die beiden Markierungen sind im Bahnhof gleichzeitig, im Zug nicht. Wie das genau zusammenhängt, kommt in **Welt 3**.') }));
-        return;
-      }
-      riddleBox.append(mcq({
-        q: 'Warum misst der Zug die beiden Markierungen **nicht** als gleichzeitig?',
-        label: 'Das Rätsel',
+      const card = mcq({
+        q: 'Im Bahnhof wurden Zuganfang und Zugende **gleichzeitig** markiert. Warum sind die beiden Markierungen im Zugsystem **nicht** gleichzeitig?',
+        label: 'Das Rätsel', task: riddleTask(), done: riddleDone,
         opts: [
           { t: 'Weil Gleichzeitigkeit relativ ist: Was an verschiedenen Orten längs der Fahrtrichtung im Bahnhof gleichzeitig ist, ist es im Zug nicht.', ok: true, why: 'Richtig. Die beiden Schüsse liegen im Bahnhof bei derselben Zeit $t$. Im Zugsystem ist der vordere Schuss um $Δt_{Zug} = v·L_0/c^2$ früher. Das ist die **Relativität der Gleichzeitigkeit** – Stoff von Welt 3.' },
           { t: 'Weil die Männchen zu langsam reagieren: Bis das Startsignal beim hinteren Männchen ankommt, ist der Zug schon ein Stück weitergefahren.', why: 'Die Männchen brauchen kein Signal: Jedes schaut auf seine eigene, synchronisierte Bahnhofsuhr und handelt genau zur selben Bahnhofszeit. Eine Signal-Laufzeit spielt keine Rolle – entscheidend ist, **wann** die Ereignisse in welchem System stattfinden.' },
-          { t: 'Weil der Zug kürzer ist.', why: 'Die Verkürzung erklärt nicht, warum die Markierungen im Zug nicht gleichzeitig sind. Das liegt daran, dass Gleichzeitigkeit vom Bezugssystem abhängt. Verkürzung und Zeitdilatation sind gleichwertige Folgen der Postulate.' },
-          { t: 'Weil das Licht im Zug langsamer ist.', why: 'Nein: $c$ ist in beiden Systemen gleich. Die Zeitordnung der Ereignisse ändert sich, nicht die Lichtgeschwindigkeit.' }
+          { t: 'Weil der Zug im Bahnhofssystem verkürzt ist und diese Verkürzung die Zeitpunkte der beiden Markierungen verschiebt.', why: 'Die Verkürzung erklärt nicht, warum die Markierungen im Zug nicht gleichzeitig sind. Das liegt daran, dass Gleichzeitigkeit vom Bezugssystem abhängt. Verkürzung und Zeitdilatation sind gleichwertige Folgen der Postulate.' },
+          { t: 'Weil das Licht im fahrenden Zug langsamer ist als am Bahnsteig und die Nachricht deshalb später ankommt.', why: 'Nein: $c$ ist in beiden Systemen gleich. Die Zeitordnung der Ereignisse ändert sich, nicht die Lichtgeschwindigkeit.' }
         ],
         hint: 'Im Bahnhof haben alle Uhren dieselbe Zeit. Im Zug nicht.',
         onDone: (first, m) => {
@@ -277,9 +276,15 @@
             ctx.finish(starsFrom(mistakes, 0, 1), `Zuglänge gemessen! ${mistakes ? mistakes + ' Fehlversuch.' : 'Das Rätsel auf Anhieb geknackt.'} Die Auflösung der Gleichzeitigkeit kommt in Welt 3.`);
             Progress.clearPart('w2', 'train');
           }
-          showRiddle();
+          riddleBox.append(solvedNote());
         }
-      }));
+      });
+      riddleBox.append(card);
+      Help.touch(card); // die Frage am Schirm, auch wenn oben noch die Regler zu sehen sind
+      if (riddleDone) riddleBox.append(solvedNote());
+    }
+    function solvedNote() {
+      return h('div', { class: 'note', html: rich('**Rätsel gelöst:** Gleichzeitigkeit ist relativ. Die beiden Markierungen sind im Bahnhof gleichzeitig, im Zug nicht. Wie das genau zusammenhängt, kommt in **Welt 3**.') });
     }
 
     function persist() {
@@ -291,7 +296,7 @@
       if (!frozen && !marked) phase += dt / 7;
       drawNow();
     });
-    ctx.setHelp({ task: 'Zuglänge messen: Stelle v und L₀ ein und markiere Anfang und Ende gleichzeitig im Bahnhofssystem.', answer: '', feedback: '' });
+    ctx.setHelp({ task: 'Wie misst man die Länge eines vorbeifahrenden Zuges? Ein Zug mit Eigenlänge L0 fährt mit v an einem Bahnhof vorbei; am Bahnsteig markieren Männchen mit synchronisierten Uhren Zuganfang und Zugende gleichzeitig nach Bahnhofszeit.', answer: '', feedback: '' });
     drawNow();
     if (marked) { resultBox.innerHTML = ''; resultBox.append(markNote()); showRiddle(); }
     return () => { stopLoop(); S.dispose(); };
