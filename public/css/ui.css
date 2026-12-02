@@ -81,6 +81,18 @@
 /* ---------- Fragen ---------- */
 .q-card { position: relative; display: flex; flex-direction: column; gap: 12px; }
 .q-text { font-size: 1.12rem; }
+/* Jede Frage hat ihren eigenen „Frag Claude“-Knopf (Kontext = genau diese Frage) */
+.q-foot { display: flex; justify-content: flex-end; margin-top: -4px; }
+.q-ask .fb .ask-row { display: none; }
+.ask-about { margin: 0; padding: 8px 12px; border-left: 3px solid var(--ink); background: var(--ink-wash); border-radius: 0 8px 8px 0; font-size: .98rem; overflow-wrap: anywhere; }
+/* Eine Frage pro Screen: Zurück/Weiter */
+.qsteps { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 76px; }
+.qsteps-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.qsteps-pos { flex: 1 1 auto; text-align: center; font-size: .85rem; color: var(--pencil); }
+.qsteps-nav .btn[disabled] { opacity: .4; cursor: default; }
+.btn.pulse { animation: kk-pulse 1.4s ease-in-out infinite; }
+@keyframes kk-pulse { 50% { transform: translateY(-2px); box-shadow: 0 0 0 4px var(--ink-wash); } }
+@media (prefers-reduced-motion: reduce) { .btn.pulse { animation: none; } }
 .q-text .lbl { font-family: var(--font-pixel); font-size: .8rem; color: var(--red); display: block; letter-spacing: .04em; text-transform: uppercase; }
 .opts { display: flex; flex-direction: column; gap: 10px; }
 .opt {
