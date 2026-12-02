@@ -328,3 +328,23 @@ test('Paradox-Gericht: je Fall ein Effekt und genau eine falsche Annahme, ausgew
   assert.ok(Math.max(...lens) - Math.min(...lens) <= 6);
   assert.ok(longestShare(all) <= .34, `Gericht: richtige Antwort zu oft die längste (${longestShare(all)})`);
 });
+
+test('Fehlerjagd: je Karte genau eine falsche Zeile, jede richtige Zeile begründet, ausgewogene Begründungen', () => {
+  const items = W4.data.errors;
+  assert.ok(items.length >= 10);
+  const mcs = [];
+  items.forEach((I, i) => {
+    assert.ok(I.lines.length === 3 && Number.isInteger(I.wrong) && I.wrong >= 0 && I.wrong < 3, `Karte ${i + 1}: Zeilen`);
+    I.lines.forEach((l, k) => { if (k !== I.wrong) assert.ok(I.ok[k] && I.ok[k].startsWith('Stimmt'), `Karte ${i + 1}: Zeile ${k + 1} ohne Begründung`); });
+    assert.equal(I.ok[I.wrong], null, `Karte ${i + 1}: falsche Zeile mit Stimmt-Begründung`);
+    assert.ok(I.scene && I.scene.length > 40 && I.hint, `Karte ${i + 1}: Situation oder Tipp fehlt`);
+    checkMc(I.reason.opts, `Karte ${i + 1}`);
+    mcs.push(I.reason.opts);
+    for (const x of [I.scene, ...I.lines, ...I.reason.opts.map(o => o.t + ' ' + o.why)]) TEXT_RULES(x, `Karte ${i + 1}`);
+    for (const x of [...I.lines, ...I.reason.opts.map(o => o.t)]) assert.ok(!/\\(frac|sqrt)\{[^}]*[_^]\{/.test(x), `Karte ${i + 1}: verschachtelte Klammer`);
+  });
+  // Pflicht-Fehler der Spezifikation kommen vor
+  const all = items.map(I => I.lines[I.wrong]).join(' ');
+  for (const re of [/symmetrisch/, /Beschleunigung/, /unrecht/, /optische Täuschung/]) assert.match(all, re);
+  assert.ok(longestShare(mcs) <= .34, `Fehlerjagd: richtige Begründung zu oft die längste (${longestShare(mcs)})`);
+});
