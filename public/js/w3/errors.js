@@ -17,7 +17,7 @@
       hint: 'Denk an zwei Ereignisse am selben Ort – und an ein IS, das sich quer zur Verbindungslinie bewegt.',
       reason: { q: 'Was ist an diesem Merksatz falsch?',
         opts: [
-          { t: 'Er ist zu absolut: Er gilt nur für Ereignisse an **verschiedenen Orten** und ein IS, das sich **entlang ihrer Verbindungslinie** bewegt.', ok: true, why: 'Genau. Ausnahmen: Am **selben Ort** ist es dasselbe Ereignis – gleichzeitig in jedem IS. Bewegt sich das IS **quer** zur Verbindungslinie, bleiben die Ereignisse gleichzeitig. (Schon ein Anteil der Bewegung entlang der Linie macht sie ungleichzeitig.)' },
+          { t: 'Zu absolut: Er gilt nur für **verschiedene Orte** und ein IS, das sich **entlang ihrer Verbindungslinie** bewegt.', ok: true, why: 'Genau. Ausnahmen: Am **selben Ort** ist es dasselbe Ereignis – gleichzeitig in jedem IS. Bewegt sich das IS **quer** zur Verbindungslinie, bleiben die Ereignisse gleichzeitig. (Schon ein Anteil der Bewegung entlang der Linie macht sie ungleichzeitig.)' },
           { t: 'Er ist falsch, weil Gleichzeitigkeit absolut ist: Was in einem IS gleichzeitig ist, ist es auch in jedem anderen.', why: 'Nein: Die Lampe im Zug zeigt es – im Zug gleichzeitig, am Bahnsteig nicht.' },
           { t: 'Er gilt nur für Lichtsignale; für Blitze oder Schüsse stimmt er nicht, weil die keine Lichtgeschwindigkeit haben.', why: 'Es geht um **Ereignisse** (wo und wann etwas passiert), egal welche. Entscheidend sind Ort und Bewegungsrichtung, nicht die Art des Ereignisses.' }
         ], hint: 'Wann bleiben Ereignisse in jedem IS gleichzeitig?' } },
@@ -29,7 +29,7 @@
       reason: { q: 'Was ist an diesem Merksatz falsch?',
         opts: [
           { t: 'Er gilt nur, wenn $Δx > c·Δt$ – wenn also kein Signal mit höchstens $c$ von einem Ereignis zum anderen kommt.', ok: true, why: 'Genau. Dann bewegt sich das passende IS mit $v = c^2·Δt/Δx$. Ist $Δx ≤ c·Δt$, ist die Reihenfolge in allen IS gleich, und kein IS macht die Ereignisse gleichzeitig. Ursache kommt immer vor Wirkung.' },
-          { t: 'Er ist immer falsch: Was in einem IS nicht gleichzeitig ist, ist in keinem anderen IS gleichzeitig.', why: 'Für $Δx > c·Δt$ gibt es sehr wohl ein IS, in dem beide gleichzeitig sind (z. B. $300\\,\\text{m}$, $0{,}5\\,\\text{µs}$ ⇒ $v = 0{,}5\\,c$).' },
+          { t: 'Er ist immer falsch: Was in einem einzigen IS nicht gleichzeitig ist, ist auch in keinem anderen IS gleichzeitig.', why: 'Für $Δx > c·Δt$ gibt es sehr wohl ein IS, in dem beide gleichzeitig sind (z. B. $300\\,\\text{m}$, $0{,}5\\,\\text{µs}$ ⇒ $v = 0{,}5\\,c$).' },
           { t: 'Er stimmt immer – man muss nur schnell genug fliegen, notfalls auch schneller als das Licht.', why: 'Kein IS ist so schnell wie Licht oder schneller. Genau deshalb gilt der Satz für $Δx ≤ c·Δt$ nicht.' }
         ], hint: 'Vergleich $Δx$ mit $c·Δt$.' } },
     { title: 'Laufzeit oder echt?',
@@ -51,7 +51,7 @@
       reason: { q: 'Warum können Ursache und Wirkung in keinem IS tauschen?',
         opts: [
           { t: 'Dafür bräuchte es $Δx > c·Δt$. Ursache und Wirkung verbindet aber ein Signal mit höchstens $c$.', ok: true, why: 'Genau. Zum Kippen bräuchte man ein IS mit $v > c^2·Δt/Δx ≥ c$. Das gibt es nicht. Ursache kommt immer vor Wirkung.' },
-          { t: 'Weil Ursache und Wirkung immer am selben Ort passieren und dann gar nichts kippen kann.', why: 'Nicht unbedingt: Schuss und Treffer sind an verschiedenen Orten. Entscheidend ist $Δx ≤ c·Δt$.' },
+          { t: 'Weil Ursache und Wirkung immer am selben Ort passieren und dann einfach gar nichts kippen kann.', why: 'Nicht unbedingt: Schuss und Treffer sind an verschiedenen Orten. Entscheidend ist $Δx ≤ c·Δt$.' },
           { t: 'Weil die Zeit absolut ist und für alle Beobachter in derselben Reihenfolge abläuft.', why: 'Zeit ist nicht absolut – aber die Reihenfolge von Ereignissen, die ein Signal verbinden kann, ist es.' }
         ], hint: 'Kann ein Signal (höchstens $c$) von der Ursache zur Wirkung?' } },
     { title: 'Selber Ort',
@@ -72,9 +72,9 @@
       hint: 'Wer hat die Zuguhren synchronisiert – und mit welchem Licht?',
       reason: { q: 'Warum sind die Zuguhren **nicht** falsch gestellt?',
         opts: [
-          { t: 'Weil sie im Zugsystem korrekt synchron sind; für den Zug sind umgekehrt die Bahnsteig-Uhren versetzt.', ok: true, why: 'Genau. Jedes IS synchronisiert korrekt mit seinem eigenen Licht (Postulat 2). Keines ist falsch – sie verstehen „gleichzeitig“ verschieden.' },
+          { t: 'Im Zug sind sie korrekt synchron; für den Zug sind dafür die Bahnsteig-Uhren versetzt.', ok: true, why: 'Genau. Jedes IS synchronisiert korrekt mit seinem eigenen Licht (Postulat 2). Keines ist falsch – sie verstehen „gleichzeitig“ verschieden.' },
           { t: 'Weil Zuguhren moderner und genauer sind als die Uhren, die am Bahnsteig hängen.', why: 'Genauigkeit ist nicht das Thema. Beide Uhrensätze sind gleich gut.' },
-          { t: 'Weil der Zug in Wahrheit ruht und nur der Bahnsteig sich an ihm vorbeibewegt.', why: 'Nur im Zugsystem ruht der Zug. Im Bahnsteigsystem fährt er – beide Beschreibungen sind gleichberechtigt (Postulat 1).' }
+          { t: 'Weil der Zug in Wahrheit ruht und sich nur der Bahnsteig mit allen Uhren an ihm vorbeibewegt.', why: 'Nur im Zugsystem ruht der Zug. Im Bahnsteigsystem fährt er – beide Beschreibungen sind gleichberechtigt (Postulat 1).' }
         ], hint: 'Postulat 2 gilt in jedem IS.' } },
     { title: 'Welche Uhr geht vor?',
       scene: 'Zuguhren (Abstand L0 im Zugsystem), im Zugsystem synchronisiert, werden im Bahnsteigsystem im selben Moment abgelesen; der Zug fährt mit v.',
@@ -94,7 +94,7 @@
       hint: 'In $Δt\' = γ·(Δt − v·Δx/c^2)$ steht nur der Abstand **entlang** der Bewegung.',
       reason: { q: 'Warum bleibt Gleichzeitigkeit bei Bewegung quer zur Verbindungslinie erhalten?',
         opts: [
-          { t: 'Weil nur der Abstand entlang der Bewegung zählt: Liegen die Orte quer, ist er null, also $Δt\' = γ·Δt = 0$.', ok: true, why: 'Genau. Zwei Lampen links und rechts am Gleis, die gleichzeitig blitzen, blitzen auch für den Zug gleichzeitig. Genau wie die Längenkontraktion wirkt der Effekt nur in Bewegungsrichtung.' },
+          { t: 'Nur der Abstand entlang der Bewegung zählt: Liegen die Orte quer, ist er null, also $Δt\' = 0$.', ok: true, why: 'Genau. Zwei Lampen links und rechts am Gleis, die gleichzeitig blitzen, blitzen auch für den Zug gleichzeitig. Genau wie die Längenkontraktion wirkt der Effekt nur in Bewegungsrichtung.' },
           { t: 'Weil quer zur Bewegung kein Licht laufen kann und man dort deshalb nichts synchronisieren muss.', why: 'Licht läuft in jede Richtung. Entscheidend ist der Abstand **entlang** der Bewegung.' },
           { t: 'Weil quer zur Bewegung die Zeit stillsteht und sich deshalb an der Reihenfolge nichts ändert.', why: 'Die Zeit steht nirgends still. Quer gibt es nur keinen Versatz $v·Δx/c^2$.' }
         ], hint: 'Welcher Abstand steckt in $v·Δx/c^2$?' } },
@@ -106,7 +106,7 @@
       reason: { q: 'Was ist an der markierten Zeile falsch?',
         opts: [
           { t: 'Der Unterschied ist $250\\,\\text{ns} = γ·v·L_0/c^2$; $200\\,\\text{ns}$ ist der Vorsprung der hinteren Zuguhr.', ok: true, why: 'Genau. $333{,}3 − 83{,}3 = 250\\,\\text{ns}$. Profi-Check: In diesen $250\\,\\text{ns}$ läuft die bewegte vordere Uhr $200\\,\\text{ns}$ weiter – genau ihr Rückstand.' },
-          { t: 'Der Unterschied ist $0\\,\\text{ns}$, weil das Licht aus der Mitte kommt und gleich weit läuft.', why: 'Das gilt nur im Zugsystem. Im Bahnsteigsystem laufen die Wände mit.' },
+          { t: 'Der Unterschied ist $0\\,\\text{ns}$, weil das Licht aus der Mitte kommt und nach beiden Seiten gleich weit läuft.', why: 'Das gilt nur im Zugsystem. Im Bahnsteigsystem laufen die Wände mit.' },
           { t: 'Der Unterschied ist $416{,}7\\,\\text{ns}$, weil man die beiden Zeitstempel addieren muss.', why: 'Gefragt ist die Differenz der Zeitstempel, nicht die Summe.' }
         ], hint: '$333{,}3 − 83{,}3$' } },
     { title: 'Licht und Wand',
@@ -118,7 +118,7 @@
         opts: [
           { t: 'Wie schnell der Abstand zwischen Licht ($c$) und Wand ($0{,}6\\,c$) im selben System schrumpft.', ok: true, why: 'Genau. Im Bahnsteigsystem hat das Licht $c$, die Wand fährt ihm mit $0{,}6\\,c$ entgegen. Der Abstand schrumpft mit $1{,}6\\,c$. Das verletzt Postulat 2 nicht.' },
           { t: 'Die Geschwindigkeit des Lichts relativ zur Wand, so wie man sie im Zugsystem misst.', why: 'Im Zugsystem hat das Licht relativ zur Wand $c$ – Licht hat in jedem IS $c$.' },
-          { t: 'Einen Rechenfehler: Nach hinten müsste es $0{,}4\\,c$ heißen, die $1{,}6\\,c$ gehören nach vorne.', why: 'Umgekehrt: $0{,}4\\,c$ gehört nach vorne (Wand flieht). Nach hinten kommen sich Licht und Wand mit $1{,}6\\,c$ näher.' }
+          { t: 'Einen Rechenfehler: Nach hinten müsste es $0{,}4\\,c$ heißen, die $1{,}6\\,c$ gehören eigentlich nach vorne.', why: 'Umgekehrt: $0{,}4\\,c$ gehört nach vorne (Wand flieht). Nach hinten kommen sich Licht und Wand mit $1{,}6\\,c$ näher.' }
         ], hint: 'Zwei Dinge bewegen sich aufeinander zu.' } }
   ];
   (globalThis.W3Q = globalThis.W3Q || {}).errors = ITEMS;

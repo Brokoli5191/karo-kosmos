@@ -17,7 +17,7 @@
     { world: 'w3', mode: 'lamp', q: 'Eine Lampe in der Mitte eines fahrenden Zuges blitzt einmal. Welche Zugwand trifft das Licht **im Bahnsteigsystem** zuerst?',
       opts: [
         { t: 'Die hintere – sie fährt dem Licht entgegen, die vordere fährt ihm davon.', ok: true, why: 'Licht hat in beide Richtungen $c$, die hintere Wand kommt ihm entgegen, die vordere flieht.' },
-        { t: 'Beide gleichzeitig, denn die Lampe hängt genau in der Mitte des Zuges.', why: 'Das gilt im Zugsystem. Im Bahnsteigsystem bewegen sich die Wände, während das Licht unterwegs ist.' },
+        { t: 'Beide gleichzeitig, denn die Lampe hängt genau in der Mitte des ganzen Zuges.', why: 'Das gilt im Zugsystem. Im Bahnsteigsystem bewegen sich die Wände, während das Licht unterwegs ist.' },
         { t: 'Die vordere – das Licht bekommt nach vorne die Zuggeschwindigkeit dazu.', why: 'Postulat 2: Licht hat in jedem IS $c$, es gibt kein $c + v$.' }
       ], hint: 'Welche Wand kommt dem Licht entgegen?' },
     { world: 'w3', mode: 'comic', q: 'Zwei Blitze schlagen an den beiden Enden eines fahrenden Zuges ein, im Bahnsteigsystem gleichzeitig. Was gilt **im Zugsystem**?',
@@ -29,31 +29,31 @@
     { world: 'w3', mode: 'clocks', q: 'Uhren in einem fahrenden Zug sind im Zugsystem synchronisiert. Welche zeigt **im Bahnsteigsystem** (im selben Bahnsteig-Moment abgelesen) mehr an?',
       opts: [
         { t: 'Die hintere Uhr: Hintere Uhren gehen vor, vordere gehen nach.', ok: true, why: 'Mitschrift: „Hintere Uhren gehen vor, vordere gehen nach.“ Der Vorsprung beträgt $v·L_0/c^2$.' },
-        { t: 'Die vordere Uhr, weil sie in Fahrtrichtung vorne mitfährt.', why: 'Umgekehrt: Die vordere fährt dem Synchronisier-Licht davon und geht nach.' },
+        { t: 'Die vordere Uhr, weil sie in Fahrtrichtung ganz vorne im Zug mitfährt.', why: 'Umgekehrt: Die vordere fährt dem Synchronisier-Licht davon und geht nach.' },
         { t: 'Keine, denn im Zug sind sie ja korrekt synchronisiert.', why: 'Synchron **im Zugsystem**. Im Bahnsteigsystem nicht – und trotzdem ist keine falsch gestellt.' }
       ], hint: 'Mitschrift: hintere Uhren …' },
     { world: 'w3', mode: 'order', q: 'Zwei Ereignisse haben den Abstand $Δx$ und den Zeitabstand $Δt$. Wann kann ihre Reihenfolge vom IS abhängen?',
       opts: [
         { t: 'Nur wenn $Δx > c·Δt$, also kein Signal rechtzeitig ankommt.', ok: true, why: 'Dann kann kein Signal von einem zum anderen. Bei $Δx ≤ c·Δt$ ist die Reihenfolge fix.' },
-        { t: 'Bei allen Paaren, wenn das IS nur schnell genug fliegt.', why: 'Ursache und Wirkung können nie tauschen. Dafür bräuchte man ein IS mit $v ≥ c$.' },
+        { t: 'Bei allen Paaren, wenn das IS nur schnell genug unterwegs ist.', why: 'Ursache und Wirkung können nie tauschen. Dafür bräuchte man ein IS mit $v ≥ c$.' },
         { t: 'Nur wenn $Δx < c·Δt$, also ein Signal rechtzeitig ankommt.', why: 'Das ist der Fall, in dem Ursache-Wirkung möglich ist – die Reihenfolge ist fix.' }
       ], hint: 'Kann ein Signal mit höchstens $c$ von A nach B?' },
     { world: 'w1', mode: 'sorter', q: 'Welches Postulat garantiert, dass **jedes** IS seine Uhren mit einem Lichtblitz aus der Mitte korrekt synchronisieren kann?',
       opts: [
         { t: 'Postulat 2: Licht hat im Vakuum in jedem IS dieselbe Geschwindigkeit $c$.', ok: true, why: 'Genau. Nur weil Licht in jedem IS in jede Richtung $c$ hat, funktioniert die Einstein-Synchronisation überall.' },
-        { t: 'Postulat 1: Die Naturgesetze gelten in allen Inertialsystemen gleich.', why: 'Wichtig, aber für die Lichtgeschwindigkeit in jede Richtung ist Postulat 2 zuständig.' },
+        { t: 'Postulat 1: Die Naturgesetze gelten in allen Inertialsystemen genau gleich.', why: 'Wichtig, aber für die Lichtgeschwindigkeit in jede Richtung ist Postulat 2 zuständig.' },
         { t: 'Das Äther-Postulat: Licht breitet sich im ruhenden Äther aus.', why: 'Einen Äther gibt es nicht (Michelson-Morley, Welt 1).' }
       ], hint: 'Es geht um $c$.' },
     { world: 'w2', mode: 'eigenzeit', q: 'Eine Uhr fliegt an einer Beobachterin vorbei. Wer misst die **Eigenzeit** dieser Uhr?',
       opts: [
         { t: 'Die Uhr selbst in ihrem Ruhesystem – beide Ticks am selben Ort.', ok: true, why: 'Eigenzeit ist immer die kleinste gemessene Zeit.' },
         { t: 'Die Beobachterin, relativ zu der sich die Uhr bewegt.', why: 'Sie misst $Δt = γ·Δt_0$ – die längere Zeit.' },
-        { t: 'Beide messen dieselbe Zeit, weil die Uhr gleichförmig fliegt.', why: '$Δt = γ·Δt_0$ mit $γ > 1$, sobald sich die Uhr bewegt.' }
+        { t: 'Beide messen dieselbe Zeit, weil die Uhr ja gleichförmig vorbeifliegt.', why: '$Δt = γ·Δt_0$ mit $γ > 1$, sobald sich die Uhr bewegt.' }
       ], hint: 'Relativ zu wem bewegt sich die Uhr? Der misst die längere Zeit.' },
     { world: 'w2', mode: 'train', q: 'Warum braucht man zum Messen der Länge eines **fahrenden** Zuges den Begriff „gleichzeitig“?',
       opts: [
         { t: 'Anfang und Ende müssen zur selben Zeit markiert werden – und „gleichzeitig“ hängt vom IS ab.', ok: true, why: 'Genau. Darum messen Bahnhof und Zug verschiedene Längen, beide richtig.' },
-        { t: 'Weil ein fahrender Zug auf Fotos verschwimmt und man nur Gleichzeitiges scharf sieht.', why: 'Kein optisches Problem: Es geht um die Zeitpunkte der Markierungen.' },
+        { t: 'Weil ein fahrender Zug auf Fotos verschwimmt und man nur Gleichzeitiges wirklich scharf sieht.', why: 'Kein optisches Problem: Es geht um die Zeitpunkte der Markierungen.' },
         { t: 'Braucht man nicht: Man legt einfach ein Lineal an den Zug, während er vorbeifährt.', why: 'Auch ein Lineal am Bahnsteig muss Anfang und Ende **gleichzeitig** ablesen – sonst ist der Zug inzwischen weitergefahren.' }
       ], hint: 'Der Zug fährt weiter, während man misst.' }
   ];

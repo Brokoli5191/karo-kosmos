@@ -49,11 +49,11 @@
         why: is.time ? `Genau: ${cmp} ist größer als ${dx}. Ein Signal (langsamer als Licht) kann A mit B verbinden – A kann die Ursache von B sein. Dann ist die Reihenfolge in **jedem** IS gleich.`
           : is.light ? `Knapp daneben: ${cmp} ist genau gleich ${dx}. Nur ein **Lichtsignal** schafft es gerade noch, ein langsameres nicht. Fix ist die Reihenfolge trotzdem.`
             : `Prüf: ${cmp} ist **kleiner** als ${dx}. Kein Signal mit höchstens $c$ kommt rechtzeitig an – A kann nicht die Ursache von B sein.` },
-      { t: 'Fix: Nur ein Lichtsignal schafft es genau rechtzeitig von A nach B, kein langsameres ($Δx = c·Δt$).', ok: is.light,
+      { t: 'Fix: Nur ein Lichtsignal kommt genau rechtzeitig von A nach B an ($Δx = c·Δt$).', ok: is.light,
         why: is.light ? `Genau, der **Grenzfall Licht**: ${cmp} $= Δx$. Nur ein Lichtsignal verbindet A und B. Um die Reihenfolge zu kippen, bräuchte man ein IS mit $v ≥ c$ – das gibt es nicht.`
           : is.time ? `Nicht ganz: ${cmp} ist **größer** als ${dx}. Licht wäre sogar früher da; auch ein langsameres Signal schafft es. Fix ist die Reihenfolge, aber nicht im Grenzfall.`
             : `Prüf: ${cmp} ist **kleiner** als ${dx}. Selbst Licht kommt nicht rechtzeitig von A nach B.` },
-      { t: 'Hängt vom IS ab: Kein Signal mit höchstens $c$ kommt rechtzeitig von A nach B ($Δx > c·Δt$).', ok: is.space,
+      { t: 'Hängt vom IS ab: Kein Signal mit höchstens $c$ kommt rechtzeitig bei B an ($Δx > c·Δt$).', ok: is.space,
         why: is.space ? `Genau: ${cmp} ist kleiner als ${dx}. Kein Signal kommt rechtzeitig an. In einem IS mit $v = \\frac{c^2·Δt}{Δx}$ (entlang der Verbindungslinie) passieren A und B gleichzeitig, in noch schnelleren kommt B zuerst.`
           : `Prüf: ${cmp} ist ${is.light ? 'genau gleich' : 'größer als'} ${dx}. ${is.light ? 'Licht' : 'Ein Signal'} schafft es von A nach B – dann ist die Reihenfolge in allen IS gleich, kein IS mit $v < c$ kippt sie.` }
     ];

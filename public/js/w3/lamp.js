@@ -67,7 +67,7 @@
       task: 'Ein Zug (Länge 100 m) steht still am Bahnsteig (v = 0). Genau in der Zugmitte blitzt eine Lampe. Trifft das Licht die beiden Zugwände gleichzeitig, und gilt das im Zugsystem, im Bahnsteigsystem oder in beiden?',
       opts: [
         { t: 'Ja, in beiden Systemen: Ohne Relativbewegung sind Zug und Bahnsteig dasselbe IS.', ok: true, why: 'Ohne Relativbewegung gibt es nur ein IS. Der Unterschied $γ·v·L_0/c^2$ ist bei $v = 0$ null – Gleichzeitigkeit wird erst durch die Bewegung relativ.' },
-        { t: 'Nur im Zug: Im Bahnsteigsystem trifft es hinten immer noch etwas früher.', why: 'Bei $v = 0$ läuft keine Wand dem Licht entgegen. Beide Wege sind $50\\,\\text{m}$, der Unterschied $γ·v·L_0/c^2$ ist null.' },
+        { t: 'Nur im Zug: Im Bahnsteigsystem trifft es hinten immer noch etwas früher als vorne.', why: 'Bei $v = 0$ läuft keine Wand dem Licht entgegen. Beide Wege sind $50\\,\\text{m}$, der Unterschied $γ·v·L_0/c^2$ ist null.' },
         { t: 'Nein, vorne früher, weil das Licht nach vorne einen kürzeren Weg hat.', why: 'Die Lampe hängt genau in der Mitte, beide Wege sind gleich lang. Bei ruhendem Zug gibt es keinen Grund für einen Unterschied.' }
       ],
       hint: 'Was ist $γ·v·L_0/c^2$ für $v = 0$?' }

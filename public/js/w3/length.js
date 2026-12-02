@@ -66,7 +66,7 @@
     task: BASE + ' Version 1: Der Bahnhof markiert Zuganfang und Zugende gleichzeitig im Bahnhofssystem: Marken 80 m auseinander, im Zugsystem liegen sie 64 m auseinander. Version 2: Der Zug markiert gleichzeitig im Zugsystem: Flecken 100 m auseinander, im Bahnhofssystem 125 m. Bahnhof und Zug messen jeweils die Länge des anderen kürzer. Wer hat recht?',
     opts: [
       { t: 'Beide, ohne Widerspruch: Sie verstehen „gleichzeitig markiert“ verschieden.', ok: true, why: 'Genau. Version 1: Der Bahnhof markiert gleichzeitig ⇒ Zug $80\\,\\text{m}$; für den Zug liegen die Marken nur $64\\,\\text{m}$ auseinander. Version 2: Der Zug markiert gleichzeitig ⇒ $100\\,\\text{m}$; für den Bahnhof liegen die Flecken $125\\,\\text{m}$ auseinander. Jeder hält die Markierungen des anderen für nicht gleichzeitig. **Rätsel aus Welt 2 gelöst.**' },
-      { t: 'Nur der Bahnhof, weil er ruht und der Zug sich in Wahrheit bewegt.', why: '„Ruhen“ ist relativ. Postulat 1: Kein IS ist ausgezeichnet.' },
+      { t: 'Nur der Bahnhof, weil er ruht und der Zug sich in Wahrheit an ihm vorbeibewegt.', why: '„Ruhen“ ist relativ. Postulat 1: Kein IS ist ausgezeichnet.' },
       { t: 'Keiner: Die Längen ändern sich in Wahrheit nicht, alles ist Täuschung.', why: 'Die Messungen sind echt und reproduzierbar – keine optische Täuschung. Es gibt nur keine „wahre“ Gleichzeitigkeit, also auch keine absolute Länge eines bewegten Objekts.' }
     ],
     hint: 'Was braucht man, um eine bewegte Länge zu messen?'

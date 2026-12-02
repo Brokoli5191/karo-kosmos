@@ -210,7 +210,7 @@
       q: { q: 'Du stehst still. Blitz A schlägt $30\\,\\text{m}$ von dir entfernt ein, Blitz B $120\\,\\text{m}$ entfernt. Deine Uhr zeigt $100\\,\\text{ns}$, als du A siehst, und $400\\,\\text{ns}$, als du B siehst. Licht braucht für $30\\,\\text{m}$ genau $100\\,\\text{ns}$. Schlugen die beiden Blitze (für dich) gleichzeitig ein?',
         opts: [
           { t: 'Ja: Zieht man die Laufzeiten ($100\\,\\text{ns}$ und $400\\,\\text{ns}$) ab, schlugen beide bei $t = 0$ ein.', ok: true, why: 'Genau. Erst die Laufzeit abziehen, dann urteilen: $100 − 100 = 0$ und $400 − 400 = 0$.' },
-          { t: 'Nein: Du hast A um $300\\,\\text{ns}$ früher gesehen, also schlug A auch um $300\\,\\text{ns}$ früher ein.', why: 'Das ist nur das **Sehen**. Das Licht von B war länger unterwegs, weil B weiter weg ist. Zieh zuerst die Laufzeiten ab.' },
+          { t: 'Nein: Du hast A um $300\\,\\text{ns}$ früher gesehen, also schlug Blitz A auch um diese $300\\,\\text{ns}$ früher ein.', why: 'Das ist nur das **Sehen**. Das Licht von B war länger unterwegs, weil B weiter weg ist. Zieh zuerst die Laufzeiten ab.' },
           { t: 'Nein: B schlug früher ein, weil sein Licht den viermal so langen Weg zu dir hatte.', why: 'Ein längerer Weg allein sagt nichts über den Zeitpunkt. Rechne: Uhrzeit beim Sehen minus Laufzeit – dann schlugen beide bei $t = 0$ ein.' }
         ],
         hint: 'Einschlagzeit = Uhrzeit beim Sehen minus Laufzeit des Lichts.' } },
@@ -219,7 +219,7 @@
       q: { q: 'Warum muss der Lichtblitz zum Synchronisieren genau aus der **Mitte** zwischen den beiden Uhren kommen?',
         ctx: 'Zwei ruhende Uhren an verschiedenen Orten sollen synchronisiert werden (Einstein-Synchronisation): Ein Lichtblitz startet genau in der Mitte zwischen den beiden Uhren; wenn das Licht eintrifft, wird jede Uhr auf denselben Wert gestellt. Warum muss der Lichtblitz genau aus der Mitte kommen?',
         opts: [
-          { t: 'Dann sind beide Wege gleich lang, und Licht hat in beide Richtungen $c$: Es kommt bei beiden gleichzeitig an.', ok: true, why: 'Genau. Gleicher Weg, gleiche Geschwindigkeit $c$ (Postulat 2) ⇒ gleiche Laufzeit. Darum dürfen beide Uhren beim Eintreffen denselben Wert bekommen.' },
+          { t: 'Dann sind beide Wege gleich lang, und Licht hat in beide Richtungen $c$: Es kommt gleichzeitig an.', ok: true, why: 'Genau. Gleicher Weg, gleiche Geschwindigkeit $c$ (Postulat 2) ⇒ gleiche Laufzeit. Darum dürfen beide Uhren beim Eintreffen denselben Wert bekommen.' },
           { t: 'Weil der Blitz in der Mitte am hellsten ist und beide Uhren ihn dann sicher und deutlich erkennen.', why: 'Die Helligkeit spielt keine Rolle. Entscheidend sind gleich lange Wege bei gleicher Geschwindigkeit $c$.' },
           { t: 'Das ist egal: Licht ist so schnell, dass seine Laufzeit beim Stellen von Uhren keine Rolle spielt.', why: 'Licht ist schnell, aber nicht unendlich schnell: $c = 3·10^8\\,\\text{m/s}$, also $30\\,\\text{cm}$ pro Nanosekunde. Auf $100\\,\\text{m}$ sind das schon über $300\\,\\text{ns}$.' }
         ],
@@ -230,7 +230,7 @@
         opts: [
           { t: 'Gleichzeitig: Beide Wege sind $50\\,\\text{m}$ lang, und Licht hat in beide Richtungen $c$.', ok: true, why: 'Im Zugsystem ruht der Zug. Das Licht läuft nach vorne und nach hinten je $50\\,\\text{m}$ mit $c$ ⇒ es trifft beide Enden gleichzeitig (nach $166{,}7\\,\\text{ns}$).' },
           { t: 'Vorne später, weil der Zug fährt und die vordere Wand dem Licht davonläuft.', why: 'Im **Zugsystem** fährt der Zug nicht – er ruht. Dort läuft keine Wand irgendwohin.' },
-          { t: 'Hinten später, weil das Licht nach hinten gegen den Fahrtwind anlaufen muss.', why: 'Für Licht gibt es keinen „Fahrtwind“ (kein Äther, Welt 1). In jedem IS läuft Licht in jede Richtung mit $c$.' }
+          { t: 'Hinten später, weil das Licht nach hinten gegen den Fahrtwind des Zuges anlaufen muss.', why: 'Für Licht gibt es keinen „Fahrtwind“ (kein Äther, Welt 1). In jedem IS läuft Licht in jede Richtung mit $c$.' }
         ],
         hint: 'Im Zugsystem ruht der Zug. Gleiche Wege, gleiche Geschwindigkeit.' } },
     { s: 'lampPlatform', cap: 'Jetzt dasselbe vom **Bahnsteig** aus: Der Zug fährt mit $v = 0{,}6\\,c$ nach rechts. Auch hier hat das Licht nach vorne und nach hinten die Geschwindigkeit $c$ (Postulat 2).',
@@ -256,7 +256,7 @@
       q: { q: 'Muss man von diesen beiden Zeitstempeln noch eine Signallaufzeit abziehen, bevor man urteilt?',
         ctx: TRAIN + ' In der Zugmitte blitzt eine Lampe. Synchronisierte Bahnsteig-Uhren stehen direkt an den Stellen, an denen das Licht die hintere und die vordere Zugwand trifft; sie zeigen beim Treffer 83,3 ns und 333,3 ns. Muss man von diesen Zeitstempeln noch eine Signallaufzeit abziehen, bevor man urteilt, ob die beiden Treffer gleichzeitig waren?',
         opts: [
-          { t: 'Nein: Jede Uhr steht direkt am Treffpunkt, es gibt keine Laufzeit. Der Unterschied von $250\\,\\text{ns}$ bleibt.', ok: true, why: 'Genau. Die Relativität der Gleichzeitigkeit ist das, was **nach** dem Herausrechnen jeder Laufzeit übrig bleibt. Hier gibt es gar nichts herauszurechnen.' },
+          { t: 'Nein: Jede Uhr steht direkt am Treffpunkt, es gibt keine Laufzeit. Der Unterschied bleibt.', ok: true, why: 'Genau. Die Relativität der Gleichzeitigkeit ist das, was **nach** dem Herausrechnen jeder Laufzeit übrig bleibt. Hier gibt es gar nichts herauszurechnen.' },
           { t: 'Ja: Zieht man die Laufzeit bis zu einem Beobachter ab, sind beide Treffer wieder gleichzeitig.', why: 'Es gibt keinen Weg bis zu einem Beobachter: Die Uhren stehen direkt an den Treffpunkten. Ihre Zeitstempel sind schon die Zeiten der Ereignisse.' },
           { t: 'Ja: Das Licht muss erst zurück zur Lampe laufen, und das dauert noch einmal $250\\,\\text{ns}$.', why: 'Nichts muss zurücklaufen. Die Bahnsteig-Uhr direkt am Treffpunkt notiert den Treffer ohne Verzögerung.' }
         ],
@@ -304,7 +304,7 @@
         ctx: TRAIN + ' Drei Uhren im Zug (hinten, Mitte, vorne, je 50 m auseinander) wurden im Zugsystem mit Licht aus der Mitte synchronisiert. Helfer am Bahnsteig lesen im selben Moment des Bahnsteigsystems (alle Bahnsteig-Uhren zeigen 0) jeweils die Zuguhr vor sich ab: hinten +100 ns, Mitte 0 ns, vorne −100 ns. Sind die Zuguhren damit falsch gestellt?',
         opts: [
           { t: 'Nein: Im Zug zeigen sie gleichzeitig dasselbe – der Bahnsteig liest sie nur zu verschiedenen Zugzeiten ab.', ok: true, why: 'Genau. Für den Zug gehen umgekehrt die **Bahnsteig**-Uhren auseinander. Keiner ist falsch – sie verstehen „gleichzeitig“ verschieden.' },
-          { t: 'Ja: Die hintere Uhr wurde um $200\\,\\text{ns}$ zu weit vorgestellt und müsste korrigiert werden.', why: 'Im Zugsystem zeigen alle Zuguhren gleichzeitig dasselbe. Die Ablesung im selben **Bahnsteig**-Moment erwischt sie zu verschiedenen **Zug**zeiten.' },
+          { t: 'Ja: Die hintere Uhr wurde um $200\\,\\text{ns}$ zu weit vorgestellt und müsste deshalb nachträglich korrigiert werden.', why: 'Im Zugsystem zeigen alle Zuguhren gleichzeitig dasselbe. Die Ablesung im selben **Bahnsteig**-Moment erwischt sie zu verschiedenen **Zug**zeiten.' },
           { t: 'Ja: Die vordere Uhr geht vor und müsste um $200\\,\\text{ns}$ zurückgestellt werden.', why: 'Doppelt falsch: Im Bahnsteigsystem geht die **hintere** vor. Und falsch gestellt ist keine.' }
         ],
         hint: 'Welches IS hat die Zuguhren synchronisiert – und mit welchem Licht?' } },
@@ -313,7 +313,7 @@
         ctx: 'Merksatz aus einer Physik-Mitschrift: „Wenn 2 Ereignisse in einem Inertialsystem (IS) gleichzeitig sind, dann sind sie in keinem anderen IS gleichzeitig.“ Für welche Ereignisse und für welche anderen IS stimmt dieser Merksatz?',
         opts: [
           { t: 'Für Ereignisse an verschiedenen Orten, wenn sich das andere IS entlang ihrer Verbindungslinie bewegt.', ok: true, why: 'Genau. Ausnahmen: **Selber Ort** (dann ist es dasselbe Ereignis, gleichzeitig in jedem IS) und Bewegung **quer** zur Verbindungslinie (bleibt gleichzeitig). Schon ein Anteil der Bewegung entlang der Linie reicht, damit es kippt.' },
-          { t: 'Für alle Ereignisse und jedes andere IS – der Merksatz gilt ohne jede Ausnahme.', why: 'Zwei Züge stoßen zusammen: Zwei Ereignisse am selben Ort zur selben Zeit sind ein Ereignis – gleichzeitig in jedem IS. Und bei Bewegung quer zur Verbindungslinie bleibt es auch gleichzeitig.' },
+          { t: 'Für alle Ereignisse und für jedes andere IS – der Merksatz gilt ganz ohne Ausnahme, auch am selben Ort.', why: 'Zwei Züge stoßen zusammen: Zwei Ereignisse am selben Ort zur selben Zeit sind ein Ereignis – gleichzeitig in jedem IS. Und bei Bewegung quer zur Verbindungslinie bleibt es auch gleichzeitig.' },
           { t: 'Für gar keine Ereignisse, denn Gleichzeitigkeit ist in Wahrheit für alle IS gleich.', why: 'Die Lampe im Zug zeigt das Gegenteil: im Zug gleichzeitig, am Bahnsteig nicht.' }
         ],
         hint: 'Denk an den Fall „selber Ort“ und an Bewegung quer zur Verbindungslinie.' } },
@@ -322,8 +322,8 @@
       q: { q: 'Gibt es ein IS, in dem der Treffer (B) vor dem Schuss (A) passiert?',
         ctx: 'Ein Schuss (Ereignis A) und der Treffer der Kugel (Ereignis B) ein Stück weiter vorne: Die Kugel fliegt langsamer als Licht. Gibt es ein Inertialsystem (IS), in dem der Treffer vor dem Schuss passiert?',
         opts: [
-          { t: 'Nein: Die Kugel ist langsamer als Licht, also $Δx < c·Δt$ – die Reihenfolge ist in jedem IS fix.', ok: true, why: 'Genau. Ursache und Wirkung sind durch ein Signal mit höchstens $c$ verbunden: $Δx ≤ c·Δt$. Kippen kann die Reihenfolge nur, wenn $Δx > c·Δt$. **Ursache kommt immer vor Wirkung.**' },
-          { t: 'Ja, in einem IS, das sich schnell genug in Flugrichtung der Kugel bewegt.', why: 'Dafür bräuchte es $Δx > c·Δt$. Bei Ursache und Wirkung ist aber $Δx ≤ c·Δt$, und ein IS mit $v ≥ c$ gibt es nicht.' },
+          { t: 'Nein: Die Kugel ist langsamer als Licht, also $Δx < c·Δt$ – die Reihenfolge ist fix.', ok: true, why: 'Genau. Ursache und Wirkung sind durch ein Signal mit höchstens $c$ verbunden: $Δx ≤ c·Δt$. Kippen kann die Reihenfolge nur, wenn $Δx > c·Δt$. **Ursache kommt immer vor Wirkung.**' },
+          { t: 'Ja, in einem IS, das sich schnell genug in Flugrichtung der Kugel hinter ihr her bewegt.', why: 'Dafür bräuchte es $Δx > c·Δt$. Bei Ursache und Wirkung ist aber $Δx ≤ c·Δt$, und ein IS mit $v ≥ c$ gibt es nicht.' },
           { t: 'Ja, aber nur dann, wenn die Kugel schneller als der Schall fliegt.', why: 'Der Schall spielt keine Rolle. Entscheidend ist, ob ein Signal mit höchstens $c$ von A nach B kommt – bei der Kugel ja.' }
         ],
         hint: 'Kann ein Signal (höchstens $c$) von A nach B kommen?' } }

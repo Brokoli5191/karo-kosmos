@@ -24,13 +24,13 @@
       opts: [
         { t: 'Das Licht läuft von M aus nach beiden Seiten gleich weit und hat im Zug in beide Richtungen $c$.', ok: true, why: 'Genau: Einstein-Synchronisation. Gleiche Wege ($50\\,\\text{m}$), gleiche Geschwindigkeit ($c$, Postulat 2) ⇒ das Licht trifft **im Zugsystem** gleichzeitig bei H und V ein.' },
         { t: 'Weil H und V gleich gebaut sind und deshalb von selbst immer dieselbe Zeit anzeigen.', why: 'Gleiche Bauart sorgt für gleiches Tempo, aber nicht für gleiche Anzeige. Dafür braucht es das Signal aus der Mitte.' },
-        { t: 'Weil der Zug fährt und sich die Laufzeiten nach vorne und hinten dabei genau ausgleichen.', why: 'Im Zugsystem fährt der Zug nicht – er ruht. Dort hat das Licht in beide Richtungen $c$ und gleich lange Wege.' }
+        { t: 'Weil der Zug fährt und sich die beiden Laufzeiten nach vorne und nach hinten genau ausgleichen.', why: 'Im Zugsystem fährt der Zug nicht – er ruht. Dort hat das Licht in beide Richtungen $c$ und gleich lange Wege.' }
       ], hint: 'Gleiche Wege, gleiche Geschwindigkeit.' },
     { kind: 'mcq', q: 'Vorhersage: Der Zug fährt mit $v = 0{,}6\\,c$ an einem Bahnsteig vorbei. Werden H und V **im Bahnsteigsystem** gleichzeitig gestellt?',
       task: SETUP + ' Der Zug fährt mit v = 0,6c an einem Bahnsteig vorbei. Betrachtet im Bahnsteigsystem (auch dort hat das Licht in beide Richtungen die Geschwindigkeit c): Werden H und V gleichzeitig gestellt?',
       opts: [
         { t: 'Nein: H fährt dem Licht entgegen und wird früher gestellt, V fährt ihm davon und wird später gestellt.', ok: true, why: 'Genau. Im Bahnsteigsystem erreicht das Licht H nach $83{,}3\\,\\text{ns}$, V erst nach $333{,}3\\,\\text{ns}$. H wird früher gestellt und läuft danach schon weiter – darum zeigt H im Bahnsteigsystem mehr an: **Hintere Uhren gehen vor.**' },
-        { t: 'Ja: Licht aus der Mitte kommt immer gleichzeitig an, egal in welchem System man es betrachtet.', why: 'Nur in dem System, in dem die Mitte und die Uhren **ruhen**. Im Bahnsteigsystem bewegen sich die Uhren mit dem Zug.' },
+        { t: 'Ja: Licht aus der Mitte kommt immer gleichzeitig bei beiden an, egal in welchem System man es betrachtet.', why: 'Nur in dem System, in dem die Mitte und die Uhren **ruhen**. Im Bahnsteigsystem bewegen sich die Uhren mit dem Zug.' },
         { t: 'Nein: V wird früher gestellt, weil das Licht in Fahrtrichtung den Schwung des Zuges mitbekommt.', why: 'Licht bekommt keinen Schwung mit (Postulat 2). V fährt dem Licht davon, H kommt ihm entgegen: H wird früher erreicht.' }
       ], hint: 'Welche Uhr kommt dem Licht im Bahnsteigsystem entgegen?' },
     { kind: 'run', need: { view: 'platform', beta: .6 },
