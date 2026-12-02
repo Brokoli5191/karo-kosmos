@@ -1,8 +1,27 @@
 /* =====================================================================
-   Welt 3 – Stile für Lampen-Labor, Signale, Uhrenkette, Richter, Zuglänge
+   Welt 3 – Relativität der Gleichzeitigkeit
+   Motiv: Bahnhof, Zug, Blitze, Uhrenketten. Akzent: Blitz-Bernstein.
    ===================================================================== */
 
-/* Canvas-Bühnen: gleiche Optik wie Welt 1 und 2 */
+/* Farbakzent der Welt (Titel, Kopfzeile, Deko) für Tag- und Nachtpapier */
+#app[data-world="w3"] { --w-accent: #a65a00; --w-wash: rgba(166, 90, 0, .09); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #app[data-world="w3"] { --w-accent: #ffc35c; --w-wash: rgba(255, 195, 92, .12); }
+}
+:root[data-theme="dark"] #app[data-world="w3"] { --w-accent: #ffc35c; --w-wash: rgba(255, 195, 92, .12); }
+
+/* Gleis als Deko-Leiste über jedem Modus: Schiene + Schwellen, mit Kugelschreiber gezeichnet */
+.w3-rail {
+  height: 12px;
+  margin: -4px 2px 2px;
+  background:
+    linear-gradient(var(--w-accent), var(--w-accent)) left 3px / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 9px, color-mix(in srgb, var(--w-accent) 60%, transparent) 9px 12px) left 0 / 100% 12px no-repeat;
+  opacity: .55;
+  filter: url(#wobble2);
+}
+
+/* Canvas-Bühnen: gleiche Optik wie Welt 1 und 2, Rahmen im Weltakzent */
 .w3-stage {
   position: relative;
   width: 100%;
@@ -10,8 +29,16 @@
   overflow: hidden;
   box-shadow: 3px 4px 0 var(--shade);
   background: var(--paper);
+  border-top: 3px solid color-mix(in srgb, var(--w-accent) 55%, transparent);
 }
 .w3-stage canvas { display: block; width: 100%; height: auto; }
+
+/* Labor: Steuerung und Werte am Laptop nebeneinander */
+.w3-lab { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
+@media (min-width: 760px) {
+  .w3-lab.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+.w3-lab > * { min-width: 0; }
 
 /* Zeitstempel-Leiste unter einer Bühne */
 .w3-hits { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
@@ -24,22 +51,34 @@
 .w3-hit.on b { color: var(--red); }
 .w3-hits .stamp { position: static; grid-column: 1 / -1; justify-self: center; margin: 4px 0 2px; font-size: 1.15rem; }
 
+/* Szenen in Frage-Karten: Skizze + Situation */
+.w3-scene svg { display: block; width: 100%; height: auto; max-height: 320px; margin-top: 6px; }
+.w3-scene .tbl-wrap { margin-top: 6px; }
+.w3-scene table.vals td, .w3-scene table.vals th { padding: 4px 6px; }
+
 /* Sehen oder Passieren: Aussendezeiten */
-.scene-card:empty { display: none; }
-.scene-card > svg { display: block; width: 100%; height: auto; background: var(--paper); border: 2px solid var(--grid); border-radius: 4px; }
-.emit-row {
-  display: flex; flex-direction: column; gap: 4px;
+.w3-emit { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 620px) { .w3-emit { grid-template-columns: 1fr 1fr; } }
+.w3-emit-row {
+  display: flex; flex-direction: column; gap: 4px; min-width: 0;
   padding: 10px 12px; border-left: 4px solid var(--beam);
   background: var(--paper); border-radius: 6px;
 }
-.emit-row .num-row { flex-wrap: wrap; }
-.emit-row .num-in { max-width: 130px; }
-.num-in.ok { border-color: var(--ok); color: var(--ok); }
-.num-in.bad { border-color: var(--red); color: var(--red); }
+.w3-emit-row .num-row { flex-wrap: wrap; }
+.w3-emit-row .num-in { max-width: 130px; }
+.num-in.w3-ok { border-color: var(--ok); color: var(--ok); }
+.num-in.w3-bad { border-color: var(--red); color: var(--red); }
+.w3-verdict { display: flex; flex-direction: column; gap: 6px; }
 
 /* Zuglänge: Rätsel gelöst */
-.solved-note { position: relative; padding-right: 120px; }
-.solved-note .stamp { top: 10px; right: 10px; font-size: 1.15rem; }
+.w3-solved-note { position: relative; padding-right: 120px; }
+.w3-solved-note .stamp { top: 10px; right: 10px; font-size: 1.15rem; }
 @media (max-width: 480px) {
-  .solved-note { padding-right: 14px; padding-top: 58px; }
+  .w3-solved-note { padding-right: 14px; padding-top: 58px; }
 }
+
+/* Bonus-Kasten (freiwillig, nie Pflicht) */
+.w3-bonus { border: 2px dashed color-mix(in srgb, var(--w-accent) 60%, var(--grid)); border-radius: 10px; padding: 10px 12px; background: var(--w-wash); }
+.w3-bonus > .pixel { color: var(--w-accent); }
+
+.w3-tally { margin: 0; }

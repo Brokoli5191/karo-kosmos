@@ -1,9 +1,32 @@
 'use strict';
 /* =====================================================================
-   Welt 3 · gemeinsame Zeichenhilfen
-   SVG für Comic und Uhrenkette, Canvas für Labor und Zuglänge.
+   Welt 3 · gemeinsame Zeichenhilfen und Bausteine
+   SVG für Comic und Szenen, Canvas für Labore, dazu die Fragen-Folge
+   (eine Frage pro Screen, Zwischenstand, Abschluss) für alle Modi.
    Figuren: Einstein (Bahnsteig) und Zweistein (Zug, wie in Welt 2).
    ===================================================================== */
+/* Motiv-Sprites der Welt 3: Bahnhofsuhr (mit rotem Sekundenzeiger) */
+if (typeof SPR !== 'undefined') Object.assign(SPR, {
+  w3bhf: [
+    '....kkkkk....',
+    '..kkwwwwwkk..',
+    '.kwwwwkwwwwk.',
+    '.kwwwwkwwrwk.',
+    'kwwwwwkwrwwwk',
+    'kwwwwwkrwwwwk',
+    'kwkwwwkkkkwkk',
+    'kwwwwwwwwwwwk',
+    'kwwwwwwwwwwwk',
+    '.kwwwwwwwwwk.',
+    '.kwwwwkwwwwk.',
+    '..kkwwwwwkk..',
+    '....kkkkk....',
+    '......k......',
+    '......k......',
+    '.....kkk.....'
+  ]
+});
+
 const W3Draw = (() => {
   /* Zahlen im Canvas in STIX (wie die Wertetabellen): Pixelify macht aus 5 und 2 bei kleiner Größe fast eine 8. */
   const NUM = '600 14px "STIX Two Text", "Times New Roman", serif';
@@ -15,7 +38,8 @@ const W3Draw = (() => {
   /** Nanosekunden hübsch: 83,3 ns · 1,25 µs */
   const ns = (x, d = 1) => {
     if (!Number.isFinite(x)) return '–';
-    const s = Math.abs(x) >= 1000 ? fmt(x / 1000, 3) + ' µs' : fmt(x, d) + ' ns';
+    if (Math.abs(x) < .5 * Math.pow(10, -d)) x = 0; // kein „−0 ns“
+    const s = Math.abs(x) >= 1000 ? fmtQty(x, 'ns', 4, ['ns', 'µs']) : fmt(x, d) + ' ns';
     return s.replace(/^-/, '−');
   };
   const signed = (x, d = 1) => (x > 0.05 ? '+' : '') + ns(x, d);
@@ -146,5 +170,86 @@ const W3Draw = (() => {
     c.restore();
   }
 
-  return { NUM, NUM_S, ZW, EIN, ZW_OVER, ns, signed, spr, txt, arrow, wrap, trainSvg, trackSvg, boltSvg, flashSvg, clockSvg, stampSvg, colors, rr, trainCv, clockCv, label, splat, arrowCv, platformCv };
+  /* ---------------- Fragen-Bausteine (eine Frage pro Screen) ---------------- */
+  /** Szene oben in eine Frage-Karte setzen (Situation, Werte, Skizze). */
+  function scene(card, head, html) {
+    const el = h('div', { class: 'q-scene w3-scene' }, head ? h('span', { class: 'q-scene-h' }, head) : null, h('div', { html }));
+    card.insertBefore(el, card.firstChild);
+    return card;
+  }
+  /** Kontext einer Karte ohne Regler-Werte (die Aufgabe ist selbst vollständig). */
+  const own = (card, o = {}) => askCtx(card, Object.assign({ lab: false }, o), false);
+
+  /**
+   * Labor-Auftrag als Frage-Karte: erledigt, sobald solve(versuch, rückmeldung) aufgerufen wird.
+   * Die Regler-Werte des Labors gehören dazu (kein lab: false).
+   */
+  function taskCard({ q, label = 'Labor-Auftrag', task, done = false, doneTry = '', doneFb = '' }) {
+    const card = qcard({ q, label, ctx: { task } });
+    const fb = h('div', { class: 'stack-s' });
+    card.add(fb);
+    card.solve = (t, body, fresh = true) => {
+      if (card._ask.solved) return false;
+      if (fresh) askTry(card, t, true, { solved: true, feedback: plain(body) });
+      else askCtx(card, { tries: [{ t, ok: true }], solved: true, feedback: plain(body) }, false);
+      fb.innerHTML = '';
+      fb.append(feedback(true, { title: fresh ? 'Erledigt!' : 'Schon erledigt.', body }));
+      if (fresh) { stamp(card, true); Sound.play('ok'); }
+      return true;
+    };
+    if (done) card.solve(doneTry, doneFb, false);
+    return card;
+  }
+
+  /**
+   * Fragen-Folge eines Modus mit Zwischenstand in parts['w3/<mode>'] = { n, at, mistakes, …extra() }.
+   * make(j, done, next, F) baut Frage j. F.miss(m) zählt Fehlversuche, F.persist() speichert.
+   * Nach „Fertig“: ctx.finish, Progress.clearPart, danach wird nichts mehr gespeichert.
+   * Kommt man nach dem Abschluss ohne Zwischenstand zurück, stehen alle Fragen gelöst da (readOnly),
+   * außer review: false (Zufallsaufgaben: der Modus zeigt dann selbst einen Abschluss-Bildschirm).
+   */
+  function flow({ ctx, mode, total, label = 'Frage', make, stars = [1, 4], msg, extra = null, review = true, fresh = false }) {
+    const key = 'w3/' + mode;
+    const saved = fresh ? {} : (Store.data.parts[key] || {});
+    const has = Number.isInteger(saved.n);
+    const F = { saved, has, mistakes: has ? (+saved.mistakes || 0) : 0, ended: false, n: 0, at: null };
+    F.readOnly = !has && !fresh && review && ctx.done();
+    F.tally = h('p', { class: 'muted w3-tally', 'aria-live': 'polite' });
+    const showTally = () => { F.tally.textContent = F.readOnly ? 'Schon geschafft: alle Fragen gelöst.' : F.mistakes ? `${F.mistakes} Fehlversuch${F.mistakes === 1 ? '' : 'e'}` : 'Noch kein Fehler.'; };
+    F.persist = () => {
+      if (F.ended || F.readOnly) return;
+      Store.data.parts[key] = Object.assign({}, extra ? extra() : {}, { n: F.n, at: Number.isInteger(F.at) ? F.at : 0, mistakes: F.mistakes });
+      Store.save();
+    };
+    F.miss = m => { if (!m) return; F.mistakes += m; showTally(); F.persist(); };
+    F.n = has ? clamp(Math.floor(saved.n), 0, total) : F.readOnly ? total : 0;
+    F.at = has ? saved.at : null;
+    const Q = qFlow({
+      label, total, solved: F.n, at: F.at,
+      make: (j, done, next) => make(j, done, next, F),
+      save: s => { F.n = s.n; F.at = s.at; F.persist(); },
+      onAll: (last, isFresh) => {
+        if (F.readOnly && !isFresh) {
+          last.add(h('div', { class: 'note stack-s' }, h('div', { html: rich('**Alles gelöst.** Du kannst jede Frage mit „Zurück“ nochmal ansehen und dazu Claude fragen.') }),
+            h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', onclick: () => { Sound.play('click'); Store.data.parts[key] = { n: 0, at: 0, mistakes: 0 }; Store.save(); Router.render(); } }, 'Nochmal von vorne'))));
+          return;
+        }
+        const fin = h('button', { class: 'btn primary', type: 'button' }, 'Fertig');
+        fin.addEventListener('click', () => {
+          if (F.ended) return;
+          F.ended = true;
+          fin.disabled = true;
+          ctx.finish(starsFrom(F.mistakes, stars[0], stars[1]), msg(F.mistakes));
+          Progress.clearPart('w3', mode);
+        });
+        last.add(h('div', { class: 'row' }, fin));
+        if (isFresh) setTimeout(() => fin.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' }), 60);
+      }
+    });
+    F.el = Q.el; F.st = Q.st; F.q = Q;
+    showTally();
+    return F;
+  }
+
+  return { scene, own, taskCard, flow, NUM, NUM_S, ZW, EIN, ZW_OVER, ns, signed, spr, txt, arrow, wrap, trainSvg, trackSvg, boltSvg, flashSvg, clockSvg, stampSvg, colors, rr, trainCv, clockCv, label, splat, arrowCv, platformCv };
 })();
