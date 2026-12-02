@@ -1,0 +1,92 @@
+/* =====================================================================
+   Welt 7 – Wien, HRD und Sternleben
+   Motiv: glühende Körper (Glut-Orange als Akzent), Sternkarte, Lebenslinien.
+   ===================================================================== */
+
+/* ---------- Farbakzent (Tag- und Nachtpapier) ---------- */
+#app[data-world="w7"] { --w-accent: #c0461a; --w-wash: rgba(192, 70, 26, .09); --w7-glow: #e8601c; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #app[data-world="w7"] { --w-accent: #ff9b62; --w-wash: rgba(255, 155, 98, .13); --w7-glow: #ff9b62; }
+}
+:root[data-theme="dark"] #app[data-world="w7"] { --w-accent: #ff9b62; --w-wash: rgba(255, 155, 98, .13); --w7-glow: #ff9b62; }
+#app[data-world="w7"] .world-title { color: var(--w-accent); }
+
+/* ---------- SVG-Szenen (Comic) ---------- */
+.w7-visband { fill: var(--hl); opacity: .55; }
+.w7-brick { fill: #a0583a; }
+.w7-anvil { fill: #4a5064; }
+.w7-hrd-mini { padding: 4px; background: var(--sheet); }
+
+/* ---------- HRD (Innenfläche dunkel wie eine Sternkarte, in beiden Themes) ---------- */
+.w7-hrd { position: relative; padding: 4px 2px 2px; background: var(--sheet); border-radius: 4px; box-shadow: 3px 4px 0 var(--shade); scroll-margin-top: 70px; }
+.w7-hrd-svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.w7-plot { fill: #141a33; }
+.w7-frame { fill: none; stroke: var(--text); stroke-width: 2; }
+.w7-ax { stroke: var(--text); stroke-width: 1.6; }
+.w7-ax.thin { stroke-width: 1; opacity: .7; }
+.w7-grid { stroke: rgba(230, 236, 255, .14); stroke-width: 1; }
+.w7-tick { font-family: var(--font-math); font-size: 12.5px; fill: var(--text); }
+.w7-axl { font-family: var(--font-hand); font-size: 13px; fill: var(--pencil); }
+.w7-cls { font-family: var(--font-pixel); font-size: 13px; font-weight: 600; fill: var(--w-accent, var(--ink)); }
+.w7-reg { fill: rgba(220, 228, 255, .10); stroke: rgba(220, 228, 255, .38); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.w7-reg-ms { fill: rgba(255, 228, 140, .12); }
+.w7-reg-wd { fill: rgba(190, 210, 255, .14); }
+.w7-reg-lab { font-family: var(--font-hand); font-size: 14px; fill: #eef2ff; paint-order: stroke; stroke: #141a33; stroke-width: 3px; }
+.w7-star circle { stroke: rgba(10, 12, 24, .85); stroke-width: 1.2; }
+.w7-star-lab { font-family: var(--font-hand); font-size: 12.5px; fill: #fff6c9; paint-order: stroke; stroke: #141a33; stroke-width: 3px; }
+.w7-star.hl circle { stroke: #ffffff; stroke-width: 2.4; }
+.w7-mark { fill: none; stroke: #ffffff; stroke-width: 2; }
+.w7-cross { stroke: rgba(255, 255, 255, .55); stroke-width: 1; stroke-dasharray: 3 3; }
+.w7-track { fill: none; stroke: #ffd34d; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; opacity: .9; }
+.w7-track.future { stroke-dasharray: 4 4; opacity: .45; }
+.w7-stage-lab { font-family: var(--font-hand); font-size: 12px; fill: #fff6c9; paint-order: stroke; stroke: #141a33; stroke-width: 3px; }
+.w7-off { font-family: var(--font-hand); font-size: 12px; fill: #ffd34d; }
+
+/* ---------- Raster für breite Bildschirme (Container-Abfrage auf dem eigenen Rahmen) ---------- */
+.w7-cq { container-type: inline-size; container-name: w7cq; }
+.w7-intro { font-size: 1rem; }
+
+/* ---------- Labor ---------- */
+.w7-lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; grid-template-areas: "stage" "ctrl" "read" "tasks" "more"; }
+.w7-a-stage { grid-area: stage; min-width: 0; }
+.w7-a-ctrl { grid-area: ctrl; min-width: 0; }
+.w7-a-read { grid-area: read; min-width: 0; }
+.w7-a-tasks { grid-area: tasks; min-width: 0; }
+.w7-a-more { grid-area: more; min-width: 0; }
+@container w7cq (min-width: 680px) {
+  .w7-lab { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); grid-template-areas: "stage stage" "ctrl tasks" "read tasks" "more tasks"; align-items: start; gap: 14px 18px; }
+}
+.w7-stage { position: relative; width: 100%; border-radius: 4px; overflow: hidden; box-shadow: 3px 4px 0 var(--shade); background: var(--paper); }
+.w7-stage canvas { display: block; width: 100%; height: auto; }
+.w7-swrow { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--sheet); border-radius: 6px; box-shadow: 2px 3px 0 var(--shade); }
+.w7-swatch { flex: none; width: 64px; height: 64px; border-radius: 50%; border: 3px solid var(--text); box-shadow: 0 0 0 4px var(--sheet), 0 0 18px 2px var(--shade); }
+.w7-sw-lab { font-size: .8rem; color: var(--pencil); }
+.w7-sw-word { font-size: 1.05rem; }
+.w7-mini-h { font-size: .8rem; color: var(--pencil); }
+.w7-sec-h { color: var(--w-accent); margin-top: 6px; }
+.w7-readout table.vals td.v { white-space: normal; }
+
+/* ---------- HRD-Modi: Diagramm neben den Fragen (breit), sonst untereinander ---------- */
+.w7-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; grid-template-areas: "intro" "hrd" "tasks"; }
+.w7-a-intro { grid-area: intro; min-width: 0; }
+.w7-a-hrd { grid-area: hrd; min-width: 0; }
+@container w7cq (min-width: 680px) {
+  .w7-split { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); grid-template-areas: "intro intro" "hrd tasks"; align-items: start; gap: 14px 18px; }
+  .w7-a-hrd { position: sticky; top: 72px; }
+}
+.w7-hrd.picking { outline: 2.5px dashed var(--w-accent); outline-offset: 3px; cursor: crosshair; }
+.w7-hrd.picking .w7-hrd-svg { touch-action: none; }
+.w7-hrd:focus-visible { outline: 3px solid var(--hl); outline-offset: 3px; }
+.w7-hrd-tip { font-size: .9rem; margin-top: 6px; }
+.w7-profile { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; background: var(--paper); border-left: 4px solid var(--w-accent); border-radius: 0 8px 8px 0; }
+.w7-dot { flex: none; width: 28px; height: 28px; margin-top: 2px; border-radius: 50%; border: 2px solid var(--text); }
+.w7-prof-name { color: var(--ink); font-size: 1.05rem; }
+.w7-prof-note { font-size: .95rem; }
+.note.w7-groups { transform: none; font-size: 1rem; }
+
+/* ---------- Wien-Rechner ---------- */
+.note.w7-recipe { transform: rotate(-.4deg); }
+
+@media (max-width: 380px) {
+  .w7-swatch { width: 54px; height: 54px; }
+}
