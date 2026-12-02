@@ -310,3 +310,21 @@ test('Zahlen-Helfer: Nanosekunden und Jahre ohne „−0“ und ohne lange Komma
   assert.equal(W4.num(-0.0001, 2), '0');
   assert.equal(W4.num(16.66666, 2), '16,67');
 });
+
+test('Paradox-Gericht: je Fall ein Effekt und genau eine falsche Annahme, ausgewogene Antworten', () => {
+  const { CASES, EFFECTS } = W4.data.gericht;
+  assert.ok(CASES.length >= 8);
+  const all = [];
+  CASES.forEach((K, i) => {
+    const eff = Object.entries(EFFECTS).map(([k, t]) => ({ t, ok: k === K.effect, why: k === K.effect ? K.effectOk : K.effectWhy[k] }));
+    checkMc(eff, `Fall ${i + 1} Effekt`);
+    checkMc(K.assume, `Fall ${i + 1} Annahme`);
+    all.push(eff, K.assume);
+    assert.ok(K.claim.length > 80 && K.effQ && K.verdict, `Fall ${i + 1}: Behauptung, Frage oder Urteil fehlt`);
+    for (const x of [K.claim, K.verdict, ...K.assume.map(o => o.t + ' ' + o.why)]) TEXT_RULES(x, `Fall ${i + 1}`);
+  });
+  // die drei Effekt-Antworten sind gleich lang formuliert
+  const lens = Object.values(EFFECTS).map(t => t.length);
+  assert.ok(Math.max(...lens) - Math.min(...lens) <= 6);
+  assert.ok(longestShare(all) <= .34, `Gericht: richtige Antwort zu oft die längste (${longestShare(all)})`);
+});

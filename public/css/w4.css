@@ -2,12 +2,12 @@
    Welt 4 – Garage, Raumschiff, Zwillinge, Rezept-Trainer, Gericht
    ===================================================================== */
 
-/* Farbakzent der Welt: Violett (Raumschiff-Nacht, Geburtstagskerzen) – Tag- und Nachtpapier */
-#app[data-world="w4"] { --w-accent: #6a3db5; --w-wash: rgba(106, 61, 181, .09); }
+/* Farbakzent der Welt: Petrol (Meeresgrün) – klar getrennt von Tinte (Blau), Korrektur (Rot) und „richtig“ (Grün) */
+#app[data-world="w4"] { --w-accent: #0a6f7d; --w-wash: rgba(10, 111, 125, .09); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) #app[data-world="w4"] { --w-accent: #c6acff; --w-wash: rgba(198, 172, 255, .13); }
+  :root:not([data-theme="light"]) #app[data-world="w4"] { --w-accent: #57d0d6; --w-wash: rgba(87, 208, 214, .13); }
 }
-:root[data-theme="dark"] #app[data-world="w4"] { --w-accent: #c6acff; --w-wash: rgba(198, 172, 255, .13); }
+:root[data-theme="dark"] #app[data-world="w4"] { --w-accent: #57d0d6; --w-wash: rgba(87, 208, 214, .13); }
 
 /* Welt-Seite: Kalender und Geburtstagskuchen der Zwillinge als Randskizze */
 #app[data-world="w4"] .world-head { position: relative; }
@@ -149,7 +149,8 @@ table.fill td.k { font-size: 1rem; line-height: 1.2; }
 }
 .court-claim .who { display: block; font-family: var(--font-pixel); font-size: .8rem; color: var(--red); margin-bottom: 2px; }
 .court-verdict { position: relative; min-height: 70px; }
-.court-verdict .stamp { position: absolute; right: 8px; top: -6px; }
+.court-verdict .stamp { position: absolute; right: 8px; top: 4px; font-size: 1.05rem; padding: 4px 10px 2px; }
+.court-verdict > .pixel.ink { display: block; min-height: 34px; } /* Platz für den Stempel neben der Überschrift */
 .effect-row { display: grid; grid-template-columns: 1fr; gap: 8px; }
 @media (min-width: 560px) { .effect-row { grid-template-columns: 1fr 1fr 1fr; } }
 
