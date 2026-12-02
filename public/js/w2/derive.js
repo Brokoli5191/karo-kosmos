@@ -80,7 +80,7 @@
     const setP = o => { if (ended) return; Store.data.parts[KEY] = Object.assign({}, Store.data.parts[KEY], o); Store.save(); };
     const save = () => setP({ mistakes });
     const isDone = k => !!st()[k];
-    const keys = ['td', 'lc', 'lf', 'gaps'];
+    const keys = ['td', 'lc', 'gaps']; // Bonus 'lf' ist freiwillig
 
     function markDone(k, i) {
       setP({ [k]: true, mistakes });
@@ -103,12 +103,16 @@
       ctx.setHelp({ task: GAP_SCENE, answer: '', feedback: '', values: {} });
       if (i < ORDERS.length) orderPuzzle(ORDERS[i], i); else gapText(i);
     }
-    const goTab = i => h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { tabBar.select(i); show(i); } }, i < ORDERS.length ? 'Weiter: ' + ORDERS[i].label : 'Weiter: Lückentext'));
+    const tabBtn = (i, text, cls = 'btn') => h('button', { class: cls, type: 'button', onclick: () => { tabBar.select(i); show(i); } }, text);
+    // Nach der Längenkontraktion geht es zum Lückentext; der Bonus ist ein freiwilliger Abstecher
+    const goTab = i => ORDERS[i] && ORDERS[i].key === 'lf'
+      ? h('div', { class: 'row' }, tabBtn(ORDERS.length, 'Weiter: Lückentext', 'btn primary'), tabBtn(i, 'Bonus: Lorentz-FitzGerald (freiwillig)', 'btn ghost'))
+      : h('div', { class: 'row' }, tabBtn(i, i < ORDERS.length ? 'Weiter: ' + ORDERS[i].label : 'Weiter: Lückentext'));
 
     function orderPuzzle(O, tabIdx) {
       const card = orderq({
         q: ORDER_Q[O.key], steps: O.steps, free: O.free || [], task: ORDER_TASK[O.key], done: isDone(O.key), okText: OK_TEXT[O.key],
-        onMiss: () => { mistakes++; save(); },
+        onMiss: () => { if (O.key !== 'lf') { mistakes++; save(); } }, // Bonus-Fehler kosten keine Sterne
         onSolved: () => { card.add(goTab(tabIdx + 1)); markDone(O.key, tabIdx); }
       });
       if (isDone(O.key)) card.add(goTab(tabIdx + 1));
