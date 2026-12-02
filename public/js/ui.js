@@ -602,6 +602,24 @@ function qcard({ q, label = '', ctx = {} } = {}) {
 }
 
 /**
+ * Labor-Layout: labSplit([bühne, regler, …], [stepper, …]) → Element.
+ * Am Handy untereinander wie bisher. Ist Platz (Laptop, auch mit Formelheft-Spalte), stehen Simulation und
+ * Fragen nebeneinander, und die Simulation bleibt beim Scrollen der Fragen stehen. Die Seite wird dafür breiter
+ * (#app.lab-wide); Texte über und unter dem Labor behalten ihre gewohnte Zeilenlänge.
+ * Canvas-Modi, die nur bei Änderungen zeichnen, brauchen state.onResize (die Spaltenbreite ändert sich).
+ */
+function labSplit(sim, side) {
+  const list = x => [].concat(x).filter(Boolean);
+  return h('div', { class: 'lab-split' }, h('div', { class: 'lab-grid' },
+    h('div', { class: 'lab-sim' }, ...list(sim)),
+    h('div', { class: 'lab-q' }, ...list(side))));
+}
+Router.after.push(() => {
+  const app = document.getElementById('app');
+  if (app && app.querySelector('.lab-split')) app.classList.add('lab-wide');
+});
+
+/**
  * Eine Frage pro Screen: st = qSteps({ label, total, onShow }); root.append(st.el); st.add(karte).
  * Sichtbar ist immer nur ein Eintrag (Frage-Karte oder eine Hülle, die eine Frage-Karte enthält).
  * Blättern mit „Zurück“/„Weiter“ (kein Wischen). Neue Fragen erscheinen erst nach „Weiter“ (der Knopf
