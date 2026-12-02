@@ -25,7 +25,7 @@
   const STEPS = [
     { kind: 'run', need: { view: 'train', beta: .6 },
       q: 'Stell oben das **Zugsystem** und $v = 0{,}6\\,c$ ein und drück **Blitz!**',
-      task: SETUP + ' Im Simulator soll das Zugsystem (der Zug ruht) mit v = 0,6c eingestellt und der Blitz ausgelöst werden, um zu sehen, wann das Licht die beiden Zugwände trifft.' },
+      task: SETUP + ' Im Simulator soll das Zugsystem (der Zug ruht) mit v = 0,6c eingestellt und der Blitz ausgelöst werden; abzulesen ist, wann das Licht die beiden Zugwände trifft.' },
     { kind: 'num', q: 'Wie viele Nanosekunden nach dem Blitz trifft das Licht **im Zugsystem** die **vordere** Wand? (Licht legt $0{,}3\\,\\text{m}$ pro ns zurück.)',
       task: 'Ein Zug hat die Eigenlänge L0 = 100 m; genau in seiner Mitte blitzt eine Lampe einmal. Betrachtet im Zugsystem (der Zug ruht; Licht legt 0,3 m pro Nanosekunde zurück): Wie viele Nanosekunden nach dem Blitz trifft das Licht die vordere Zugwand?',
       unit: 'ns', answer: 500 / 3,

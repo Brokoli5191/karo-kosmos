@@ -35,7 +35,7 @@
       ], hint: 'Welche Uhr kommt dem Licht im Bahnsteigsystem entgegen?' },
     { kind: 'run', need: { view: 'platform', beta: .6 },
       q: 'Schalte auf **Bahnsteigsystem** mit $v = 0{,}6\\,c$ und drück **Lichtblitz aus der Mitte**. Schau, wann H und wann V gestellt werden.',
-      task: SETUP + ' Der Zug fährt mit v = 0,6c an einem Bahnsteig vorbei. Im Simulator soll das Bahnsteigsystem mit v = 0,6c gewählt und der Lichtblitz ausgelöst werden; zu sehen ist, wann H und V gestellt werden und was die Uhren danach anzeigen.' },
+      task: SETUP + ' Der Zug fährt mit v = 0,6c an einem Bahnsteig vorbei. Im Simulator soll das Bahnsteigsystem mit v = 0,6c gewählt und der Lichtblitz ausgelöst werden; abzulesen ist, wann H und V gestellt werden und was die Uhren danach anzeigen.' },
     { kind: 'mcq', mix: false, q: 'Nach dem Stellen, im Bahnsteigsystem ($v = 0{,}6\\,c$): In einem Moment, in dem alle Bahnsteig-Uhren dieselbe Zeit zeigen, liest man H, M und V ab. Welche Zuguhr zeigt **am meisten** an?',
       task: SETUP + ' Der Zug fährt mit v = 0,6c an einem Bahnsteig vorbei. Nachdem H und V gestellt sind, werden die drei Zuguhren in einem Moment des Bahnsteigsystems abgelesen (alle Bahnsteig-Uhren zeigen dieselbe Zeit). Welche Zuguhr zeigt am meisten an?',
       opts: [
