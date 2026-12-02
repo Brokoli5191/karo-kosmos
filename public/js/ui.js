@@ -392,7 +392,7 @@ function sortable(list, { onChange } = {}) {
     document.body.append(ghost);
     it.classList.add('placeholder');
     let lastY = e.clientY, scrollStop = null;
-    try { grip.setPointerCapture(e.pointerId); } catch (_) { /* egal */ }
+    const pid = e.pointerId;
     const place = y => {
       ghost.style.top = (y - oy) + 'px';
       const others = items().filter(x => x !== it);
@@ -411,19 +411,22 @@ function sortable(list, { onChange } = {}) {
       else return;
       place(lastY);
     });
-    const move = ev => { lastY = ev.clientY; place(ev.clientY); ev.preventDefault(); };
-    const up = () => {
-      grip.removeEventListener('pointermove', move);
-      grip.removeEventListener('pointerup', up);
-      grip.removeEventListener('pointercancel', up);
+    // Am Dokument lauschen (nur dieser Finger/Zeiger): Die Zeile wandert im DOM, der Griff verliert dabei
+    // eine Pointer-Capture, und pointerup landet auf einem anderen Element.
+    const move = ev => { if (ev.pointerId !== pid) return; lastY = ev.clientY; place(ev.clientY); ev.preventDefault(); };
+    const up = ev => {
+      if (ev && ev.pointerId !== pid) return;
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', up);
+      document.removeEventListener('pointercancel', up);
       scrollStop();
       ghost.remove();
       it.classList.remove('placeholder');
-      changed();
+      if (list.isConnected) changed();
     };
-    grip.addEventListener('pointermove', move);
-    grip.addEventListener('pointerup', up);
-    grip.addEventListener('pointercancel', up);
+    document.addEventListener('pointermove', move, { passive: false });
+    document.addEventListener('pointerup', up);
+    document.addEventListener('pointercancel', up);
   });
   renumber();
   return { renumber, items };
@@ -1003,7 +1006,10 @@ const ASK_LEVEL = 'Ich lerne für eine Physik-Schularbeit (Oberstufe, Österreic
  * Zusätze wie „– Stoff von Welt 3“ und Sätze, die nur auf eine andere Welt verweisen.
  */
 function askClean(s) {
-  let t = String(s == null ? '' : s);
+  // Foto-Nummern der Mitschrift kennt Claude nicht: „Mitschrift (IMG_45846):“ → „Mitschrift:“
+  let t = String(s == null ? '' : s)
+    .replace(/\s*\(\s*IMG_\d+(?:\s*(?:\/|,|und)\s*(?:IMG_)?\d+)*\s*\)/g, '')
+    .replace(/\s*IMG_\d+(?:\s*(?:\/|,|und)\s*(?:IMG_)?\d+)*/g, '');
   if (!/\bWelt(?:en)? \d/.test(t)) return t;
   t = t.replace(/\s*\([^()]*\bWelt(?:en)? \d[^()]*\)/g, '')
     .replace(/\s*[–—]\s*(?:Stoff (?:von|aus|in) |siehe |mehr in |kommt in )?(?:\*\*)?Welt(?:en)? \d(?:\*\*)?[^.!?;]*/g, '');

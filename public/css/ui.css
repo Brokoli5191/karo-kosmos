@@ -393,6 +393,8 @@
 .sort-item.bad { background: var(--red-wash); }
 .sort-item.bad::before { border-color: var(--red); border-width: 3px; }
 .sort-item.placeholder { opacity: .35; }
+/* Der Geist ist ein Klon der Zeile: ohne das hier gewinnt .sort-item { position: relative } und er folgt dem Finger nicht */
+.sort-item.drag-ghost { position: fixed; margin: 0; }
 .sort-item.dragging { visibility: hidden; }
 
 /* ---------- Tabellen ---------- */
@@ -427,7 +429,7 @@ input[type="range"]::-webkit-slider-thumb {
   box-shadow: 2px 2px 0 var(--shade);
 }
 input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; background: var(--ink); border: 3px solid var(--sheet); border-radius: 6px; }
-input[type="range"]:focus-visible { outline: 3px solid var(--hl); }
+input[type="range"]:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 /* Gesperrte Regler (Wert fest vorgegeben) sichtbar von aktiven unterscheiden */
 input[type="range"]:disabled { opacity: .45; cursor: not-allowed; }
 
