@@ -165,7 +165,7 @@ const W3Draw = (() => {
       if (px < -20 || px > W + 20) continue;
       c.strokeStyle = k.pencil; c.lineWidth = 1.5;
       c.beginPath(); c.moveTo(px, yTop); c.lineTo(px, yTop + (m % labelEvery === 0 ? 10 : 6)); c.stroke();
-      if (m % labelEvery === 0) { c.fillStyle = k.pencil; c.fillText(fmt(m, 0), px, yTop + 19); }
+      if (m % labelEvery === 0 && px > 16 && px < W - 16) { c.fillStyle = k.pencil; c.fillText(fmt(m, 0).replace(/^-/, '−'), px, yTop + 19); } // Ränder: keine angeschnittenen Zahlen
     }
     c.restore();
   }
