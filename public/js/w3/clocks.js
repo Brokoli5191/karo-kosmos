@@ -36,7 +36,7 @@
     { kind: 'run', need: { view: 'platform', beta: .6 },
       q: 'Schalte auf **Bahnsteigsystem** mit $v = 0{,}6\\,c$ und drück **Lichtblitz aus der Mitte**. Schau, wann H und wann V gestellt werden.',
       task: SETUP + ' Der Zug fährt mit v = 0,6c an einem Bahnsteig vorbei. Im Simulator soll das Bahnsteigsystem mit v = 0,6c gewählt und der Lichtblitz ausgelöst werden; abzulesen ist, wann H und V gestellt werden und was die Uhren danach anzeigen.' },
-    { kind: 'mcq', mix: false, q: 'Nach dem Stellen, im Bahnsteigsystem ($v = 0{,}6\\,c$): In einem Moment, in dem alle Bahnsteig-Uhren dieselbe Zeit zeigen, liest man H, M und V ab. Welche Zuguhr zeigt **am meisten** an?',
+    { kind: 'mcq', mix: false, grid: true, q: 'Nach dem Stellen, im Bahnsteigsystem ($v = 0{,}6\\,c$): In einem Moment, in dem alle Bahnsteig-Uhren dieselbe Zeit zeigen, liest man H, M und V ab. Welche Zuguhr zeigt **am meisten** an?',
       task: SETUP + ' Der Zug fährt mit v = 0,6c an einem Bahnsteig vorbei. Nachdem H und V gestellt sind, werden die drei Zuguhren in einem Moment des Bahnsteigsystems abgelesen (alle Bahnsteig-Uhren zeigen dieselbe Zeit). Welche Zuguhr zeigt am meisten an?',
       opts: [
         { t: 'Uhr H (hinten)', ok: true, why: 'Genau: **Hintere Uhren gehen vor, vordere gehen nach** (Mitschrift). H zeigt $200\\,\\text{ns}$ mehr als V, M liegt genau dazwischen.' },
@@ -270,7 +270,7 @@
         const onDone = (first, m) => { F.miss(m); next(); };
         const card = S.kind === 'num'
           ? numq({ q: S.q, label: 'Profi-Check', unit: S.unit, answer: S.answer, checks: S.checks, hint: S.hint, solution: S.solution, explain: S.explain, task: S.task, done, onDone })
-          : mcq({ q: S.q, label: S.pro ? 'Profi-Check' : j === 2 ? 'Vorhersage' : j === 4 ? 'Ablesen' : 'Warum?', opts: S.opts, hint: S.hint, task: S.task, mix: S.mix !== false, done, onDone });
+          : mcq({ q: S.q, label: S.pro ? 'Profi-Check' : j === 2 ? 'Vorhersage' : j === 4 ? 'Ablesen' : 'Warum?', opts: S.opts, hint: S.hint, task: S.task, mix: S.mix !== false, grid: !!S.grid, done, onDone });
         if (S.pro) D.scene(card, 'Im Bahnsteigsystem, v = 0,6 c', proSvg());
         return D.own(card);
       }

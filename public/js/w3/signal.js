@@ -58,7 +58,7 @@
       <rect x="0" y="120" width="320" height="70" class="fl-paper-veil"/><line x1="0" y1="120" x2="320" y2="120" class="st-text" stroke-width="2"/>
       ${D.spr('einstein', 146, 128, 2)}
       ${zw ? `${D.arrow(246, 50, 172, 50, 'st-beam thick')}${D.arrow(74, 50, 146, 50, 'st-beam')}` : `<line x1="70" y1="116" x2="142" y2="140" class="st-beam thick"/><line x1="250" y1="116" x2="178" y2="140" class="st-beam thick"/>`}
-      ${D.txt(12, 182, zw ? 'Zweistein rechnet im Zugsystem: je 50 m bis zu den Einschlagstellen.' : 'Einstein rechnet im Bahnsteigsystem: je 40 m.', 'svt tiny ink')}
+      ${D.txt(12, 182, zw ? 'Zweistein rechnet im Zugsystem: je 50 m.' : 'Einstein rechnet im Bahnsteigsystem: je 40 m.', 'svt tiny ink')}
       ${D.arrow(256, 84, 300, 84, 'st-red')}
     `, '0 0 320 190');
   }

@@ -89,7 +89,7 @@
       ${txt(26, 84, 'hinten: 40 m / (1,6·c) ≈ 83,3 ns', 'svm ink')}
       ${txt(26, 108, 'vorne: 40 m / (0,4·c) ≈ 333,3 ns', 'svm ink')}
       ${txt(26, 136, 'Unterschied: ? ns', 'svm big red')}
-      ${txt(26, 158, '1,6·c und 0,4·c: Annäherung von Licht und Wand, keine Geschwindigkeit.', 'svt tiny')}
+      ${txt(26, 158, '1,6·c und 0,4·c: Annäherungsraten, kein Tempo', 'svt tiny')}
     `),
     notRuntime: () => wrap(`
       ${trackSvg(120)}
@@ -112,7 +112,7 @@
       ${txt(24, 40, 'Zug:', 'svt ink')}
       ${txt(24, 60, 'eigene Uhren, eigenes', 'svt tiny')}
       ${txt(24, 76, 'Licht ⇒ gleichzeitig', 'svt tiny')}
-      ${txt(24, 98, 'beide Wände zugleich', 'svt ink')}
+      ${txt(24, 98, 'beide zugleich', 'svt ink')}
       ${txt(180, 40, 'Bahnsteig:', 'svt ink')}
       ${txt(180, 60, 'eigene Uhren, eigenes', 'svt tiny')}
       ${txt(180, 76, 'Licht ⇒ hinten früher', 'svt tiny')}
@@ -243,7 +243,7 @@
         ],
         hint: 'Licht hat am Bahnsteig in beide Richtungen $c$. Welche Wand kommt ihm entgegen?' } },
     { s: 'numbers', cap: 'Mit Zahlen: $L_0 = 100\\,\\text{m}$, $v = 0{,}6\\,c$, $γ = 1{,}25$. Im Bahnsteigsystem ist der Zug $L = L_0/γ = 80\\,\\text{m}$ lang, die Lampe also je $40\\,\\text{m}$ von den Wänden entfernt. Nach hinten: $40\\,\\text{m}/(1{,}6\\,c) ≈ 83{,}3\\,\\text{ns}$. Nach vorne: $40\\,\\text{m}/(0{,}4\\,c) ≈ 333{,}3\\,\\text{ns}$.',
-      q: { q: 'Um wie viel später trifft das Licht im Bahnsteigsystem die vordere Wand als die hintere?',
+      q: { grid: true, q: 'Um wie viel später trifft das Licht im Bahnsteigsystem die vordere Wand als die hintere?',
         ctx: TRAIN + ' In der Zugmitte blitzt eine Lampe. Im Bahnsteigsystem ist der Zug 80 m lang; das Licht trifft die hintere Wand nach 40 m/(1,6c) ≈ 83,3 ns und die vordere Wand nach 40 m/(0,4c) ≈ 333,3 ns (1,6c und 0,4c sind die Annäherungsraten von Licht und Wand). Um wie viel später trifft es die vordere Wand als die hintere?',
         opts: [
           { t: '$250\\,\\text{ns}$', ok: true, why: '$333{,}3 − 83{,}3 = 250\\,\\text{ns}$. Allgemein: $Δt = γ·\\frac{v·L_0}{c^2} = 1{,}25·\\frac{0{,}6·100\\,\\text{m}}{3·10^8\\,\\text{m/s}} = 250\\,\\text{ns}$.' },
@@ -369,7 +369,7 @@
         // Gelöste Fragen bleiben als gelöste Karte stehen (auch nach dem Neuladen), mit eigenem Kontext
         const card = mcq({
           q: P.q.q, label: 'Vorhersage', opts: P.q.opts, hint: P.q.hint, compact: true,
-          task: P.q.ctx || P.q.q, done: solved.has(idx),
+          task: P.q.ctx || P.q.q, done: solved.has(idx), grid: !!P.q.grid,
           onDone: (first, m) => { mistakes += m; solved.add(idx); persist(); updateNav(); }
         });
         askCtx(card, { lab: false });
