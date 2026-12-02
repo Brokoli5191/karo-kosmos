@@ -203,12 +203,13 @@ const W3Draw = (() => {
 
   /**
    * Fragen-Folge eines Modus mit Zwischenstand in parts['w3/<mode>'] = { n, at, mistakes, …extra() }.
-   * make(j, done, next, F) baut Frage j. F.miss(m) zählt Fehlversuche, F.persist() speichert.
+   * make(j, done, next, F) baut Frage j. F.miss(m) zählt Fehlversuche, F.persist() speichert,
+   * onShow(i) meldet, welche Frage gerade am Schirm steht (z. B. damit ein Labor mitschaltet).
    * Nach „Fertig“: ctx.finish, Progress.clearPart, danach wird nichts mehr gespeichert.
    * Kommt man nach dem Abschluss ohne Zwischenstand zurück, stehen alle Fragen gelöst da (readOnly),
    * außer review: false (Zufallsaufgaben: der Modus zeigt dann selbst einen Abschluss-Bildschirm).
    */
-  function flow({ ctx, mode, total, label = 'Frage', make, stars = [1, 4], msg, extra = null, review = true, fresh = false }) {
+  function flow({ ctx, mode, total, label = 'Frage', make, stars = [1, 4], msg, extra = null, review = true, fresh = false, onShow = null }) {
     const key = 'w3/' + mode;
     const saved = fresh ? {} : (Store.data.parts[key] || {});
     const has = Number.isInteger(saved.n);
@@ -227,7 +228,7 @@ const W3Draw = (() => {
     const Q = qFlow({
       label, total, solved: F.n, at: F.at,
       make: (j, done, next) => make(j, done, next, F),
-      save: s => { F.n = s.n; F.at = s.at; F.persist(); },
+      save: s => { F.n = s.n; F.at = s.at; F.persist(); if (onShow) onShow(s.at); },
       onAll: (last, isFresh) => {
         if (F.readOnly && !isFresh) {
           last.add(h('div', { class: 'note stack-s' }, h('div', { html: rich('**Alles gelöst.** Du kannst jede Frage mit „Zurück“ nochmal ansehen und dazu Claude fragen.') }),
@@ -248,6 +249,7 @@ const W3Draw = (() => {
     });
     F.el = Q.el; F.st = Q.st; F.q = Q;
     showTally();
+    if (onShow) onShow(Q.st.index);
     return F;
   }
 
