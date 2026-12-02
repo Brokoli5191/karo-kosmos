@@ -2,7 +2,9 @@
 /* =====================================================================
    Welt 3 · Modus 6: Zuglänge – Die Auflösung
    Das Rätsel aus Welt 2 (Mitschrift IMG_45848/49), beide Versionen
-   aus beiden Systemen: L₀ = 100 m, v = 0,6 c, γ = 1,25.
+   aus beiden Systemen: L₀ = 100 m, v = 0,6 c, γ = 1,25. Oben das Labor,
+   darunter acht Fragen, eine pro Screen; das Labor zeigt die Version
+   der Frage am Schirm.
    Version 1: Bahnhof markiert gleichzeitig ⇒ 80 m (Zug: 64 m).
    Version 2: Zug spritzt gleichzeitig ⇒ 100 m (Bahnhof: 125 m).
    Alle Marken landen am Bahnsteig und bleiben dort.
@@ -11,7 +13,7 @@
   const D = W3Draw;
   const L0 = 100, BETA = .6, CN = KKSim.C_NS;
   const G = KKSim.gammaBeta(BETA), L = L0 / G;
-  const V1 = KKSim.lengthV1(L0, BETA), V2 = KKSim.lengthV2(L0, BETA);
+  const V1L = KKSim.lengthV1(L0, BETA), V2L = KKSim.lengthV2(L0, BETA);
   const front2 = KKSim.toPlatform({ t: 0, x: L0 }, BETA); // Zug feuert vorne bei t′ = 0
   const VERS = {
     1: { events: [{ w: 'back', t: 0, x: 0 }, { w: 'front', t: 0, x: L }], by: 'station', range: { station: [-150, 150], train: [-300, 100] } },
@@ -20,94 +22,96 @@
   const appear = (e, frame) => (frame === 'station' ? e.t : KKSim.toTrain({ t: e.t * 1e-9, x: e.x }, BETA).t * 1e9);
   const posAt = (xPlat, frame, tau) => (frame === 'station' ? xPlat : xPlat / G - BETA * CN * tau);
 
-  const Q = {
-    1: [
-      { q: '**Bahnhof:** Wie weit liegen die beiden Markierungen auseinander?', unit: 'm', answer: V1.station, tol: .5,
-        checks: [{ test: v => Math.abs(v - 100) < .5, msg: '$100\\,\\text{m}$ ist die Eigenlänge im Zug. Der Bahnhof markiert den **bewegten** Zug: $L = L_0/γ$.' }, { test: v => Math.abs(v - 125) < .5, msg: 'Mal $γ$ ist die falsche Richtung. Bewegte Längen sind kürzer.' }],
-        hint: '$L = L_0/γ = 100\\,\\text{m}/1{,}25$', solution: '$L = \\frac{100\\,\\text{m}}{1{,}25} = 80\\,\\text{m}$', explain: '$80\\,\\text{m} = L_0/γ$. So misst der Bahnhof den Zug.' },
-      { q: '**Zug:** Für den Zug wurde vorne **früher** markiert als hinten (Mitschrift ✓). Um wie viele Nanosekunden?', unit: 'ns', answer: V1.dtTrain * 1e9, tol: 1,
-        checks: [
-          { test: v => Math.abs(v - 250) < 1.5, msg: '$250\\,\\text{ns}$ gehört zu Version 2 (im Zug $100\\,\\text{m}$ auseinander und gleichzeitig). Hier: $γ·\\frac{v·80\\,\\text{m}}{c^2} = \\frac{v·L_0}{c^2}$.' },
-          { test: v => Math.abs(v - 160) < 1.5, msg: 'Fast: Mit $80\\,\\text{m}$ kommt noch $γ$ dazu: $γ·v·80\\,\\text{m}/c^2 = v·L_0/c^2$.' }
-        ],
-        hint: 'Derselbe Wert wie der Vorsprung der hinteren Uhr: $v·L_0/c^2$.', solution: '$Δt\' = \\frac{v·L_0}{c^2} = \\frac{0{,}6·100\\,\\text{m}}{3·10^8\\,\\text{m/s}} = 200\\,\\text{ns}$', explain: '$200\\,\\text{ns} = v·L_0/c^2$ – derselbe Wert wie „hintere Uhr geht vor“.' },
-      { q: 'In diesen $200\\,\\text{ns}$ fährt der Bahnsteig für den Zug mit $0{,}6\\,c$ nach hinten. Wie weit **wandert die vordere Markierung** zurück?', unit: 'm', answer: V1.drift, tol: .3,
-        checks: [{ test: v => Math.abs(v - 60) < .5, msg: 'Mit $c$ gerechnet. Der Bahnsteig fährt aber nur mit $0{,}6\\,c = 0{,}18\\,\\text{m/ns}$.' }, { test: v => Math.abs(v - 45) < .5, msg: '$45\\,\\text{m}$ gehört zu Version 2 ($250\\,\\text{ns}$). Hier sind es $200\\,\\text{ns}$.' }],
-        hint: '$s = v·Δt\' = 0{,}18\\,\\text{m/ns}·200\\,\\text{ns}$', solution: '$s = 0{,}6·0{,}3\\,\\text{m/ns}·200\\,\\text{ns} = 36\\,\\text{m}$', explain: '$36\\,\\text{m}$ wandert die vordere Marke nach hinten, bevor hinten markiert wird.' },
-      { q: 'Wie weit liegen die Markierungen **im Zugsystem** auseinander?', unit: 'm', answer: V1.sepTrain, tol: .3,
-        checks: [{ test: v => Math.abs(v - 136) < .5, msg: 'Die vordere Marke wandert nach **hinten**, Richtung hintere Marke: abziehen.' }, { test: v => Math.abs(v - 80) < .5, msg: '$80\\,\\text{m}$ ist der Abstand im Bahnhof. Im Zug: $100\\,\\text{m} − 36\\,\\text{m}$.' }],
-        hint: '$100\\,\\text{m} − 36\\,\\text{m}$', solution: '$100\\,\\text{m} − 36\\,\\text{m} = 64\\,\\text{m} = \\frac{80\\,\\text{m}}{γ}$', explain: '$64\\,\\text{m} = 80\\,\\text{m}/γ$. Für den Zug ist die Bahnhofs-Strecke zwischen den Marken verkürzt.' }
-    ],
-    2: [
-      { q: '**Bahnhof:** Für den Bahnhof wurde vorne **später** gefeuert („Zuganfang zu spät, Zugende zu früh“, Mitschrift ✓). Um wie viele Nanosekunden?', unit: 'ns', answer: V2.dtStation * 1e9, tol: 1,
-        checks: [{ test: v => Math.abs(v - 200) < 1.5, msg: '$200\\,\\text{ns}$ wäre Version 1. Hier sind die Schüsse **im Zug** $100\\,\\text{m}$ auseinander gleichzeitig: $γ·v·L_0/c^2$.' }],
-        hint: '$γ·\\frac{v·L_0}{c^2}$ – wie bei der Lampe.', solution: '$Δt = γ·\\frac{v·L_0}{c^2} = 1{,}25·200\\,\\text{ns} = 250\\,\\text{ns}$', explain: '$250\\,\\text{ns} = γ·v·L_0/c^2$ – dieselbe Zahl wie bei der Lampe.' },
-      { q: 'Wie weit **fährt der Zug** in diesen $250\\,\\text{ns}$?', unit: 'm', answer: V2.drift, tol: .3,
-        checks: [{ test: v => Math.abs(v - 75) < .5, msg: 'Mit $c$ gerechnet. Der Zug fährt mit $0{,}6\\,c = 0{,}18\\,\\text{m/ns}$.' }, { test: v => Math.abs(v - 36) < .5, msg: '$36\\,\\text{m}$ gehört zu Version 1 ($200\\,\\text{ns}$).' }],
-        hint: '$0{,}18\\,\\text{m/ns}·250\\,\\text{ns}$', solution: '$s = 0{,}18\\,\\text{m/ns}·250\\,\\text{ns} = 45\\,\\text{m}$', explain: '$45\\,\\text{m}$ weiter vorne trifft der vordere Schuss den Bahnsteig.' },
-      { q: 'Wie weit liegen die Farbflecken **im Bahnhofssystem** auseinander?', unit: 'm', answer: V2.sepStation, tol: .3,
-        checks: [
-          { test: v => Math.abs(v - 145) < .5, msg: 'Der Zug ist im Bahnhof nur $80\\,\\text{m}$ lang, nicht $100\\,\\text{m}$.' },
-          { test: v => Math.abs(v - 35) < .5, msg: 'Der Zug fährt nach **vorne**: Der vordere Fleck landet $45\\,\\text{m}$ weiter vorne – addieren.' },
-          { test: v => Math.abs(v - 100) < .5, msg: '$100\\,\\text{m}$ ist der Abstand im **Zug**. Im Bahnhof: $80\\,\\text{m} + 45\\,\\text{m}$.' }
-        ],
-        hint: '$80\\,\\text{m} + 45\\,\\text{m}$', solution: '$80\\,\\text{m} + 45\\,\\text{m} = 125\\,\\text{m} = γ·L_0$', explain: '$125\\,\\text{m} = γ·L_0$. Im Zug liegen die Flecken $100\\,\\text{m}$ auseinander – für den Zug ist die Bahnsteig-Strecke von $125\\,\\text{m}$ auf $100\\,\\text{m}$ verkürzt.' }
-    ]
-  };
+  const BASE = 'Ein Zug mit der Eigenlänge L0 = 100 m fährt mit v = 0,6c (γ = 1,25) an einem Bahnhof vorbei; im Bahnhofssystem ist er 80 m lang. Licht: 0,3 m pro ns, der Zug fährt also 0,18 m pro ns.';
+  const V1 = BASE + ' Version 1: Männchen am Bahnsteig mit synchronisierten Bahnhofsuhren markieren die Stellen von Zuganfang und Zugende gleichzeitig im Bahnhofssystem; die Farbmarken bleiben am Bahnsteig.';
+  const V2T = BASE + ' Version 2: Zwei Mitreisende mit synchronisierten Zuguhren feuern Farbspritzpistolen an Zuganfang und Zugende gleichzeitig im Zugsystem nach unten; die Farbflecken landen am Bahnsteig und bleiben dort.';
+  const Q = [
+    { v: 1, q: '**Bahnhofssystem:** Wie weit liegen die beiden Farbmarken auseinander?', task: V1 + ' Wie weit liegen die beiden Farbmarken im Bahnhofssystem auseinander?', unit: 'm', answer: V1L.station,
+      checks: [{ test: v => Math.abs(v - 100) < 1, msg: '$100\\,\\text{m}$ ist die Eigenlänge im Zug. Der Bahnhof markiert den Zug, der sich relativ zu ihm bewegt: $L = L_0/γ$.' }, { test: v => Math.abs(v - 125) < 1, msg: 'Mal $γ$ ist die falsche Richtung. Für den Bahnhof ist der fahrende Zug kürzer.' }],
+      hint: '$L = L_0/γ = 100\\,\\text{m}/1{,}25$', solution: '$L = \\frac{100\\,\\text{m}}{1{,}25} = 80\\,\\text{m}$', explain: '$80\\,\\text{m} = L_0/γ$: So lang misst der Bahnhof den Zug.' },
+    { v: 1, q: '**Zugsystem:** Die Zuguhren vorne und hinten sind im Zug synchronisiert; im Bahnhofssystem geht die hintere um $200\\,\\text{ns}$ vor (wie in der Uhrenkette). Der Bahnhof markiert vorne und hinten zur selben Bahnhofszeit. Um wie viele Nanosekunden **früher** (Zugzeit) wird vorne markiert?',
+      task: V1 + ' Die Zuguhren an Zuganfang und Zugende sind im Zugsystem synchronisiert; im Bahnhofssystem geht die hintere Zuguhr um 200 ns vor (hintere Uhren gehen vor). Der Bahnhof markiert vorne und hinten zur selben Bahnhofszeit. Um wie viele Nanosekunden früher (in Zugzeit) wird vorne markiert als hinten?', unit: 'ns', answer: V1L.dtTrain * 1e9,
+      checks: [
+        { test: v => Math.abs(v - 250) < 4, msg: '$250\\,\\text{ns}$ gehört zu Version 2 (dort feuert der Zug gleichzeitig). Hier liest der Bahnhof beide Zuguhren im selben Bahnhofs-Moment ab: Sie unterscheiden sich um den Uhrenvorsprung.' },
+        { test: v => Math.abs(v - 160) < 3, msg: 'Nicht mit $80\\,\\text{m}$ neu rechnen: Der Vorsprung der hinteren Zuguhr beträgt $200\\,\\text{ns}$, und genau so viel früher ist es vorne in Zugzeit.' }
+      ],
+      hint: 'Beim Markieren zeigt die vordere Zuguhr $200\\,\\text{ns}$ weniger als die hintere.', solution: 'Im selben Bahnhofs-Moment zeigt die vordere Zuguhr $200\\,\\text{ns}$ weniger als die hintere (hintere Uhren gehen vor). Also passiert die Markierung vorne in Zugzeit $200\\,\\text{ns}$ **früher** als hinten.', explain: 'Vorne $200\\,\\text{ns}$ früher in Zugzeit – genau der Vorsprung der hinteren Uhr.' },
+    { v: 1, q: 'Für den Zug fährt der Bahnsteig mit $0{,}6\\,c$ nach hinten. In den $200\\,\\text{ns}$ zwischen den beiden Markierungen (Zugzeit) wandert die **vordere** Marke mit dem Bahnsteig nach hinten. Wie weit?',
+      task: V1 + ' Im Zugsystem wird vorne 200 ns früher markiert als hinten. Für den Zug fährt der Bahnsteig mit 0,6c = 0,18 m/ns nach hinten. Wie weit wandert die vordere Farbmarke mit dem Bahnsteig in diesen 200 ns nach hinten?', unit: 'm', answer: V1L.drift,
+      checks: [{ test: v => Math.abs(v - 60) < 1, msg: 'Mit $c$ gerechnet. Der Bahnsteig fährt aber nur mit $0{,}6\\,c = 0{,}18\\,\\text{m/ns}$.' }, { test: v => Math.abs(v - 45) < 1, msg: '$45\\,\\text{m}$ gehört zu Version 2 ($250\\,\\text{ns}$). Hier sind es $200\\,\\text{ns}$.' }],
+      hint: '$s = v·Δt = 0{,}18\\,\\text{m/ns}·200\\,\\text{ns}$', solution: '$s = 0{,}6·0{,}3\\,\\text{m/ns}·200\\,\\text{ns} = 36\\,\\text{m}$', explain: '$36\\,\\text{m}$ wandert die vordere Marke nach hinten, bevor hinten markiert wird.' },
+    { v: 1, q: 'Wie weit liegen die beiden Farbmarken **im Zugsystem** auseinander?',
+      task: V1 + ' Im Zugsystem wird vorne 200 ns früher markiert als hinten; in dieser Zeit wandert die vordere Marke mit dem Bahnsteig 36 m nach hinten, während hinten noch am Zugende markiert wird. Wie weit liegen die beiden Farbmarken im Zugsystem auseinander?', unit: 'm', answer: V1L.sepTrain,
+      checks: [{ test: v => Math.abs(v - 136) < 1, msg: 'Die vordere Marke wandert nach **hinten**, also auf die hintere Marke zu: abziehen.' }, { test: v => Math.abs(v - 80) < 1, msg: '$80\\,\\text{m}$ ist der Abstand im Bahnhofssystem. Im Zugsystem: $100\\,\\text{m} − 36\\,\\text{m}$.' }],
+      hint: '$100\\,\\text{m} − 36\\,\\text{m}$', solution: '$100\\,\\text{m} − 36\\,\\text{m} = 64\\,\\text{m} = \\frac{80\\,\\text{m}}{γ}$', explain: '$64\\,\\text{m} = 80\\,\\text{m}/γ$: Für den Zug ist die Bahnsteig-Strecke zwischen den Marken verkürzt.' },
+    { v: 2, q: '**Bahnhofssystem:** Beide Schützen feuern, wenn ihre Zuguhr denselben Wert zeigt. Im Bahnhofssystem geht die vordere Zuguhr $200\\,\\text{ns}$ nach und läuft als bewegte Uhr langsamer ($γ = 1{,}25$). Um wie viele Nanosekunden **später** (Bahnhofszeit) feuert vorne?',
+      task: V2T + ' Beide Schützen feuern, wenn ihre Zuguhr denselben Wert zeigt. Im Bahnhofssystem geht die vordere Zuguhr 200 ns nach (hintere Uhren gehen vor), und Zuguhren gehen im Bahnhofssystem um den Faktor γ = 1,25 langsamer. Um wie viele Nanosekunden später (in Bahnhofszeit) wird vorne gefeuert als hinten?', unit: 'ns', answer: V2L.dtStation * 1e9,
+      checks: [{ test: v => Math.abs(v - 200) < 3, msg: '$200\\,\\text{ns}$ ist die Zugzeit, die die vordere Uhr noch laufen muss. Als bewegte Uhr braucht sie dafür im Bahnhofssystem länger: mal $γ$.' }, { test: v => Math.abs(v - 160) < 3, msg: 'Durch $γ$ geteilt? Die bewegte Uhr geht im Bahnhofssystem **langsamer**: Für $200\\,\\text{ns}$ Zugzeit vergehen $γ·200\\,\\text{ns}$ Bahnhofszeit.' }],
+      hint: '$Δt = γ·200\\,\\text{ns}$', solution: 'Die vordere Uhr muss noch $200\\,\\text{ns}$ (Zugzeit) laufen. Im Bahnhofssystem dauert das $γ·200\\,\\text{ns} = 1{,}25·200\\,\\text{ns} = 250\\,\\text{ns}$.', explain: '$250\\,\\text{ns} = γ·200\\,\\text{ns}$ – dieselbe Zahl wie bei der Lampe in der Zugmitte.' },
+    { v: 2, q: 'Wie weit **fährt der Zug** in diesen $250\\,\\text{ns}$ (Bahnhofssystem)?',
+      task: V2T + ' Im Bahnhofssystem wird vorne 250 ns später gefeuert als hinten. Wie weit fährt der Zug (0,6c = 0,18 m/ns) in diesen 250 ns?', unit: 'm', answer: V2L.drift,
+      checks: [{ test: v => Math.abs(v - 75) < 1, msg: 'Mit $c$ gerechnet. Der Zug fährt mit $0{,}6\\,c = 0{,}18\\,\\text{m/ns}$.' }, { test: v => Math.abs(v - 36) < 1, msg: '$36\\,\\text{m}$ gehört zu Version 1 ($200\\,\\text{ns}$).' }],
+      hint: '$0{,}18\\,\\text{m/ns}·250\\,\\text{ns}$', solution: '$s = 0{,}18\\,\\text{m/ns}·250\\,\\text{ns} = 45\\,\\text{m}$', explain: '$45\\,\\text{m}$ weiter vorne trifft der vordere Schuss den Bahnsteig.' },
+    { v: 2, q: 'Wie weit liegen die beiden Farbflecken **im Bahnhofssystem** auseinander?',
+      task: V2T + ' Im Bahnhofssystem wird vorne 250 ns später gefeuert als hinten; in dieser Zeit fährt der Zug 45 m weiter. Wie weit liegen die beiden Farbflecken im Bahnhofssystem auseinander?', unit: 'm', answer: V2L.sepStation,
+      checks: [
+        { test: v => Math.abs(v - 145) < 1, msg: 'Der Zug ist im Bahnhofssystem nur $80\\,\\text{m}$ lang, nicht $100\\,\\text{m}$.' },
+        { test: v => Math.abs(v - 35) < 1, msg: 'Der Zug fährt nach **vorne**: Der vordere Fleck landet $45\\,\\text{m}$ weiter vorne – addieren.' },
+        { test: v => Math.abs(v - 100) < 1, msg: '$100\\,\\text{m}$ ist der Abstand im **Zugsystem**. Im Bahnhofssystem: $80\\,\\text{m} + 45\\,\\text{m}$.' }
+      ],
+      hint: '$80\\,\\text{m} + 45\\,\\text{m}$', solution: '$80\\,\\text{m} + 45\\,\\text{m} = 125\\,\\text{m} = γ·L_0$', explain: '$125\\,\\text{m} = γ·L_0$. Im Zugsystem liegen die Flecken $100\\,\\text{m}$ auseinander – für den Zug ist die Bahnsteig-Strecke von $125\\,\\text{m}$ auf $100\\,\\text{m}$ verkürzt.' }
+  ];
   const FINAL = {
     q: 'Fazit: Bahnhof und Zug messen jeweils die Länge des **anderen** kürzer. Wer hat recht?',
+    task: BASE + ' Version 1: Der Bahnhof markiert Zuganfang und Zugende gleichzeitig im Bahnhofssystem: Marken 80 m auseinander, im Zugsystem liegen sie 64 m auseinander. Version 2: Der Zug markiert gleichzeitig im Zugsystem: Flecken 100 m auseinander, im Bahnhofssystem 125 m. Bahnhof und Zug messen jeweils die Länge des anderen kürzer. Wer hat recht?',
     opts: [
-      { t: 'Beide – ohne Widerspruch, weil sie „gleichzeitig markiert“ verschieden verstehen.', ok: true, why: 'Genau. Version 1: Bahnhof markiert gleichzeitig ⇒ Zug $80\\,\\text{m}$, für den Zug liegen die Marken nur $64\\,\\text{m}$ auseinander. Version 2: Zug markiert gleichzeitig ⇒ $100\\,\\text{m}$, für den Bahnhof liegen die Flecken $125\\,\\text{m}$ auseinander. Jeder hält die Markierungen des anderen für nicht gleichzeitig. **Rätsel aus Welt 2 gelöst.**' },
-      { t: 'Nur der Bahnhof, weil er ruht.', why: '„Ruhen“ ist relativ. Postulat 1: Kein IS ist ausgezeichnet.' },
-      { t: 'Keiner – die Längen ändern sich in Wahrheit nicht.', why: 'Die Messungen sind echt und reproduzierbar. Es gibt nur keine „wahre“ Gleichzeitigkeit, also auch keine absolute Länge eines bewegten Objekts.' }
+      { t: 'Beide, ohne Widerspruch: Sie verstehen „gleichzeitig markiert“ verschieden.', ok: true, why: 'Genau. Version 1: Der Bahnhof markiert gleichzeitig ⇒ Zug $80\\,\\text{m}$; für den Zug liegen die Marken nur $64\\,\\text{m}$ auseinander. Version 2: Der Zug markiert gleichzeitig ⇒ $100\\,\\text{m}$; für den Bahnhof liegen die Flecken $125\\,\\text{m}$ auseinander. Jeder hält die Markierungen des anderen für nicht gleichzeitig. **Rätsel aus Welt 2 gelöst.**' },
+      { t: 'Nur der Bahnhof, weil er ruht und der Zug sich in Wahrheit an ihm vorbeibewegt.', why: '„Ruhen“ ist relativ. Postulat 1: Kein IS ist ausgezeichnet.' },
+      { t: 'Keiner: Die Längen ändern sich in Wahrheit nicht, alles ist Täuschung.', why: 'Die Messungen sind echt und reproduzierbar – keine optische Täuschung. Es gibt nur keine „wahre“ Gleichzeitigkeit, also auch keine absolute Länge eines bewegten Objekts.' }
     ],
     hint: 'Was braucht man, um eine bewegte Länge zu messen?'
   };
+  (globalThis.W3Q = globalThis.W3Q || {}).length = { Q, FINAL };
 
   registerMode('w3', 'length', (root, ctx) => {
-    let ver = 1, frame = 'station', tau = -150, playing = true, mistakes = 0, prog = { 1: 0, 2: 0, fin: false };
-    const saved = Store.data.parts['w3/length'] || {};
-    if (saved.prog) { prog = Object.assign(prog, saved.prog); mistakes = saved.mistakes || 0; }
-    else if (ctx.done()) prog = { 1: 4, 2: 3, fin: true };
-    if (prog[1] >= 4 && prog[2] < 3) ver = 2;
-
-    const tabBar = tabs([{ label: 'Version 1 · Bahnhof', done: prog[1] >= 4 }, { label: 'Version 2 · Zug', done: prog[2] >= 3 }], i => { ver = i + 1; frame = VERS[ver].by; syncSeg(); restart(); renderQ(); renderIntro(); }, ver - 1);
+    let ver = 1, frame = 'station', tau = -150, playing = true;
+    const tabBar = tabs([{ label: 'Version 1 · Bahnhof' }, { label: 'Version 2 · Zug' }], i => { setVer(i + 1); }, 0);
     const intro = h('div', { class: 'sheet lined stack-s' });
     const stageWrap = h('div', { class: 'w3-stage' });
     const frameSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Bezugssystem' });
-    [['station', 'Bahnhofssystem'], ['train', 'Zugsystem']].forEach(([k, l]) => {
-      const b = h('button', { class: 'chip', type: 'button', 'data-f': k, 'aria-pressed': String(frame === k) }, l);
-      b.addEventListener('click', () => { frame = k; syncSeg(); restart(); Sound.play('click'); });
+    [['station', 'Bahnhofssystem'], ['train', 'Zugsystem']].forEach(([kk, l]) => {
+      const b = h('button', { class: 'chip', type: 'button', 'data-f': kk, 'aria-pressed': String(frame === kk) }, l);
+      b.addEventListener('click', () => { frame = kk; syncSeg(); restart(); Sound.play('click'); });
       frameSeg.append(b);
     });
     const syncSeg = () => $$('.chip', frameSeg).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.f === frame)));
     const playBtn = h('button', { class: 'btn small', type: 'button' }, 'Pause');
     playBtn.addEventListener('click', () => { playing = !playing; if (playing && tau >= range()[1]) tau = range()[0]; playBtn.textContent = playing ? 'Pause' : 'Abspielen'; Sound.play('click'); });
-    const tSlider = h('input', { type: 'range', min: 0, max: 1000, step: 1, value: 0, 'aria-label': 'Zeit' });
+    const tSlider = h('input', { type: 'range', min: 0, max: 1000, step: 1, value: 0, 'aria-label': 'Zeit im gewählten System' });
     tSlider.addEventListener('input', () => { playing = false; playBtn.textContent = 'Abspielen'; const [a, b] = range(); tau = a + (b - a) * tSlider.value / 1000; });
     const tLabel = h('span', { class: 'val' });
-    const controls = h('div', { class: 'sheet stack-s' }, frameSeg,
+    const controls = h('div', { class: 'sheet stack-s w3-controls' }, frameSeg,
       h('div', { class: 'slider' }, h('label', { class: 'lab' }, h('span', {}, 'Zeit im gewählten System'), tLabel), tSlider),
       h('div', { class: 'row' }, playBtn));
-    const qSlot = h('div', { class: 'stack' });
-    const endSlot = h('div');
-    root.append(tabBar, intro, stageWrap, controls, qSlot, endSlot,
-      why('**Warum zwei verschiedene Längen?** Eine bewegte Länge misst man, indem man Anfang und Ende **gleichzeitig** markiert. „Gleichzeitig“ hängt aber vom IS ab.<br>**Version 1:** Der Bahnhof markiert gleichzeitig (Bahnhofs-IS) ⇒ $80\\,\\text{m}$. Für den Zug wurde vorne $200\\,\\text{ns}$ früher markiert; in der Zeit wandert die vordere Marke $36\\,\\text{m}$ zurück ⇒ $64\\,\\text{m} = 80\\,\\text{m}/γ$.<br>**Version 2:** Der Zug spritzt gleichzeitig (Zug-IS) ⇒ $100\\,\\text{m}$. Für den Bahnhof wurde vorne $250\\,\\text{ns}$ später gespritzt; in der Zeit fährt der Zug $45\\,\\text{m}$ ⇒ $125\\,\\text{m} = γ·L_0$.', 'Die Auflösung in Kurzform'));
-
-    function persist() { Store.data.parts['w3/length'] = { prog, mistakes }; Store.save(); }
     const range = () => VERS[ver].range[frame];
     function restart() { tau = range()[0]; playing = true; playBtn.textContent = 'Pause'; }
-
+    function setVer(v, quiet = false) {
+      if (v !== 1 && v !== 2) return;
+      const changed = v !== ver;
+      ver = v; tabBar.select(v - 1);
+      if (changed || !quiet) { frame = VERS[ver].by; syncSeg(); restart(); }
+      renderIntro();
+    }
     function renderIntro() {
       intro.innerHTML = '';
       intro.append(ver === 1
-        ? h('div', { class: 'stack-s' }, h('h3', {}, 'Version 1: Der Bahnhof markiert gleichzeitig'), h('p', { html: rich('Männchen am Bahnsteig mit synchronisierten **Bahnhofs**-Uhren spritzen Farbe auf den Bahnsteig, genau dort, wo Zuganfang und Zugende gerade sind – **gleichzeitig im Bahnhofs-IS**. Schau es dir aus beiden Systemen an.') }))
-        : h('div', { class: 'stack-s' }, h('h3', {}, 'Version 2: Der Zug spritzt gleichzeitig'), h('p', { html: rich('Jetzt feuern Farbspritzpistolen an Zuganfang und Zugende nach unten auf den Bahnsteig – **gleichzeitig im Zug-IS** (synchronisierte Zuguhren). Die Flecken bleiben am Bahnsteig.') })));
-      ctx.setHelp({ task: `Zuglänge, Version ${ver}: ${ver === 1 ? 'Bahnhof markiert Anfang und Ende gleichzeitig (Bahnhofs-IS)' : 'Zug feuert die Farbspritzpistolen vorne und hinten gleichzeitig (Zug-IS)'}. L₀ = 100 m, v = 0,6 c, γ = 1,25.`, answer: '', feedback: '', values: { 'L₀': '100 m', v: '0,6 c', γ: '1,25', 'L am Bahnsteig': '80 m' } });
+        ? h('div', { class: 'stack-s' }, h('h3', {}, 'Version 1: Der Bahnhof markiert gleichzeitig'), h('p', { html: rich('Männchen am Bahnsteig mit synchronisierten **Bahnhofs**-Uhren spritzen Farbe auf den Bahnsteig, genau dort, wo Zuganfang und Zugende gerade sind – **gleichzeitig im Bahnhofssystem**. Schau es dir aus beiden Systemen an.') }))
+        : h('div', { class: 'stack-s' }, h('h3', {}, 'Version 2: Der Zug spritzt gleichzeitig'), h('p', { html: rich('Jetzt feuern Farbspritzpistolen an Zuganfang und Zugende nach unten auf den Bahnsteig – **gleichzeitig im Zugsystem** (synchronisierte Zuguhren). Die Flecken bleiben am Bahnsteig.') })));
+      ctx.setHelp({ task: `Simulator zur Zuglänge: Ein Zug (Eigenlänge L0 = 100 m) fährt mit v = 0,6c (γ = 1,25) an einem Bahnhof vorbei. ${ver === 1 ? 'Version 1: Der Bahnhof markiert Zuganfang und Zugende gleichzeitig im Bahnhofssystem.' : 'Version 2: Der Zug feuert Farbspritzpistolen an Zuganfang und Zugende gleichzeitig im Zugsystem auf den Bahnsteig.'} Gezeigt wird der Ablauf im Bahnhofs- oder Zugsystem mit den Zeitpunkten der Markierungen.`, values: { 'L0': '100 m', v: '0,6c', γ: '1,25', 'Zuglänge im Bahnhofssystem': '80 m', Ansicht: frame === 'station' ? 'Bahnhofssystem' : 'Zugsystem' } });
     }
 
     /* ---------- Canvas ---------- */
-    const S = makeCanvas(stageWrap, .62, 380);
+    const S = makeCanvas(stageWrap, .62, 300);
     const k = D.colors();
     function draw() {
       const W = S.w, H = S.h, c = S.ctx, u = Math.max(1, H / 240);
@@ -183,65 +187,44 @@
     });
 
     /* ---------- Fragen ---------- */
-    function renderQ() {
-      qSlot.innerHTML = ''; endSlot.innerHTML = '';
-      const list = Q[ver], n = prog[ver];
-      list.slice(0, n).forEach((q, i) => qSlot.append(feedback(true, { title: `Version ${ver} · Schritt ${i + 1} ✓`, body: q.explain })));
-      if (n < list.length) {
-        const q = list[n];
-        ctx.setHelp({ task: `Zuglänge Version ${ver}: ${plain(q.q)}`, answer: '', feedback: '' });
-        qSlot.append(numq({ q: q.q, label: `Version ${ver} · Schritt ${n + 1}/${list.length}`, unit: q.unit, answer: q.answer, tol: q.tol, checks: q.checks, hint: q.hint, solution: q.solution, explain: q.explain,
-          onDone: (f, m) => {
-            mistakes += m; prog[ver]++; persist();
-            if (prog[ver] >= list.length) tabBar.markDone(ver - 1);
-            qSlot.append(h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: () => {
-              if (prog[ver] >= list.length && ver === 1 && prog[2] < Q[2].length) { ver = 2; tabBar.select(1); frame = VERS[2].by; syncSeg(); restart(); renderIntro(); }
-              renderQ();
-            } }, prog[ver] >= list.length ? (ver === 1 && prog[2] < Q[2].length ? 'Weiter zu Version 2' : 'Weiter') : 'Nächster Schritt')));
-          } }));
-        return;
-      }
-      if (prog[1] < Q[1].length || prog[2] < Q[2].length) {
-        const other = prog[1] < Q[1].length ? 1 : 2;
-        qSlot.append(h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: () => { ver = other; tabBar.select(other - 1); frame = VERS[other].by; syncSeg(); restart(); renderIntro(); renderQ(); } }, `Jetzt Version ${other}`)));
-        return;
-      }
-      if (!prog.fin) {
-        ctx.setHelp({ task: plain(FINAL.q), answer: '', feedback: '' });
-        qSlot.append(summaryEl(), mcq({ q: FINAL.q, label: 'Fazit', opts: FINAL.opts, hint: FINAL.hint, onDone: (f, m) => {
-          mistakes += m; prog.fin = true; persist();
-          if (!ctx.done()) {
-            ctx.finish(starsFrom(mistakes, 1, 4), `Zuglänge aufgelöst! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Das Rätsel aus Welt 2 ist geknackt.`);
-            Store.data.parts['w3/length'] = {};
-            Store.save();
-          }
-          showSolved();
-        } }));
-        return;
-      }
-      qSlot.append(summaryEl());
-      showSolved();
-    }
     function summaryEl() {
-      return h('div', { class: 'sheet stack-s' }, h('h3', {}, 'Beide Versionen'), h('div', { class: 'tbl-wrap' }, h('table', { class: 'vals', html: `<thead><tr><th>Abstand der Marken</th><th>Bahnhof</th><th>Zug</th></tr></thead><tbody>
-        <tr><td>V1: Bahnhof markiert</td><td class="v"><b>${fmt(V1.station, 0)} m</b></td><td class="v">${fmt(V1.sepTrain, 0)} m</td></tr>
-        <tr><td>V2: Zug spritzt</td><td class="v">${fmt(V2.sepStation, 0)} m</td><td class="v"><b>${fmt(V2.train, 0)} m</b></td></tr></tbody>` })),
-        h('p', { class: 'muted', html: rich(`Fett: das System, das gleichzeitig markiert hat. Zeitversatz im jeweils anderen System: V1 im Zug vorne $${fmt(V1.dtTrain * 1e9, 0)}\\,\\text{ns}$ **früher**, V2 im Bahnhof vorne $${fmt(V2.dtStation * 1e9, 0)}\\,\\text{ns}$ **später**.`) }),
-        h('p', { class: 'muted', html: rich('Version 1: $64 = 80/γ$. Version 2: $125 = γ·100$. Wer gleichzeitig markiert, misst den bewegten Zug kürzer – und der andere hält diese Markierung für nicht gleichzeitig.') }));
+      return h('div', { class: 'stack-s' }, h('div', { class: 'tbl-wrap' }, h('table', { class: 'vals w3-vals', html: `<thead><tr><th>Abstand der Marken</th><th>Bahnhof</th><th>Zug</th></tr></thead><tbody>
+        <tr><td>V1: Bahnhof markiert</td><td class="v"><b>${fmt(V1L.station, 0)} m</b></td><td class="v">${fmt(V1L.sepTrain, 0)} m</td></tr>
+        <tr><td>V2: Zug spritzt</td><td class="v">${fmt(V2L.sepStation, 0)} m</td><td class="v"><b>${fmt(V2L.train, 0)} m</b></td></tr></tbody>` })),
+        h('p', { class: 'muted', html: rich(`Fett: das System, das gleichzeitig markiert hat. Zeitversatz im jeweils anderen System: V1 im Zug vorne $${fmt(V1L.dtTrain * 1e9, 0)}\\,\\text{ns}$ **früher**, V2 im Bahnhof vorne $${fmt(V2L.dtStation * 1e9, 0)}\\,\\text{ns}$ **später**.`) }));
     }
-    function showSolved() {
-      endSlot.innerHTML = '';
-      const note = h('div', { class: 'note tape solved-note stack-s' },
+    function solvedNote() {
+      const note = h('div', { class: 'note tape w3-solved-note stack-s' },
         h('div', { class: 'pixel ink' }, 'Rätsel aus Welt 2 gelöst'),
         h('p', { html: rich('In Welt 2 hielt der Zug die Farbmarkierungen des Bahnhofs nicht für gleichzeitig. Jetzt ist klar, warum: **Gleichzeitigkeit ist relativ.** Beide messen die Länge des anderen kürzer, ohne Widerspruch.') }),
-        h('div', { class: 'row' }, h('button', { class: 'btn small', onclick: () => Router.go('w2-train') }, 'Zurück zum Rätsel in Welt 2')));
+        h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', onclick: () => Router.go('w2-train') }, 'Zurück zum Rätsel in Welt 2')));
       note.append(h('div', { class: 'stamp stay' }, 'GELÖST'));
-      endSlot.append(note);
+      return note;
     }
+    const F = D.flow({
+      ctx, mode: 'length', total: Q.length + 1, label: 'Frage', stars: [1, 4],
+      onShow: i => { if (i >= 0 && i < Q.length) setVer(Q[i].v, true); },
+      msg: m => `Zuglänge aufgelöst! ${m ? m + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Das Rätsel aus Welt 2 ist geknackt.`,
+      make: (j, done, next, F) => {
+        const onDone = (first, m) => { F.miss(m); next(); };
+        if (j < Q.length) {
+          const S = Q[j];
+          const card = numq({ q: S.q, label: `Version ${S.v}`, unit: S.unit, answer: S.answer, checks: S.checks, hint: S.hint, solution: S.solution, explain: S.explain, task: S.task, done, onDone });
+          return D.own(card);
+        }
+        const card = mcq({ q: FINAL.q, label: 'Fazit', opts: FINAL.opts, hint: FINAL.hint, task: FINAL.task, done,
+          onDone: (first, m) => { card.add(summaryEl(), solvedNote()); onDone(first, m); } });
+        if (done) card.add(summaryEl(), solvedNote());
+        return D.own(card);
+      }
+    });
 
-    renderIntro();
-    frame = VERS[ver].by; syncSeg(); restart();
-    renderQ();
+    root.append(
+      h('div', { class: 'w3-rail', 'aria-hidden': 'true' }),
+      tabBar, intro, stageWrap, controls,
+      F.tally, F.el,
+      why('**Warum zwei verschiedene Längen?** Eine bewegte Länge misst man, indem man Anfang und Ende **gleichzeitig** markiert. „Gleichzeitig“ hängt aber vom IS ab.<br>**Version 1:** Der Bahnhof markiert gleichzeitig ⇒ $80\\,\\text{m}$. Für den Zug wurde vorne $200\\,\\text{ns}$ früher markiert; in der Zeit wandert die vordere Marke $36\\,\\text{m}$ zurück ⇒ $64\\,\\text{m} = 80\\,\\text{m}/γ$.<br>**Version 2:** Der Zug spritzt gleichzeitig ⇒ $100\\,\\text{m}$. Für den Bahnhof wurde vorne $250\\,\\text{ns}$ später gespritzt; in der Zeit fährt der Zug $45\\,\\text{m}$ ⇒ $125\\,\\text{m} = γ·L_0$.', 'Die Auflösung in Kurzform'));
+    if (!intro.childElementCount) renderIntro();
     return () => { stop(); S.dispose(); };
   });
 })();
