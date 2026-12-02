@@ -255,11 +255,58 @@ function formelSections({ all = false, first = null, skipEmpty = false } = {}) {
   return out;
 }
 
-/** Knopf „Formelheft“ für die Kopfzeile: öffnet das Heft über der Seite, ohne den Modus zu verlassen. */
+/**
+ * Knopf „Formelheft“ für die Kopfzeile. Laptop: Spalte rechts ein-/ausklappen.
+ * Handy: Fenster über der Seite. Beides ohne den Modus zu verlassen.
+ */
 function fbookBtn() {
-  return h('button', { class: 'btn small fbook-top', type: 'button', 'aria-label': 'Formelheft öffnen', title: 'Formelheft', onclick: () => { Sound.play('click'); openFormelheft(); } },
-    Sprites.el('fbook', 2, { alt: '' }), h('span', { class: 'bl' }, 'Formelheft'));
+  const b = h('button', { class: 'btn small fbook-top', type: 'button', 'aria-label': 'Formelheft', title: 'Formelheft', 'aria-pressed': String(FbDock.shown()),
+    onclick: () => { Sound.play('click'); if (FbDock.wide()) FbDock.toggle(); else openFormelheft(); } },
+  Sprites.el('fbook', 2, { alt: '' }), h('span', { class: 'bl' }, 'Formelheft'));
+  return b;
 }
+
+/* ---------------- Formelheft daneben (Laptop) ----------------
+   Ab 1100 px Breite steht das Heft als feste Spalte rechts; die Seite rückt zur Seite.
+   Offen/zu wird pro Gerät gemerkt (settings), die Spalte folgt jedem Bildschirmwechsel. */
+const FbDock = {
+  mq: window.matchMedia ? window.matchMedia('(min-width: 1100px)') : null,
+  el: null, key: '',
+  wide() { return !!(this.mq && this.mq.matches); },
+  on() { return !!Store.data.settings.fbDock; },
+  allowed() { return /^w\d/.test(Router.current || ''); },
+  shown() { return this.on() && this.allowed() && this.wide(); },
+  toggle() { Store.data.settings.fbDock = !this.on(); Store.save(); this.refresh(); },
+  refresh() {
+    const show = this.on() && this.allowed();
+    document.body.classList.toggle('fb-docked', show);
+    $$('.fbook-top').forEach(b => b.setAttribute('aria-pressed', String(show && this.wide())));
+    if (!show) { if (this.el) this.el.hidden = true; return; }
+    if (!this.el) { this.el = h('aside', { class: 'fb-dock', 'aria-label': 'Mein Formelheft' }); document.body.append(this.el); }
+    this.el.hidden = false;
+    const where = Help.where || {};
+    const wid = where.world ? where.world.id : (/^(w\d)/.exec(Router.current || '') || [])[1] || null;
+    const exam = !!(where.mode && where.mode.id === 'boss');
+    const key = [wid, exam, unlockedFormulaIds().size].join('|');
+    if (key === this.key && this.el.childElementCount) return; // gleiche Welt: Scrollstand behalten
+    this.key = key;
+    this.el.innerHTML = '';
+    this.el.scrollTop = 0;
+    this.el.append(
+      h('div', { class: 'fb-dock-h' },
+        h('h2', { class: 'ink' }, 'Mein Formelheft'),
+        h('button', { class: 'btn small', type: 'button', onclick: () => this.toggle() }, 'Zuklappen')),
+      exam
+        ? h('div', { class: 'note', html: rich('**Schularbeit:** Das Formelheft ist erlaubt – hier stehen alle Formeln, auch die noch nicht freigeschalteten.') })
+        : h('p', { class: 'muted' }, 'Deine freigeschalteten Formeln. Die aktuelle Welt steht oben.'),
+      ...formelSections({ all: exam, first: wid, skipEmpty: true }));
+  }
+};
+if (FbDock.mq) {
+  const onMq = () => FbDock.refresh();
+  if (FbDock.mq.addEventListener) FbDock.mq.addEventListener('change', onMq); else if (FbDock.mq.addListener) FbDock.mq.addListener(onMq);
+}
+Router.after.push(() => FbDock.refresh());
 
 /**
  * Formelheft als Fenster über der aktuellen Seite (Zwischenstand bleibt, nichts wird verlassen).

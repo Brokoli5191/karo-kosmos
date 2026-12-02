@@ -399,6 +399,7 @@ function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
     Store.data.parts[Progress.revealKey(worldId, modeId)] = { t: Date.now() };
   }
   const res = Progress.complete(worldId, modeId, stars);
+  if (typeof FbDock !== 'undefined') FbDock.refresh();
   const w = WORLDS[worldId];
   const m = w.modes.find(x => x.id === modeId);
   Sound.play('win');

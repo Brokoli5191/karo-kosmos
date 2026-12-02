@@ -7,11 +7,17 @@
 
 const APP = {
   name: 'Karo & Kosmos',
-  version: '1.2.3',
+  version: '1.2.4',
   date: '02.12.2026'
 };
 
 const CHANGELOG = [
+  {
+    v: '1.2.4', date: '02.12.2026', items: [
+      '**Formelheft daneben (Laptop):** Ab Laptop-Breite klappt der Heft-Knopf das Formelheft als Spalte rechts neben die Aufgaben – du siehst Schularbeit und Formeln gleichzeitig. Die Spalte bleibt offen, auch wenn du zwischen Aufgaben und Modi wechselst, bis du sie schließt.',
+      'Am Handy öffnet derselbe Knopf das Formelheft weiterhin als Fenster über der Seite.'
+    ]
+  },
   {
     v: '1.2.3', date: '02.12.2026', items: [
       '**Formelheft überall:** Oben auf jeder Welt- und Modus-Seite öffnet ein Knopf dein Formelheft als Fenster über der Seite – ohne den Modus zu verlassen, deine Eingaben bleiben.',
@@ -522,6 +528,7 @@ const Router = {
   current: '',
   stack: [],          // besuchte Routen in History-Reihenfolge (für den Zurück-Knopf)
   replacing: false,
+  after: [],          // Hooks nach jedem Bildschirm (z. B. Formelheft-Spalte am Laptop)
   add(name, fn) { this.screens[name] = fn; },
   go(hash) {
     if (('#' + hash) === location.hash) this.render();
@@ -561,6 +568,7 @@ const Router = {
       root.append(h('div', { class: 'sheet stack' }, h('h2', { text: 'Hoppla.' }), h('p', { text: 'Diese Seite konnte nicht geladen werden. Zurück zur Karte?' }), h('button', { class: 'btn', onclick: () => Router.go('karte') }, 'Zur Weltkarte')));
     }
     window.scrollTo(0, 0);
+    for (const f of this.after) { try { f(raw); } catch (e) { console.error(e); } }
   }
 };
 
