@@ -383,5 +383,5 @@ test('Spickzettel: Rezept mit sechs Schritten, Fehlerliste ohne Emojis, Bonus ma
   for (const n of N) for (const t of n.b) TEXT_RULES(t, n.h);
   assert.ok(N.some(n => /^Bonus/.test(n.h)));
   const src = read('../public/js/w4/spick.js');
-  assert.ok(!/❌|✔|✅|❗/.test(src));
+  assert.ok(!/\u274C|\u2714|\u2705|\u2757/.test(src));
 });

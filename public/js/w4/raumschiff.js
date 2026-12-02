@@ -281,8 +281,8 @@
         task: SETUP + ' Bei der Ankunft am Stern zeigt die Sternuhr 10 Jahre. Im Erdsystem zeigt die Erduhr in diesem Moment 10 Jahre, laut Besatzung zeigt die Erduhr „jetzt“ 3,6 Jahre. Was ist die Antwort auf „Wie spät ist es auf der Erde, wenn ich ankomme?“',
         opts: [
           { t: 'Das hängt vom System ab: Erdsystem 10 J, Schiffssystem 3,6 J.', ok: true, why: 'Genau. „Jetzt auf der Erde“ verknüpft zwei weit entfernte Orte – das ist eine Gleichzeitigkeitsaussage und darum relativ. Gleich für alle ist der Messwert der Uhr direkt neben dem Schiff: Die Sternuhr zeigt 10 J.' },
-          { t: 'Eindeutig 10 J, denn das Erdsystem ist das richtige.', why: 'Im Erdsystem ist es 10 J. Im Schiffssystem ist „jetzt auf der Erde“ aber 3,6 J. Kein Inertialsystem ist ausgezeichnet.' },
-          { t: 'Eindeutig 3,6 J, denn die Besatzung misst es selbst.', why: 'Die Besatzung ist am Stern, nicht auf der Erde. Ihre 3,6 J gelten in ihrem System, nicht absolut.' }
+          { t: 'Eindeutig 10 J, denn das Erdsystem ist das einzig richtige.', why: 'Im Erdsystem ist es 10 J. Im Schiffssystem ist „jetzt auf der Erde“ aber 3,6 J. Kein Inertialsystem ist ausgezeichnet.' },
+          { t: 'Eindeutig 3,6 J, denn die Besatzung misst es ja selbst.', why: 'Die Besatzung ist am Stern, nicht auf der Erde. Ihre 3,6 J gelten in ihrem System, nicht absolut.' }
         ], hint: '„Jetzt dort“ ist eine Aussage über Gleichzeitigkeit.', done, onDone: (f, m) => { after(m); next(); } }))
     ];
 

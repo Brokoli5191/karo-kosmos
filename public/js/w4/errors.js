@@ -145,7 +145,7 @@
     function lineCard(k, done, next) {
       const I = ITEMS[k];
       const order = shuffle(I.lines.map((_, i) => i));
-      const card = qcard({ q: 'Genau **eine** dieser Zeilen ist falsch. Tippe sie an.', label: I.title,
+      const card = qcard({ q: 'Genau **eine** dieser Zeilen ist falsch. Tippe sie an.', label: 'Falsche Zeile finden',
         ctx: { task: intro(I) + ' Genau eine der folgenden Zeilen ist falsch. Welche?', options: order.map(i => I.lines[i]), optLabel: 'Zeilen', lab: false } });
       W4.scene(card, I.title, I.scene);
       const list = h('div', { class: 'err-lines' });
