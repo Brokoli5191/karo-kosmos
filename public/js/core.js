@@ -140,13 +140,43 @@ function fmtFix(x, digits = 2) {
 }
 
 /* ---------------- Zahlen und Einheiten aus Eingaben lesen ----------------
-   „0,4“, „62.5“, „1,1·10^-7“, „1,1·10⁻⁷“, „1.5e8“, „5/3“, „3165 nm“, „3,2 µm“, „1.234,5“. */
+   „0,4“, „62.5“, „1,1·10^-7“, „1,1·10⁻⁷“, „1.5e8“, „5/3“, „3165 nm“, „3,2 µm“, „1.234,5“,
+   „343 m/s“, „7,27·10^-5 1/s“, „5800 K“, „7,2°“, „4,6·10^14 Hz“, „1,5 AE“. */
+/* Einheit → [Faktor zur Basiseinheit, Dimension]. Gleiche Dimension wird umgerechnet,
+   sonst meldet toUnit gezielt, was nicht passt. °C ist nur eine Verschiebung und wird nie still umgerechnet. */
 const UNITS = {
-  nm: [1e-9, 'L'], 'µm': [1e-6, 'L'], mm: [1e-3, 'L'], cm: [1e-2, 'L'], m: [1, 'L'], km: [1e3, 'L'],
-  ns: [1e-9, 'T'], 'µs': [1e-6, 'T'], ms: [1e-3, 'T'], s: [1, 'T']
+  pm: [1e-12, 'L'], nm: [1e-9, 'L'], 'µm': [1e-6, 'L'], mm: [1e-3, 'L'], cm: [1e-2, 'L'], dm: [1e-1, 'L'], m: [1, 'L'], km: [1e3, 'L'],
+  AE: [1.495978707e11, 'L'], Lj: [9.4607304725808e15, 'L'],
+  ns: [1e-9, 'T'], 'µs': [1e-6, 'T'], ms: [1e-3, 'T'], s: [1, 'T'], min: [60, 'T'], h: [3600, 'T'], d: [86400, 'T'], a: [31557600, 'T'],
+  Hz: [1, 'F'], kHz: [1e3, 'F'], MHz: [1e6, 'F'], GHz: [1e9, 'F'], THz: [1e12, 'F'],
+  K: [1, 'Θ'], '°C': [0, 'Θc'],
+  'm/s': [1, 'V'], 'km/s': [1e3, 'V'], 'km/h': [1 / 3.6, 'V'],
+  'm/s²': [1, 'Acc'],
+  '1/s': [1, 'W'], 'rad/s': [1, 'W'],
+  '°': [Math.PI / 180, 'A'], rad: [1, 'A'],
+  mN: [1e-3, 'N'], N: [1, 'N'], kN: [1e3, 'N'],
+  g: [1e-3, 'M'], kg: [1, 'M'], t: [1e3, 'M']
 };
-const UNIT_ALIAS = { jahre: ['jahre', 'jahr', 'j', 'a'], streifen: ['streifen', 'str'] };
+/* Schreibweisen, die dieselbe Einheit meinen (klein geschrieben). „J“ steht im Spiel für Jahre. */
+const UNIT_ALIAS = {
+  a: ['jahre', 'jahr', 'j', 'a', 'y', 'yr'], d: ['tage', 'tag'], h: ['stunden', 'stunde', 'std'], min: ['minuten', 'minute'], s: ['sekunden', 'sekunde', 'sek'],
+  K: ['kelvin'], '°': ['grad', 'deg'], Hz: ['hertz'], MHz: ['mhz'],
+  AE: ['au'], Lj: ['ly', 'lichtjahre', 'lichtjahr'], '1/s': ['s^-1', 's⁻¹'], 'm/s²': ['m/s^2'],
+  streifen: ['streifen', 'str']
+};
+/* Einheiten mit Sonderzeichen, die am Ende einer Eingabe stehen dürfen (längere zuerst prüfen) */
+const UNIT_TAILS = ['m/s²', 'm/s^2', 'km/h', 'km/s', 'rad/s', 'm/s', '1/s', 's^-1', 's⁻¹', '°C', '°'];
+const DIM_NAME = { L: 'eine Länge', T: 'eine Zeit', F: 'eine Frequenz', 'Θ': 'eine Temperatur', 'Θc': 'eine Temperatur', V: 'eine Geschwindigkeit', Acc: 'eine Beschleunigung', W: 'eine Winkelgeschwindigkeit', A: 'einen Winkel', N: 'eine Kraft', M: 'eine Masse' };
 const normUnit = u => String(u || '').trim().replace(/μ/g, 'µ').replace(/^u(?=[ms]$)/, 'µ');
+/** Einheit in die Schreibweise der Tabelle bringen: „$c$“ → c, „\text{m/s}“ → m/s, „khz“ → kHz, „Jahre“ → a. */
+function canonUnit(u) {
+  u = normUnit(String(u || '').replace(/\\text\{([^}]*)\}/g, '$1').replace(/\\[,;]|[${}]/g, ''));
+  if (!u || UNITS[u]) return u;
+  const l = u.toLowerCase();
+  for (const [k, list] of Object.entries(UNIT_ALIAS)) if (list.includes(l)) return k;
+  const ci = Object.keys(UNITS).filter(k => k.toLowerCase() === l);
+  return ci.length === 1 ? ci[0] : u;
+}
 const SUP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-', '⁺': '+' };
 
 function parseBare(s) {
@@ -165,11 +195,23 @@ function parseBare(s) {
 /** Liest Zahl und (optional) Einheit: { value, unit } – unit ist '' wenn keine dasteht. */
 function parseQty(str) {
   if (str == null) return { value: NaN, unit: '' };
-  let s = String(str).trim().replace(/[\s  ]/g, '').replace(/[−–]/g, '-');
-  const m = /^(.*?)([a-zäöüßµμ]+)$/i.exec(s);
+  let s = String(str).trim().replace(/[−–]/g, '-');
   let unit = '';
-  if (m && m[1] !== '') { s = m[1]; unit = normUnit(m[2]); }
-  return { value: parseBare(s), unit };
+  // Einheiten mit / ° ^ zuerst, solange die Leerzeichen noch trennen („7,27·10^-5 1/s“)
+  const low = s.toLowerCase();
+  for (const u of UNIT_TAILS) {
+    if (!low.endsWith(u.toLowerCase())) continue;
+    const rest = s.slice(0, s.length - u.length);
+    if (rest.trim() === '') continue;
+    s = rest; unit = u;
+    break;
+  }
+  s = s.replace(/[\s  ]/g, '');
+  if (!unit) {
+    const m = /^(.*?)([a-zäöüßµμ]+)$/i.exec(s);
+    if (m && m[1] !== '') { s = m[1]; unit = m[2]; }
+  }
+  return { value: parseBare(s), unit: normUnit(unit) };
 }
 
 /** Nur die Zahl (Einheit wird ignoriert). */
@@ -177,16 +219,72 @@ function parseNum(str) { return parseQty(str).value; }
 
 /**
  * Eingabe in die Einheit der Frage umrechnen.
- * → { value } oder { error: 'Einheit passt nicht, gefragt ist nm' }
+ * → { value } oder { error: 'Einheit passt nicht, gefragt ist nm. …' }
  */
 function toUnit(qty, want) {
-  const w = normUnit(want), u = qty.unit;
-  if (!u) return { value: qty.value };
-  const wl = w.toLowerCase(), ul = u.toLowerCase();
-  if (!w) return ul === 'c' ? { value: qty.value } : { error: 'Hier ist keine Einheit gefragt – gib nur die Zahl ein.' };
-  if (UNITS[w] && UNITS[u] && UNITS[w][1] === UNITS[u][1]) return { value: qty.value * UNITS[u][0] / UNITS[w][0] };
-  if (ul === wl || (UNIT_ALIAS[wl] || []).includes(ul)) return { value: qty.value };
-  return { error: `Einheit passt nicht, gefragt ist ${w}.` };
+  const w = canonUnit(want), u = canonUnit(qty.unit);
+  if (!qty.unit) return { value: qty.value };
+  if (!w) return u.toLowerCase() === 'c' ? { value: qty.value } : { error: 'Hier ist keine Einheit gefragt – gib nur die Zahl ein.' };
+  const U = UNITS[u], W = UNITS[w];
+  if (W && W[1] === 'Θ' && (u === '°C' || u.toLowerCase() === 'c')) return { error: `Gefragt ist ${w} (Kelvin). Umrechnen: T in K = Temperatur in °C + 273,15.` };
+  if (w === '°C' && U && U[1] === 'Θ') return { error: 'Gefragt ist °C. Umrechnen: Temperatur in °C = T in K − 273,15.' };
+  if (W && U && W[1] === U[1] && W[0] && U[0]) return { value: qty.value * U[0] / W[0] };
+  if (u === w || u.toLowerCase() === w.toLowerCase()) return { value: qty.value };
+  const what = U && W && DIM_NAME[U[1]] && DIM_NAME[W[1]] ? ` Du hast ${DIM_NAME[U[1]]} eingegeben, gefragt ist ${DIM_NAME[W[1]]}.` : '';
+  return { error: `Einheit passt nicht, gefragt ist ${w}.${what}` };
+}
+
+/** Tipp, welche Einheiten zur gefragten passen (für die Rückmeldung). */
+function unitHint(want) {
+  const w = canonUnit(want), W = UNITS[w];
+  if (!w) return 'Lass die Einheit weg und gib nur die Zahl ein.';
+  if (!W || !W[0]) return `Lass die Einheit weg oder schreib ${w} dazu.`;
+  const near = Object.keys(UNITS).filter(k => k !== w && UNITS[k][1] === W[1] && UNITS[k][0])
+    .sort((a, b) => Math.abs(Math.log(UNITS[a][0] / W[0])) - Math.abs(Math.log(UNITS[b][0] / W[0]))).slice(0, 3);
+  return near.length ? `Lass die Einheit weg oder nimm eine passende (bei ${w} z. B. auch ${near.join(', ')}).` : `Lass die Einheit weg oder schreib ${w} dazu.`;
+}
+
+/* ---------------- Zahlen ausgeben ----------------
+   Nie „0 µs“, nur weil intern in Sekunden gerechnet wird: fmtQty wählt die passende Vorsilbe. */
+const SUP_DIGITS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+/** Hochzahl als Unicode: -7 → ⁻⁷ */
+function supNum(n) { return String(n).replace(/-/g, '⁻').replace(/\+/g, '').replace(/\d/g, d => SUP_DIGITS[d]); }
+/** Wissenschaftliche Schreibweise mit sig gültigen Stellen: 4,6·10¹⁴ (Exponent 0 ohne Zehnerpotenz) */
+function fmtSci(x, sig = 3) {
+  if (!Number.isFinite(x)) return x === Infinity ? '∞' : x === -Infinity ? '−∞' : '–';
+  if (x === 0) return '0';
+  let e = Math.floor(Math.log10(Math.abs(x)));
+  let m = +(x / Math.pow(10, e)).toPrecision(sig);
+  if (Math.abs(m) >= 10) { m = +(m / 10).toPrecision(sig); e++; }
+  const ms = fmt(m, Math.max(0, sig - 1));
+  return e === 0 ? ms : `${ms}·10${supNum(e)}`;
+}
+/** Auf sig gültige Stellen gerundet; ab 10⁶ und unter 10⁻³ wissenschaftlich. */
+function fmtSig(x, sig = 3) {
+  if (!Number.isFinite(x)) return x === Infinity ? '∞' : x === -Infinity ? '−∞' : '–';
+  if (x === 0) return '0';
+  const a = Math.abs(x);
+  if (a >= 1e6 || a < 1e-3) return fmtSci(x, sig);
+  const r = +x.toPrecision(sig);
+  return fmt(r, Math.max(0, sig - 1 - Math.floor(Math.log10(Math.abs(r)))));
+}
+/* Leitern für fmtQty (nach Dimension): aufsteigend, die größte Einheit mit Betrag ≥ 1 gewinnt */
+const QTY_LADDER = {
+  T: ['ns', 'µs', 'ms', 's'], L: ['nm', 'µm', 'mm', 'm', 'km'], F: ['Hz', 'kHz', 'MHz', 'GHz', 'THz']
+};
+/**
+ * Größe mit passender Vorsilbe: fmtQty(4.92e-5, 's') → „49,2 µs“, fmtQty(5.2e-7, 'm') → „520 nm“.
+ * x ist in `unit` angegeben; ladder (optional) = erlaubte Einheiten, aufsteigend.
+ */
+function fmtQty(x, unit, sig = 3, ladder = null) {
+  const u0 = canonUnit(unit), dl = UNITS[u0] && QTY_LADDER[UNITS[u0][1]];
+  const lad = ladder || (dl && dl.includes(u0) ? dl : [u0]);
+  const f0 = UNITS[u0] ? UNITS[u0][0] : 1;
+  if (!Number.isFinite(x) || lad.some(u => !UNITS[u] || !UNITS[u][0])) return `${fmtSig(x, sig)} ${u0}`;
+  const a = Math.abs(x) * f0;
+  let pick = lad[0];
+  for (const u of lad) if (a >= UNITS[u][0] * (1 - 1e-9)) pick = u;
+  return `${fmtSig(x * f0 / UNITS[pick][0], sig)} ${pick}`;
 }
 
 /* ---------------- Speicher (localStorage, immer in try/catch) ---------------- */
@@ -551,6 +649,9 @@ const Router = {
     const app = document.getElementById('app');
     app.className = '';
     app.innerHTML = '';
+    // Farbakzent pro Welt: CSS liest #app[data-world="wN"] { --w-accent … }
+    const wm = /^(w\d)(?:-|$)/.exec(raw);
+    if (wm) app.dataset.world = wm[1]; else delete app.dataset.world;
     const st = this.stack;
     if (st.length >= 2 && st[st.length - 2] === raw) st.pop();
     else if (st[st.length - 1] !== raw) { if (this.replacing && st.length) st[st.length - 1] = raw; else st.push(raw); }

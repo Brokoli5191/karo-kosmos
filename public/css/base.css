@@ -172,6 +172,9 @@ body::before {
   z-index: 10;
   background: var(--paper);
 }
+/* Farbakzent pro Welt: Welten setzen in wN.css #app[data-world="wN"] { --w-accent: …; --w-wash: … }
+   (Tag- und Nachtpapier beide definieren). Ohne Angabe bleibt alles Kugelschreiber-Blau. */
+#app { --w-accent: var(--ink); --w-wash: var(--ink-wash); }
 .topbar {
   position: sticky;
   top: env(safe-area-inset-top, 0px);
@@ -186,6 +189,7 @@ body::before {
   backdrop-filter: blur(3px);
   border-bottom: 2px dashed var(--grid);
 }
+#app[data-world] .topbar { border-bottom-color: color-mix(in srgb, var(--w-accent) 45%, var(--grid)); }
 .topbar .title {
   flex: 1 1 auto;
   min-width: 0;

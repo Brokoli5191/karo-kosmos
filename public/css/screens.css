@@ -137,7 +137,7 @@
 
 /* ---------- Welt-Übersicht ---------- */
 .world-head { margin-bottom: 22px; }
-.world-title { color: var(--ink); font-size: clamp(1.6rem, 6.5vw, 2.3rem); }
+.world-title { color: var(--w-accent); font-size: clamp(1.6rem, 6.5vw, 2.3rem); }
 
 /* ---------- Formelheft ---------- */
 .fbook-sec { margin-top: 26px; }

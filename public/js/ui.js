@@ -133,7 +133,7 @@ function numq({ q, label = '', unit = '', answer, tol = null, rel = 0.02, hint =
     }
     const conv = toUnit(qty, unit);
     if (conv.error) {
-      fbSlot.append(feedback(false, { title: conv.error, body: unit ? `Lass die Einheit weg oder nimm eine passende (bei ${unit} z. B. auch µm, mm oder m bzw. µs, ns oder s).` : '' }));
+      fbSlot.append(feedback(false, { title: conv.error, body: unit ? unitHint(unit) : '' }));
       return;
     }
     const v = conv.value;
