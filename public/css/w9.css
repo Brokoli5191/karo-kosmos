@@ -1,0 +1,298 @@
+/* =====================================================================
+   Welt 9 – Weltbilder und Kepler'sche Gesetze
+   Motiv: Pergament, Himmelsgloben, Ellipsen mit Zirkel und Faden.
+   Farbakzent Sepia (Tinte auf Pergament), Tag- und Nachtpapier.
+   ===================================================================== */
+#app[data-world="w9"] {
+  --w-accent: #8a5410;
+  --w-wash: rgba(138, 84, 16, .10);
+  --w9-parch: #f5e8c7;
+  --w9-parch-2: #e6d09c;
+  --w9-sepia: #6b4310;
+  --w9-sky: #18204a;
+  --w9-skybox: #1c2550;
+  --w9-star: #fff4c2;
+  --w9-mars: #c8492c;
+  --w9-sun: #ffc83a;
+  --w9-earth: #3f8bcc;
+  --w9-moon: #d9dce4;
+  --w9-venus: #fff0b8;
+  --w9-night: #3b4057;
+  --w9-sea: rgba(63, 139, 204, .22);
+  --w9-shadow: rgba(26, 28, 51, .45);
+  --w9-sector: rgba(207, 36, 48, .22);
+  --w9-string: #9a6232;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #app[data-world="w9"] {
+    --w-accent: #e3b766;
+    --w-wash: rgba(227, 183, 102, .14);
+    --w9-parch: #3a3122;
+    --w9-parch-2: #4c402a;
+    --w9-sepia: #ecd39f;
+    --w9-sky: #0f1530;
+    --w9-skybox: #121a3a;
+    --w9-mars: #ff7a5c;
+    --w9-sun: #ffd84d;
+    --w9-earth: #6fb0ff;
+    --w9-moon: #b9bfcf;
+    --w9-venus: #fff0b8;
+    --w9-night: #59607a;
+    --w9-sea: rgba(111, 176, 255, .20);
+    --w9-shadow: rgba(0, 0, 0, .55);
+    --w9-sector: rgba(255, 128, 121, .25);
+    --w9-string: #d9a066;
+  }
+}
+:root[data-theme="dark"] #app[data-world="w9"] {
+  --w-accent: #e3b766;
+  --w-wash: rgba(227, 183, 102, .14);
+  --w9-parch: #3a3122;
+  --w9-parch-2: #4c402a;
+  --w9-sepia: #ecd39f;
+  --w9-sky: #0f1530;
+  --w9-skybox: #121a3a;
+  --w9-mars: #ff7a5c;
+  --w9-sun: #ffd84d;
+  --w9-earth: #6fb0ff;
+  --w9-moon: #b9bfcf;
+  --w9-venus: #fff0b8;
+  --w9-night: #59607a;
+  --w9-sea: rgba(111, 176, 255, .20);
+  --w9-shadow: rgba(0, 0, 0, .55);
+  --w9-sector: rgba(255, 128, 121, .25);
+  --w9-string: #d9a066;
+}
+
+/* ---------- SVG-Klassen (Farben aus Tokens, Tag/Nacht) ---------- */
+.w9-fl-sun { fill: var(--w9-sun); }
+.w9-fl-earth { fill: var(--w9-earth); }
+.w9-fl-mars { fill: var(--w9-mars); }
+.w9-fl-moon { fill: var(--w9-moon); }
+.w9-fl-venus { fill: var(--w9-venus); }
+.w9-fl-night { fill: var(--w9-night); }
+.w9-fl-jupiter { fill: #d8b27c; }
+.w9-fl-parch { fill: var(--w9-parch); }
+.w9-fl-sea { fill: var(--w9-sea); }
+.w9-fl-shadow { fill: var(--w9-shadow); }
+.w9-fl-shadow2 { fill: #2a2d44; opacity: .82; }
+.w9-fl-sector { fill: var(--w9-sector); stroke: var(--red); stroke-width: 1.2; }
+.w9-fl-dot { fill: var(--pencil); }
+.w9-fl-skybox { fill: var(--w9-skybox); }
+.w9-st-mars { stroke: var(--w9-mars); stroke-width: 2; fill: none; }
+.w9-st-loop { stroke: var(--w9-mars); stroke-width: 2.2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.w9-st-string { stroke: var(--w9-string); stroke-width: 1.8; stroke-linecap: round; }
+.w9-st-grass { stroke: var(--grass); stroke-width: 2; stroke-linecap: round; }
+.w9-st-shadow { stroke: var(--text); stroke-width: 4; stroke-linecap: round; opacity: .6; }
+.w9-st-scope { stroke: var(--w9-sepia); stroke-width: 6; stroke-linecap: round; }
+.w9-st-accent { stroke: var(--w-accent); stroke-width: 2.2; fill: none; }
+.svt.w9-sepia, .svm.w9-sepia { fill: var(--w9-sepia); }
+.w9-sky-text { fill: #e8ebf4; }
+.w9-fl-sector2 { fill: var(--w9-sector); opacity: .55; stroke: var(--red); stroke-width: 1; }
+.w9-fl-live { fill: var(--w9-sun); opacity: .55; stroke: var(--text); stroke-width: 1; }
+.w9-fl-target { fill: var(--w-wash); stroke: var(--w-accent); stroke-width: 2; stroke-dasharray: 4 3; }
+.w9-target { cursor: pointer; }
+.w9-target:focus { outline: none; }
+.w9-target:focus-visible .w9-fl-target, .w9-target:hover .w9-fl-target { fill: var(--hl); stroke-width: 3; }
+.w9-pen { cursor: grab; }
+.w9-status { font-size: 1.02rem; }
+.w9-lab.w9-lab-single { grid-template-columns: minmax(0, 1fr); }
+
+/* ---------- Comic ---------- */
+.w9-panel .w9-date {
+  align-self: flex-start;
+  margin: -2px 0 -6px;
+  padding: 2px 10px;
+  font-size: .8rem;
+  letter-spacing: .05em;
+  color: var(--w9-sepia);
+  background: var(--w9-parch);
+  border: 1.5px solid var(--w9-parch-2);
+  border-radius: 3px;
+  transform: rotate(-1.5deg);
+}
+
+/* ---------- Pergament-Zettel ---------- */
+.w9-parch {
+  position: relative;
+  background: var(--w9-parch);
+  color: var(--text);
+  padding: 14px 14px 12px;
+  border-radius: 6px 3px 7px 4px;
+  box-shadow: 2px 4px 0 var(--shade), inset 0 0 0 1.5px var(--w9-parch-2);
+}
+.w9-parch h3 { color: var(--w9-sepia); }
+
+/* ---------- Labor-Bühnen ---------- */
+.w9-stage {
+  position: relative;
+  width: 100%;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 3px 4px 0 var(--shade);
+  background: var(--paper);
+}
+.w9-stage canvas, .w9-stage > svg { display: block; width: 100%; height: auto; }
+.w9-stage > svg { touch-action: pan-y; }
+.w9-controls { display: flex; flex-direction: column; gap: 10px; }
+.w9-vals { font-size: 1rem; }
+.w9-vals table.vals td { padding: 5px 6px; }
+.w9-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.w9-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .92rem; color: var(--pencil); }
+.w9-legend i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; border-radius: 50%; vertical-align: -1px; }
+.w9-legend .le { background: var(--w9-earth); }
+.w9-legend .lm { background: var(--w9-mars); }
+.w9-legend .ls { background: var(--w9-sun); }
+.w9-legend .ll { background: transparent; border-radius: 0; height: 3px; border-top: 3px solid var(--red); vertical-align: 3px; }
+
+/* ---------- Beweis-Mappe ---------- */
+.w9-folder { display: flex; flex-wrap: wrap; gap: 8px; }
+.w9-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 10px;
+  font-size: .92rem;
+  line-height: 1.15;
+  background: var(--note);
+  border-radius: 3px;
+  box-shadow: 1px 2px 0 var(--shade);
+}
+.w9-pin.no { background: var(--sheet); color: var(--pencil); text-decoration: line-through; text-decoration-color: var(--red); }
+.w9-pin.open { background: transparent; border: 1.5px dashed var(--grid); box-shadow: none; color: var(--pencil); }
+.w9-pin b { font-family: var(--font-pixel); font-weight: 600; font-size: .72rem; letter-spacing: .04em; }
+.w9-pin.yes b { color: var(--ok); }
+.w9-pin.no b { color: var(--red); }
+
+/* ---------- Szenen in Fragen ---------- */
+.w9-scene { border: 2px solid var(--grid); border-radius: 4px; background: var(--paper); }
+.w9-scene svg { display: block; width: 100%; height: auto; }
+
+/* ---------- Zuordnen (Zeitstrahl) ---------- */
+.w9-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; background: var(--paper); border: 2px dashed var(--grid); border-radius: 10px; min-height: 60px; }
+.w9-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  max-width: 100%;
+  padding: 6px 12px;
+  font-family: var(--font-hand);
+  font-size: 1rem;
+  line-height: 1.2;
+  text-align: left;
+  color: var(--text);
+  background: var(--sheet);
+  border: 2px solid var(--pencil);
+  border-radius: 10px;
+  box-shadow: 2px 3px 0 var(--shade);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.w9-chip.sel { border-color: var(--ink); background: var(--ink-wash); outline: 2px solid var(--ink); }
+.w9-rows { display: flex; flex-direction: column; gap: 8px; }
+.w9-row {
+  display: grid;
+  grid-template-columns: minmax(0, 7.2em) minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  min-height: 56px;
+  padding: 6px 8px;
+  background: var(--sheet);
+  border: 2px solid var(--grid);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.w9-row .who { font-family: var(--font-pixel); font-size: .86rem; color: var(--w9-sepia); line-height: 1.15; }
+.w9-row .who small { display: block; font-family: var(--font-hand); color: var(--pencil); font-size: .84rem; }
+.w9-row .slot { min-height: 40px; display: flex; align-items: center; border-radius: 6px; border: 2px dashed var(--grid); padding: 2px 6px; color: var(--pencil); font-size: .95rem; }
+.w9-row.ok { border-color: var(--ok); }
+.w9-row.ok .slot { border-style: solid; border-color: var(--ok); color: var(--text); }
+.w9-row.bad { border-color: var(--red); background: var(--red-wash); }
+.w9-row .slot .w9-chip { cursor: grab; }
+.sort-item .w9-when { display: block; font-family: var(--font-pixel); font-size: .76rem; color: var(--w9-sepia); }
+.w9-bins { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.w9-bin {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  justify-content: center;
+  min-height: 72px;
+  padding: 6px 4px;
+  font-family: var(--font-hand);
+  font-size: .92rem;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--text);
+  background: var(--sheet);
+  border: 2.5px solid var(--pencil);
+  border-radius: 6px 6px 14px 14px;
+  box-shadow: 2px 3px 0 var(--shade);
+  cursor: pointer;
+}
+.w9-bin b { font-family: var(--font-pixel); font-size: .8rem; color: var(--w9-sepia); }
+.w9-bin .bc { font-family: var(--font-math); color: var(--pencil); }
+.w9-card {
+  padding: 14px 16px;
+  font-size: 1.08rem;
+  background: var(--sheet);
+  border-radius: 4px;
+  box-shadow: 3px 5px 0 var(--shade);
+  border-left: 5px solid var(--w-accent);
+  cursor: grab;
+  touch-action: none;
+}
+
+/* ---------- Zeitstrahl-Ergebnis ---------- */
+.w9-timeline { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 3px solid var(--w-accent); display: flex; flex-direction: column; gap: 10px; }
+.w9-timeline li { position: relative; }
+.w9-timeline li::before { content: ""; position: absolute; left: -26px; top: 6px; width: 13px; height: 13px; border-radius: 50%; background: var(--w9-parch); border: 3px solid var(--w-accent); }
+.w9-timeline .w9-when { font-family: var(--font-pixel); font-size: .8rem; color: var(--w9-sepia); }
+
+/* ---------- Fehlerjagd ---------- */
+.w9-just { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.w9-just li.bad::marker { color: var(--red); }
+.w9-just li.ok::marker { color: var(--ok); }
+
+/* ---------- Tabellen ---------- */
+table.w9-tab { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+table.w9-tab th, table.w9-tab td { padding: 5px 5px; border-bottom: 1.5px dashed var(--grid); text-align: right; white-space: nowrap; }
+table.w9-tab th { font-family: var(--font-pixel); font-weight: 500; font-size: .78rem; color: var(--pencil); }
+table.w9-tab td:first-child, table.w9-tab th:first-child { text-align: left; }
+table.w9-tab td.v { font-family: var(--font-math); color: var(--ink); }
+table.w9-tab tr.hl td { background: var(--w-wash); }
+table.w9-tab tr.trap td { color: var(--red); }
+
+@media (max-width: 380px) {
+  .w9-row { grid-template-columns: minmax(0, 6.2em) minmax(0, 1fr); }
+  .w9-bin { font-size: .86rem; }
+  table.w9-tab th, table.w9-tab td { padding: 4px 3px; font-size: .92rem; }
+}
+
+/* ---------- Laptop: eigene Container-Abfragen (Spalte mit und ohne Formelheft daneben) ---------- */
+.w9-root { container-type: inline-size; }
+.w9-lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+.w9-lab .w9-controls { padding: 14px 14px 14px 18px; }
+.w9-row2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+@container (min-width: 620px) {
+  .w9-lab { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .w9-row2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  /* Comic: Szene links, Text rechts, Frage darunter */
+  .w9-panel { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-areas: "date date" "scene cap" "scene say" "q q"; column-gap: 16px; row-gap: 12px; align-items: start; }
+  .w9-panel > .w9-date { grid-area: date; }
+  .w9-panel > .cap { grid-area: cap; align-self: start; }
+  .w9-panel > .scene { grid-area: scene; }
+  .w9-panel > .prof { grid-area: say; }
+  .w9-panel > .cq { grid-area: q; }
+  /* Fragen mit Bild: Bild links, Antworten rechts */
+  .w9-scene-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; row-gap: 12px; align-items: start; }
+  .w9-scene-card > .q-text, .w9-scene-card > .q-foot { grid-column: 1 / -1; }
+  .w9-scene-card > .w9-scene { grid-column: 1; grid-row: 2 / span 2; }
+  .w9-scene-card > .opts, .w9-scene-card > div:not([class]) { grid-column: 2; }
+  /* kurze Antworten nebeneinander */
+  .w9-optgrid .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+}
