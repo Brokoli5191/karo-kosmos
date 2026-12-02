@@ -333,7 +333,7 @@
         b.addEventListener('click', () => {
           if (card._ask.solved) return;
           verdict = k; mark(); Sound.play('stamp');
-          askTry(card, t, null, { solved: true, feedback: 'Vorhersage notiert. Die Auflösung kommt in den nächsten Schritten.' });
+          askCtx(card, { solved: true, feedback: `Meine Vorhersage: „${t}“ Hier gibt es noch kein Richtig oder Falsch; die Auflösung kommt in den nächsten Schritten.` });
           fb.append(feedback(true, { title: 'Notiert!', body: 'Hier gibt es noch kein Richtig oder Falsch. Am Ende vergleichst du dein Urteil mit der Auflösung.' }));
           next();
         });
@@ -343,7 +343,7 @@
       card.add(opts, fb);
       if (done) {
         mark();
-        askCtx(card, { solved: true, tries: verdict ? [{ t: VERDICTS[verdict], ok: null }] : [], feedback: 'Vorhersage notiert.' }, false);
+        askCtx(card, { solved: true, feedback: verdict ? `Meine Vorhersage: „${VERDICTS[verdict]}“ Hier gibt es noch kein Richtig oder Falsch.` : 'Vorhersage notiert.' }, false);
         fb.append(feedback(true, { title: verdict ? 'Dein Urteil: ' + VERDICTS[verdict] : 'Schon beantwortet.' }));
       }
       return card;
