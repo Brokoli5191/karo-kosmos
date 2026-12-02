@@ -375,3 +375,13 @@ test('Boss: Teil A–D, 37 Punkte, etwa 20 % Wiederholung, gleicher Notenschlüs
   near(L.garage({ Lg: 3, Lc: 5 }).betaMin, .8, 1e-12);
   near(L.trip({ L0: 6, beta: .6 }).lead, 3.6, 1e-12);
 });
+
+test('Spickzettel: Rezept mit sechs Schritten, Fehlerliste ohne Emojis, Bonus markiert', () => {
+  const N = W4.data.spick;
+  assert.equal(N[0].b.length, 6);
+  assert.match(N[0].b[0], /Systeme festlegen/);
+  for (const n of N) for (const t of n.b) TEXT_RULES(t, n.h);
+  assert.ok(N.some(n => /^Bonus/.test(n.h)));
+  const src = read('../public/js/w4/spick.js');
+  assert.ok(!/❌|✔|✅|❗/.test(src));
+});

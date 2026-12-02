@@ -174,3 +174,7 @@ table.fill td.k { font-size: 1rem; line-height: 1.2; }
 .age-card .pixel img { vertical-align: -6px; margin-right: 4px; }
 .w4-cake img { display: block; }
 .w4-bonus-box { border-left: 4px dashed var(--w-accent); }
+
+/* Spickzettel: Motivleiste (Kalender, Raumschiff, Garage, Kuchen) */
+.w4-spick-motif { justify-content: center; gap: 18px; margin: 4px 0 2px; }
+.w4-spick-motif img { image-rendering: pixelated; }
