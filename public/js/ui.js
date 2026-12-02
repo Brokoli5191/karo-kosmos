@@ -76,7 +76,7 @@ function feedback(ok, { title, body = '', hint = '', more = '', reason = '', rea
    done = schon gelöst anzeigen (Zwischenstand nach dem Neuladen), ruft onDone nicht auf. */
 function mcq({ q, label = '', opts, hint = '', explain = '', more = '', mix = true, onDone = null, compact = false, task = '', done: solvedBefore = false, grid = false }) {
   const card = h('div', { class: 'q-card' });
-  card.append(h('div', { class: 'q-text', html: (label ? `<span class="lbl">${esc(label)}</span>` : '') + rich(q) }));
+  card.append(h('div', { class: 'q-text', html: lblHtml(label) + rich(q) }));
   const list = h('div', { class: 'opts' + (grid ? ' grid' : ''), role: 'group' });
   const fbSlot = h('div');
   const items = mix ? shuffle(opts) : opts.slice();
@@ -137,10 +137,15 @@ function withFoot(card) {
    answer, tol (absolut) oder rel (relativ), checks:[{test:v=>bool, msg}] für typische Fehler.
    task = vollständige Aufgabe für „Frag Claude“ (Standard: q). done = schon gelöst anzeigen,
    done: 'shown' = damals wurde der Lösungsweg gezeigt. doneValue = angezeigter Wert (Standard: answer). */
+/** Kleine Überschrift einer Frage-Karte. Großbuchstaben nur für lateinische Buchstaben: γ bleibt γ, µ bleibt µ. */
+function lblHtml(label) {
+  return label ? `<span class="lbl">${esc(String(label).replace(/[a-zäöüß]/g, c => c.toUpperCase()))}</span>` : '';
+}
+
 function numq({ q, label = '', unit = '', answer, tol = null, rel = 0.02, hint = '', explain = '', solution = '', checks = [], placeholder = 'Zahl', onDone = null, countReveal = true, task = '', done: solvedBefore = false, doneValue = '' }) {
   const card = h('div', { class: 'q-card' });
-  card.append(h('div', { class: 'q-text', html: (label ? `<span class="lbl">${esc(label)}</span>` : '') + rich(q) }));
-  askCtx(card, { task: (task || q) + (unit ? ` (Antwort in ${unit === 'Jahre' ? 'Jahren' : plain(unit)})` : ''), about: q, tries: [] }, false);
+  card.append(h('div', { class: 'q-text', html: lblHtml(label) + rich(q) }));
+  askCtx(card, { task: (task || q) + (unit ? ` (Antwort in ${unitDat(plain(unit))})` : ''), about: q, tries: [] }, false);
   const inp = h('input', { class: 'num-in', type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder, 'aria-label': 'Deine Antwort' });
   const btn = h('button', { class: 'btn primary small', type: 'button' }, 'Prüfen');
   const fbSlot = h('div', { class: 'stack-s' });
@@ -174,7 +179,7 @@ function numq({ q, label = '', unit = '', answer, tol = null, rel = 0.02, hint =
     }
     mistakes++;
     const c = checks.find(c => { try { return c.test(v); } catch (e) { return false; } });
-    const step = firstStep(solution);
+    const step = firstStep(solution, ok);
     card._ask.tries.push({ t: typed, ok: false });
     askCtx(card, { feedback: (c ? c.msg : (step ? 'So fängt die Rechnung an: ' + step : 'Das Ergebnis passt nicht.')) + (hint ? ' Tipp: ' + hint : '') });
     fbSlot.append(feedback(false, {
@@ -216,19 +221,48 @@ function numq({ q, label = '', unit = '', answer, tol = null, rel = 0.02, hint =
   return withFoot(card);
 }
 
-/** Erster Rechenschritt eines Lösungswegs: Text bis zur ersten Formel, darin bis vor das zweite „=“ bzw. „≈“. */
-function firstStep(sol) {
+/**
+ * Erster Rechenschritt eines Lösungswegs: Text bis zur ersten Formel, darin bis vor das zweite „=“ bzw. „≈“
+ * („Größe = Ansatz = Ergebnis“ → „Größe = Ansatz“). Der Hinweis verrät nie die gesuchte Antwort: Steht sie schon
+ * nach einem früheren „=“ (isAnswer erkennt sie, auch in anderer Vorsilbe), endet er davor. Zwischenergebnisse
+ * wie „γ = 1,25“ bleiben stehen. Bleibt kein Rechenschritt übrig (nur ein Symbol), kommt '' zurück.
+ */
+function firstStep(sol, isAnswer = null) {
   const m = /^([^$]*)\$([^$]+)\$/.exec(String(sol || ''));
   if (!m) return '';
-  let depth = 0, eqs = 0, cut = -1;
-  for (let i = 0; i < m[2].length; i++) {
-    const ch = m[2][i];
+  const f = m[2], eqs = [];
+  let depth = 0;
+  for (let i = 0; i < f.length; i++) {
+    const ch = f[i];
     if (ch === '{') depth++;
     else if (ch === '}') depth--;
-    else if (depth === 0 && (ch === '=' || ch === '≈') && ++eqs === 2) { cut = i; break; }
+    else if (depth === 0 && (ch === '=' || ch === '≈')) eqs.push(i);
   }
-  const f = (cut > 0 ? m[2].slice(0, cut) : m[2]).trim();
-  return `${m[1]}$${f}$`.trim();
+  if (!eqs.length) return isAnswerTeX(f, isAnswer) ? '' : `${m[1]}$${f.trim()}$`.trim();
+  let cut = eqs.length >= 2 ? eqs[1] : f.length;
+  for (let k = 0; k < eqs.length && eqs[k] < cut; k++) {
+    const last = k + 1 >= eqs.length;
+    // Ein Bruch aus Zahlen ist mittendrin der Ansatz („L = 100/1,25 = 80“), nur ganz am Ende das Ergebnis („γ = 5/3“)
+    if (isAnswerTeX(f.slice(eqs[k] + 1, last ? f.length : eqs[k + 1]), isAnswer, last)) { cut = eqs[k]; break; }
+  }
+  const step = f.slice(0, cut).trim();
+  if (!/[\d\\+\-−·*/^]/.test(step)) return ''; // nur ein Symbol (z. B. „τ“) ist kein Rechenschritt
+  return `${m[1]}$${step}$`.trim();
+}
+/** Steht in diesem Formelstück schon die gesuchte Antwort? Zahl auch als 1,08·10^{−8}, \frac{5}{3} oder mit Einheit. */
+function isAnswerTeX(seg, isAnswer, fracOk = true) {
+  if (typeof isAnswer !== 'function') return false;
+  const t = String(seg).replace(/\\text\{([^{}]*)\}/g, ' $1').replace(/\\[,;!]|\\quad/g, ' ').replace(/\\cdot/g, '·')
+    .replace(/\\frac\{\s*([\d,.\s{}]+?)\s*\}\{\s*([\d,.\s{}]+?)\s*\}/g, '$1/$2').replace(/[{}]/g, '').trim()
+    .replace(/\s*[A-Za-zµμ°%²³]+(?:\/[A-Za-zµμ²³]+)?$/, '').replace(/\s+/g, '').replace(/−/g, '-');
+  if (!fracOk && t.includes('/')) return false;
+  const v = parseNum(t);
+  if (!Number.isFinite(v)) return false;
+  // Auch in anderer Vorsilbe (Lösungsweg in s, gefragt in ns): lieber ein Hinweis zu wenig als die Lösung verraten
+  for (let k = -12; k <= 12; k += 3) {
+    try { if (isAnswer(v * Math.pow(10, k))) return true; } catch (e) { return false; }
+  }
+  return false;
 }
 
 /* ---------------- Regler ---------------- */
@@ -561,7 +595,7 @@ function askFoot(card) {
  */
 function qcard({ q, label = '', ctx = {} } = {}) {
   const card = h('div', { class: 'q-card' });
-  card.append(h('div', { class: 'q-text', html: (label ? `<span class="lbl">${esc(label)}</span>` : '') + rich(q) }));
+  card.append(h('div', { class: 'q-text', html: lblHtml(label) + rich(q) }));
   withFoot(card);
   askCtx(card, Object.assign({ task: q, about: q, tries: [] }, ctx), false);
   return card;
@@ -832,7 +866,7 @@ function gapq({ q = 'Ergänze die Lücke.', label = '', text, gaps, task = '', d
  * eigenem Text, danach hakst du ehrlich ab, was drinsteckt. Für Claude: dein Text, die Kernpunkte erst nach dem Aufdecken.
  */
 function explainq({ q, label = '', keys, id, minText = 40, score = (k, n) => Math.round(k / n * 30) / 10, task = '', done = null, onRated = null }) {
-  const card = qcard({ q, label, ctx: { task: task || q } });
+  const card = qcard({ q, label, ctx: { task: task || q, own: true } });
   const ta = h('textarea', { class: 'answer', id: 'ex-' + id, placeholder: 'Schreib hier deine Erklärung (wie bei der Schularbeit) …', 'aria-label': 'Deine Erklärung' });
   ta.value = Progress.draft(id);
   const reveal = h('button', { class: 'btn small', type: 'button' }, 'Musterlösung zeigen');
@@ -887,14 +921,58 @@ function explainq({ q, label = '', keys, id, minText = 40, score = (k, n) => Mat
   return card;
 }
 
+/* Mini-TeX → Klartext (für Claude und Vorlese-Texte): \frac{a}{b} → a/b bzw. (a)/(b), \sqrt{x} → √x bzw. √(x),
+   0{,}64 → 0,64, 10^{−8} → 10^−8, L_0 → L₀, t_{Erde} → t_Erde, \text{m} → m. Verschachtelung beliebig tief. */
+const SUB_DIGITS = '₀₁₂₃₄₅₆₇₈₉';
+const TEX_SYM = { cdot: '·', times: '×', approx: '≈', gamma: 'γ', beta: 'β', Delta: 'Δ', delta: 'δ', tau: 'τ', lambda: 'λ', mu: 'µ', pi: 'π', varphi: 'φ', phi: 'φ', alpha: 'α', omega: 'ω', infty: '∞', le: '≤', leq: '≤', ge: '≥', geq: '≥', neq: '≠', pm: '±', to: '→', rightarrow: '→', Rightarrow: '⇒', cdots: '…', ldots: '…', prime: '′', quad: ' ', qquad: ' ' };
+function texPlain(src) {
+  src = String(src);
+  let i = 0;
+  const balanced = s => { let d = 0; for (let k = 0; k < s.length; k++) { if (s[k] === '(') d++; else if (s[k] === ')' && --d === 0 && k < s.length - 1) return false; } return d === 0; };
+  const atomic = s => /^[-−+]?[\p{L}\p{N},.′'°µ_^]+$/u.test(s) || (/^√?\(.*\)$/.test(s) && balanced(s.replace(/^√/, '')));
+  const wrap = s => (atomic(s) ? s : `(${s})`);
+  function group() {
+    if (src[i] === '{') { i++; const out = seq('}'); i++; return out.trim(); }
+    if (src[i] === '\\') return command();
+    return src[i++] || '';
+  }
+  function command() {
+    const m = /^\\([a-zA-Z]+|.)/.exec(src.slice(i));
+    if (!m) { i++; return ''; }
+    const name = m[1];
+    i += m[0].length;
+    if (name === 'frac') { const a = group(), b = group(); return `${wrap(a)}/${wrap(b)}`; }
+    if (name === 'sqrt') return '√' + wrap(group());
+    if (name === 'text' || name === 'mathrm' || name === 'mathit' || name === 'operatorname') return group();
+    if (name === ',' || name === ';' || name === ' ' || name === ':') return ' ';
+    if (name === '!') return '';
+    if (name === '\\') return '; ';
+    return TEX_SYM[name] || name;
+  }
+  function seq(stop) {
+    let out = '';
+    while (i < src.length && src[i] !== stop) {
+      const ch = src[i];
+      if (ch === '\\') out += command();
+      else if (ch === '^' || ch === '_') {
+        i++;
+        const braced = src[i] === '{', g = group(), arg = braced ? wrap(g) : g;
+        out += ch === '_' && /^\d+$/.test(g) ? g.replace(/\d/g, d => SUB_DIGITS[d]) : ch + arg;
+      }
+      else if (ch === '{') { i++; out += seq('}'); i++; }
+      else { out += ch; i++; }
+    }
+    return out;
+  }
+  return seq(null);
+}
 /** HTML/Mini-TeX → lesbarer Klartext */
 function plain(s) {
   let t = String(s == null ? '' : s).replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '');
   t = t.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
-  for (let k = 0; k < 4; k++) {
-    t = t.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)').replace(/\\sqrt\{([^{}]*)\}/g, '√($1)').replace(/\\text\{([^{}]*)\}/g, '$1');
-  }
-  t = t.replace(/\\[,;]/g, ' ').replace(/\\\\/g, '; ').replace(/\^\{([^{}]*)\}/g, '^$1').replace(/_\{([^{}]*)\}/g, '_$1');
+  // Formeln ($…$) immer übersetzen, den Fließtext dazwischen nur, wenn darin TeX steht (ältere Texte ohne $)
+  t = t.split(/(\$\$[^$]+\$\$|\$[^$]+\$)/).map((part, k) => (k % 2 ? texPlain(part.replace(/^\$\$?|\$\$?$/g, ''))
+    : /\\[a-zA-Z,;]|[{}]|\w_\{|\^\{/.test(part) ? texPlain(part) : part)).join('');
   return t.replace(/[{}$]|\*\*|==/g, '').replace(/\s+/g, ' ').trim();
 }
 
@@ -934,10 +1012,13 @@ function askText(question, card = null, { full = false } = {}) {
   const tries = a ? (a.tries || []) : (m.answer ? [{ t: m.answer, ok: null }] : []);
   const fb = plain(askClean(a ? a.feedback : m.feedback));
   const solved = !!(a && a.solved);
-  // Eigener Text (Erklär-Frage): eine Antwort ohne richtig/falsch
-  const ownText = tries.length === 1 && tries[0].ok == null && !!a;
+  // Eigener Text einer Erklär-Frage (own: true): eine Antwort ohne richtig/falsch
+  const ownText = !!(a && a.own) && tries.length === 1 && tries[0].ok == null;
+  // Antworten ohne Bewertung (z. B. eine Vorhersage, für die es noch kein Richtig oder Falsch gibt)
+  const open = !ownText && tries.length > 0 && tries.every(x => x.ok == null);
   const tail = own ? `${ASK_LEVEL} Erklär es mir bitte verständlich.`
     : ownText ? `${ASK_LEVEL} Sag mir bitte, was an meiner Erklärung stimmt und was noch fehlt, und erklär es mir verständlich.`
+      : open ? `${ASK_LEVEL} Sag mir bitte, ob meine Antwort stimmt, und erklär mir verständlich, was dahintersteckt.`
       : solved ? `${ASK_LEVEL} Erklär mir bitte verständlich, warum die richtige Antwort stimmt und was dahintersteckt.`
         : tries.length ? `${ASK_LEVEL} Erklär mir bitte verständlich, was an meiner Antwort nicht stimmt und wie ich auf die richtige Lösung komme.`
           : `${ASK_LEVEL} Erklär mir bitte verständlich, worum es bei dieser Aufgabe geht und wie ich sie lösen kann.`;

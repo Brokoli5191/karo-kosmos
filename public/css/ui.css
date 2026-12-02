@@ -114,7 +114,7 @@
 /* nur Leuchten, keine Bewegung: der Knopf bleibt ruhig unter dem Finger (und für Tests „stabil“) */
 @keyframes kk-pulse { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--ink) 22%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .btn.pulse { animation: none; } }
-.q-text .lbl { font-family: var(--font-pixel); font-size: .8rem; color: var(--red); display: block; letter-spacing: .04em; text-transform: uppercase; }
+.q-text .lbl { font-family: var(--font-pixel); font-size: .8rem; color: var(--red); display: block; letter-spacing: .04em; } /* groß geschrieben in lblHtml(), nur lateinische Buchstaben */
 .opts { display: flex; flex-direction: column; gap: 10px; }
 .opts.grid { display: grid; grid-template-columns: 1fr 1fr; }
 .opt {
@@ -428,6 +428,8 @@ input[type="range"]::-webkit-slider-thumb {
 }
 input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; background: var(--ink); border: 3px solid var(--sheet); border-radius: 6px; }
 input[type="range"]:focus-visible { outline: 3px solid var(--hl); }
+/* Gesperrte Regler (Wert fest vorgegeben) sichtbar von aktiven unterscheiden */
+input[type="range"]:disabled { opacity: .45; cursor: not-allowed; }
 
 .seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .chip {

@@ -130,6 +130,9 @@ body {
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-block: 0 48px;
+  /* Schräg gestellte Zettel, Klebestreifen & Co. dürfen die Seite nie seitlich verschiebbar machen (360 px).
+     clip statt hidden: kein Scroll-Container, die klebende Kopfzeile bleibt klebend. */
+  overflow-x: clip;
 }
 #app.wide { max-width: 1120px; }
 
