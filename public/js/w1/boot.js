@@ -104,7 +104,7 @@
 
     /* ---------- Regler ---------- */
     const sc = slider({ id: 'boot-c', label: 'Boot $c$ (relativ zum Wasser)', min: 1, max: 10, step: .5, value: c, show: x => fmt(x, 1) + ' m/s', oninput: x => { c = x; changed(); } });
-    const sv = slider({ id: 'boot-v', label: 'Strömung $v$', min: 0, max: 12, step: .1, value: v, show: x => fmt(x, 1) + ' m/s', oninput: x => { v = x; changed(); } });
+    const sv = slider({ id: 'boot-v', label: 'Strömung $v$', min: 0, max: 12, step: .05, value: v, show: x => fmtFix(x, 2) + ' m/s', oninput: x => { v = x; changed(); } });
     const presets = h('div', { class: 'seg', role: 'group', 'aria-label': 'v als Vielfaches von c' });
     [[0, 'v = 0'], [.6, '0,6 c'], [.9, '0,9 c'], [.99, '0,99 c'], [1, 'v = c'], [1.2, '1,2 c']].forEach(([f, l]) => {
       const b = h('button', { class: 'chip', type: 'button' }, l);
@@ -126,17 +126,17 @@
     function renderValues() {
       const p = physics(c, v);
       const ok = v < c;
-      ctx.setHelp({ values: { d: '100 m', c: fmt(c, 1) + ' m/s', v: fmt(v, 1) + ' m/s', 'v/c': fmt(p.b, 3), 'γ': ok ? fmt(p.gamma, 3) : 'nicht definiert', 'Δt_quer': ok ? fmt(p.tq, 1) + ' s' : '∞', 'Δt_längs': ok ? fmt(p.tl, 1) + ' s' : '∞' } });
+      ctx.setHelp({ values: { d: '100 m', c: fmt(c, 1) + ' m/s', v: fmtFix(v, 2) + ' m/s', 'v/c': fmt(p.b, 3), 'γ': ok ? fmt(p.gamma, 3) : 'nicht definiert', 'Δt_quer': ok ? fmt(p.tq, 1) + ' s' : (v === c ? '∞' : 'nicht reell'), 'Δt_längs': ok ? fmt(p.tl, 1) + ' s' : (v === c ? '∞' : 'kommt nie zurück') } });
       const row = (k, val, note = '') => `<tr><td>${rich(k)}${note ? `<br><small class="muted">${note}</small>` : ''}</td><td class="v">${val}</td></tr>`;
       valBox.innerHTML = `<h3>Live-Werte <small class="muted">(d = 100 m)</small></h3>
         <div class="tbl-wrap"><table class="vals"><tbody>
         ${row('$v/c$', fmt(p.b, 3))}
         ${row('$γ = \\frac{1}{\\sqrt{1 − v^2/c^2}}$', ok ? fmt(p.gamma, 3) : (v === c ? '∞' : 'nicht reell'))}
-        ${row('$γ^2$', ok ? fmt(p.g2, 3) : (v === c ? '∞' : 'nicht reell'))}
+        ${row('$γ^2$', ok ? fmt(p.g2, 3) : (v === c ? '∞' : 'negativ, ohne Sinn'))}
         ${row('quer: $c_{eff} = \\sqrt{c^2 − v^2}$', ok ? fmt(p.ceff, 2) + ' m/s' : (v === c ? '0 m/s' : 'nicht reell'))}
         ${row('längs: $c + v$ / $c − v$', `${fmt(c + v, 2)} / ${fmt(c - v, 2)} m/s`)}
-        ${row('$Δt_{quer} = \\frac{2d}{c}·γ$', ok ? fmt(p.tq, 1) + ' s' : '∞')}
-        ${row('$Δt_{längs} = \\frac{2d}{c}·γ^2$', ok ? fmt(p.tl, 1) + ' s' : '∞')}
+        ${row('$Δt_{quer} = \\frac{2d}{c}·γ$', ok ? fmt(p.tq, 1) + ' s' : (v === c ? '∞' : 'nicht reell'))}
+        ${row('$Δt_{längs} = \\frac{2d}{c}·γ^2$', ok ? fmt(p.tl, 1) + ' s' : (v === c ? '∞' : 'kommt nie zurück'))}
         ${row('$\\frac{Δt_{quer}}{Δt_{längs}} = \\sqrt{1 − v^2/c^2}$', ok ? fmt(p.ratio, 3) : '–')}
         </tbody></table></div>
         ${v > c ? `<div class="fb bad"><div class="fb-h">v > c</div><div>${rich('$c^2 − v^2 < 0$: Unter der Wurzel steht eine negative Zahl. Das Quer-Boot kann nicht mehr gerade hinüber, das Längs-Boot wird flussabwärts abgetrieben.')}</div></div>` : ''}
@@ -180,7 +180,7 @@
             b.classList.add('wrong'); b.disabled = true;
             stamp(card, false); Sound.play('no');
             ctx.setHelp({ answer: pk.t, feedback: 'Falsch. ' + (M.why[pk.id] || '') + ' Tipp: ' + M.hint });
-            fb.append(feedback(false, { title: 'Nicht ganz – nochmal!', body: M.why[pk.id] || '', hint: M.hint }));
+            fb.append(feedback(false, { title: 'Nicht ganz – nochmal!', reason: M.why[pk.id] || '', hint: M.hint }));
             persist();
           }
         });
@@ -274,7 +274,7 @@
       const g = geo(), x = S.ctx;
       const scaleK = race ? race.k : 3.6 / (2 * D / c);
       const pxPerM = g.dpx / D;
-      flowOff = (flowOff + v * pxPerM * scaleK * dt * (race ? race.speed : 1)) % 40;
+      flowOff = (flowOff + v * pxPerM / scaleK * dt * (race ? race.speed : 1)) % 40; // wie race.t: Echtzeit → Simulationszeit über / k
       // Hintergrund: Ufer + Fluss
       x.fillStyle = cols.grass; x.fillRect(0, 0, g.W, g.H);
       x.fillStyle = cols.sand; x.fillRect(0, g.yTop - 10, g.W, 10); x.fillRect(0, g.yBot, g.W, 10);

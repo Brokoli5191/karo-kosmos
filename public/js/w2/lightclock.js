@@ -58,7 +58,7 @@
     checkBtn.addEventListener('click', checkMission);
     resetBtn.addEventListener('click', () => { beta = 0; svSlider.set(0); resetTime(); updateAll(); Sound.play('click'); });
     controls.append(h('h3', {}, 'Regler'), svSlider, viewSeg,
-      h('p', { class: 'muted' }, 'Die Uhr mit $d = 1{,}5$ m braucht ruhend $Δt\' = d/c = 5$ ns pro Tick.'),
+      h('p', { class: 'muted', html: rich('Die Uhr mit $d = 1{,}5$ m braucht ruhend $Δt\' = d/c = 5$ ns pro Tick.') }),
       h('div', { class: 'row' }, checkBtn, resetBtn));
 
     root.append(h('p', { class: 'muted', html: rich('**RS1** = Raumschiff von Zweistein, darin ruht Uhr B. **RS2** = Raumschiff von Einstein, darin ruht Uhr A. Jede Sicht zeigt alles aus einem der beiden Raumschiffe.') }),
@@ -155,7 +155,7 @@
       // Bewegungspfeile
       if (moving) {
         x.strokeStyle = cols.red; x.fillStyle = cols.red; x.lineWidth = 2;
-        const ax = x0 + w - 12, ay = y0 + 58;
+        const ax = x0 + w - 34, ay = y0 + 58; // ganz innerhalb des Rahmens
         x.beginPath(); x.moveTo(ax + sign * 18, ay); x.lineTo(ax, ay); x.stroke();
         x.beginPath(); x.moveTo(ax, ay); x.lineTo(ax + sign * 7, ay - 4); x.lineTo(ax + sign * 7, ay + 4); x.closePath(); x.fill();
         x.font = 'italic 15px "STIX Two Text", serif';
@@ -295,7 +295,7 @@
         persist();
         Sound.play('no');
         ctx.setHelp({ answer: `v = ${fmt(beta, 3)} c`, feedback: `Noch nicht: Bei v = ${fmt(beta, 3)} c ist γ = ${fmt(gammaNow(), 3)}, nicht der gesuchte Wert. ${plain(M.hint)}` });
-        resultBox.append(feedback(false, { title: 'Noch nicht.', body: `Bei $v = ${fmt(beta, 3)}\\,c$ ist $γ = ${fmt(gammaNow(), 3)}$. ${M.hint}`, hint: M.hint }));
+        resultBox.append(feedback(false, { title: 'Noch nicht.', reason: `Bei $v = ${fmt(beta, 3)}\\,c$ ist $γ = ${fmt(gammaNow(), 3)}$. ${M.hint}`, hint: M.hint }));
       }
     }
     function persist() {

@@ -33,7 +33,7 @@
       '$L_0$ = **Eigenlänge** (im Ruhesystem des Objekts gemessen) = immer die **größte** Länge.',
       'Nur in **Bewegungsrichtung**; quer zur Bewegung bleibt alles gleich.',
       'Merksätze: „Aus der Sicht eines ruhenden Beobachters erscheint ein bewegter Gegenstand in seiner Bewegungsrichtung verkürzt, und zwar umso mehr, je größer seine Geschwindigkeit ist.“ (erscheint = wird gemessen, nicht gesehen) – „Bewegte Uhren gehen langsamer, bewegte Objekte schrumpfen.“',
-      'Gedankenexperiment: Anfang und Ende **gleichzeitig** markieren (Kette synchronisierter Uhren, Farbpistolen). Zwei Ereignisse an verschiedenen Orten längs der Fahrtrichtung, die im Bahnhof gleichzeitig sind, sind im Zug nicht gleichzeitig.'] },
+      'Gedankenexperiment: Anfang und Ende **gleichzeitig** markieren (Idee 1: Kette synchronisierter Uhren am Bahnhof; Idee 2: Spritzpistolen vorne und hinten im Zug). Zwei Ereignisse an verschiedenen Orten längs der Fahrtrichtung, die im Bahnhof gleichzeitig sind, sind im Zug nicht gleichzeitig.'] },
     { h: 'Herleitung Längenkontraktion', b: [
       '1. Zug mit Eigenlänge $L_0$ fährt mit $v$ an B vorbei.',
       '2. Im Zugsystem saust B mit $v$ am Zug entlang: $Δt = L_0/v$. Das messen **zwei Uhren** im Zug – keine Eigenzeit.',
@@ -78,7 +78,7 @@
     { h: 'Ausblick', b: [
       'Symmetrie: Für RS1 geht die Uhr von RS2 langsamer – und umgekehrt. Beide haben recht, solange keiner umdreht.',
       'Aufgelöst wird das in **Welt 3** (Relativität der Gleichzeitigkeit) und **Welt 4** (Zwillinge).',
-      'Der Zug misst die Farbmarkierungen nicht als gleichzeitig – genau darum ist die Länge relativ.'] }
+      'Der Zug misst die Markierungen nicht als gleichzeitig – genau darum ist die Länge relativ.'] }
   ];
 
   registerMode('w2', 'spick', (root, ctx) => {
@@ -90,6 +90,6 @@
         h('ul', {}, ...n.b.map(t => t.startsWith('$$') ? h('li', { class: 'fx-li', html: rich(t) }) : h('li', { html: rich(t) })))))),
       h('div', { class: 'row', style: { justifyContent: 'center' } },
         h('button', { class: 'btn', onclick: () => Router.go('formelheft') }, 'Zum Formelheft'),
-        h('button', { class: 'btn ghost', onclick: () => Router.go('w2') }, 'Zurück zu Welt 2')));
+        h('button', { class: 'btn ghost', onclick: () => Router.back('w2') }, 'Zurück zu Welt 2')));
   });
 })();

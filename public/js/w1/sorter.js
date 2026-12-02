@@ -20,23 +20,29 @@
     { cat: 'p2', t: 'Ein Beobachter auf der Erde misst für Licht in jeder Richtung denselben Wert $c$.', ex: 'Postulat 2: $c$ ist in jedem Inertialsystem gleich, auch in jeder Richtung. Genau das zeigt das Nullresultat.' },
     { cat: 'p2', t: 'Die klassische Addition $u\' = u − v$ gilt für Licht nicht.', ex: 'Folgt aus Postulat 2: Wenn $c$ für alle gleich ist, kann man $v$ nicht einfach abziehen oder addieren.' },
     { cat: 'p2', t: 'Licht einer Rakete, die mit $0{,}5\\,c$ auf dich zufliegt, kommt mit $c$ bei dir an, nicht mit $1{,}5\\,c$.', ex: 'Postulat 2: Die Geschwindigkeit der Quelle addiert sich nicht zu $c$.' },
-    { cat: 'f', t: 'Licht braucht einen ruhenden Äther als Medium.', ex: 'Das war die klassische Vorstellung. Einstein 1905: Es gibt keinen Äther.' },
-    { cat: 'f', t: 'Auf der Erde weht ein Ätherwind von etwa 30 km/s.', ex: 'So erwartete man es klassisch. Gemessen wurde nichts: das Nullresultat von 1887.' },
-    { cat: 'f', t: 'Licht in Bewegungsrichtung der Erde hat relativ zur Erde die Geschwindigkeit $c − v$.', ex: 'Klassische Addition im Äther-Bild. Laut Postulat 2 misst man immer $c$.' },
-    { cat: 'f', t: 'Die Lichtgeschwindigkeit hängt von der Bewegung der Lichtquelle ab.', ex: 'Klassisch gedacht, wie bei einem Ball, der aus einem fahrenden Auto geworfen wird. Postulat 2 sagt das Gegenteil.' },
-    { cat: 'f', t: 'Es gibt ein absolutes Ruhesystem, nämlich das des Äthers.', ex: 'Klassische Äther-Idee. Nach Postulat 1 gibt es kein ausgezeichnetes Ruhesystem.' },
-    { cat: 'f', t: 'Zeit vergeht für alle Beobachter gleich schnell, egal wie sie sich bewegen.', ex: 'Klassisch selbstverständlich, aber falsch: Aus beiden Postulaten zusammen folgt, dass Zeit nicht absolut ist. Mehr in Welt 2.' }
+    { cat: 'f', t: 'Licht braucht einen ruhenden Äther als Medium.', ex: 'Das war die klassische Vorstellung. Einstein 1905: Es gibt keinen Äther.',
+      no: 'Die Aussage stimmt nicht: Licht breitet sich auch im Vakuum aus, und Michelson und Morley fanden keinen Ätherwind. Einstein braucht keinen Äther.' },
+    { cat: 'f', t: 'Auf der Erde weht ein Ätherwind von etwa 30 km/s.', ex: 'So erwartete man es klassisch. Gemessen wurde nichts: das Nullresultat von 1887.',
+      no: 'Die Aussage stimmt nicht: 30 km/s war nur die Erwartung (Bahngeschwindigkeit der Erde). Gemessen wurde 1887 kein Ätherwind – das Nullresultat.' },
+    { cat: 'f', t: 'Licht in Bewegungsrichtung der Erde hat relativ zur Erde die Geschwindigkeit $c − v$.', ex: 'Klassische Addition im Äther-Bild. Laut Postulat 2 misst man immer $c$.',
+      no: 'Die Aussage stimmt nicht: $c − v$ ist die klassische Addition im Äther-Bild. Nach Postulat 2 misst man in jeder Richtung $c$.' },
+    { cat: 'f', t: 'Die Lichtgeschwindigkeit hängt von der Bewegung der Lichtquelle ab.', ex: 'Klassisch gedacht, wie bei einem Ball, der aus einem fahrenden Auto geworfen wird. Postulat 2 sagt das Gegenteil.',
+      no: 'Die Aussage stimmt nicht: Bei einem Ball aus einem fahrenden Auto wäre es so, bei Licht nicht. Postulat 2: $c$ hängt nicht von der Bewegung der Quelle ab.' },
+    { cat: 'f', t: 'Es gibt ein absolutes Ruhesystem, nämlich das des Äthers.', ex: 'Klassische Äther-Idee. Nach Postulat 1 gibt es kein ausgezeichnetes Ruhesystem.',
+      no: 'Die Aussage stimmt nicht: Kein Experiment hat ein solches System gefunden. Postulat 1 sagt, dass alle Inertialsysteme gleichwertig sind.' },
+    { cat: 'f', t: 'Zeit vergeht für alle Beobachter gleich schnell, egal wie sie sich bewegen.', ex: 'Klassisch selbstverständlich, aber falsch: Aus beiden Postulaten zusammen folgt, dass Zeit nicht absolut ist. Mehr in Welt 2.',
+      no: 'Die Aussage stimmt nicht, auch wenn es sich im Alltag so anfühlt: Aus den beiden Postulaten folgt die Zeitdilatation (Welt 2).' }
   ];
   const WRONG = {
     p1: { p2: 'Hier geht es nicht um die Lichtgeschwindigkeit, sondern darum, dass alle Inertialsysteme **gleichwertig** sind.', f: 'Das ist keine Fehlvorstellung, das stimmt wirklich.' },
     p2: { p1: 'Die Aussage stimmt, aber sie handelt konkret von der **Lichtgeschwindigkeit** $c$.', f: 'So seltsam es klingt: Das stimmt wirklich.' },
-    f: { p1: 'Das klingt nach Alltagserfahrung, ist aber falsch.', p2: 'Das klingt nach Alltagserfahrung, ist aber falsch.' }
+    f: { p1: 'Die Aussage stimmt nicht.', p2: 'Die Aussage stimmt nicht.' } // Fallback; jede f-Karte hat einen eigenen Text (no)
   };
   const HINT = 'Frag dich zuerst: Stimmt die Aussage? Wenn nein: klassisch, aber falsch. Wenn ja: Geht es um $c$ (Postulat 2) oder um die Gleichwertigkeit aller Inertialsysteme (Postulat 1)?';
 
   registerMode('w1', 'sorter', (root, ctx) => {
     const sv = Store.data.parts['w1/sorter'] || {};
-    const resume = !ctx.done() && Array.isArray(sv.deck) && sv.deck.length === CARDS.length && sv.i > 0 && sv.i < CARDS.length;
+    const resume = !ctx.done() && Array.isArray(sv.deck) && sv.deck.length === CARDS.length && sv.i > 0 && sv.i <= CARDS.length; // i = Länge: alle sortiert, showCard() ruft end()
     const deck = resume ? sv.deck.map(k => CARDS[k]) : shuffle(CARDS);
     let i = resume ? sv.i : 0, mistakes = resume ? (sv.mistakes || 0) : 0, busy = false;
     const sorted = { p1: [], p2: [], f: [] };
@@ -93,10 +99,10 @@
         card.classList.remove('wiggle'); void card.offsetWidth; card.classList.add('wiggle');
         const binName = BINS.find(b => b.id === bin);
         persistAt(i);
-        ctx.setHelp({ answer: `${binName.name} ${binName.sub}`, feedback: 'Falsch. ' + plain(WRONG[C.cat][bin] || '') + ' Tipp: ' + plain(HINT) });
+        ctx.setHelp({ answer: `${binName.name} ${binName.sub}`, feedback: 'Falsch. ' + plain((C.no || WRONG[C.cat][bin]) || '') + ' Tipp: ' + plain(HINT) });
         fb.append(feedback(false, {
           title: `Nicht „${binName.name} ${binName.sub}“.`,
-          body: (WRONG[C.cat][bin] || '') + ' Denk nochmal nach, welcher Stapel passt.',
+          body: 'Denk nochmal nach, welcher Stapel passt.', reason: (C.no || WRONG[C.cat][bin]) || 'Diese Zuordnung passt nicht.',
           hint: HINT
         }));
         top.lastChild.textContent = `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'}`;

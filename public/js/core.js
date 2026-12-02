@@ -7,11 +7,23 @@
 
 const APP = {
   name: 'Karo & Kosmos',
-  version: '1.2.0',
+  version: '1.2.1',
   date: '02.12.2026'
 };
 
 const CHANGELOG = [
+  {
+    v: '1.2.1', date: '02.12.2026', items: [
+      '**Physik korrigiert:** Fehlerjagd-Karte zu IMG_45849 (die bewegte Uhr misst nicht die längere Zeit), eine bewegte Kugel ist gemessen ein abgeplattetes Ellipsoid, Gleichzeitigkeit nur für Ereignisse an verschiedenen Orten längs der Bewegung, keine Beschleunigung als Ursache beim Zwilling.',
+      '**Messen statt Sehen:** Neuer Merksatz „Für wen sich die Uhr bewegt, der misst die längere Zeit.“ „Sehen“ bleibt für Doppler und optische Verzerrung.',
+      '**Achtung Striche:** Δt′ und Δt″ bedeuten in Welt 1 (quer/längs) und Welt 2 (Lichtuhr) Verschiedenes – Warnung und Hinweise eingebaut. RS1, RS2 und Inertialsystem werden vor dem ersten Gebrauch erklärt.',
+      'Myon-Mission zeigt wieder echte Zeiten (49,2 µs statt 0 µs), Zug-Modus mit richtiger Fahrtrichtung, Idee 1 und Idee 2 der Mitschrift getrennt, γ-Skizze im Comic maßstäblich.',
+      '**Eingaben:** Brüche (5/3), Hochzahlen (1,1·10⁻⁷) und Einheiten (µm, ns, km …) werden verstanden und umgerechnet. Übliche Rundungen wie 0,87 oder 3200 nm zählen.',
+      '**Bewertung:** Eine gezeigte Lösung kostet einen Stern, Erklär-Fragen zeigen die Musterlösung erst nach eigenem Text, überall derselbe „Warum?“-Knopf, Fehlerjagd-Zeilen gemischt und einzeln begründet, Antwortlängen angeglichen.',
+      '**Sync:** Zwischenstände gelten „neuester gewinnt“, die Schularbeit ist angemeldet wiederholbar, Reset über einen Zähler statt über die Uhrzeit – ein Offline-Reset verliert nichts mehr.',
+      '**Handy:** Lange Formeln scrollen in ihrer Karte, größere Tipp-Flächen, Zurück ohne Schleife, Frag Claude mit kürzeren Links.'
+    ]
+  },
   {
     v: '1.2.0', date: '02.12.2026', items: [
       '**Welt 2 komplett:** γ-Faktor, Zeitdilatation und Längenkontraktion – mit beiden Schreibweisen aus der Mitschrift und der Brücke über die Eigenzeit.',
@@ -262,9 +274,18 @@ const Progress = {
     return { firstTime: !before.done, improved: rec.stars > (before.stars || 0), stars: rec.stars, newFormulas: fresh };
   },
   part(w, m, p) { return !!(Store.data.parts[this.key(w, m)] || {})[p]; },
+  /* Gezeigte Lösungswege zählen pro Modus mit (eigener parts-Schlüssel, damit Modi ihren Zwischenstand frei überschreiben können) */
+  revealKey(w, m) { return this.key(w, m) + '#lösung'; },
+  addReveal(w, m) {
+    const k = this.revealKey(w, m);
+    Store.data.parts[k] = { n: ((Store.data.parts[k] || {}).n || 0) + 1 };
+    Store.save();
+  },
+  reveals(w, m) { return (Store.data.parts[this.revealKey(w, m)] || {}).n || 0; },
   /** Zwischenstand nach dem Abschluss leeren. { t } setzt sich beim Sync auf allen Geräten durch. */
   clearPart(w, m) {
     Store.data.parts[this.key(w, m)] = { t: Date.now() };
+    if (Store.data.parts[this.revealKey(w, m)]) Store.data.parts[this.revealKey(w, m)] = { t: Date.now() };
     Store.save();
   },
   setPart(w, m, p, val = true) {
@@ -486,10 +507,19 @@ const Router = {
   screens: {},
   cleanup: null,
   current: '',
+  stack: [],          // besuchte Routen in History-Reihenfolge (für den Zurück-Knopf)
+  replacing: false,
   add(name, fn) { this.screens[name] = fn; },
   go(hash) {
     if (('#' + hash) === location.hash) this.render();
     else location.hash = hash;
+  },
+  /** Zurück zu target, ohne neuen History-Eintrag – sonst führt Android-Zurück wieder in den Modus. */
+  back(target) {
+    const st = this.stack;
+    if (st.length >= 2 && st[st.length - 2] === target) history.back();
+    else if (this.current === target) this.render();
+    else { this.replacing = true; location.replace('#' + target); }
   },
   render() {
     const raw = (location.hash || '').slice(1) || 'karte';
@@ -499,6 +529,10 @@ const Router = {
     const app = document.getElementById('app');
     app.className = '';
     app.innerHTML = '';
+    const st = this.stack;
+    if (st.length >= 2 && st[st.length - 2] === raw) st.pop();
+    else if (st[st.length - 1] !== raw) { if (this.replacing && st.length) st[st.length - 1] = raw; else st.push(raw); }
+    this.replacing = false;
     this.current = raw;
     let fn = this.screens[raw], param = null;
     const m = /^(w\d)(?:-([a-z]+))?$/.exec(raw);

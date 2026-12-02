@@ -9,27 +9,27 @@
   const MC = [
     { world: 'w1', mode: 'comic', q: 'Wie lautet das **2. Postulat** der speziellen Relativitätstheorie?',
       opts: [
-        { t: 'Die Lichtgeschwindigkeit im Vakuum ist in allen Inertialsystemen gleich, unabhängig von der Bewegung von Quelle und Beobachter.', ok: true, why: 'Genau: die Konstanz von $c$.' },
-        { t: 'Die Naturgesetze sind in allen Inertialsystemen gleich.', why: 'Das ist **Postulat 1**, das Relativitätsprinzip.' },
-        { t: 'Nichts kann schneller als das Licht sein.', why: 'Das folgt erst aus der Theorie, ist aber kein Postulat.' }
+        { t: 'Die Lichtgeschwindigkeit $c$ im Vakuum ist in allen Inertialsystemen gleich, unabhängig von Quelle und Beobachter.', ok: true, why: 'Genau: die Konstanz von $c$.' },
+        { t: 'Die Naturgesetze sind in allen Inertialsystemen gleich, kein Inertialsystem ist vor einem anderen ausgezeichnet.', why: 'Das ist **Postulat 1**, das Relativitätsprinzip.' },
+        { t: 'Nichts kann schneller als das Licht sein: Kein Körper und kein Signal erreicht oder überschreitet die Geschwindigkeit $c$.', why: 'Das folgt erst aus der Theorie, ist aber kein Postulat.' }
       ], hint: 'Postulat 2 handelt von $c$.' },
     { world: 'w1', mode: 'labor', q: 'Was haben Michelson und Morley 1887 gemessen?',
       opts: [
-        { t: 'Höchstens ca. 0,02 Streifen statt der erwarteten 0,4: ein Nullresultat.', ok: true, why: 'Richtig: max. ca. 0,02, im Mittel deutlich unter 0,01.' },
-        { t: 'Genau die erwarteten 0,4 Streifen.', why: '0,4 war die **Erwartung** mit Äther. Gemessen wurde fast nichts.' },
+        { t: 'Höchstens ca. 0,02 Streifen: ein Nullresultat.', ok: true, why: 'Richtig: max. ca. 0,02, im Mittel deutlich unter 0,01.' },
+        { t: 'Genau die erwarteten 0,4 Streifen – der Ätherwind war messbar.', why: '0,4 war die **Erwartung** mit Äther. Gemessen wurde fast nichts.' },
         { t: 'Etwa 4 Streifen, zehnmal mehr als erwartet.', why: 'Nein, die Verschiebung war viel **kleiner**.' }
       ], hint: 'Das Experiment ist berühmt, weil die Erwartung nicht eintraf.' },
     { world: 'w1', mode: 'comic', q: 'Welcher Rettungsversuch für den Äther kommt in Welt 2 als echter Effekt wieder?',
       opts: [
-        { t: 'Die Lorentz-FitzGerald-Kontraktion: Der Arm in Bewegungsrichtung ist um $γ$ verkürzt.', ok: true, why: 'Richtig. Damals ad hoc, in Welt 2 als Längenkontraktion $L = L_0/γ$ begründet.' },
-        { t: 'Die Äthermitführung durch die Erde.', why: 'Die wurde **widerlegt**.' },
-        { t: 'Messungen zu anderen Jahreszeiten.', why: 'Das war eine Wiederholung, kein Rettungsversuch. Auch sie ergab null.' }
+        { t: 'Die Lorentz-FitzGerald-Kontraktion des Arms in Bewegungsrichtung.', ok: true, why: 'Richtig. Damals ad hoc, in Welt 2 als Längenkontraktion $L = L_0/γ$ begründet.' },
+        { t: 'Die Äthermitführung: Die Erde zieht den Äther in ihrer Umgebung vollständig mit.', why: 'Die wurde **widerlegt**.' },
+        { t: 'Messungen zu anderen Jahreszeiten, wenn die Erde anders durch den Äther fliegt.', why: 'Das war eine Wiederholung, kein Rettungsversuch. Auch sie ergab null.' }
       ], hint: 'Einer der Rettungsversuche hat mit einer Verkürzung zu tun.' },
     { world: 'w1', mode: 'sorter', q: 'Was folgt aus dem Nullresultat von Michelson und Morley?',
       opts: [
         { t: 'Es gibt keinen messbaren Ätherwind – und damit kein ausgezeichnetes Ruhesystem.', ok: true, why: 'Richtig. Genau daraus wurden die beiden Postulate.' },
-        { t: 'Die Erde ruht im Äther.', why: 'Das wäre nur ein Zufall zu einer Jahreszeit. Wiederholungen zeigten immer null.' },
-        { t: 'Licht ist doch ein Teilchenstrom.', why: 'Die Interferenz zeigt die Wellennatur. Das Nullresultat sagt etwas über den Äther, nicht über den Wellencharakter.' }
+        { t: 'Die Erde ruht zufällig im Äther, deshalb weht auf ihr kein Ätherwind.', why: 'Das wäre nur ein Zufall zu einer Jahreszeit. Wiederholungen zeigten immer null.' },
+        { t: 'Licht ist doch ein Teilchenstrom und braucht deshalb gar kein Medium wie den Äther.', why: 'Die Interferenz zeigt die Wellennatur. Das Nullresultat sagt etwas über den Äther, nicht über den Wellencharakter.' }
       ], hint: 'Kein Ätherwind, kein absolutes Ruhesystem.' },
     { world: 'w2', mode: 'lightclock', q: 'Wer misst die **Eigenzeit** einer bewegten Uhr?',
       opts: [
@@ -46,8 +46,8 @@
     { world: 'w2', mode: 'gamma', q: 'Was passiert mit $γ$, wenn $v → c$ geht?',
       opts: [
         { t: '$γ → ∞$, die bewegte Uhr steht fast still.', ok: true, why: '$1 − v^2/c^2 → 0$, also $γ → ∞$.' },
-        { t: '$γ → 0$.', why: 'Umgekehrt: $γ$ wächst.' },
-        { t: '$γ$ bleibt endlich.', why: 'Nein, bei $v = c$ Division durch 0.' }
+        { t: '$γ → 0$, die bewegte Uhr läuft immer schneller.', why: 'Umgekehrt: $γ$ wächst.' },
+        { t: '$γ$ bleibt endlich und nähert sich dem Wert 2.', why: 'Nein: Für $v → c$ geht $1 − v^2/c^2 → 0$, also wächst $γ$ über alle Grenzen.' }
       ], hint: 'Schau auf den Nenner $\\sqrt{1 − v^2/c^2}$.' }
   ];
 
@@ -152,7 +152,7 @@
     paper.append(h('h3', { class: 'part-h' }, 'Teil B · Rechnen'));
     CALC.forEach((c, i) => {
       let t;
-      const el = numq(Object.assign({}, c, { onDone: (first, mis, revealed) => t.setPts(revealed ? 0 : mis === 0 ? 2 : mis === 1 ? 1 : .5) }));
+      const el = numq(Object.assign({}, c, { countReveal: false, onDone: (first, mis, revealed) => t.setPts(revealed ? 0 : mis === 0 ? 2 : mis === 1 ? 1 : .5) }));
       t = task('r' + i, 2, el, 'Rechenaufgabe', c.mode, c.world);
       paper.append(t);
     });
@@ -217,7 +217,12 @@
       const rate = h('button', { class: 'btn small primary' }, 'Punkte übernehmen');
       sol.append(h('div', { class: 'pixel ink' }, 'Musterlösung: Diese Punkte sollten vorkommen'), ...checks.map(c => c.row),
         h('p', { class: 'muted' }, 'Hak ehrlich ab, was in deiner Erklärung steckt (sinngemäß reicht).'), rate);
-      reveal.addEventListener('click', () => { sol.hidden = false; reveal.hidden = true; Sound.play('click'); });
+      // Musterlösung erst nach eigenem Text (Lernen statt Abhaken)
+      const MIN_TEXT = 40;
+      const needText = h('p', { class: 'muted' }, `Erst selbst erklären: Die Musterlösung kommt ab ${MIN_TEXT} Zeichen eigenem Text.`);
+      const gate = () => { const ok = ta.value.trim().length >= MIN_TEXT; reveal.disabled = !ok; needText.hidden = ok || !sol.hidden; };
+      ta.addEventListener('input', gate);
+      reveal.addEventListener('click', () => { if (ta.value.trim().length < MIN_TEXT) return; sol.hidden = false; reveal.hidden = true; needText.hidden = true; Sound.play('click'); });
       rate.addEventListener('click', () => {
         const k = checks.filter(c => c.cb.checked).length;
         const p = Math.round(k / e.keys.length * 3 * 10) / 10;
@@ -231,7 +236,8 @@
           hint: missing.length ? 'Lies die fehlenden Punkte nochmal und formuliere sie in eigenen Worten.' : ''
         }));
       });
-      const el = h('div', { class: 'q-card' }, h('div', { class: 'q-text', html: rich(e.q) }), ta, h('div', { class: 'row' }, reveal), sol);
+      const el = h('div', { class: 'q-card' }, h('div', { class: 'q-text', html: rich(e.q) }), ta, h('div', { class: 'row' }, reveal), needText, sol);
+      gate();
       t = task('e' + i, 3, el, 'Erklären', e.mode, e.world);
       paper.append(t);
     });

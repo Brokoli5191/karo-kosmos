@@ -38,7 +38,7 @@
       'Seitdem immer genauer wiederholt: immer null.'] },
     { h: 'Rettungsversuche', b: [
       '**Äthermitführung** (Erde zieht den Äther mit): widerlegt.',
-      '**Lorentz-FitzGerald-Kontraktion**: Arm in Bewegungsrichtung schrumpft um den Faktor $γ$ ($L = L_0/γ$). Rettet den Äther **ad hoc**. ⇒ Welt 2'] },
+      '**Lorentz-FitzGerald-Kontraktion**: Arm in Bewegungsrichtung schrumpft auf $d/γ$ ($L = L_0/γ$). Rettet den Äther **ad hoc**. ⇒ Welt 2'] },
     { h: 'Einstein 1905', b: [
       'Es gibt **keinen Äther** und **kein ausgezeichnetes Ruhesystem**.',
       '**Postulat 1 – Relativitätsprinzip:** Die Naturgesetze sind in allen Inertialsystemen gleich. Kein Experiment kann eine „absolute“ Geschwindigkeit messen.',
@@ -57,6 +57,6 @@
         h('ul', {}, ...n.b.map(t => t.startsWith('$$') ? h('li', { class: 'fx-li', html: rich(t) }) : h('li', { html: rich(t) })))))),
       h('div', { class: 'row', style: { justifyContent: 'center' } },
         h('button', { class: 'btn', onclick: () => Router.go('formelheft') }, 'Zum Formelheft'),
-        h('button', { class: 'btn ghost', onclick: () => Router.go('w1') }, 'Zurück zu Welt 1')));
+        h('button', { class: 'btn ghost', onclick: () => Router.back('w1') }, 'Zurück zu Welt 1')));
   });
 })();

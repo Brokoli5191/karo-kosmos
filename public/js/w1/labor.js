@@ -194,7 +194,7 @@
           const key = pt.id === 'bs' ? 'bs' : pt.id === 'sc' ? 'sc' : 'm';
           const msg = (WHY[key] && WHY[key][slot]) || WHY.bs.r;
           ctx.setHelp({ answer: `${pt.name} auf Feld ${SLOTS[slot]}`, feedback: 'Falsch. ' + msg });
-          fb.append(feedback(false, { title: `${pt.name} passt ${slot === 'c' ? 'nicht in die Mitte' : 'hier nicht'}.`, body: msg, hint: 'Folge dem Licht: Lampe → Teilen → zwei Arme hin und zurück → gemeinsam zum Schirm.' }));
+          fb.append(feedback(false, { title: `${pt.name} passt ${slot === 'c' ? 'nicht in die Mitte' : 'hier nicht'}.`, reason: msg, hint: 'Folge dem Licht: Lampe → Teilen → zwei Arme hin und zurück → gemeinsam zum Schirm.' }));
           stamp(board, false); Sound.play('no');
         }
       }
@@ -216,9 +216,9 @@
         fb.append(feedback(true, { title: 'Aufgebaut! Das Licht läuft.', body: 'Lampe → Strahlteiler → zwei senkrechte Arme → Spiegel → zurück zum Strahlteiler → gemeinsam zum Schirm. Dort überlagern sich die beiden Teilstrahlen: **Interferenzstreifen**.' }),
           mcq({ q: 'Wozu dient der **Strahlteiler** unter 45°?', label: 'Frage 1',
             opts: [
-              { t: 'Er lässt etwa die Hälfte des Lichts durch und spiegelt die andere Hälfte um 90° ab. So entstehen zwei senkrechte Teilstrahlen.', ok: true, why: 'Genau: ein **halbdurchlässiger Spiegel** unter 45°. Auf dem Rückweg führt er die beiden Teilstrahlen wieder zusammen.' },
-              { t: 'Er verstärkt das Licht, damit die Streifen heller werden.', why: 'Ein Strahlteiler verstärkt nichts. Er ist ein halbdurchlässiger Spiegel: Er teilt das Licht nur auf zwei Wege auf.' },
-              { t: 'Er filtert eine Farbe aus dem Licht heraus.', why: 'Das wäre ein Farbfilter. Der Strahlteiler teilt das Licht nur auf zwei Wege auf, die Farbe bleibt gleich.' }
+              { t: 'Er lässt etwa die Hälfte des Lichts durch und spiegelt die andere Hälfte ab: zwei Teilstrahlen.', ok: true, why: 'Genau: ein **halbdurchlässiger Spiegel** unter 45°. Auf dem Rückweg führt er die beiden Teilstrahlen wieder zusammen.' },
+              { t: 'Er verstärkt das Licht in beide Richtungen, damit die Streifen am Schirm heller und deutlicher werden.', why: 'Ein Strahlteiler verstärkt nichts. Er ist ein halbdurchlässiger Spiegel: Er teilt das Licht nur auf zwei Wege auf.' },
+              { t: 'Er filtert eine Farbe heraus, damit nur Licht mit einer einzigen Wellenlänge in die Arme läuft.', why: 'Das wäre ein Farbfilter. Der Strahlteiler teilt das Licht nur auf zwei Wege auf, die Farbe bleibt gleich.' }
             ],
             hint: 'Ohne zwei Teilstrahlen gäbe es nichts, was sich überlagern könnte.',
             onDone: (f, m) => {
@@ -394,17 +394,17 @@
           tasks.append(mcq({ label: 'Auftrag 2', q: 'Was zeigt die echte Messung beim Drehen?',
             opts: [
               { t: 'Praktisch nichts: höchstens etwa 0,02 Streifen, im Mittel unter 0,01. Ein Nullresultat.', ok: true, why: 'Genau: Weit unter den erwarteten 0,4. Es gibt keinen messbaren Ätherwind.' },
-              { t: 'Wie erwartet 0,4 Streifen.', why: 'Das war die Erwartung mit Äther. Gemessen wurde nur ein Bruchteil davon (max. ca. 0,02).' },
-              { t: 'Etwa 0,2 Streifen, also die Hälfte.', why: 'Auch das nicht: Die Verschiebung blieb unter 0,02, das ist im Rahmen der Messgenauigkeit null.' }
+              { t: 'Wie erwartet 0,4 Streifen: Der Ätherwind von 30 km/s war damit nachgewiesen.', why: 'Das war die Erwartung mit Äther. Gemessen wurde nur ein Bruchteil davon (max. ca. 0,02).' },
+              { t: 'Etwa 0,2 Streifen, also die Hälfte der Erwartung – der Äther wird von der Erde teilweise mitgeführt.', why: 'Auch das nicht: Die Verschiebung blieb unter 0,02, das ist im Rahmen der Messgenauigkeit null.' }
             ],
             hint: 'Schau auf die Streifen an der Marke, während du drehst.',
             onDone: (f, m) => {
               addMist(m);
               tasks.append(mcq({ label: 'Auftrag 3', q: 'Warum haben Michelson und Morley den Apparat überhaupt gedreht?',
                 opts: [
-                  { t: 'Weil die Arme nie exakt gleich lang sind: Der Vergleich vor und nach der Drehung hebt diesen Fehler auf.', ok: true, why: 'Richtig. Dazu kommt: Die Drehung tauscht die Rollen der Arme, ein Äther-Effekt würde sich dabei umkehren und so verdoppeln ($N = 2d·v^2/(c^2·λ)$).' },
-                  { t: 'Damit beide Arme gleich viel Licht bekommen.', why: 'Die Lichtverteilung macht der Strahlteiler. Beim Drehen geht es um den **Vergleich** zweier Stellungen.' },
-                  { t: 'Weil sich die Erde dreht und man mitdrehen muss.', why: 'Mit der Erddrehung hat die Drehung der Platte nichts zu tun. Man dreht, um die Rollen der Arme zu tauschen und den Baufehler loszuwerden.' }
+                  { t: 'Die Arme sind nie exakt gleich lang: Erst der Vergleich vor und nach der Drehung zählt.', ok: true, why: 'Richtig. Dazu kommt: Die Drehung tauscht die Rollen der Arme, ein Äther-Effekt würde sich dabei umkehren und so verdoppeln ($N = 2d·v^2/(c^2·λ)$).' },
+                  { t: 'Damit beide Arme gleich viel Licht bekommen und die Streifen am Schirm gleich hell sind.', why: 'Die Lichtverteilung macht der Strahlteiler. Beim Drehen geht es um den **Vergleich** zweier Stellungen.' },
+                  { t: 'Weil sich die Erde dreht und man den Apparat mitdrehen muss, damit er gleich ausgerichtet bleibt.', why: 'Mit der Erddrehung hat die Drehung der Platte nichts zu tun. Man dreht, um die Rollen der Arme zu tauschen und den Baufehler loszuwerden.' }
                 ],
                 hint: 'Probier den Schalter „Arme ungleich lang“: Wo liegen die Streifen bei 0°, und was ändert sich beim Drehen?',
                 onDone: (f2, m2) => {

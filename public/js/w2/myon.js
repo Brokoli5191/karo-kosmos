@@ -17,8 +17,8 @@
   const QUESTIONS = [
     { q: 'Klassisch käme nach $v·τ_0 ≈ 659\\,\\text{m}$ fast kein Myon unten an. Warum kommen im Erdsystem trotzdem viele an?',
       opts: [
-        { t: 'Weil die Lebensdauer der bewegten Myonen im Erdsystem um $γ$ verlängert ist.', ok: true, why: 'Zeitdilatation: $τ = γ·τ_0 ≈ 22{,}4·2{,}2\\,\\text{µs} ≈ 49\\,\\text{µs}$. Die Myonen „leben“ länger und schaffen die 10 km.' },
-        { t: 'Weil die Myonen im Erdsystem schneller als $c$ fliegen.', why: 'Nein, $v = 0{,}999\\,c < c$. Die Geschwindigkeit ist fast $c$, aber nicht größer.' },
+        { t: 'Weil die Lebensdauer der bewegten Myonen im Erdsystem um den Faktor $γ$ verlängert ist.', ok: true, why: 'Zeitdilatation: $τ = γ·τ_0 ≈ 22{,}4·2{,}2\\,\\text{µs} ≈ 49\\,\\text{µs}$. Die Myonen „leben“ länger und schaffen die 10 km.' },
+        { t: 'Weil die Myonen im Erdsystem schneller als $c$ fliegen und so die 10 km rechtzeitig schaffen.', why: 'Nein, $v = 0{,}999\\,c < c$. Die Geschwindigkeit ist fast $c$, aber nicht größer.' },
         { t: 'Weil die Atmosphäre im Erdsystem kürzer ist.', why: 'Die Atmosphäre ist im **Myonsystem** kürzer. Im Erdsystem ist sie 10 km dick; dort erklärt die Zeitdilatation das Ankommen.' }
       ], hint: 'Relativ zu wem bewegen sich die Myonen? Zur Erde – also misst das Erdsystem ihre Uhr als langsamer.' },
     { q: 'Wie erklärt das **Myon** dasselbe Ergebnis?',
@@ -193,9 +193,9 @@
       c.fillStyle = cols.text; c.font = '600 13px "Pixelify Sans", monospace';
       c.fillText('Boden', x0 + 18, groundY - 8);
       c.fillStyle = cols.red; c.font = '600 13px "Pixelify Sans", monospace';
-      c.fillText('Atmosphäre: 10 km / γ ≈ 447 m', x0 + 18, y0 + 38);
+      c.fillText('Atmosphäre: 10 km/γ ≈ 447 m', x0 + 18, y0 + 38);
       c.fillStyle = cols.pencil; c.font = '12px "Patrick Hand", cursive';
-      c.fillText('Die Atmosphäre bewegt sich am ruhenden Myon vorbei – sie ist verkürzt.', x0 + 18, y0 + h - 26);
+      c.fillText('Die Atmosphäre fliegt vorbei – verkürzt.', x0 + 18, y0 + h - 26);
       c.fillText('Skizze, nicht maßstäblich.', x0 + 18, y0 + h - 10);
       // Maßstab
       c.strokeStyle = cols.pencil; c.lineWidth = 1.5;
@@ -203,7 +203,7 @@
       c.beginPath(); c.moveTo(x0 + w - 36, topY); c.lineTo(x0 + w - 24, topY); c.stroke();
       c.beginPath(); c.moveTo(x0 + w - 36, groundY); c.lineTo(x0 + w - 24, groundY); c.stroke();
       c.fillStyle = cols.pencil; c.font = '12px "STIX Two Text", serif';
-      c.save(); c.translate(x0 + w - 36, (topY + groundY) / 2); c.rotate(-Math.PI / 2); c.fillText('L = 447 m', -34, 0); c.restore();
+      c.save(); c.translate(x0 + w - 50, (topY + groundY) / 2); c.rotate(-Math.PI / 2); c.fillText('L = 447 m', -34, 0); c.restore();
     }
 
     function updateValues() {

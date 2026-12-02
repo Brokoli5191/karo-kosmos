@@ -360,6 +360,7 @@ input[type="range"]:focus-visible { outline: 3px solid var(--hl); }
 .seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .chip {
   min-height: var(--tap);
+  min-width: var(--tap);
   padding: 6px 12px;
   border: 2px solid var(--pencil);
   background: var(--sheet);
@@ -462,3 +463,4 @@ textarea.answer {
 .kbd-hint { font-size: .85rem; color: var(--pencil); }
 
 .footer-note { margin-top: 28px; text-align: center; color: var(--pencil); font-size: .9rem; }
+.footer-note a { display: inline-flex; align-items: center; min-height: var(--tap); min-width: var(--tap); padding: 0 8px; }

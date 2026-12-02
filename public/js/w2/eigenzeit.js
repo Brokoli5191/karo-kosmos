@@ -56,7 +56,7 @@
           ], hint: 'Das Myon ruht in seinem eigenen System.' },
         calc: { q: 'Wie groß ist die mittlere Lebensdauer im **Erdsystem**?', unit: 'µs', answer: tau * 1e6, tol: .4,
           checks: [
-            { test: v => Math.abs(v - 2.2) < .2, msg: 'Das ist $τ_0$, die Eigenzeit. Im Erdsystem ist sie um $γ$ verlängert.' },
+            { test: v => Math.abs(v - 2.2) < .2, msg: 'Das ist $τ_0$, die Eigenzeit. Im Erdsystem ist sie um den Faktor $γ$ verlängert.' },
             { test: v => Math.abs(v - 2.2 / g) < .2, msg: 'Durch $γ$ teilen wäre die falsche Richtung. Die bewegte Uhr lebt **länger**: $τ = γ·τ_0$.' }
           ], hint: '$τ = γ·τ_0$ mit $γ = \\frac{1}{\\sqrt{1 − v^2/c^2}}$.',
           solution: `$γ ≈ ${fmt(g, 2)}$, also $τ = ${fmt(g, 2)}·2{,}2\\,\\text{µs} ≈ ${fmt(tau * 1e6, 2)}\\,\\text{µs}$.` }
@@ -146,7 +146,7 @@
           checks: [
             { test: v => Math.abs(v - tTrain * 1e9) < tTrain * 1e9 * .05, msg: 'Das ist die Zeit im Zugsystem ($L_0/v$), gemessen mit zwei Uhren. Die Bahnsteiguhr misst die **Eigenzeit** $Δt_0 = Δt/γ$.' },
             { test: v => Math.abs(v - tStation * 1e6) < tStation * 1e6 * .05, msg: 'Einheiten: Sekunden mal $10^9$ ergibt Nanosekunden.' }
-          ], hint: ' Im Zugsystem: $Δt = L_0/v$. Die Bahnsteiguhr misst $Δt_0 = Δt/γ$.',
+          ], hint: 'Im Zugsystem: $Δt = L_0/v$. Die Bahnsteiguhr misst $Δt_0 = Δt/γ$.',
           solution: `$Δt = \\frac{${fmt(L0, 0)}}{${fmt(beta, 2)}·c} ≈ ${fmt(tTrain * 1e9, 0)}\\,\\text{ns}$. Bahnsteig: $Δt_0 = \\frac{Δt}{γ} ≈ ${fmt(tStation * 1e9, 0)}\\,\\text{ns}$.` }
       };
     }
@@ -184,7 +184,8 @@
       qSlot.innerHTML = ''; calcSlot.innerHTML = ''; nextSlot.innerHTML = '';
       head.innerHTML = '';
       if (idx >= SCENARIOS.length) {
-        head.append(h('h2', { class: 'ink' }, 'Alle Fälle gelöst!'), h('p', {}, 'Du kannst den Modus jederzeit neu starten – dann kommen andere Zahlen.'));
+        head.append(h('h2', { class: 'ink' }, 'Alle Fälle gelöst!'), h('p', {}, 'Du kannst den Modus neu starten – dann kommen andere Zahlen.'),
+          h('button', { class: 'btn primary', type: 'button', onclick: () => { Sound.play('click'); restart(); } }, 'Neu starten mit anderen Zahlen'));
         ctx.setHelp({ task: 'Eigenzeit-Detektiv: alle Szenarien geschafft.', answer: '', feedback: '' });
         return;
       }

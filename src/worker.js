@@ -11,11 +11,41 @@ const { merge, clean, same, empty } = globalThis.KKMerge;
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 let jwks = { keys: [], at: 0 };
+const JWKS_TTL = 3600e3, JWKS_COOLDOWN = 60e3; // Cache 1 h; bei unbekannter kid höchstens 1 Refetch pro Minute
+const MAX_BODY = 256000;
 
-const json = (obj, status = 200) => new Response(JSON.stringify(obj), {
+const json = (obj, status = 200, extra = {}) => new Response(JSON.stringify(obj), {
   status,
-  headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
+  headers: Object.assign({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, extra)
 });
+
+/** Body lesen und dabei hart bei MAX_BODY abbrechen – auch ohne oder mit falschem content-length. */
+async function readBody(req) {
+  if (+(req.headers.get('content-length') || 0) > MAX_BODY) return { tooLarge: true };
+  if (!req.body) return { text: '' };
+  const reader = req.body.getReader();
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_BODY) { try { await reader.cancel(); } catch (e) { /* egal */ } return { tooLarge: true }; }
+    chunks.push(value);
+  }
+  const all = new Uint8Array(size);
+  let off = 0;
+  for (const c of chunks) { all.set(c, off); off += c.byteLength; }
+  return { text: dec.decode(all) };
+}
+
+/** Schreibende Anfragen nur von der eigenen Seite (fehlender Origin, z. B. bei Tools, ist erlaubt). */
+function sameOrigin(req, url) {
+  const o = req.headers.get('origin');
+  return !o || o === url.origin;
+}
+
+const ROUTES = { '/api/login': ['GET'], '/api/progress': ['GET', 'PUT'], '/api/reset': ['POST'] };
 
 function b64url(s) {
   s = s.replace(/-/g, '+').replace(/_/g, '/');
@@ -32,7 +62,8 @@ function issuer(env) {
 }
 
 async function keys(env, force) {
-  if (!force && jwks.keys.length && Date.now() - jwks.at < 3600e3) return jwks.keys;
+  const age = Date.now() - jwks.at;
+  if (jwks.keys.length && (force ? age < JWKS_COOLDOWN : age < JWKS_TTL)) return jwks.keys;
   const res = await fetch(issuer(env) + '/cdn-cgi/access/certs');
   if (!res.ok) throw new Error('JWKS nicht erreichbar');
   const data = await res.json();
@@ -85,6 +116,8 @@ export default {
     if (!email) return json({ error: 'forbidden' }, 403);
 
     const p = url.pathname, m = req.method;
+    if (ROUTES[p] && !ROUTES[p].includes(m)) return json({ error: 'method-not-allowed' }, 405, { allow: ROUTES[p].join(', ') });
+    if ((m === 'PUT' || m === 'POST') && !sameOrigin(req, url)) return json({ error: 'bad-origin' }, 403);
     if (p === '/api/login' && m === 'GET') return Response.redirect(url.origin + '/#karte', 302);
     if (!env.PROGRESS) return json({ error: 'kv-missing' }, 503);
     const key = 'user:' + email;
@@ -92,9 +125,10 @@ export default {
     if (p === '/api/progress' && m === 'GET') return json({ email, progress: await load(env, key) });
 
     if (p === '/api/progress' && m === 'PUT') {
-      if (+(req.headers.get('content-length') || 0) > 256000) return json({ error: 'too-large' }, 413);
+      const raw = await readBody(req);
+      if (raw.tooLarge) return json({ error: 'too-large' }, 413);
       let body;
-      try { body = await req.json(); } catch (e) { return json({ error: 'bad-json' }, 400); }
+      try { body = JSON.parse(raw.text); } catch (e) { return json({ error: 'bad-json' }, 400); }
       const stored = await load(env, key);
       const merged = merge(stored, body);
       if (!same(stored, merged)) await env.PROGRESS.put(key, JSON.stringify(merged)); // nur echte Änderungen schreiben

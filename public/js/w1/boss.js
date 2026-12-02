@@ -11,7 +11,7 @@
     { mode: 'comic', q: 'Warum suchte man im 19. Jahrhundert nach einem Äther?',
       opts: [
         { t: 'Licht ist eine Welle, und man glaubte, jede Welle braucht ein Medium.', ok: true, why: 'Genau: Interferenz zeigt die Wellennatur, und Schall oder Wasserwellen brauchen ein Medium. Also suchte man das Medium des Lichts.' },
-        { t: 'Man hielt Licht für einen Teilchenstrom, der Luft braucht.', why: 'Die Äther-Idee kam gerade aus dem **Wellen**bild (Interferenz). Außerdem kommt Licht durch das luftleere All.' },
+        { t: 'Man hielt Licht für einen Teilchenstrom, der wie Schall Luft als Träger braucht.', why: 'Die Äther-Idee kam gerade aus dem **Wellen**bild (Interferenz). Außerdem kommt Licht durch das luftleere All.' },
         { t: 'Man wollte damit beweisen, dass die Erde um die Sonne läuft.', why: 'Dass die Erde um die Sonne läuft, war längst bekannt. Der Äther wurde angenommen, weil man glaubte, jede Welle brauche ein Medium.' }
       ], hint: 'Was zeigt Interferenz über Licht? Und was brauchen Schall- und Wasserwellen?' },
     { mode: 'boot', q: 'Wie schnell wäre Licht nach der Äther-Theorie relativ zur Erde, wenn es **quer** zum Ätherwind läuft?',
@@ -23,22 +23,22 @@
       ], hint: 'Denk an das Quer-Boot, das schräg gegen die Strömung halten muss.' },
     { mode: 'labor', q: 'Du verschiebst einen Spiegel des Interferometers um $λ/2$. Was passiert?',
       opts: [
-        { t: 'Der Lichtweg ändert sich um $λ$: Genau ein Streifen wandert durch.', ok: true, why: 'Hin und zurück: $2·λ/2 = λ$, also genau ein Streifen.' },
-        { t: 'Der Lichtweg ändert sich um $λ/2$: ein halber Streifen.', why: 'Das Licht läuft den Arm hin **und** zurück, der Weg ändert sich also um $2·λ/2 = λ$.' },
+        { t: 'Der Lichtweg ändert sich um $λ$: ein Streifen wandert durch.', ok: true, why: 'Hin und zurück: $2·λ/2 = λ$, also genau ein Streifen.' },
+        { t: 'Der Lichtweg ändert sich nur um $λ/2$: ein halber Streifen wandert.', why: 'Das Licht läuft den Arm hin **und** zurück, der Weg ändert sich also um $2·λ/2 = λ$.' },
         { t: 'Nichts, $λ/2$ ist viel zu wenig.', why: 'Im Gegenteil: Genau diese Empfindlichkeit macht das Interferometer so wertvoll.' }
       ], hint: 'Hin und zurück!' },
     { mode: 'comic', q: 'Welches Ergebnis fanden Michelson und Morley 1887?',
       opts: [
-        { t: 'Höchstens ca. 0,02 Streifen statt der erwarteten 0,4: ein Nullresultat.', ok: true, why: 'Richtig: maximal ca. 0,02, im Mittel deutlich unter 0,01.' },
-        { t: 'Wie erwartet etwa 0,4 Streifen.', why: '0,4 war die **Erwartung** mit Äther. Gemessen wurde fast nichts.' },
+        { t: 'Höchstens ca. 0,02 Streifen: ein Nullresultat.', ok: true, why: 'Richtig: maximal ca. 0,02, im Mittel deutlich unter 0,01.' },
+        { t: 'Wie erwartet etwa 0,4 Streifen – der Ätherwind war messbar.', why: '0,4 war die **Erwartung** mit Äther. Gemessen wurde fast nichts.' },
         { t: 'Etwa 4 Streifen, zehnmal mehr als erwartet.', why: 'Nein, die Verschiebung war viel **kleiner**, nicht größer.' }
       ], hint: 'Das Experiment ist berühmt, weil die Erwartung nicht eintraf.' },
     { mode: 'sorter', q: 'Wie lautet das **2. Postulat** der speziellen Relativitätstheorie?',
       opts: [
-        { t: 'Die Lichtgeschwindigkeit im Vakuum ist in allen Inertialsystemen gleich, unabhängig von der Bewegung von Quelle und Beobachter.', ok: true, why: 'Genau, die Konstanz der Lichtgeschwindigkeit.' },
-        { t: 'Die Naturgesetze sind in allen Inertialsystemen gleich.', why: 'Das ist **Postulat 1**, das Relativitätsprinzip.' },
-        { t: 'Nichts kann schneller sein als das Licht.', why: 'Das ist kein Postulat, sondern wird erst später aus der Theorie gefolgert.' },
-        { t: 'Licht breitet sich im ruhenden Äther mit $c$ aus.', why: 'Das ist die klassische Äther-Vorstellung, die Einstein gerade abgeschafft hat.' }
+        { t: 'Die Lichtgeschwindigkeit $c$ im Vakuum ist in allen Inertialsystemen gleich, unabhängig von Quelle und Beobachter.', ok: true, why: 'Genau, die Konstanz der Lichtgeschwindigkeit.' },
+        { t: 'Die Naturgesetze sind in allen Inertialsystemen gleich, kein Inertialsystem ist vor einem anderen ausgezeichnet.', why: 'Das ist **Postulat 1**, das Relativitätsprinzip.' },
+        { t: 'Nichts kann schneller sein als das Licht: Kein Körper und kein Signal erreicht oder überschreitet die Geschwindigkeit $c$.', why: 'Das ist kein Postulat, sondern wird erst später aus der Theorie gefolgert.' },
+        { t: 'Licht breitet sich im ruhenden Äther mit $c$ aus; für bewegte Messgeräte gilt dann $c + v$ bzw. $c − v$.', why: 'Das ist die klassische Äther-Vorstellung, die Einstein gerade abgeschafft hat.' }
       ], hint: 'Postulat 2 handelt von $c$.' },
     { mode: 'labor', q: 'Warum verwendeten Michelson und Morley keinen Laser?',
       opts: [
@@ -48,9 +48,9 @@
       ], hint: 'Denk an die Jahreszahl.' },
     { mode: 'comic', q: 'Welcher Rettungsversuch für den Äther kommt in Welt 2 als echter Effekt wieder?',
       opts: [
-        { t: 'Die Lorentz-FitzGerald-Kontraktion: Der Arm in Bewegungsrichtung ist um den Faktor $γ$ verkürzt.', ok: true, why: 'Richtig. Damals ad hoc angenommen, in Welt 2 als Längenkontraktion $L = L_0/γ$ sauber begründet.' },
-        { t: 'Die Äthermitführung durch die Erde.', why: 'Die Äthermitführung wurde **widerlegt**.' },
-        { t: 'Messungen zu anderen Jahreszeiten.', why: 'Das war eine Wiederholung des Experiments, kein Rettungsversuch. Auch sie ergab null.' }
+        { t: 'Die Lorentz-FitzGerald-Kontraktion des Arms in Bewegungsrichtung.', ok: true, why: 'Richtig. Damals ad hoc angenommen, in Welt 2 als Längenkontraktion $L = L_0/γ$ sauber begründet.' },
+        { t: 'Die Äthermitführung: Die Erde zieht den Äther in ihrer Umgebung vollständig mit.', why: 'Die Äthermitführung wurde **widerlegt**.' },
+        { t: 'Messungen zu anderen Jahreszeiten, wenn die Erde anders durch den Äther fliegt.', why: 'Das war eine Wiederholung des Experiments, kein Rettungsversuch. Auch sie ergab null.' }
       ], hint: 'Einer der Rettungsversuche hat mit einer Verkürzung zu tun.' }
   ];
 
@@ -160,7 +160,7 @@
     paper.append(h('h3', { class: 'part-h' }, 'Teil B · Rechnen'));
     CALC.forEach((c, i) => {
       let t;
-      const el = numq(Object.assign({}, c, { onDone: (first, mis, revealed) => t.setPts(revealed ? 0 : mis === 0 ? 2 : mis === 1 ? 1 : .5) }));
+      const el = numq(Object.assign({}, c, { countReveal: false, onDone: (first, mis, revealed) => t.setPts(revealed ? 0 : mis === 0 ? 2 : mis === 1 ? 1 : .5) }));
       t = task('r' + i, 2, el, 'Rechenaufgabe');
       t.dataset.mode = c.mode;
       paper.append(t);
@@ -181,7 +181,12 @@
       const rate = h('button', { class: 'btn small primary' }, 'Punkte übernehmen');
       sol.append(h('div', { class: 'pixel ink' }, 'Musterlösung: Diese Punkte sollten vorkommen'), ...checks.map(c => c.row),
         h('p', { class: 'muted' }, 'Hak ehrlich ab, was in deiner Erklärung steckt (sinngemäß reicht).'), rate);
-      reveal.addEventListener('click', () => { sol.hidden = false; reveal.hidden = true; Sound.play('click'); });
+      // Musterlösung erst nach eigenem Text (Lernen statt Abhaken)
+      const MIN_TEXT = 40;
+      const needText = h('p', { class: 'muted' }, `Erst selbst erklären: Die Musterlösung kommt ab ${MIN_TEXT} Zeichen eigenem Text.`);
+      const gate = () => { const ok = ta.value.trim().length >= MIN_TEXT; reveal.disabled = !ok; needText.hidden = ok || !sol.hidden; };
+      ta.addEventListener('input', gate);
+      reveal.addEventListener('click', () => { if (ta.value.trim().length < MIN_TEXT) return; sol.hidden = false; reveal.hidden = true; needText.hidden = true; Sound.play('click'); });
       rate.addEventListener('click', () => {
         const k = checks.filter(c => c.cb.checked).length;
         const p = Math.round(k * .75 * 4) / 4;
@@ -195,7 +200,8 @@
           hint: missing.length ? 'Lies die fehlenden Punkte nochmal und formuliere sie in eigenen Worten.' : ''
         }));
       });
-      const el = h('div', { class: 'q-card' }, h('div', { class: 'q-text', html: rich(e.q) }), ta, h('div', { class: 'row' }, reveal), sol);
+      const el = h('div', { class: 'q-card' }, h('div', { class: 'q-text', html: rich(e.q) }), ta, h('div', { class: 'row' }, reveal), needText, sol);
+      gate();
       t = task('e' + i, 3, el, 'Erklären');
       t.dataset.mode = e.mode;
       paper.append(t);

@@ -107,7 +107,7 @@
           list.classList.add('locked');
           check.disabled = true;
           stamp(card, true); Sound.play('ok');
-          fb.append(feedback(true, { title: 'Richtig hergeleitet!', body: O.key === 'ratio' ? 'Quer ist um den Faktor $\\sqrt{1 − v^2/c^2}$ schneller, längs dauert um den Faktor $γ$ länger.' : 'Jeder Schritt folgt aus dem vorherigen.' }));
+          fb.append(feedback(true, { title: 'Richtig hergeleitet!', body: O.key === 'ratio' ? 'Quer braucht nur das $\\sqrt{1 − v^2/c^2}$-Fache der Zeit für längs; längs dauert um den Faktor $γ$ länger als quer.' : 'Jeder Schritt folgt aus dem vorherigen.' }));
           const nextI = tabIdx + 1;
           fb.append(h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { tabBar.select(nextI); show(nextI); } }, nextI < ORDERS.length ? 'Weiter: ' + ORDERS[nextI].label : 'Weiter: Lückentext')));
           markDone(O.key, tabIdx);
@@ -120,7 +120,7 @@
         ctx.setHelp({ answer: 'Meine Reihenfolge: ' + cur.map((si, k) => `${k + 1}. ${plain(O.steps[si].t)}`).join(' | '), feedback: `Falsch: Schritt ${bad + 1} passt hier noch nicht. ${plain(wrongStep.need)}` });
         fb.append(feedback(false, {
           title: bad === 0 ? 'Der Anfang stimmt noch nicht.' : `Bis Schritt ${bad} passt alles. Schritt ${bad + 1} noch nicht.`,
-          body: `Der rot markierte Schritt kann hier noch nicht kommen. ${wrongStep.need}`,
+          body: "Der rot markierte Schritt kann hier noch nicht kommen.", reason: wrongStep.need,
           hint: bad === 0 ? 'Womit fängt alles an? Mit der Idee bzw. der Ausgangsgleichung, nicht mit einem Rechenschritt.' : 'Welcher Schritt braucht **nur** das, was in den blauen Schritten schon dasteht?'
         }));
         stamp(card, false); Sound.play('no');
@@ -201,7 +201,7 @@
         stamp(card, false); Sound.play('no');
         fb.append(feedback(false, {
           title: `${wrong.length} Lücke${wrong.length === 1 ? '' : 'n'} noch falsch (rot).`,
-          body: wrong.map(i => `**Lücke ${i + 1}:** ${GAPS.gaps[i].why}`).join('<br>'),
+          reason: wrong.map(i => `**Lücke ${i + 1}:** ${GAPS.gaps[i].why}`).join('<br>'),
           hint: 'Ändere nur die roten Lücken und prüf nochmal.'
         }));
         active = wrong[0]; render();

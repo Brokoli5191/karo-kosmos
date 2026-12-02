@@ -8,7 +8,7 @@ const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-redu
 
 function topbar({ title, sub = '', back = 'karte', backLabel = 'Zurück', right = null }) {
   const bar = h('header', { class: 'topbar' },
-    back ? h('button', { class: 'btn small', onclick: () => { Sound.play('click'); Router.go(back); }, 'aria-label': backLabel }, h('span', { class: 'pixel', 'aria-hidden': 'true' }, '←'), h('span', { class: 'bl' }, backLabel)) : null,
+    back ? h('button', { class: 'btn small', onclick: () => { Sound.play('click'); Router.back(back); }, 'aria-label': backLabel }, h('span', { class: 'pixel', 'aria-hidden': 'true' }, '←'), h('span', { class: 'bl' }, backLabel)) : null,
     h('div', { class: 'title', html: `${esc(title)}${sub ? `<small>${esc(sub)}</small>` : ''}` }),
     right
   );
@@ -22,11 +22,11 @@ function profSays(html, { scale = 3, who = 'Prof. Gamma', sprite = 'prof', over 
   );
 }
 
-/** Warum?-Knopf mit aufklappbarer Erklärung */
-function why(html, label = 'Warum?') {
+/** Warum?-Knopf mit aufklappbarer Erklärung (open: gleich aufgeklappt) */
+function why(html, label = 'Warum?', open = false) {
   const id = 'why-' + Math.random().toString(36).slice(2, 8);
-  const body = h('div', { class: 'why-body', id, hidden: true, html: rich(html) });
-  const btn = h('button', { class: 'why-btn', 'aria-expanded': 'false', 'aria-controls': id },
+  const body = h('div', { class: 'why-body', id, hidden: !open, html: rich(html) });
+  const btn = h('button', { class: 'why-btn', 'aria-expanded': String(!!open), 'aria-controls': id },
     h('span', { class: 'q', 'aria-hidden': 'true' }, '?'), h('span', {}, label));
   btn.addEventListener('click', () => {
     const open = btn.getAttribute('aria-expanded') !== 'true';
@@ -53,10 +53,15 @@ function toast(text, ms = 2200) {
   setTimeout(() => t.remove(), ms);
 }
 
-function feedback(ok, { title, body = '', hint = '', more = '' } = {}) {
+/**
+ * Rückmeldung. reason = Begründung; sie steht bei jeder Frage hinter demselben „Warum?“-Knopf –
+ * bei falschen Antworten aufgeklappt, bei richtigen zum Nachlesen eingeklappt.
+ */
+function feedback(ok, { title, body = '', hint = '', more = '', reason = '', reasonOpen = !ok } = {}) {
   const box = h('div', { class: 'fb' + (ok ? '' : ' bad'), role: 'status' },
     h('div', { class: 'fb-h' }, title || (ok ? 'Richtig!' : 'Noch nicht.')),
     body ? h('div', { html: rich(body) }) : null,
+    reason ? why(reason, 'Warum?', reasonOpen) : null,
     hint ? h('div', { class: 'hint', html: rich(hint) }) : null,
     more ? why(more, 'Warum genau?') : null,
     ok ? null : h('div', { class: 'row' }, h('button', { class: 'btn small ghost ask-btn', type: 'button', onclick: () => openAsk() }, 'Frag Claude'))
@@ -87,7 +92,7 @@ function mcq({ q, label = '', opts, hint = '', explain = '', more = '', mix = tr
         b.classList.add('right');
         $$('.opt', list).forEach(x => x.disabled = true);
         Help.set({ task: q, answer: o.t, feedback: 'Richtig. ' + (o.why || explain || '') });
-        fbSlot.append(feedback(true, { title: mistakes ? 'Jetzt stimmt’s!' : 'Richtig!', body: o.why || explain, more }));
+        fbSlot.append(feedback(true, { title: mistakes ? 'Jetzt stimmt’s!' : 'Richtig!', reason: o.why || explain, more }));
         stamp(card, true);
         Sound.play('ok');
         if (onDone) onDone(mistakes === 0, mistakes);
@@ -96,7 +101,7 @@ function mcq({ q, label = '', opts, hint = '', explain = '', more = '', mix = tr
         b.classList.add('wrong');
         b.disabled = true;
         Help.set({ task: q, answer: o.t, feedback: 'Falsch. ' + (o.why || '') + (hint ? ' Tipp: ' + hint : '') });
-        fbSlot.append(feedback(false, { title: 'Nicht ganz – nochmal!', body: o.why || 'Diese Antwort passt nicht.', hint }));
+        fbSlot.append(feedback(false, { title: 'Nicht ganz – nochmal!', reason: o.why || 'Diese Antwort passt nicht.', hint }));
         stamp(card, false);
         Sound.play('no');
       }
@@ -110,7 +115,7 @@ function mcq({ q, label = '', opts, hint = '', explain = '', more = '', mix = tr
 
 /* ---------------- Zahlenfrage ----------------
    answer, tol (absolut) oder rel (relativ), checks:[{test:v=>bool, msg}] für typische Fehler */
-function numq({ q, label = '', unit = '', answer, tol = null, rel = 0.02, hint = '', explain = '', solution = '', checks = [], placeholder = 'Zahl', onDone = null }) {
+function numq({ q, label = '', unit = '', answer, tol = null, rel = 0.02, hint = '', explain = '', solution = '', checks = [], placeholder = 'Zahl', onDone = null, countReveal = true }) {
   const card = h('div', { class: 'q-card' });
   card.append(h('div', { class: 'q-text', html: (label ? `<span class="lbl">${esc(label)}</span>` : '') + rich(q) }));
   const inp = h('input', { class: 'num-in', type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder, 'aria-label': 'Deine Antwort' });
@@ -136,7 +141,7 @@ function numq({ q, label = '', unit = '', answer, tol = null, rel = 0.02, hint =
       done = true;
       inp.disabled = true; btn.disabled = true;
       Help.set({ task: q, answer: inp.value + (unit ? ' ' + unit : ''), feedback: 'Richtig. ' + (explain || '') });
-      fbSlot.append(feedback(true, { title: mistakes ? 'Jetzt stimmt’s!' : 'Richtig!', body: explain }));
+      fbSlot.append(feedback(true, { title: mistakes ? 'Jetzt stimmt’s!' : 'Richtig!', reason: explain }));
       stamp(card, true);
       Sound.play('ok');
       if (onDone) onDone(mistakes === 0, mistakes, false);
@@ -145,9 +150,11 @@ function numq({ q, label = '', unit = '', answer, tol = null, rel = 0.02, hint =
     mistakes++;
     const c = checks.find(c => { try { return c.test(v); } catch (e) { return false; } });
     Help.set({ task: q, answer: inp.value + (unit ? ' ' + unit : ''), feedback: 'Falsch. ' + (c ? c.msg : '') + (hint ? ' Tipp: ' + hint : '') });
+    const step = firstStep(solution);
     fbSlot.append(feedback(false, {
       title: 'Noch nicht – nochmal!',
-      body: c ? c.msg : `Mit ${fmt(v, 6)}${unit ? ' ' + unit : ''} liegst du daneben.`,
+      body: c ? '' : `Mit ${fmt(v, 6)}${unit ? ' ' + unit : ''} liegst du daneben.`,
+      reason: c ? c.msg : (step ? 'So fängt die Rechnung an: ' + step : 'Das Ergebnis passt nicht. Rechne Schritt für Schritt mit dem Tipp unten.'),
       hint
     }));
     if (mistakes >= 2 && solution) {
@@ -156,7 +163,8 @@ function numq({ q, label = '', unit = '', answer, tol = null, rel = 0.02, hint =
         done = true;
         inp.disabled = true; btn.disabled = true;
         fbSlot.innerHTML = '';
-        fbSlot.append(feedback(true, { title: 'Lösungsweg', body: solution }));
+        fbSlot.append(feedback(true, { title: 'Lösungsweg', body: solution, hint: countReveal ? 'Lösung angezeigt: Für diese Aufgabe gibt es keinen Stern.' : 'Lösung angezeigt: Für diese Aufgabe gibt es keine Punkte.' }));
+        if (countReveal && Help.where && Help.where.mode) Progress.addReveal(Help.where.world.id, Help.where.mode.id);
         if (onDone) onDone(false, mistakes, true);
       });
       fbSlot.append(showBtn);
@@ -170,13 +178,29 @@ function numq({ q, label = '', unit = '', answer, tol = null, rel = 0.02, hint =
   return card;
 }
 
+/** Erster Rechenschritt eines Lösungswegs: Text bis zur ersten Formel, darin bis vor das zweite „=“ bzw. „≈“. */
+function firstStep(sol) {
+  const m = /^([^$]*)\$([^$]+)\$/.exec(String(sol || ''));
+  if (!m) return '';
+  let depth = 0, eqs = 0, cut = -1;
+  for (let i = 0; i < m[2].length; i++) {
+    const ch = m[2][i];
+    if (ch === '{') depth++;
+    else if (ch === '}') depth--;
+    else if (depth === 0 && (ch === '=' || ch === '≈') && ++eqs === 2) { cut = i; break; }
+  }
+  const f = (cut > 0 ? m[2].slice(0, cut) : m[2]).trim();
+  return `${m[1]}$${f}$`.trim();
+}
+
 /* ---------------- Regler ---------------- */
 function slider({ id, label, min, max, step, value, show = v => fmt(v), oninput }) {
   const out = h('span', { class: 'val' }, show(value));
   const inp = h('input', { type: 'range', id, min, max, step, value });
   inp.addEventListener('input', () => { const v = parseFloat(inp.value); out.textContent = show(v); oninput && oninput(v); });
   const wrap = h('div', { class: 'slider' }, h('label', { class: 'lab', for: id }, h('span', { html: rich(label) }), out), inp);
-  wrap.set = v => { inp.value = v; out.textContent = show(parseFloat(inp.value)); };
+  // Anzeige aus dem gesetzten Wert, nicht aus der (auf step gerundeten) Reglerposition
+  wrap.set = v => { inp.value = v; out.textContent = show(v); };
   wrap.input = inp;
   return wrap;
 }
@@ -360,6 +384,13 @@ function confetti() {
 
 /* ---------------- Abschluss eines Modus ---------------- */
 function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
+  // Jede gezeigte Lösung kostet einen Stern (bis 0). Die Schularbeit wertet das selbst über Punkte.
+  const shown = Progress.reveals(worldId, modeId);
+  if (shown) {
+    stars = Math.max(0, stars - shown);
+    msg = (msg ? msg + ' ' : '') + `(${shown === 1 ? 'Eine Lösung' : shown + ' Lösungen'} angezeigt: ${shown === 1 ? 'ein Stern' : shown + ' Sterne'} weniger.)`;
+    Store.data.parts[Progress.revealKey(worldId, modeId)] = { t: Date.now() };
+  }
   const res = Progress.complete(worldId, modeId, stars);
   const w = WORLDS[worldId];
   const m = w.modes.find(x => x.id === modeId);
@@ -376,7 +407,7 @@ function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
       ...formulas.map(f => h('div', { html: `<b>${esc(f.title)}</b>${f.tex ? TeX.block(f.tex) : ''}` }))
     ) : null,
     h('div', { class: 'row', style: { justifyContent: 'center' } },
-      h('button', { class: 'btn primary', onclick: () => Router.go(worldId) }, 'Zur Welt ' + w.num),
+      h('button', { class: 'btn primary', onclick: () => Router.back(worldId) }, 'Zur Welt ' + w.num),
       formulas.length ? h('button', { class: 'btn', onclick: () => Router.go('formelheft') }, 'Formelheft') : null,
       h('button', { class: 'btn ghost', onclick: () => Overlay.closeAll() }, 'Hier bleiben')
     )
@@ -473,27 +504,39 @@ async function copyText(text) {
   return ok;
 }
 
+const ASK_URL_MAX = 2000;
+const askUrl = text => 'https://claude.ai/new?q=' + encodeURIComponent(text);
+
 function openAsk() {
-  const q = h('textarea', { class: 'answer', id: 'ask-q', placeholder: 'Was verstehst du nicht? (darf auch leer bleiben)' });
+  const q = h('textarea', { class: 'answer', id: 'ask-q', maxlength: '600', placeholder: 'Was verstehst du nicht? (darf auch leer bleiben, höchstens 600 Zeichen)' });
   const pre = h('pre', { class: 'ask-ctx' });
-  const upd = () => { pre.textContent = askText(q.value); };
+  const webBtn = h('button', { class: 'btn primary block', onclick: () => go('web') }, 'In Claude öffnen (Browser)');
+  const appBtn = h('button', { class: 'btn block', onclick: () => go('app') }, 'In der Claude-App öffnen');
+  const longNote = h('p', { class: 'muted', hidden: true }, 'Zu lang für einen Link. Kopier den Text und füg ihn in Claude ein.');
+  const upd = () => {
+    const text = askText(q.value);
+    pre.textContent = text;
+    const tooLong = askUrl(text).length > ASK_URL_MAX;
+    webBtn.hidden = appBtn.hidden = tooLong;
+    longNote.hidden = !tooLong;
+  };
   q.addEventListener('input', upd);
-  upd();
   const go = async kind => {
     const text = askText(q.value);
+    const url = askUrl(text);
+    const linkOk = url.length <= ASK_URL_MAX;
+    // Fenster sofort im Klick öffnen (Popup-Blocker), erst danach kopieren
+    if (kind === 'web' && linkOk) window.open(url, '_blank', 'noopener');
+    if (kind === 'app' && linkOk) location.href = 'claude://claude.ai/new?q=' + encodeURIComponent(text);
     const ok = await copyText(text);
-    const enc = encodeURIComponent(text);
-    if (kind === 'web') window.open('https://claude.ai/new?q=' + enc, '_blank', 'noopener');
-    if (kind === 'app') location.href = 'claude://claude.ai/new?q=' + enc;
-    toast(ok ? 'Kontext kopiert – falls das Feld leer ist, einfach einfügen' : 'Kopieren ging nicht – Text unten markieren und kopieren', 3200);
+    toast(ok ? (kind === 'copy' || !linkOk ? 'Kontext kopiert – in Claude einfügen' : 'Kontext kopiert – falls das Feld leer ist, einfach einfügen') : 'Kopieren ging nicht – Text unten markieren und kopieren', 3200);
   };
+  upd();
   const box = h('div', { class: 'modal stack ask-sheet' },
     h('h2', { class: 'ink' }, 'Frag Claude'),
     h('label', { class: 'pixel', for: 'ask-q' }, 'Deine Frage'), q,
     h('details', {}, h('summary', {}, 'Kontext anzeigen (wird mitgeschickt)'), pre),
-    h('div', { class: 'stack-s' },
-      h('button', { class: 'btn primary block', onclick: () => go('web') }, 'In Claude öffnen (Browser)'),
-      h('button', { class: 'btn block', onclick: () => go('app') }, 'In der Claude-App öffnen'),
+    h('div', { class: 'stack-s' }, webBtn, appBtn, longNote,
       h('button', { class: 'btn ghost block', onclick: () => go('copy') }, 'Nur kopieren')),
     h('button', { class: 'btn small ghost', onclick: () => Overlay.closeAll() }, 'Schließen'));
   Overlay.open(box);

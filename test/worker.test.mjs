@@ -45,3 +45,17 @@ test('falsche aud, falscher iss, abgelaufen, manipuliert, ohne Token: 403', asyn
   assert.equal((await call(`${h}.${fake}.${s}`)).status, 403);
   assert.equal((await call(null)).status, 403);
 });
+
+test('Härtung: Body-Limit auch ohne content-length, 405 mit Allow, fremder Origin', async () => {
+  const t = await token();
+  const big = new ReadableStream({ start(c) { for (let i = 0; i < 40; i++) c.enqueue(new Uint8Array(10000).fill(32)); c.close(); } });
+  let r = await worker.fetch(new Request('https://physik.cowsay.win/api/progress', { method: 'PUT', body: big, duplex: 'half', headers: { 'Cf-Access-Jwt-Assertion': t } }), env);
+  assert.equal(r.status, 413);
+  r = await call(t, '/api/progress', { method: 'DELETE' });
+  assert.equal(r.status, 405);
+  assert.equal(r.headers.get('allow'), 'GET, PUT');
+  r = await worker.fetch(new Request('https://physik.cowsay.win/api/reset', { method: 'POST', headers: { 'Cf-Access-Jwt-Assertion': t, origin: 'https://evil.example' } }), env);
+  assert.equal(r.status, 403);
+  r = await worker.fetch(new Request('https://physik.cowsay.win/api/progress', { method: 'PUT', body: '{}', headers: { 'Cf-Access-Jwt-Assertion': t, origin: 'https://physik.cowsay.win' } }), env);
+  assert.equal(r.status, 200);
+});

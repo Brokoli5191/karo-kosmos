@@ -128,7 +128,7 @@
         ctx.setHelp({ answer: 'Meine Reihenfolge: ' + cur.map((si, k) => `${k + 1}. ${plain(O.steps[si].t)}`).join(' | '), feedback: `Falsch: Schritt ${bad + 1} passt hier noch nicht. ${plain(wrongStep.need)}` });
         fb.append(feedback(false, {
           title: bad === 0 ? 'Der Anfang stimmt noch nicht.' : `Bis Schritt ${bad} passt alles. Schritt ${bad + 1} noch nicht.`,
-          body: `Der rot markierte Schritt kann hier noch nicht kommen. ${wrongStep.need}`,
+          body: "Der rot markierte Schritt kann hier noch nicht kommen.", reason: wrongStep.need,
           hint: bad === 0 ? 'Womit fängt alles an? Mit der Idee bzw. der Ausgangsgleichung, nicht mit einem Rechenschritt.' : 'Welcher Schritt braucht **nur** das, was in den blauen Schritten schon dasteht?'
         }));
         stamp(card, false); Sound.play('no');
@@ -209,7 +209,7 @@
         stamp(card, false); Sound.play('no');
         fb.append(feedback(false, {
           title: `${wrong.length} Lücke${wrong.length === 1 ? '' : 'n'} noch falsch (rot).`,
-          body: wrong.map(i => `**Lücke ${i + 1}:** ${GAPS.gaps[i].why}`).join('<br>'),
+          reason: wrong.map(i => `**Lücke ${i + 1}:** ${GAPS.gaps[i].why}`).join('<br>'),
           hint: 'Ändere nur die roten Lücken und prüf nochmal.'
         }));
         active = wrong[0]; render();

@@ -22,7 +22,7 @@ registerWorld({
     { id: 'eigenzeit', title: 'Eigenzeit-Detektiv', icon: 'detective', stars: true,
       desc: 'Wer misst $Δt_0$, wer $L_0$? Viele Zufalls-Szenarien mit Rechnung – gegen den häufigsten Schularbeiten-Fehler.' },
     { id: 'train', title: 'Zuglänge messen', icon: 'train', stars: true,
-      desc: 'Männchen-Kette, synchronisierte Uhren und Farbspritzpistolen: Wie misst man eine bewegte Länge? (Rätsel für Welt 3.)' },
+      desc: 'Männchen-Kette mit synchronisierten Uhren (Idee 1) und Spritzpistolen im Zug (Idee 2): Wie misst man eine bewegte Länge? (Rätsel für Welt 3.)' },
     { id: 'errors', title: 'Fehlerjagd', icon: 'error', stars: true,
       desc: 'Falsche Rechnungen und Aussagen finden und begründen – inklusive der Stolperfalle aus der Mitschrift.' },
     { id: 'boss', title: 'Boss: Schularbeit', icon: 'iBoss', stars: true,

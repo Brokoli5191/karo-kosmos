@@ -1,7 +1,8 @@
 'use strict';
 /* =====================================================================
    Welt 2 · Modus 7: Zuglänge messen
-   Bahnhof mit synchronisierten Uhren, Männchen und Farbpistolen.
+   Idee 1 der Mitschrift: Bahnhof mit Kette synchronisierter Uhren und Männchen.
+   Idee 2 (Spritzpistolen im Zug) als Erklärung.
    Gemessen wird gleichzeitig im Bahnhofssystem. Im Zug sind die
    Markierungen nicht gleichzeitig – Rätsel für Welt 3.
    ===================================================================== */
@@ -11,7 +12,7 @@
   registerMode('w2', 'train', (root, ctx) => {
     let beta = .8, L0 = 200, view = 'station', marked = false, riddleDone = false, mistakes = 0, frozen = false, phase = .5;
     const saved = Store.data.parts['w2/train'] || {};
-    if (!ctx.done() && Number.isFinite(saved.beta)) { beta = saved.beta; L0 = saved.L0 || L0; marked = !!saved.marked; riddleDone = !!saved.riddleDone; mistakes = saved.mistakes || 0; view = saved.view || 'station'; }
+    if (!ctx.done() && Number.isFinite(saved.beta)) { beta = Math.max(.1, saved.beta); L0 = saved.L0 || L0; marked = !!saved.marked; riddleDone = !!saved.riddleDone; mistakes = saved.mistakes || 0; view = saved.view || 'station'; }
     if (ctx.done()) { marked = true; riddleDone = true; }
     frozen = marked;
 
@@ -31,20 +32,21 @@
       viewSeg.append(b);
     });
 
-    const sv = slider({ id: 'train-v', label: 'Zuggeschwindigkeit $v$', min: 0, max: .9, step: .05, value: beta, show: b => `${fmt(b, 2)} c`, oninput: b => { beta = b; resetMark(); drawNow(); updateValues(); } });
+    const sv = slider({ id: 'train-v', label: 'Zuggeschwindigkeit $v$', min: .1, max: .9, step: .05, value: beta, show: b => `${fmt(b, 2)} c`, oninput: b => { beta = b; resetMark(); drawNow(); updateValues(); } });
     const sl = slider({ id: 'train-l', label: 'Eigenlänge $L_0$', min: 100, max: 300, step: 10, value: L0, show: x => fmt(x, 0) + ' m', oninput: x => { L0 = x; resetMark(); drawNow(); updateValues(); } });
     const fire = h('button', { class: 'btn primary', type: 'button' }, 'Gleichzeitig markieren');
     fire.addEventListener('click', markNow);
     const again = h('button', { class: 'btn small', type: 'button' }, 'Zurücksetzen');
     again.addEventListener('click', () => { resetMark(); drawNow(); updateValues(); Sound.play('click'); });
     controls.append(h('h3', {}, 'Einstellungen'), sv, sl, h('div', { class: 'row' }, fire, again), viewSeg,
-      h('p', { class: 'muted' }, 'Die Farbpistolen am Bahnhof feuern **gleichzeitig** in der Bahnhofszeit. Erst dann lässt sich die bewegte Länge messen.'),
+      h('p', { class: 'muted', html: rich('**Idee 1 aus der Mitschrift:** Am Bahnhof steht eine Kette synchronisierter Uhren. Die Männchen am Zuganfang und am Zugende heben **gleichzeitig** (Bahnhofszeit) die Hand und markieren die Stelle. Erst dann lässt sich die bewegte Länge messen.') }),
       h('p', { class: 'muted', html: rich('Kontrollfrage: **Für wen sind die beiden Marken gleichzeitig?**') }));
 
     root.append(
-      profSays('Anfang und Ende eines bewegten Zuges müssen **gleichzeitig** markiert werden. Am Bahnhof stehen deshalb viele Uhren, die synchron gehen, und Männchen mit Farbpistolen. Drück auf „Gleichzeitig markieren“ und schau, was der Zug davon hält.', { scale: 2 }),
+      profSays('Anfang und Ende eines bewegten Zuges müssen **gleichzeitig** markiert werden. Am Bahnhof stehen deshalb viele Uhren, die synchron gehen, und daneben Männchen (Idee 1 der Mitschrift). Drück auf „Gleichzeitig markieren“ und schau, was der Zug davon hält.', { scale: 2 }),
       stageWrap, resultBox, controls, riddleBox,
-      why('**Wie misst man eine bewegte Länge?** Man braucht zwei Markierungen **zur selben Zeit** im eigenen System: vorne und hinten. Am Bahnhof geht das mit einer Kette synchronisierter Uhren. Die Strecke zwischen den beiden Farbmarken ist die gemessene Zuglänge $L$.<br>**Warum ist das schwierig?** „Gleichzeitig“ ist relativ. Die beiden Schüsse sind im Bahnhofssystem gleichzeitig, im Zugsystem aber um $Δt_{Zug} = \\frac{v·L_0}{c^2}$ versetzt. Darum misst der Zug eine andere Länge – und beide Messungen sind richtig.', 'Warum gleichzeitig?')
+      why('**Wie misst man eine bewegte Länge?** Man braucht zwei Markierungen **zur selben Zeit** im eigenen System: vorne und hinten. Am Bahnhof geht das mit einer Kette synchronisierter Uhren. Die Strecke zwischen den beiden Markierungen ist die gemessene Zuglänge $L$.<br>**Warum ist das schwierig?** „Gleichzeitig“ ist relativ. Die beiden Markierungen sind im Bahnhofssystem gleichzeitig, im Zugsystem aber um $Δt_{Zug} = \\frac{v·L_0}{c^2}$ versetzt. Darum misst der Zug eine andere Länge – und beide Messungen sind richtig.', 'Warum gleichzeitig?'),
+      why('**Idee 2 aus der Mitschrift:** Zwei Mitreisende sitzen vorne und hinten im Zug und schießen mit Spritzpistolen Farbe auf den Bahnsteig – gleichzeitig in **Zugzeit**. Am Bahnhof misst man danach den Abstand der Farbflecken. Problem: Für den Bahnhof sind die beiden Schüsse **nicht** gleichzeitig. Der Schuss am Zuganfang kommt zu spät, der am Zugende zu früh. Die Flecken liegen darum $γ·L_0$ auseinander – das ist nicht die Zuglänge im Bahnhofssystem. Wieder steckt die Relativität der Gleichzeitigkeit dahinter (Welt 3).', 'Idee 2: Spritzpistolen im Zug')
     );
 
     /* ---------- Canvas ---------- */
@@ -112,10 +114,6 @@
         c.beginPath(); c.moveTo(cx, cy + 20); c.lineTo(cx + 9, cy + 10); c.stroke();
         c.fillStyle = cols.red;
         c.beginPath(); c.arc(cx + 10, cy + 9, 3, 0, Math.PI * 2); c.fill();
-        // Farbspritzer
-        c.fillStyle = 'rgba(207,36,48,.8)';
-        c.beginPath(); c.arc(cx + 16, cy + 5, 2.5, 0, Math.PI * 2); c.fill();
-        c.beginPath(); c.arc(cx + 22, cy + 1, 2, 0, Math.PI * 2); c.fill();
       }
     }
 
@@ -239,7 +237,7 @@
 
     function markNote() {
       const d = dtTrain();
-      const msg = rich(`Im Bahnhof: Die beiden Farbpistolen feuern zur selben Zeit. Die Strecke zwischen den Marken ist $L = ${fmt(L(), 1)}\\,\\text{m}$ – kürzer als die Eigenlänge $L_0 = ${fmt(L0, 0)}\\,\\text{m}$ (Faktor $γ = ${fmt(g(), 2)}$).<br>Im Zug sind die beiden Schüsse **nicht gleichzeitig**: $Δt_{Zug} = \\frac{v·L_0}{c^2} ≈ ${fmt(d * 1e9, 0)}\\,\\text{ns}$ versetzt.`);
+      const msg = rich(`Im Bahnhof: Die beiden Männchen markieren zur selben Zeit. Die Strecke zwischen den Marken ist $L = ${fmt(L(), 1)}\\,\\text{m}$ – kürzer als die Eigenlänge $L_0 = ${fmt(L0, 0)}\\,\\text{m}$ (Faktor $γ = ${fmt(g(), 2)}$).<br>Im Zug sind die beiden Markierungen **nicht gleichzeitig**: $Δt_{Zug} = \\frac{v·L_0}{c^2} ≈ ${fmt(d * 1e9, 0)}\\,\\text{ns}$ versetzt.`);
       return h('div', { class: 'note result-note', html: `<span class="pixel ink">Gleichzeitig markiert</span><br>${msg}` });
     }
 
@@ -264,11 +262,11 @@
         return;
       }
       riddleBox.append(mcq({
-        q: 'Warum misst der Zug die beiden Farbmarkierungen **nicht** als gleichzeitig?',
+        q: 'Warum misst der Zug die beiden Markierungen **nicht** als gleichzeitig?',
         label: 'Das Rätsel',
         opts: [
-          { t: 'Weil Gleichzeitigkeit relativ ist: Zwei Ereignisse an verschiedenen Orten längs der Fahrtrichtung, die im Bahnhof gleichzeitig sind, sind im Zug nicht gleichzeitig.', ok: true, why: 'Richtig. Die beiden Schüsse liegen im Bahnhof bei derselben Zeit $t$. Im Zugsystem ist der vordere Schuss um $Δt_{Zug} = v·L_0/c^2$ früher. Das ist die **Relativität der Gleichzeitigkeit** – Stoff von Welt 3.' },
-          { t: 'Weil die Farbpistolen zu langsam sind.', why: 'Die Pistolen sind nur eine Markierung. Entscheidend ist, **wann** die Ereignisse stattfinden, nicht wie schnell die Farbe fliegt.' },
+          { t: 'Weil Gleichzeitigkeit relativ ist: Was an verschiedenen Orten längs der Fahrtrichtung im Bahnhof gleichzeitig ist, ist es im Zug nicht.', ok: true, why: 'Richtig. Die beiden Schüsse liegen im Bahnhof bei derselben Zeit $t$. Im Zugsystem ist der vordere Schuss um $Δt_{Zug} = v·L_0/c^2$ früher. Das ist die **Relativität der Gleichzeitigkeit** – Stoff von Welt 3.' },
+          { t: 'Weil die Männchen zu langsam reagieren: Bis das Startsignal beim hinteren Männchen ankommt, ist der Zug schon ein Stück weitergefahren.', why: 'Die Männchen brauchen kein Signal: Jedes schaut auf seine eigene, synchronisierte Bahnhofsuhr und handelt genau zur selben Bahnhofszeit. Eine Signal-Laufzeit spielt keine Rolle – entscheidend ist, **wann** die Ereignisse in welchem System stattfinden.' },
           { t: 'Weil der Zug kürzer ist.', why: 'Die Verkürzung erklärt nicht, warum die Markierungen im Zug nicht gleichzeitig sind. Das liegt daran, dass Gleichzeitigkeit vom Bezugssystem abhängt. Verkürzung und Zeitdilatation sind gleichwertige Folgen der Postulate.' },
           { t: 'Weil das Licht im Zug langsamer ist.', why: 'Nein: $c$ ist in beiden Systemen gleich. Die Zeitordnung der Ereignisse ändert sich, nicht die Lichtgeschwindigkeit.' }
         ],

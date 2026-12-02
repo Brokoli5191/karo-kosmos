@@ -51,7 +51,7 @@
       </g>
       ${fringes(262, 20, 28, 140, 0, 1).replace(/width="(\d+\.?\d*)" height="140" class="fl-fringe"/g, 'width="$1" height="140" class="fl-fringe"')}
       ${Array.from({ length: 7 }, (_, k) => `<rect x="262" y="${22 + k * 20}" width="28" height="10" class="fl-fringe"/>`).join('')}
-      ${txt(236, 176, 'Schirm: hell – dunkel – hell', 'svt tiny')}
+      ${txt(218, 176, 'Streifen am Schirm', 'svt tiny')}
     `),
     medium: () => wrap(`
       <g filter="url(#wobble2)">
@@ -223,8 +223,8 @@
     { s: 'medium', cap: 'Alle bekannten Wellen brauchen ein **Medium**: Schall braucht Luft, Wasserwellen brauchen Wasser.',
       q: { q: 'Was folgerte man damals daraus für Licht?',
         opts: [
-          { t: 'Licht braucht auch ein Medium: einen unsichtbaren Stoff, den „Äther“.', ok: true, why: 'Genau so dachte man: Wenn jede Welle ein Medium braucht, dann auch Licht. Dieses Medium nannte man **Äther**.' },
-          { t: 'Licht breitet sich in Luft aus, so wie Schall.', why: 'Licht kommt auch durch den luftleeren Weltraum von der Sonne zu uns. Luft kann also nicht das Medium sein.' },
+          { t: 'Licht braucht auch ein Medium: den unsichtbaren „Äther“.', ok: true, why: 'Genau so dachte man: Wenn jede Welle ein Medium braucht, dann auch Licht. Dieses Medium nannte man **Äther**.' },
+          { t: 'Licht breitet sich in Luft aus, so wie Schall – im Weltraum also gar nicht.', why: 'Licht kommt auch durch den luftleeren Weltraum von der Sonne zu uns. Luft kann also nicht das Medium sein.' },
           { t: 'Licht braucht gar kein Medium.', why: 'Das ist die **heutige** Sicht! Damals war das undenkbar, weil jede bekannte Welle ein Medium brauchte.' }
         ],
         hint: 'Denk wie jemand um 1880: Welle ⇒ Medium. Und durch den Weltraum muss Licht ja auch kommen.' } },
@@ -271,7 +271,7 @@
         hint: 'Das Experiment ist berühmt, weil es **nicht** das erwartete Ergebnis brachte.' } },
     { s: 'nullres', cap: 'Das **Nullresultat**: maximal ca. 0,02 Streifen, im Mittel deutlich unter 0,01, erwartet waren 0,4. Idee für spätere Wiederholungen: zu anderen Jahreszeiten messen, falls die Erde gerade zufällig mit dem Äther mitläuft. Seitdem wurde immer genauer gemessen: immer null.',
       say: 'Kein Ätherwind. Nirgends.' },
-    { s: 'rescue', cap: 'Rettungsversuche: Die **Äthermitführung** (die Erde zieht den Äther mit) wurde widerlegt. **Lorentz und FitzGerald**: Der Arm in Bewegungsrichtung schrumpft um den Faktor $γ$. Das erklärt das Nullresultat, ist aber **ad hoc**, also nur für diesen Zweck angenommen.',
+    { s: 'rescue', cap: 'Rettungsversuche: Die **Äthermitführung** (die Erde zieht den Äther mit) wurde widerlegt. **Lorentz und FitzGerald**: Der Arm in Bewegungsrichtung schrumpft auf $d/γ$. Das erklärt das Nullresultat, ist aber **ad hoc**, also nur für diesen Zweck angenommen.',
       say: 'Merk dir die Schrumpfung! In Welt 2 kommt sie als **Längenkontraktion** zurück, dann aber gut begründet.' },
     { s: 'einstein', cap: '**1905: Albert Einstein** (26, Patentamt Bern). Es gibt keinen Äther und kein ausgezeichnetes Ruhesystem. Stattdessen zwei **Postulate**. Dafür ein Begriff aus der Mitschrift: Ein **Inertialsystem (IS)** ist ein unbeschleunigtes Bezugssystem. Darin bewegt sich ein Körper ohne Kraft geradlinig mit konstanter Geschwindigkeit.',
       list: ['**1. Relativitätsprinzip:** Die Naturgesetze sind in allen Inertialsystemen gleich. Kein Experiment kann eine „absolute“ Geschwindigkeit messen.',
@@ -294,6 +294,7 @@
     const solved = new Set();
     const saved = Store.data.parts['w1/comic'] || {};
     if (Number.isInteger(saved.page) && saved.page > 0 && saved.page < PANELS.length && !ctx.done()) idx = saved.page;
+    if (Number.isFinite(saved.mistakes)) mistakes = saved.mistakes; // Fehlversuche überleben das Zurück
     if (Array.isArray(saved.solved)) saved.solved.forEach(i => solved.add(i));
 
     const stage = h('div', { class: 'comic' });
@@ -305,7 +306,7 @@
     root.append(stage, nav, h('p', { class: 'kbd-hint center' }, 'Tippen oder Pfeiltasten.'));
 
     function persist() {
-      Store.data.parts['w1/comic'] = { page: idx, solved: [...solved] };
+      Store.data.parts['w1/comic'] = { page: idx, solved: [...solved], mistakes };
       Store.save();
     }
 

@@ -146,22 +146,31 @@
       ${txt(34, 150, 'Sie ist immer die kleinste gemessene Zeit.', 'svt tiny red')}
       ${txt(14, 174, 'Für wen sich die Uhr bewegt, der misst länger.', 'svt ink')}
     `),
-    limits: () => wrap(`
+    limits: () => {
+      // Maßstäblich: x = 40 + 200·(v/c), y = 144 − 38·(γ − 1); Asymptote bei v/c = 1 (x = 240)
+      const X = b => 40 + b * 200, Y = g => 144 - (g - 1) * 38;
+      const pts = [];
+      for (let b = 0; b <= .9685; b += .0055) pts.push(`${X(b).toFixed(1)},${Y(1 / Math.sqrt(1 - b * b)).toFixed(1)}`);
+      return wrap(`
       <line x1="40" y1="144" x2="286" y2="144" class="st-text"/>
-      <line x1="40" y1="144" x2="40" y2="26" class="st-text"/>
-      <path d="M40 142 C150 142 236 124 258 34" class="st-red thick"/>
+      <line x1="40" y1="144" x2="40" y2="22" class="st-text"/>
+      <line x1="240" y1="22" x2="240" y2="144" class="st-red dash thin"/>
+      <line x1="${X(.6)}" y1="141" x2="${X(.6)}" y2="148" class="st-text"/>
+      <polyline points="${pts.join(' ')}" fill="none" class="st-red thick"/>
       ${txt(20, 20, 'γ', 'svm big')}
-      ${txt(286, 160, 'v/c', 'svt')}
-      ${txt(42, 162, '0', 'svt')}
-      ${txt(230, 162, '1', 'svt')}
-      ${txt(58, 128, 'γ = 1', 'svm')}
-      ${txt(150, 104, 'γ = 1,25', 'svm')}
-      ${txt(196, 46, 'γ → ∞', 'svm red')}
+      ${txt(266, 160, 'v/c', 'svt')}
+      ${txt(36, 160, '0', 'svt')}
+      ${txt(X(.6) - 9, 160, '0,6', 'svt')}
+      ${txt(236, 160, '1', 'svt')}
+      ${txt(48, 134, 'γ = 1', 'svm')}
+      ${txt(96, 122, 'γ = 1,25', 'svm')}
+      ${txt(246, 40, 'γ → ∞', 'svm red')}
       ${txt(16, 174, 'γ ≥ 1. Bei v = c Division durch 0; für v > c keine reelle Zahl.', 'svt tiny')}
-      <circle cx="40" cy="142" r="4" class="fl-ink"/>
-      <circle cx="196" cy="142" r="4" class="fl-ink"/>
-      <circle cx="256" cy="144" r="4" class="fl-red"/>
-    `),
+      <circle cx="40" cy="144" r="4" class="fl-ink"/>
+      <circle cx="${X(.6)}" cy="${Y(1.25)}" r="4" class="fl-ink"/>
+      <circle cx="240" cy="144" r="4" class="fl-red"/>
+    `);
+    },
     everyclock: () => wrap(`
       <g filter="url(#wobble2)">
         <circle cx="66" cy="82" r="34" class="fl-red" opacity=".85"/>
@@ -237,8 +246,8 @@
       q: { q: 'Warum ist $Δt\' = \\frac{d}{c}$ die Eigenzeit?',
         opts: [
           { t: 'Weil beide Ticks am selben Ort in Zweisteins System passieren.', ok: true, why: 'Eigenzeit misst die Uhr in ihrem eigenen Ruhesystem. Beide Ereignisse (Tick 1, Tick 2) haben denselben Ort.' },
-          { t: 'Weil die Uhr aus Licht besteht.', why: 'Das ist zwar richtig, aber nicht der Grund. Entscheidend ist: Die Uhr ruht im eigenen System, beide Ticks am selben Ort.' },
-          { t: 'Weil Zweistein sich schneller bewegt.', why: 'Zweistein bewegt sich relativ zu Einstein, aber **nicht** relativ zu seiner Uhr. In seinem System ruht sie.' }
+          { t: 'Weil die Uhr aus Licht besteht und Licht immer mit $c$ läuft.', why: 'Das ist zwar richtig, aber nicht der Grund. Entscheidend ist: Die Uhr ruht im eigenen System, beide Ticks am selben Ort.' },
+          { t: 'Weil Zweistein sich schneller bewegt als Einstein und deshalb genauer misst.', why: 'Zweistein bewegt sich relativ zu Einstein, aber **nicht** relativ zu seiner Uhr. In seinem System ruht sie.' }
         ],
         hint: 'Eigenzeit = Zeit der Uhr in ihrem eigenen Ruhesystem.' } },
     { s: 'rs2', cap: 'Einstein sitzt in **RS2**. Für ihn fliegt die Uhr **vorbei**. Während $Δt\'\'$ legt die Uhr die Strecke $s = v·Δt\'\'$ zurück. Das Photon muss schräg laufen: $e = c·Δt\'\'$.',
@@ -246,8 +255,8 @@
       q: { q: 'Warum ist der Photonenweg $e$ länger als $d$?',
         opts: [
           { t: 'Weil die Uhr sich seitlich weiterbewegt, während das Photon unterwegs ist.', ok: true, why: 'Das Photon muss dem oberen Spiegel „nachlaufen“. Es fliegt schräg, also weiter als $d$.' },
-          { t: 'Weil sich die Lichtgeschwindigkeit addiert.', why: 'Nein: $c$ ist konstant. Der **Weg** wird länger, nicht die Geschwindigkeit.' },
-          { t: 'Weil die Uhr in Bewegungsrichtung verkürzt ist.', why: 'Die Verkürzung betrifft die Länge in Bewegungsrichtung. Hier ist $d$ **quer** zur Bewegung, darum bleibt $d$ gleich.' }
+          { t: 'Weil sich die Lichtgeschwindigkeit und die Geschwindigkeit der Uhr addieren.', why: 'Nein: $c$ ist konstant. Der **Weg** wird länger, nicht die Geschwindigkeit.' },
+          { t: 'Weil die Uhr in Bewegungsrichtung verkürzt ist und der Spiegel dadurch verrutscht.', why: 'Die Verkürzung betrifft die Länge in Bewegungsrichtung. Hier ist $d$ **quer** zur Bewegung, darum bleibt $d$ gleich.' }
         ],
         hint: 'Der obere Spiegel ist inzwischen ein Stück weitergezogen.' } },
     { s: 'pyth', cap: 'Rechtwinkliges Dreieck: Die schräge Strecke $e$ ist die **Hypotenuse**, $d$ und $s$ sind die Katheten. Also $d^2 = e^2 − s^2$. (Nicht $d = e^2 − s^2$ – die Quadrate fehlen!)',
@@ -255,7 +264,7 @@
         opts: [
           { t: '$d^2 = e^2 − s^2$', ok: true, why: 'Pythagoras: $s^2 + d^2 = e^2$, umgestellt $d^2 = e^2 − s^2$.' },
           { t: '$d = e^2 − s^2$', why: 'Hier fehlt das Quadrat bei $d$. Längen quadrieren sich im Pythagoras – die Einheiten müssen stimmen.' },
-          { t: '$e = d + s$', why: 'Das wäre keine rechteckige Ecke, sondern eine gerade Strecke. Bei einem rechtwinkligen Dreieck gilt Pythagoras.' }
+          { t: '$e = d + s$', why: 'Das würde nur stimmen, wenn $d$ und $s$ auf einer Geraden lägen. Hier stehen sie im rechten Winkel aufeinander – dann gilt Pythagoras.' }
         ],
         hint: 'Die längste Seite liegt gegenüber dem rechten Winkel.' } },
     { s: 'algebra', cap: 'Einsetzen: $(c·Δt\')^2 = (c·Δt\'\')^2 − (v·Δt\'\')^2$. Rechts $Δt\'\'^2$ herausheben, dann durch $c^2$ teilen: $Δt\'^2 = Δt\'\'^2·(1 − v^2/c^2)$.',
@@ -295,7 +304,7 @@
       q: { q: 'Warum muss die Zeitdilatation für alle Uhrtypen gelten?',
         opts: [
           { t: 'Sonst könnte man mit zwei verschiedenen Uhren eine absolute Bewegung nachweisen.', ok: true, why: 'Wenn eine Uhr langsamer ginge und eine andere nicht, wäre das ein Experiment, das ein „absolut ruhendes“ System verrät. Postulat 1 verbietet das.' },
-          { t: 'Weil alle Uhren mit Licht funktionieren.', why: 'Eine mechanische Uhr oder ein Herz funktioniert nicht mit Licht. Der Effekt muss trotzdem für alle gelten.' },
+          { t: 'Weil alle Uhren im Inneren letztlich mit Licht funktionieren, auch Herz und Atomuhr.', why: 'Eine mechanische Uhr oder ein Herz funktioniert nicht mit Licht. Der Effekt muss trotzdem für alle gelten.' },
           { t: 'Weil nur Atomuhren genau genug sind.', why: 'Genauigkeit ist eine praktische Frage. Das Prinzip gilt für jede Uhr.' }
         ],
         hint: 'Wenn zwei Uhrentypen unterschiedlich altern würden, könnte man die eigene Bewegung messen.' } },
@@ -324,6 +333,7 @@
     const solved = new Set();
     const saved = Store.data.parts['w2/comic'] || {};
     if (Number.isInteger(saved.page) && saved.page > 0 && saved.page < PANELS.length && !ctx.done()) idx = saved.page;
+    if (Number.isFinite(saved.mistakes)) mistakes = saved.mistakes; // Fehlversuche überleben das Zurück
     if (Array.isArray(saved.solved)) saved.solved.forEach(i => solved.add(i));
 
     const stage = h('div', { class: 'comic' });
@@ -335,7 +345,7 @@
     root.append(stage, nav, h('p', { class: 'kbd-hint center' }, 'Tippen oder Pfeiltasten.'));
 
     function persist() {
-      Store.data.parts['w2/comic'] = { page: idx, solved: [...solved] };
+      Store.data.parts['w2/comic'] = { page: idx, solved: [...solved], mistakes };
       Store.save();
     }
 

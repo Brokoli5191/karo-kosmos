@@ -180,7 +180,7 @@
   align-items: center;
   justify-content: center;
   min-width: 64px;
-  min-height: 40px;
+  min-height: var(--tap);
   margin: 0 3px;
   padding: 2px 10px;
   vertical-align: middle;
