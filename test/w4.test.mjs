@@ -348,3 +348,30 @@ test('Fehlerjagd: je Karte genau eine falsche Zeile, jede richtige Zeile begrün
   for (const re of [/symmetrisch/, /Beschleunigung/, /unrecht/, /optische Täuschung/]) assert.match(all, re);
   assert.ok(longestShare(mcs) <= .34, `Fehlerjagd: richtige Begründung zu oft die längste (${longestShare(mcs)})`);
 });
+
+test('Boss: Teil A–D, 37 Punkte, etwa 20 % Wiederholung, gleicher Notenschlüssel wie Welt 1 und 2', () => {
+  const B = W4.data.boss;
+  assert.equal(B.TOTAL, 37);
+  const rep = B.MC.filter(m => m.world !== 'w4').length + B.CALC.filter(c => c.world !== 'w4').length * 2;
+  const share = rep / B.TOTAL;
+  assert.ok(share >= .15 && share <= .25, `Wiederholung ${share}`);
+  for (const w of ['w1', 'w2', 'w3']) assert.ok(B.MC.some(m => m.world === w) || B.CALC.some(c => c.world === w), `keine Wiederholung aus ${w}`);
+  B.MC.forEach((m, i) => { checkMc(m.opts, `MC ${i + 1}`); TEXT_RULES(m.q, `MC ${i + 1}`); });
+  assert.ok(longestShare(B.MC.map(m => m.opts)) <= .34, 'Boss: richtige Antwort zu oft die längste');
+  for (const c of [...B.CALC, ...B.RECIPE.filter(r => r.type === 'num')]) {
+    assert.ok(Number.isFinite(c.answer) && c.tol > 0 && c.tol <= Math.abs(c.answer) * .021 + 1e-9, `Toleranz ${c.tol} zu ${c.answer}`);
+    for (const k of c.checks || []) assert.ok(!k.test(c.answer), `Typfehler-Prüfung trifft die Antwort (${c.answer})`);
+  }
+  B.RECIPE.filter(r => r.type === 'mc').forEach(r => checkMc(r.opts, 'Teil C'));
+  assert.equal(B.RECIPE.reduce((a, r) => a + r.pts, 0), 8);
+  for (const e of B.EXPLAIN) assert.ok(e.keys.length >= 4 && e.q.length > 60);
+  // Notenschlüssel identisch mit Welt 1 und 2
+  const grades = src => /const GRADES = (\[.*\]);/.exec(src)[1];
+  assert.equal(grades(read('../public/js/w4/boss.js')), grades(read('../public/js/w2/boss.js')));
+  assert.equal(grades(read('../public/js/w4/boss.js')), grades(read('../public/js/w1/boss.js')));
+  // Physik der Rechenaufgaben
+  near(L.trip({ L0: 12, beta: .6 }).tau, 16, 1e-12);
+  near(L.twins({ L0: 6, beta: .8 }).diff, 6, 1e-12);
+  near(L.garage({ Lg: 3, Lc: 5 }).betaMin, .8, 1e-12);
+  near(L.trip({ L0: 6, beta: .6 }).lead, 3.6, 1e-12);
+});
