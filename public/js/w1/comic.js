@@ -222,24 +222,27 @@
       say: 'Licht ist also eine Welle. So weit, so gut …' },
     { s: 'medium', cap: 'Alle bekannten Wellen brauchen ein **Medium**: Schall braucht Luft, Wasserwellen brauchen Wasser.',
       q: { q: 'Was folgerte man damals daraus für Licht?',
+        ctx: 'Ende des 19. Jahrhunderts wusste man: Licht ist eine Welle, denn es zeigt Interferenz. Alle bekannten Wellen brauchen ein Medium, in dem sie schwingen: Schall braucht Luft, Wasserwellen brauchen Wasser. Was folgerte man damals daraus für Licht?',
         opts: [
           { t: 'Licht braucht auch ein Medium: den unsichtbaren „Äther“.', ok: true, why: 'Genau so dachte man: Wenn jede Welle ein Medium braucht, dann auch Licht. Dieses Medium nannte man **Äther**.' },
           { t: 'Licht breitet sich in Luft aus, so wie Schall – im Weltraum also gar nicht.', why: 'Licht kommt auch durch den luftleeren Weltraum von der Sonne zu uns. Luft kann also nicht das Medium sein.' },
-          { t: 'Licht braucht gar kein Medium.', why: 'Das ist die **heutige** Sicht! Damals war das undenkbar, weil jede bekannte Welle ein Medium brauchte.' }
+          { t: 'Licht braucht gar kein Medium und läuft einfach durchs Vakuum.', why: 'Das ist die **heutige** Sicht! Damals war das undenkbar, weil jede bekannte Welle ein Medium brauchte.' }
         ],
         hint: 'Denk wie jemand um 1880: Welle ⇒ Medium. Und durch den Weltraum muss Licht ja auch kommen.' } },
     { s: 'ether', cap: 'Die **Äther-Hypothese**: Ein ruhender Äther füllt den ganzen Raum, auch das Vakuum. Licht läuft mit $c$ relativ zum Äther.',
       say: 'Der Äther wäre damit ein ausgezeichnetes, „absolut ruhendes“ Bezugssystem.' },
     { s: 'orbit', cap: 'Die Erde fliegt mit etwa **30 km/s** um die Sonne, also mitten durch den ruhenden Äther.',
-      q: { q: 'Was müsste man dann auf der Erde bemerken?',
+      q: { q: 'Was müsste man dann auf der Erde messen können?',
+        ctx: 'Äther-Hypothese: Ein ruhender Äther füllt den ganzen Raum, Licht läuft mit c relativ zum Äther. Die Erde fliegt mit etwa 30 km/s um die Sonne, also mitten durch diesen ruhenden Äther. Was müsste man dann auf der Erde messen können?',
         opts: [
-          { t: 'Einen „Ätherwind“, so wie Fahrtwind beim Radfahren.', ok: true, why: 'Genau: Wer bei Windstille radelt, spürt Gegenwind. Wer durch ruhenden Äther fliegt, hätte einen **Ätherwind**. Und damit wäre $c$ relativ zur Erde richtungsabhängig.' },
-          { t: 'Nichts, denn der Äther ruht ja.', why: 'Gerade weil der Äther ruht und die Erde sich bewegt, gibt es eine **Relativbewegung**. Die würde man als Wind spüren, so wie Fahrtwind auf dem Rad bei Windstille.' },
-          { t: 'Dass die Erde langsamer wird.', why: 'Darum ging es nicht. Entscheidend ist die **Relativbewegung**: Die Erde bewegt sich, der Äther ruht, also weht relativ zur Erde ein Ätherwind.' }
+          { t: 'Einen „Ätherwind“, so wie den Fahrtwind beim Radfahren.', ok: true, why: 'Genau: Wer bei Windstille radelt, spürt Gegenwind. Wer durch ruhenden Äther fliegt, hätte einen **Ätherwind**. Und damit wäre $c$ relativ zur Erde richtungsabhängig.' },
+          { t: 'Nichts, denn der Äther ruht ja und weht deshalb nirgends.', why: 'Gerade weil der Äther ruht und die Erde sich bewegt, gibt es eine **Relativbewegung**. Die würde man als Wind messen, so wie Fahrtwind auf dem Rad bei Windstille.' },
+          { t: 'Dass die Erde durch Reibung am Äther langsamer wird.', why: 'Der Äther sollte gerade **keine** Reibung haben, sonst wäre die Erde längst abgebremst. Entscheidend ist die **Relativbewegung**: Die Erde bewegt sich, der Äther ruht, also weht relativ zur Erde ein Ätherwind.' }
         ],
         hint: 'Stell dir vor, du radelst bei völliger Windstille. Was spürst du im Gesicht?' } },
-    { s: 'addition', cap: 'Mit Ätherwind gilt die klassische Geschwindigkeitsaddition $u\' = u − v$: Licht wäre relativ zur Erde je nach Richtung verschieden schnell.',
-      q: { q: 'Licht läuft **in Bewegungsrichtung der Erde**, also gegen den Ätherwind. Welche Geschwindigkeit hätte es relativ zur Erde?',
+    { s: 'addition', cap: 'Mit Ätherwind gilt die klassische Geschwindigkeitsaddition $u\' = u − v$. Dabei ist $u$ die Geschwindigkeit des Lichts relativ zum Äther (also $c$), $v$ die Geschwindigkeit der Erde relativ zum Äther und $u\'$ die Geschwindigkeit des Lichts relativ zur Erde. Licht wäre damit relativ zur Erde je nach Richtung verschieden schnell.',
+      q: { q: 'Ein Lichtstrahl läuft **in Bewegungsrichtung der Erde**, also gegen den Ätherwind. Wie schnell wäre er nach dieser Rechnung relativ zur Erde?',
+        ctx: 'Äther-Bild: Licht läuft mit c relativ zum ruhenden Äther, die Erde bewegt sich mit v relativ zum Äther. Klassische Geschwindigkeitsaddition: u′ = u − v (u: Geschwindigkeit des Lichts relativ zum Äther, u′: Geschwindigkeit des Lichts relativ zur Erde). Ein Lichtstrahl läuft in Bewegungsrichtung der Erde, also gegen den Ätherwind. Wie schnell wäre er nach dieser Rechnung relativ zur Erde?',
         opts: [
           { t: '$c − v$', ok: true, why: 'Richtig: Relativ zum Äther läuft das Licht mit $c$, die Erde „fährt mit $v$ hinterher“. Also $u\' = c − v$.' },
           { t: '$c + v$', why: '$c + v$ gilt für Licht, das **entgegen** der Bewegungsrichtung der Erde läuft (mit dem Ätherwind). Hier läuft es in Bewegungsrichtung: Die Erde holt ein Stück auf.' },
@@ -249,8 +252,9 @@
         hint: 'Setz in $u\' = u − v$ für $u$ die Lichtgeschwindigkeit $c$ ein.' } },
     { s: 'tiny', cap: 'Das Problem: $v/c = 30\\,\\text{km/s} : 300\\,000\\,\\text{km/s} = 10^{−4}$. Der erwartete Effekt hat sogar nur die Größenordnung $(v/c)^2 = 10^{−8}$.',
       say: 'Ein Hundertmillionstel! Dafür braucht es ein irre empfindliches Messgerät …' },
-    { s: 'boats', cap: 'Eine Analogie: Ein Fluss (= Äther) strömt mit $v$. Zwei Boote fahren mit $c$ relativ zum Wasser je die Strecke $d$ hin und zurück, eines **quer**, eines **längs** zum Fluss.',
-      q: { q: 'Welches Boot ist zuerst wieder am Start?',
+    { s: 'boats', cap: 'Eine Analogie: Ein Fluss (= Äther) strömt mit $v$. Zwei Boote fahren mit $c$ relativ zum Wasser je die Strecke $d$ hin und zurück: eines **quer** über den Fluss (es hält dabei schräg gegen die Strömung, damit es genau gegenüber ankommt), eines **längs** zum Fluss.',
+      q: { q: 'Beide Boote starten gleichzeitig, und die Strömung ist langsamer als die Boote ($v < c$). Welches Boot ist zuerst wieder am Start?',
+        ctx: 'Boot-Analogie zum Michelson-Morley-Experiment: Ein Fluss strömt mit v. Zwei Boote fahren mit derselben Geschwindigkeit c relativ zum Wasser (v < c) je die Strecke d hin und zurück: eines quer über den Fluss (es hält schräg gegen die Strömung, um genau gegenüber anzukommen), eines längs zum Fluss (hin mit der Strömung, zurück gegen die Strömung). Beide starten gleichzeitig. Welches Boot ist zuerst wieder am Start?',
         opts: [
           { t: 'Das Quer-Boot', ok: true, why: 'Richtig! Das Längs-Boot verliert auf dem Rückweg gegen die Strömung mehr Zeit, als es auf dem Hinweg gewinnt. Nachrechnen kannst du das im **Boot-Rennen**.' },
           { t: 'Das Längs-Boot', why: 'Klingt fair (hin schneller, zurück langsamer). Aber gegen die Strömung ist das Boot **länger** unterwegs, also wirkt die langsame Geschwindigkeit länger als die schnelle. Insgesamt verliert es Zeit.' },
@@ -262,10 +266,11 @@
     { s: 'cleveland', cap: '**Cleveland, Juli 1887.** Michelson und Morley bauen alles auf eine Steinplatte (ca. 1,5 m), die auf **Quecksilber** schwimmt: langsam drehbar, kaum Erschütterungen. Durch Mehrfachreflexion ist der Lichtweg effektiv $d ≈ 11$ m lang.',
       say: 'Das Licht kommt aus einer **Lampe**. Laser gibt es erst ab 1960!' },
     { s: 'predict', cap: 'Erwartung mit Äther ($d ≈ 11$ m, $v = 30$ km/s, $λ ≈ 550$ nm): Beim Drehen um 90° sollten die Streifen um $N = \\frac{2d·v^2}{c^2·λ} ≈ 0{,}4$ wandern. Gemessen wird mittags und abends.',
-      q: { q: 'Was haben Michelson und Morley beobachtet?',
+      q: { q: 'Was haben Michelson und Morley beim Drehen tatsächlich gemessen?',
+        ctx: 'Michelson-Morley-Experiment 1887: Gäbe es einen ruhenden Äther (Ätherwind v = 30 km/s, Lichtweg pro Arm d ≈ 11 m, Wellenlänge λ ≈ 550 nm), müssten die Interferenzstreifen beim Drehen des Apparats um 90° um N = 2d·v²/(c²·λ) ≈ 0,4 Streifen wandern. Was haben Michelson und Morley beim Drehen tatsächlich gemessen?',
         opts: [
-          { t: 'Etwa 0,4 Streifen. Der Äther ist bewiesen!', why: 'Das wäre die **Erwartung** gewesen. Tatsächlich war es viel weniger.' },
-          { t: 'Viel mehr als 0,4 Streifen.', why: 'Eher das Gegenteil: Die Verschiebung war viel **kleiner** als erwartet.' },
+          { t: 'Etwa 0,4 Streifen: Der Äther ist damit bewiesen.', why: 'Das wäre die **Erwartung** gewesen. Tatsächlich war es viel weniger.' },
+          { t: 'Viel mehr: etwa 4 Streifen, zehnmal so viel.', why: 'Eher das Gegenteil: Die Verschiebung war viel **kleiner** als erwartet.' },
           { t: 'Fast nichts: höchstens etwa 0,02 Streifen.', ok: true, why: 'Genau: höchstens ca. 0,02 Streifen, im Mittel deutlich unter 0,01. Das ist weit unter 0,4, also ein **Nullresultat**.' }
         ],
         hint: 'Das Experiment ist berühmt, weil es **nicht** das erwartete Ergebnis brachte.' } },
@@ -277,7 +282,7 @@
       list: ['**1. Relativitätsprinzip:** Die Naturgesetze sind in allen Inertialsystemen gleich. Kein Experiment kann eine „absolute“ Geschwindigkeit messen.',
         '**2. Konstanz der Lichtgeschwindigkeit:** $c$ im Vakuum ($≈ 3·10^8$ m/s) ist in allen Inertialsystemen gleich, unabhängig von der Bewegung von Quelle und Beobachter.'] },
     { s: 'rocket', cap: 'Teste Postulat 2!',
-      q: { q: 'Ein Raumschiff fliegt mit $0{,}5\\,c$ auf dich zu und schaltet seinen Scheinwerfer ein. Wie schnell kommt das Licht bei dir an?',
+      q: { q: 'Ein Raumschiff fliegt mit $0{,}5\\,c$ auf dich zu und schaltet seinen Scheinwerfer ein. Mit welcher Geschwindigkeit misst du das Licht, das bei dir ankommt?',
         opts: [
           { t: '$1{,}5\\,c$', why: 'Das wäre klassische Addition ($c + v$). Genau die gilt für Licht **nicht**: Postulat 2.' },
           { t: '$c$', ok: true, why: 'Richtig: Licht ist im Vakuum immer mit $c$ unterwegs, egal wie schnell sich die Quelle bewegt.' },
@@ -293,7 +298,8 @@
     let mistakes = 0;
     const solved = new Set();
     const saved = Store.data.parts['w1/comic'] || {};
-    if (Number.isInteger(saved.page) && saved.page > 0 && saved.page < PANELS.length && !ctx.done()) idx = saved.page;
+    // Zwischenstand (auch bei einer Wiederholung): Nach dem Abschluss ist er leer, dann geht es vorne los.
+    if (Number.isInteger(saved.page) && saved.page > 0 && saved.page < PANELS.length) idx = saved.page;
     if (Number.isFinite(saved.mistakes)) mistakes = saved.mistakes; // Fehlversuche überleben das Zurück
     if (Array.isArray(saved.solved)) saved.solved.forEach(i => solved.add(i));
 
@@ -305,14 +311,17 @@
     nav.append(prev, count, next);
     root.append(stage, nav, h('p', { class: 'kbd-hint center' }, 'Tippen oder Pfeiltasten.'));
 
+    let ended = false; // nach dem Abschluss nichts mehr speichern: beim nächsten Mal geht es vorne los
     function persist() {
+      if (ended) return;
       Store.data.parts['w1/comic'] = { page: idx, solved: [...solved], mistakes };
       Store.save();
     }
 
     function show(dir = 0) {
       const P = PANELS[idx];
-      ctx.setHelp({ task: P.cap + (P.list ? ' ' + P.list.join(' ') : '') + (P.q ? ' Frage: ' + P.q.q : ''), answer: '', feedback: '', values: { Bild: `${idx + 1} von ${PANELS.length}` } });
+      // Ohne Frage-Karte bekommt Claude nur den Bildtext (keine Bildnummer: Claude kennt das Spiel nicht)
+      ctx.setHelp({ task: plain(P.cap + (P.list ? ' ' + P.list.join(' ') : '')), answer: '', feedback: '', values: {} });
       stage.innerHTML = '';
       const panel = h('article', { class: 'panel' + (dir ? (dir > 0 ? ' in-r' : ' in-l') : '') },
         h('div', { class: 'cap', html: rich(P.cap) }),
@@ -321,17 +330,14 @@
         P.list ? h('div', { class: 'post-list' }, ...P.list.map((t, k) => h('div', { class: 'note ' + (k ? 'tilt-r' : ''), html: rich(t) }))) : null
       );
       if (P.q) {
-        const qWrap = h('div', { class: 'cq' });
-        if (solved.has(idx)) {
-          const right = P.q.opts.find(o => o.ok);
-          qWrap.append(h('div', { class: 'q-text', html: rich(P.q.q) }), feedback(true, { title: 'Schon gelöst: ' + right.t.replace(/\$/g, ''), body: right.why }));
-        } else {
-          qWrap.append(mcq({
-            q: P.q.q, label: 'Vorhersage', opts: P.q.opts, hint: P.q.hint, compact: true,
-            onDone: (first, m) => { mistakes += m; solved.add(idx); persist(); updateNav(); }
-          }));
-        }
-        panel.append(qWrap);
+        // Gelöste Fragen bleiben als gelöste Karte stehen (auch nach dem Neuladen), mit eigenem Kontext
+        const card = mcq({
+          q: P.q.q, label: 'Vorhersage', opts: P.q.opts, hint: P.q.hint, compact: true,
+          task: P.q.ctx || P.q.q, done: solved.has(idx),
+          onDone: (first, m) => { mistakes += m; solved.add(idx); persist(); updateNav(); }
+        });
+        askCtx(card, { lab: false });
+        panel.append(h('div', { class: 'cq' }, card));
       }
       stage.append(panel);
       updateNav();
@@ -349,6 +355,7 @@
       if (d > 0) {
         if (next.disabled) return;
         if (idx === PANELS.length - 1) {
+          ended = true;
           ctx.finish(starsFrom(mistakes, 1, 3), `Comic geschafft! ${mistakes === 0 ? 'Alle Vorhersagen auf Anhieb richtig.' : `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'} bei den Vorhersagen.`}`);
           Progress.clearPart('w1', 'comic');
           return;

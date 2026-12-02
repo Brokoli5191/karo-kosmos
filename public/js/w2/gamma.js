@@ -12,30 +12,30 @@
   ];
 
   const TASKS = [
-    { type: 'mc', q: 'Schätze ohne Taschenrechner: Wie groß ist $γ$ bei $v = 0{,}8\\,c$ ungefähr?',
+    { type: 'mc', q: 'Schätze ohne Taschenrechner: Wie groß ist $γ = \\frac{1}{\\sqrt{1 − v^2/c^2}}$ bei $v = 0{,}8\\,c$ ungefähr?',
       opts: [
         { t: 'etwa 1,67', ok: true, why: '$1 − 0{,}8^2 = 0{,}36$, $\\sqrt{0{,}36} = 0{,}6$, also $γ = 1/0{,}6 = 1{,}667$.' },
         { t: 'etwa 1,25', why: '1,25 gehört zu $v = 0{,}6\\,c$. Bei 0,8c ist der Effekt stärker.' },
         { t: 'etwa 5', why: 'Das wäre schon fast $v = 0{,}98\\,c$. Bei 0,8c ist $γ$ noch unter 2.' }
       ], hint: '$γ = 1/\\sqrt{1 − 0{,}64}$.' },
-    { type: 'num', q: 'Berechne $γ$ für $v = 0{,}6\\,c$.', answer: 1.25, tol: .005, unit: '',
+    { type: 'num', q: 'Berechne $γ = \\frac{1}{\\sqrt{1 − v^2/c^2}}$ für $v = 0{,}6\\,c$.', answer: 1.25, tol: .005, unit: '',
       checks: [
         { test: v => Math.abs(v - .8) < .005, msg: '0,8 ist $\\sqrt{1 − v^2/c^2}$, also $1/γ$. $γ$ ist der Kehrwert.' },
         { test: v => Math.abs(v - 1.5625) < .005, msg: 'Das ist $γ^2$. Zieh noch die Wurzel bzw. nimm den Kehrwert von 0,8.' }
       ], hint: '$1 − 0{,}6^2 = 0{,}64$.', solution: '$γ = \\frac{1}{\\sqrt{1 − 0{,}36}} = \\frac{1}{0{,}8} = 1{,}25$' },
-    { type: 'num', q: 'Berechne $γ$ für $v = 0{,}95\\,c$.', answer: 3.203, tol: .01, unit: '',
+    { type: 'num', q: 'Berechne $γ$ für $v = 0{,}95\\,c$ auf zwei Nachkommastellen genau.', answer: 3.203, tol: .01, unit: '',
       checks: [
         { test: v => Math.abs(v - .95) < .01, msg: 'Du hast $v/c$ hingeschrieben, nicht $γ$.' },
         { test: v => Math.abs(v - 1.05) < .02, msg: 'Prüf den Nenner: $1 − 0{,}95^2 = 1 − 0{,}9025 = 0{,}0975$.' },
         { test: v => Math.abs(v - .312) < .01, msg: 'Das ist $\\sqrt{1 − v^2/c^2} = 1/γ$. Kehrwert nehmen!' }
       ], hint: '$1 − 0{,}95^2 = 0{,}0975$.', solution: '$γ = \\frac{1}{\\sqrt{0{,}0975}} ≈ \\frac{1}{0{,}3122} ≈ 3{,}203$' },
-    { type: 'num', q: 'Umkehrung: Ein Raumschiff hat $γ = 2$. Mit welchem Bruchteil von $c$ fliegt es? Gib $v/c$ an.', answer: Math.sqrt(3) / 2, tol: .005, unit: '',
+    { type: 'num', q: 'Umkehrung: Ein Raumschiff fliegt so schnell, dass $γ = 2$ ist. Wie schnell fliegt es? Gib $v/c$ an, also den Bruchteil der Lichtgeschwindigkeit (z. B. 0,5).', answer: Math.sqrt(3) / 2, tol: .005, unit: '',
       checks: [
         { test: v => Math.abs(v - .5) < .01, msg: 'Bei $γ = 2$ ist nicht $v = 0{,}5\\,c$. Setz in $v = c·\\sqrt{1 − 1/γ^2}$ ein.' },
         { test: v => Math.abs(v - .75) < .01, msg: 'Rechne $1 − 1/2^2 = 1 − 0{,}25 = 0{,}75$, dann die Wurzel.' },
         { test: v => Math.abs(v - 2) < .01, msg: '2 ist $γ$, gefragt ist $v/c$.' }
       ], hint: '$v = c·\\sqrt{1 − 1/γ^2}$ mit $γ = 2$.', solution: '$v = c·\\sqrt{1 − 1/4} = c·\\sqrt{0{,}75} ≈ 0{,}866\\,c$' },
-    { type: 'num', q: 'Umkehrung: Für welche Geschwindigkeit ist $γ = 1{,}25$? Gib $v/c$ an.', answer: .6, tol: .004, unit: '',
+    { type: 'num', q: 'Umkehrung: Bei welcher Geschwindigkeit ist $γ = 1{,}25$? Gib $v/c$ an.', answer: .6, tol: .004, unit: '',
       checks: [
         { test: v => Math.abs(v - .8) < .01, msg: '0,8 ist $1/γ$, nicht $v/c$. Nimm $v = c·\\sqrt{1 − 1/γ^2}$.' },
         { test: v => Math.abs(v - 1.25) < .01, msg: '1,25 ist $γ$, gefragt ist $v/c$.' }
@@ -46,7 +46,7 @@
         { t: '$γ$ bleibt gleich, weil $c$ konstant ist.', why: '$c$ ist konstant, aber $γ$ hängt von $v/c$ ab. Näher an $c$ wächst $γ$ stark.' },
         { t: '$γ$ wird kleiner, weil die Uhr schneller ist.', why: 'Umgekehrt: Schneller heißt größeres $γ$ und damit langsamer tickende Uhr.' }
       ], hint: 'Schau in die Wertetabelle.' },
-    { type: 'mc', q: 'Kann $γ$ kleiner als 1 sein?',
+    { type: 'mc', q: 'Kann $γ = \\frac{1}{\\sqrt{1 − v^2/c^2}}$ kleiner als 1 sein?',
       opts: [
         { t: 'Nein, für $0 ≤ v < c$ ist $γ ≥ 1$.', ok: true, why: 'Unter der Wurzel steht $1 − v^2/c^2$, das ist zwischen 0 und 1. Der Kehrwert der Wurzel ist deshalb mindestens 1.' },
         { t: 'Ja, bei sehr kleinen Geschwindigkeiten.', why: 'Bei $v → 0$ geht $γ → 1$, aber nie darunter. $γ = 1$ ist der kleinste Wert.' },
@@ -69,11 +69,15 @@
     { what: 'GPS-Satellit', v: '3,87 km/s', γMinus1: '≈ 8,3·10⁻¹¹', effect: '≈ 7 µs pro Tag langsamer', note: 'Die allgemeine Relativitätstheorie wirkt gegenläufig mit ≈ +45 µs pro Tag. Netto ≈ +38 µs pro Tag. Ohne Korrektur wäre GPS nach einem Tag um ≈ 10 km daneben.' }
   ];
 
+  /* Für „Frag Claude“: was jede Aufgabe voraussetzt (ohne Spielangaben) */
+  const G_SCENE = 'Gamma-Faktor der speziellen Relativitätstheorie: γ = 1/√(1 − v²/c²), v ist die Geschwindigkeit, c die Lichtgeschwindigkeit. Umkehrung: v = c·√(1 − 1/γ²).';
+
   registerMode('w2', 'gamma', (root, ctx) => {
-    let tab = 0, taskIdx = 0, mistakes = 0;
     const saved = Store.data.parts['w2/gamma'] || {};
-    if (!ctx.done() && Number.isInteger(saved.task)) { taskIdx = Math.min(saved.task, TASKS.length); mistakes = saved.mistakes || 0; }
-    if (ctx.done()) taskIdx = TASKS.length;
+    // Zwischenstand: task = Anzahl gelöster Aufgaben. Nach dem Abschluss leer: dann alle gelöst zum Nachlesen.
+    const hasSaved = Number.isInteger(saved.task);
+    let tab = clamp(Math.floor(+saved.tab || 0), 0, 3), solvedN = hasSaved ? clamp(saved.task, 0, TASKS.length) : (ctx.done() ? TASKS.length : 0);
+    let mistakes = hasSaved ? (saved.mistakes || 0) : 0, at = saved.at, finished = false;
     let beta = .6;
 
     const tabBar = tabs([
@@ -81,12 +85,14 @@
       { label: 'Aufgaben', done: ctx.done() },
       { label: 'Grenzfälle', done: false },
       { label: 'Alltag (Bonus)', done: false }
-    ], i => { tab = i; show(); });
+    ], i => { tab = i; show(); }, tab);
     const body = h('div', { class: 'stack' });
     root.append(tabBar, body);
 
     function show() {
       body.innerHTML = '';
+      ctx.setHelp({ values: {} }); // Werte der Kurve gehören nicht zu anderen Reitern
+      persist();
       if (tab === 0) curveTab();
       else if (tab === 1) tasksTab();
       else if (tab === 2) limitsTab();
@@ -130,7 +136,7 @@
           <text x="${Math.min(ptX + 10, 230)}" y="${Math.max(20, Math.min(ptY - 8, 142))}" class="svm ink">${label}</text>
         </svg>`;
         val.innerHTML = rich(`Bei $v = ${fmt(beta, 3)}\\,c$ ist $γ = ${fmt(g, 3)}$. Die bewegte Uhr tickt dann mit dem Faktor $1/γ = ${fmt(1 / g, 3)}$ der Ruhrate.`);
-        ctx.setHelp({ task: 'γ-Werkstatt: Kurve untersuchen.', answer: `v = ${fmt(beta, 3)} c`, feedback: `γ = ${fmt(g, 3)}`, values: { 'v/c': fmt(beta, 3), γ: fmt(g, 3), '1/γ': fmt(1 / g, 3) } });
+        ctx.setHelp({ task: G_SCENE + ' Ich untersuche die γ(v)-Kurve mit einem Regler für v.', answer: '', feedback: '', values: { 'v/c': fmt(beta, 3), γ: fmt(g, 3), '1/γ': fmt(1 / g, 3) } });
       }
       update();
     }
@@ -149,48 +155,41 @@
     }
 
     function tasksTab() {
-      if (taskIdx >= TASKS.length) {
-        body.append(h('div', { class: 'sheet stack' },
-          h('h2', { class: 'ink' }, 'Alle Aufgaben geschafft!'),
-          h('p', {}, 'Die Wertetabelle und die Umkehrung sitzen. Schau dir noch die Grenzfälle an.'),
-          h('button', { class: 'btn', onclick: () => { tabBar.select(2); tab = 2; show(); } }, 'Zu den Grenzfällen')));
-        ctx.setHelp({ task: 'γ-Werkstatt: alle Aufgaben geschafft.', answer: '', feedback: '' });
-        return;
-      }
-      const T = TASKS[taskIdx];
-      const cardSlot = h('div');
-      const nextSlot = h('div');
-      const head = h('div', { class: 'row' },
-        h('span', { class: 'pixel red' }, `Aufgabe ${taskIdx + 1}/${TASKS.length}`),
-        h('span', { class: 'muted' }, mistakes ? `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'}` : 'noch kein Fehler'));
-      const done = (m) => {
-        mistakes += m;
-        persist();
-        nextSlot.innerHTML = '';
-        nextSlot.append(h('button', {
-          class: 'btn primary', onclick: () => {
-            taskIdx++;
-            persist();
-            if (taskIdx >= TASKS.length) {
+      ctx.setHelp({ task: G_SCENE, answer: '', feedback: '', values: {} });
+      const tally = h('p', { class: 'muted' }, mistakes ? `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'}` : 'Noch kein Fehler.');
+      const make = (i, done, next) => {
+        const T = TASKS[i];
+        const onDone = (first, m) => { mistakes += m; tally.textContent = mistakes ? `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'}` : 'Noch kein Fehler.'; next(); };
+        const card = T.type === 'mc'
+          ? mcq({ q: T.q, opts: T.opts, hint: T.hint, task: G_SCENE + ' ' + T.q, done, onDone })
+          : numq({ q: T.q, unit: T.unit, answer: T.answer, tol: T.tol, checks: T.checks, hint: T.hint, solution: T.solution, task: G_SCENE + ' ' + T.q, done, onDone });
+        return askCtx(card, { lab: false }, false);
+      };
+      const F = qFlow({
+        label: 'Aufgabe', total: TASKS.length, solved: solvedN, at, make,
+        save: o => { solvedN = o.n; at = o.at; persist(); },
+        onAll: (last, fresh) => {
+          if (ctx.done() && !fresh) { last.add(h('div', { class: 'note', html: rich('**Alle Aufgaben geschafft!** Die Wertetabelle und die Umkehrung sitzen. Schau dir noch die Grenzfälle an.') })); return; }
+          const fin = h('button', { class: 'btn primary', type: 'button' }, 'Fertig');
+          fin.addEventListener('click', () => {
+            if (finished) return;
+            finished = true;
+            fin.disabled = true;
+            if (!ctx.done()) {
               ctx.finish(starsFrom(mistakes, 0, 2), `γ-Werkstatt geschafft! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alles auf Anhieb richtig.'} $γ$ und $v(γ)$ sind jetzt im Formelheft.`);
               tabBar.markDone(1);
-              Progress.clearPart('w2', 'gamma');
             }
-            show();
-          }
-        }, taskIdx === TASKS.length - 1 ? 'Fertig' : 'Nächste Aufgabe'));
-        nextSlot.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
-      };
-      if (T.type === 'mc') {
-        cardSlot.append(mcq({ q: T.q, label: 'γ-Werkstatt', opts: T.opts, hint: T.hint, onDone: (first, m) => done(m) }));
-      } else {
-        cardSlot.append(numq({ q: T.q, label: 'γ-Werkstatt', unit: T.unit, answer: T.answer, tol: T.tol, checks: T.checks, hint: T.hint, solution: T.solution, onDone: (first, m) => done(m) }));
-      }
-      body.append(head, cardSlot, nextSlot, h('p', { class: 'muted', html: rich('Kontrollfrage: **Relativ zu wem bewegt sich die Uhr? Der misst die längere Zeit.**') }));
+            Progress.clearPart('w2', 'gamma');
+            last.add(h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { tabBar.select(2); tab = 2; show(); } }, 'Zu den Grenzfällen')));
+          });
+          last.add(h('div', { class: 'row' }, fin));
+        }
+      });
+      body.append(tally, F.el, h('p', { class: 'muted', html: rich('Kontrollfrage: **Relativ zu wem bewegt sich die Uhr? Der misst die längere Zeit.**') }));
     }
 
     function limitsTab() {
-      ctx.setHelp({ task: 'γ-Werkstatt: alle Grenzfälle von v = 0 bis v > c.', answer: '', feedback: '' });
+      ctx.setHelp({ task: G_SCENE + ' Grenzfälle: Was passiert mit γ und der Zeitdilatation bei v = 0, v ≪ c, 0 < v < c, v → c, v = c und v > c?', answer: '', feedback: '' });
       body.append(
         h('div', { class: 'sheet lined stack' },
           h('h2', { class: 'ink' }, 'Grenzfälle'),
@@ -203,7 +202,7 @@
     }
 
     function dailyTab() {
-      ctx.setHelp({ task: 'γ-Werkstatt: Alltagszahlen als Bonus (nur der sRT-Anteil).', answer: '', feedback: '' });
+      ctx.setHelp({ task: G_SCENE + ' Alltagszahlen (Flugzeug, ISS, GPS): Wie groß ist γ − 1 ≈ v²/(2c²), und wie viel geht eine bewegte Uhr pro Tag nach (nur der speziell-relativistische Anteil)?', answer: '', feedback: '' });
       const table = h('div', { class: 'tbl-wrap' }, h('table', { class: 'vals daily' },
         h('thead', {}, h('tr', {}, h('th', {}, 'Objekt'), h('th', { html: rich('$v$') }), h('th', { html: rich('$γ − 1$') }), h('th', {}, 'Effekt'))),
         h('tbody', {}, ...DAILY.map(d => h('tr', {},
@@ -222,7 +221,9 @@
     }
 
     function persist() {
-      Store.data.parts['w2/gamma'] = { task: taskIdx, mistakes };
+      if (finished) return; // nach dem Abschluss: beim nächsten Mal alle gelöst zum Nachlesen
+      if (!hasSaved && !solvedN && tab === 0) return; // noch nichts zu merken
+      Store.data.parts['w2/gamma'] = { task: solvedN, mistakes, at: Number.isInteger(at) ? at : 0, tab };
       Store.save();
     }
 

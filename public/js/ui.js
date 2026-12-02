@@ -71,20 +71,23 @@ function feedback(ok, { title, body = '', hint = '', more = '', reason = '', rea
 
 /* ---------------- Multiple Choice ----------------
    opts: [{ t, ok, why }]  · why = Erklärung, warum diese Antwort falsch (oder richtig) ist
-   Bei Fehler: Begründung + Tipp, dann nochmal probieren. */
-function mcq({ q, label = '', opts, hint = '', explain = '', more = '', mix = true, onDone = null, compact = false }) {
+   Bei Fehler: Begründung + Tipp, dann nochmal probieren.
+   task = vollständige, eigenständige Aufgabe für „Frag Claude“ (Standard: q),
+   done = schon gelöst anzeigen (Zwischenstand nach dem Neuladen), ruft onDone nicht auf. */
+function mcq({ q, label = '', opts, hint = '', explain = '', more = '', mix = true, onDone = null, compact = false, task = '', done: solvedBefore = false, grid = false }) {
   const card = h('div', { class: 'q-card' });
   card.append(h('div', { class: 'q-text', html: (label ? `<span class="lbl">${esc(label)}</span>` : '') + rich(q) }));
-  const list = h('div', { class: 'opts', role: 'group' });
+  const list = h('div', { class: 'opts' + (grid ? ' grid' : ''), role: 'group' });
   const fbSlot = h('div');
   const items = mix ? shuffle(opts) : opts.slice();
-  askCtx(card, { task: q, options: items.map(o => o.t), tries: [] }, false);
+  askCtx(card, { task: task || q, about: q, options: items.map(o => o.t), tries: [] }, false);
   let mistakes = 0, done = false;
   const letters = 'ABCDEFG';
   items.forEach((o, idx) => {
     const b = h('button', { class: 'opt', type: 'button' },
       h('span', { class: 'key', 'aria-hidden': 'true' }, letters[idx]),
       h('span', { html: rich(o.t) }));
+    if (solvedBefore) { b.disabled = true; if (o.ok) b.classList.add('right'); }
     b.addEventListener('click', () => {
       if (done || b.classList.contains('wrong')) return;
       fbSlot.innerHTML = '';
@@ -111,16 +114,33 @@ function mcq({ q, label = '', opts, hint = '', explain = '', more = '', mix = tr
     });
     list.append(b);
   });
-  card.append(list, fbSlot, askFoot(card));
+  if (solvedBefore) {
+    done = true;
+    const right = items.find(o => o.ok) || {};
+    card._ask.tries.push({ t: right.t || '', ok: true });
+    askCtx(card, { solved: true, feedback: right.why || explain || '' }, false);
+    fbSlot.append(feedback(true, { title: 'Schon gelöst.', reason: right.why || explain, more }));
+  }
+  card.append(list, fbSlot);
+  return withFoot(card);
+}
+
+/** Frag-Claude-Fußzeile anhängen; card.add(...) fügt weitere Elemente (z. B. „Weiter zu …“) davor ein. */
+function withFoot(card) {
+  const foot = askFoot(card);
+  card.append(foot);
+  card.add = (...els) => { for (const el of els.flat()) if (el) card.insertBefore(el, foot); return card; };
   return card;
 }
 
 /* ---------------- Zahlenfrage ----------------
-   answer, tol (absolut) oder rel (relativ), checks:[{test:v=>bool, msg}] für typische Fehler */
-function numq({ q, label = '', unit = '', answer, tol = null, rel = 0.02, hint = '', explain = '', solution = '', checks = [], placeholder = 'Zahl', onDone = null, countReveal = true }) {
+   answer, tol (absolut) oder rel (relativ), checks:[{test:v=>bool, msg}] für typische Fehler.
+   task = vollständige Aufgabe für „Frag Claude“ (Standard: q). done = schon gelöst anzeigen,
+   done: 'shown' = damals wurde der Lösungsweg gezeigt. doneValue = angezeigter Wert (Standard: answer). */
+function numq({ q, label = '', unit = '', answer, tol = null, rel = 0.02, hint = '', explain = '', solution = '', checks = [], placeholder = 'Zahl', onDone = null, countReveal = true, task = '', done: solvedBefore = false, doneValue = '' }) {
   const card = h('div', { class: 'q-card' });
   card.append(h('div', { class: 'q-text', html: (label ? `<span class="lbl">${esc(label)}</span>` : '') + rich(q) }));
-  askCtx(card, { task: q + (unit ? ` (Antwort in ${plain(unit)})` : ''), tries: [] }, false);
+  askCtx(card, { task: (task || q) + (unit ? ` (Antwort in ${unit === 'Jahre' ? 'Jahren' : plain(unit)})` : ''), about: q, tries: [] }, false);
   const inp = h('input', { class: 'num-in', type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder, 'aria-label': 'Deine Antwort' });
   const btn = h('button', { class: 'btn primary small', type: 'button' }, 'Prüfen');
   const fbSlot = h('div', { class: 'stack-s' });
@@ -181,8 +201,19 @@ function numq({ q, label = '', unit = '', answer, tol = null, rel = 0.02, hint =
   }
   btn.addEventListener('click', check);
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
-  card.append(h('div', { class: 'num-row' }, inp, unit ? h('span', { class: 'unit', html: rich(unit) }) : null, btn), fbSlot, askFoot(card));
-  return card;
+  if (solvedBefore) {
+    done = true;
+    inp.value = doneValue || fmt(answer, 3);
+    inp.disabled = true; btn.disabled = true;
+    const shown = solvedBefore === 'shown';
+    card._ask.tries.push({ t: inp.value + (unit ? ' ' + plain(unit) : ''), ok: true });
+    askCtx(card, { solved: true, shown, feedback: shown ? 'Lösungsweg: ' + solution : (explain || solution || '') }, false);
+    fbSlot.append(feedback(true, shown
+      ? { title: 'Lösungsweg', body: solution }
+      : { title: 'Schon gelöst.', reason: explain || solution }));
+  }
+  card.append(h('div', { class: 'num-row' }, inp, unit ? h('span', { class: 'unit', html: rich(unit) }) : null, btn), fbSlot);
+  return withFoot(card);
 }
 
 /** Erster Rechenschritt eines Lösungswegs: Text bis zur ersten Formel, darin bis vor das zweite „=“ bzw. „≈“. */
@@ -232,6 +263,9 @@ function tabs(items, onPick, active = 0) {
 const DnD = {
   draggable(el, { onDrop, onTap, canDrag = () => true }) {
     el.style.touchAction = 'none';
+    // Maus: kein natives Bild-Ziehen (Sprites sind <img>), sonst bricht der Browser das Ziehen ab
+    el.setAttribute('draggable', 'false');
+    el.addEventListener('dragstart', e => e.preventDefault());
     el.addEventListener('pointerdown', e => {
       if (e.button !== undefined && e.button > 0) return;
       if (!canDrag()) return;
@@ -493,7 +527,10 @@ const Help = {
 
 /**
  * Kontext einer Frage-Karte setzen oder ergänzen:
- * { task, options:[…], tries:[{ t, ok }], solved, shown, feedback, values:{…} }.
+ * { task, about, options:[…], optLabel, tries:[{ t, ok }], solved, shown, feedback, values:{…}, lab }.
+ * task = eigenständige Aufgabe (Situation, gegebene Werte, Frage – ohne Spiel-Angaben wie Welt oder Level),
+ * about = kurze Zeile im Dialog (Standard: sichtbare Frage), optLabel = Name der Liste (Standard „Antwortmöglichkeiten“),
+ * lab: false = die Regler-Werte aus ctx.setHelp gehören nicht zu dieser Frage und werden nicht mitgeschickt.
  * touch = Karte gilt als „gerade benutzt“ (bei Antworten immer).
  */
 function askCtx(card, o, touch = true) {
@@ -503,6 +540,12 @@ function askCtx(card, o, touch = true) {
   if (touch) Help.touch(card);
   return card;
 }
+/** Eine Antwort nachtragen: askTry(karte, 'meine Antwort', richtig (true/false/null), { feedback, solved, … }). */
+function askTry(card, t, ok, o = {}) {
+  if (!card) return card;
+  const tries = ((card._ask && card._ask.tries) || []).concat({ t: String(t), ok: ok == null ? null : !!ok });
+  return askCtx(card, Object.assign({}, o, { tries }));
+}
 /** Fußzeile einer Frage-Karte: eigener Knopf „Frag Claude“ zu genau dieser Frage. */
 function askFoot(card) {
   return h('div', { class: 'q-foot' }, h('button', { class: 'btn small ghost q-ask-btn', type: 'button', onclick: () => openAsk(card) }, 'Frag Claude'));
@@ -510,45 +553,59 @@ function askFoot(card) {
 /**
  * Frage-Karte für eigene Aufgaben (Drag & Drop, Zuordnen, Erklär-Fragen …):
  * qcard({ q, label, ctx }) → Karte mit Fragetext und Frag-Claude-Knopf.
- * Inhalt mit card.add(...) einfügen; Antworten mit askCtx(card, { tries, solved, feedback }) nachtragen.
+ * Inhalt mit card.add(...) einfügen; Antworten mit askTry(card, …) bzw. askCtx(card, { tries, solved, feedback }) nachtragen.
  */
 function qcard({ q, label = '', ctx = {} } = {}) {
   const card = h('div', { class: 'q-card' });
   card.append(h('div', { class: 'q-text', html: (label ? `<span class="lbl">${esc(label)}</span>` : '') + rich(q) }));
-  const foot = askFoot(card);
-  card.append(foot);
-  askCtx(card, Object.assign({ task: q, tries: [] }, ctx), false);
-  card.add = (...els) => { for (const el of els.flat()) if (el) card.insertBefore(el, foot); return card; };
+  withFoot(card);
+  askCtx(card, Object.assign({ task: q, about: q, tries: [] }, ctx), false);
   return card;
 }
 
 /**
- * Eine Frage pro Screen. steps.add(karte) hängt eine Frage an; sichtbar ist immer nur eine.
- * Blättern mit „Zurück“/„Weiter“ (kein Wischen). Neue Fragen erscheinen erst nach „Weiter“
- * (der Knopf leuchtet), damit die Rückmeldung der gelösten Frage in Ruhe gelesen werden kann.
- * add(card, { go: true }) springt sofort hin. total = bekannte Gesamtzahl (für „Frage 2 von 5“).
+ * Eine Frage pro Screen: st = qSteps({ label, total, onShow }); root.append(st.el); st.add(karte).
+ * Sichtbar ist immer nur ein Eintrag (Frage-Karte oder eine Hülle, die eine Frage-Karte enthält).
+ * Blättern mit „Zurück“/„Weiter“ (kein Wischen). Neue Fragen erscheinen erst nach „Weiter“ (der Knopf
+ * leuchtet, sobald die Frage am Schirm gelöst ist), damit die Rückmeldung in Ruhe gelesen werden kann.
+ * add(karte, { go: true }) springt sofort hin. total = bekannte Gesamtzahl („Frage 2 von 5“).
+ * onShow(i, el) meldet jeden Wechsel (z. B. zum Speichern), show(i) springt, refresh() aktualisiert
+ * die Knöpfe nach einer Antwort, wenn alle Fragen von Anfang an drin sind (freies Blättern, z. B. Schularbeit).
  */
-function qSteps({ label = 'Frage', total = 0 } = {}) {
+function qSteps({ label = 'Frage', total = 0, onShow = null } = {}) {
+  const head = h('div', { class: 'qsteps-head pixel', 'aria-live': 'polite' });
   const stage = h('div', { class: 'qsteps-stage' });
   const prev = h('button', { class: 'btn small', type: 'button' }, '← Zurück');
-  const pos = h('span', { class: 'qsteps-pos pixel', 'aria-live': 'polite' });
+  const pos = h('span', { class: 'qsteps-pos pixel' });
   const next = h('button', { class: 'btn small primary', type: 'button' }, 'Weiter →');
   const nav = h('div', { class: 'qsteps-nav' }, prev, pos, next);
-  const el = h('div', { class: 'qsteps' }, stage, nav);
+  const el = h('div', { class: 'qsteps' }, head, stage, nav);
   const cards = [];
   let i = -1;
+  const askOf = c => (!c ? null : c.classList.contains('q-ask') ? c : c.querySelector('.q-ask'));
+  const solvedOf = c => { const a = askOf(c); return !a || !a._ask || !!a._ask.solved; };
+  // Nach dem Blättern soll der Anfang der Frage zu sehen sein (nicht das Ende der vorigen).
+  function toTop() {
+    const bar = document.querySelector('#app .topbar');
+    const top = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+    const r = el.getBoundingClientRect();
+    if (r.top < top + 2 || r.top > top + ((window.innerHeight || 800) - top) * .4) el.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
+  }
   function show(k, scroll = true) {
     if (!cards.length) return;
+    const before = i;
     i = clamp(k, 0, cards.length - 1);
     cards.forEach((c, j) => { c.hidden = j !== i; });
     const n = Math.max(total, cards.length);
-    pos.textContent = `${label} ${i + 1} von ${n}`;
+    head.textContent = `${label} ${i + 1} von ${n}`;
+    pos.textContent = `${i + 1} / ${n}`;
     prev.disabled = i === 0;
     next.disabled = i >= cards.length - 1;
-    next.classList.toggle('pulse', !next.disabled);
-    nav.hidden = n < 2;
-    Help.touch(cards[i]);
-    if (scroll && el.isConnected) el.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
+    next.classList.toggle('pulse', !next.disabled && solvedOf(cards[i]));
+    nav.hidden = head.hidden = n < 2;
+    Help.touch(askOf(cards[i]));
+    if (scroll && el.isConnected) toTop();
+    if (onShow && i !== before) onShow(i, cards[i]);
   }
   prev.addEventListener('click', () => { Sound.play('click'); show(i - 1); });
   next.addEventListener('click', () => { Sound.play('click'); show(i + 1); });
@@ -561,10 +618,269 @@ function qSteps({ label = 'Frage', total = 0 } = {}) {
       return card;
     },
     show,
+    refresh() { if (i >= 0) show(i, false); },
     get index() { return i; },
     get count() { return cards.length; },
     cards
   };
+}
+
+/**
+ * Fragen-Folge mit Zwischenstand (eine Frage pro Screen):
+ * f = qFlow({ label, total, solved, at, make(i, done, next), onAll(letzteKarte, frisch), save({ n, at }) }).
+ * make baut Frage i (done = schon gelöst) und ruft next() auf, sobald sie gelöst ist; dann kommt Frage i + 1 dazu.
+ * solved/at = gespeicherter Stand (Anzahl gelöster Fragen, gezeigte Frage). save meldet jeden neuen Stand zum Speichern.
+ * onAll läuft, wenn alle gelöst sind (frisch = gerade eben, sonst beim Wiederherstellen). f.el einhängen; f.n, f.st, f.next.
+ */
+function qFlow({ label = 'Frage', total, solved = 0, at = null, make, onAll = null, save = null }) {
+  let n = clamp(Math.floor(+solved || 0), 0, total), ready = false;
+  const st = qSteps({ label, total, onShow: i => { if (ready && save) save({ n, at: i }); } });
+  const next = () => {
+    n = Math.min(total, n + 1);
+    if (n < total) st.add(make(n, false, next));
+    if (save) save({ n, at: st.index });
+    if (n >= total && onAll) onAll(st.cards[st.count - 1], true);
+  };
+  for (let j = 0; j <= Math.min(n, total - 1); j++) st.add(make(j, j < n, next));
+  st.show(Number.isInteger(at) ? clamp(at, 0, st.count - 1) : st.count - 1, false);
+  if (n >= total && onAll) onAll(st.cards[st.count - 1], false);
+  ready = true;
+  return { el: st.el, st, next, get n() { return n; } };
+}
+
+/**
+ * Reihenfolge-Frage (Herleitung ordnen): orderq({ q, label, steps:[{ t, need }], free:[[0, 1]], task, intro,
+ * okTitle, okText (Text oder Funktion(Fehler)), needDefault, done, onSolved(fehler), onMiss(fehler) }) → Frage-Karte.
+ * Ziehen am Griff ⋮⋮ oder antippen + Ziel antippen. need = warum der Schritt an dieser Stelle noch nicht stehen kann.
+ * Für Claude stehen die Schritte als A, B, C … (Anfangsreihenfolge) im Kontext, deine Reihenfolgen als Buchstabenfolge.
+ */
+function orderq({ q, label = '', steps, free = [], task = '', intro = 'So geht’s: am Griff ⋮⋮ ziehen, oder einen Schritt antippen und dann die Stelle, an die er soll.', okTitle = 'Richtig hergeleitet!', okText = 'Jeder Schritt folgt aus dem vorherigen.', needDefault = 'Jeder Schritt darf nur verwenden, was vorher schon dasteht.', done = false, onSolved = null, onMiss = null }) {
+  const order = shuffle(steps.map((_, k) => k));
+  if (orderBad(order, free) === -1) order.reverse();
+  const letter = {};
+  order.forEach((si, k) => { letter[si] = 'ABCDEFGHIJKL'[k]; });
+  const card = qcard({ q, label, ctx: { task: task || q, options: order.map(si => steps[si].t), optLabel: 'Schritte (ungeordnet)' } });
+  const list = h('ol', { class: 'sort-list', 'aria-label': 'Rechenschritte' });
+  order.forEach(si => list.append(h('li', { class: 'sort-item', 'data-i': si },
+    h('span', { class: 'grip', 'aria-label': 'Ziehen zum Verschieben', title: 'ziehen' }, '⋮⋮'),
+    h('span', { class: 'num' }), h('div', { class: 'body', html: rich(steps[si].t) }))));
+  const fb = h('div', { class: 'stack-s' });
+  const check = h('button', { class: 'btn primary', type: 'button' }, 'Reihenfolge prüfen');
+  card.add(intro ? h('p', { class: 'muted' }, intro) : null, list, h('div', { class: 'row' }, check), fb);
+  sortable(list, { onChange: () => { $$('.sort-item', list).forEach(x => x.classList.remove('ok', 'bad')); } });
+  let mistakes = 0, solved = false;
+  const seqOf = cur => 'Reihenfolge ' + cur.map(si => letter[si]).join(' – ');
+  const okBody = () => (typeof okText === 'function' ? okText(mistakes) : okText);
+  function lockRight() {
+    const items = $$('.sort-item', list).sort((a, b) => a.dataset.i - b.dataset.i);
+    items.forEach(it => { list.append(it); it.classList.remove('bad', 'picked'); it.classList.add('ok'); });
+    list.classList.add('locked');
+    $$('.num', list).forEach((n, k) => { n.textContent = (k + 1) + '.'; });
+    check.disabled = true;
+    solved = true;
+    return items.map(it => +it.dataset.i);
+  }
+  if (done) {
+    const cur = lockRight();
+    askCtx(card, { tries: [{ t: seqOf(cur), ok: true }], solved: true, feedback: 'Richtige Reihenfolge: ' + cur.map(si => plain(steps[si].t)).join(' → ') }, false);
+    fb.append(feedback(true, { title: 'Schon gelöst.', body: 'So sieht die fertige Herleitung aus.' }));
+    return card;
+  }
+  check.addEventListener('click', () => {
+    if (solved) return;
+    const items = $$('.sort-item', list);
+    const cur = items.map(it => +it.dataset.i);
+    items.forEach(x => x.classList.remove('ok', 'bad'));
+    fb.innerHTML = '';
+    const bad = orderBad(cur, free);
+    if (bad === -1) {
+      items.forEach(x => x.classList.add('ok'));
+      list.classList.add('locked');
+      check.disabled = true;
+      solved = true;
+      const body = okBody();
+      askTry(card, seqOf(cur), true, { solved: true, feedback: plain(body) });
+      fb.append(feedback(true, { title: okTitle, body }));
+      stamp(card, true); Sound.play('ok');
+      if (onSolved) onSolved(mistakes);
+      return;
+    }
+    mistakes++;
+    for (let k = 0; k < bad; k++) items[k].classList.add('ok');
+    items[bad].classList.add('bad');
+    const wrong = steps[cur[bad]];
+    const reason = wrong.need || needDefault;
+    askTry(card, seqOf(cur), false, { feedback: `${bad === 0 ? 'Schon der erste Schritt' : `Bis Schritt ${bad} stimmt alles, aber Schritt ${bad + 1}`} („${plain(wrong.t)}“) passt dort noch nicht. ${plain(reason)}` });
+    fb.append(feedback(false, {
+      title: bad === 0 ? 'Der Anfang stimmt noch nicht.' : `Bis Schritt ${bad} passt alles. Schritt ${bad + 1} noch nicht.`,
+      body: 'Der rot markierte Schritt kann hier noch nicht kommen.', reason,
+      hint: bad === 0 ? 'Womit fängt alles an? Mit der Idee bzw. der Ausgangsgleichung, nicht mit einem Rechenschritt.' : 'Welcher Schritt braucht **nur** das, was in den grün markierten Schritten schon dasteht?'
+    }));
+    stamp(card, false); Sound.play('no');
+    fb.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
+    if (onMiss) onMiss(mistakes);
+  });
+  return card;
+}
+
+/**
+ * Lückensatz: gapq({ q, label, text: 'Satz mit [0] und [1]', gaps:[{ opts:[…], ok, why }], task, done,
+ * onSolved(fehler), onMiss(fehler, neu) }) → Frage-Karte. Lücke antippen, im Wortkasten wählen, dann prüfen.
+ * Jede falsche Lücke zählt als ein Fehler (neu = falsche Lücken dieses Versuchs). task = Situation, die der Satz voraussetzt (der Satz selbst kommt dazu).
+ */
+function gapq({ q = 'Ergänze die Lücke.', label = '', text, gaps, task = '', done = false, onSolved = null, onMiss = null }) {
+  const n = gaps.length;
+  const blank = plain(String(text).replace(/\[(\d)\]/g, (_, d) => (n > 1 ? ` ___ (Lücke ${+d + 1}) ` : ' ___ ')));
+  const card = qcard({ q, label, ctx: {
+    task: (task ? task + ' ' : '') + 'Satz: „' + blank + '“',
+    options: n > 1 ? gaps.map((g, k) => `Lücke ${k + 1}: ${g.opts.map(plain).join(' / ')}`) : gaps[0].opts.slice(),
+    optLabel: n > 1 ? 'Wortkasten' : 'Antwortmöglichkeiten'
+  } });
+  const chosen = gaps.map(() => -1);
+  const optOrder = gaps.map(g => shuffle(g.opts.map((_, k) => k)));
+  let active = 0, mistakes = 0, solved = false;
+  const para = h('p', { class: 'gap-text' });
+  const bank = h('div', { class: 'bank' });
+  const fb = h('div', { class: 'stack-s' });
+  const check = h('button', { class: 'btn primary', type: 'button' }, n > 1 ? 'Lücken prüfen' : 'Prüfen');
+  const gapBtns = [];
+  String(text).split(/\[(\d)\]/).forEach((p, k) => {
+    if (k % 2 === 0) { if (p) para.append(h('span', { html: rich(p) })); return; }
+    const gi = +p;
+    const b = h('button', { class: 'gap', type: 'button', 'aria-label': `Lücke ${gi + 1}` }, '…');
+    b.addEventListener('click', () => { if (solved) return; active = gi; render(); Sound.play('click'); });
+    gapBtns[gi] = b;
+    para.append(b);
+  });
+  card.add(para, bank, h('div', { class: 'row' }, check), fb);
+  const said = () => gaps.map((g, k) => (n > 1 ? `Lücke ${k + 1}: ` : '') + plain(g.opts[chosen[k]])).join(', ');
+  const whyAll = sep => gaps.map((g, k) => (n > 1 ? `**Lücke ${k + 1}:** ` : '') + g.why).join(sep);
+  function render() {
+    gapBtns.forEach((b, k) => {
+      b.innerHTML = chosen[k] < 0 ? '…' : rich(gaps[k].opts[chosen[k]]);
+      b.classList.toggle('active', !solved && k === active);
+    });
+    bank.innerHTML = '';
+    if (solved) return;
+    bank.append(h('span', { class: 'pixel muted' }, n > 1 ? `Lücke ${active + 1}:` : 'Wortkasten:'));
+    optOrder[active].forEach(oi => {
+      const o = h('button', { class: 'chip', type: 'button', html: rich(gaps[active].opts[oi]), 'aria-pressed': String(chosen[active] === oi) });
+      o.addEventListener('click', () => {
+        chosen[active] = oi;
+        gapBtns[active].classList.remove('bad', 'ok');
+        const nxt = chosen.findIndex((c, k) => c < 0 && k > active);
+        const any = chosen.findIndex(c => c < 0);
+        if (nxt >= 0) active = nxt; else if (any >= 0) active = any;
+        render(); Sound.play('click');
+      });
+      bank.append(o);
+    });
+  }
+  function finish() {
+    solved = true;
+    gapBtns.forEach(b => { b.disabled = true; b.classList.remove('bad'); b.classList.add('ok'); });
+    check.disabled = true;
+    render();
+  }
+  if (done) {
+    gaps.forEach((g, k) => { chosen[k] = g.ok; });
+    finish();
+    askCtx(card, { tries: [{ t: said(), ok: true }], solved: true, feedback: plain(whyAll(' ')) }, false);
+    fb.append(feedback(true, { title: 'Schon gelöst.', reason: whyAll('<br>') }));
+    return card;
+  }
+  check.addEventListener('click', () => {
+    if (solved) return;
+    fb.innerHTML = '';
+    if (chosen.some(c => c < 0)) { fb.append(feedback(false, { title: 'Da fehlt noch was.', body: n > 1 ? 'Füll zuerst alle Lücken aus.' : 'Wähl zuerst ein Wort aus dem Wortkasten.' })); return; }
+    const wrong = [];
+    gaps.forEach((g, k) => {
+      gapBtns[k].classList.remove('ok', 'bad');
+      if (chosen[k] === g.ok) gapBtns[k].classList.add('ok'); else { gapBtns[k].classList.add('bad'); wrong.push(k); }
+    });
+    if (!wrong.length) {
+      finish();
+      askTry(card, said(), true, { solved: true, feedback: plain(whyAll(' ')) });
+      fb.append(feedback(true, { title: mistakes ? 'Jetzt stimmt’s!' : 'Richtig!', reason: whyAll('<br>') }));
+      stamp(card, true); Sound.play('ok');
+      if (onSolved) onSolved(mistakes);
+      return;
+    }
+    mistakes += wrong.length;
+    askTry(card, said(), false, { feedback: wrong.map(k => (n > 1 ? `Lücke ${k + 1}: ` : '') + plain(gaps[k].why)).join(' ') });
+    fb.append(feedback(false, {
+      title: n > 1 ? `${wrong.length} Lücke${wrong.length === 1 ? '' : 'n'} noch falsch (rot).` : 'Nicht ganz – nochmal!',
+      reason: wrong.map(k => (n > 1 ? `**Lücke ${k + 1}:** ` : '') + gaps[k].why).join('<br>'),
+      hint: n > 1 ? 'Ändere nur die roten Lücken und prüf nochmal.' : ''
+    }));
+    stamp(card, false); Sound.play('no');
+    active = wrong[0]; render();
+    if (onMiss) onMiss(mistakes, wrong.length);
+  });
+  render();
+  return card;
+}
+
+/**
+ * Erklär-Frage mit eigenem Text (Schularbeit): explainq({ q, label, keys:[…], id, minText = 40, score(k, n) → Punkte,
+ * task, done: { checked:[…] } | null, onRated(punkte, checked[]) }) → Frage-Karte.
+ * Der Text wird als Entwurf gespeichert (Progress.draft(id)). Die Musterlösung erscheint erst ab minText Zeichen
+ * eigenem Text, danach hakst du ehrlich ab, was drinsteckt. Für Claude: dein Text, die Kernpunkte erst nach dem Aufdecken.
+ */
+function explainq({ q, label = '', keys, id, minText = 40, score = (k, n) => Math.round(k / n * 30) / 10, task = '', done = null, onRated = null }) {
+  const card = qcard({ q, label, ctx: { task: task || q } });
+  const ta = h('textarea', { class: 'answer', id: 'ex-' + id, placeholder: 'Schreib hier deine Erklärung (wie bei der Schularbeit) …', 'aria-label': 'Deine Erklärung' });
+  ta.value = Progress.draft(id);
+  const reveal = h('button', { class: 'btn small', type: 'button' }, 'Musterlösung zeigen');
+  const sol = h('div', { class: 'stack-s', hidden: true });
+  const checks = keys.map((k, j) => {
+    const cid = `ex-${id}-k${j}`;
+    const cb = h('input', { type: 'checkbox', id: cid });
+    return { cb, row: h('label', { class: 'key-row', for: cid }, cb, h('span', { html: rich(k) })) };
+  });
+  const rate = h('button', { class: 'btn small primary', type: 'button' }, 'Punkte übernehmen');
+  sol.append(h('div', { class: 'pixel ink' }, 'Musterlösung: Diese Punkte sollten vorkommen'), ...checks.map(c => c.row),
+    h('p', { class: 'muted' }, 'Hak ehrlich ab, was in deiner Erklärung steckt (sinngemäß reicht).'), rate);
+  const needText = h('p', { class: 'muted' }, `Erst selbst erklären: Die Musterlösung kommt ab ${minText} Zeichen eigenem Text.`);
+  const keysText = () => keys.map(k => '• ' + plain(k)).join(' ');
+  const syncText = () => { const t = ta.value.trim(); askCtx(card, { tries: t ? [{ t, ok: null }] : [] }, false); };
+  const gate = () => { const ok = ta.value.trim().length >= minText; reveal.disabled = !ok; needText.hidden = ok || !sol.hidden; };
+  ta.addEventListener('input', () => { Progress.draft(id, ta.value); gate(); syncText(); });
+  ta.addEventListener('focus', () => Help.touch(card));
+  reveal.addEventListener('click', () => {
+    if (ta.value.trim().length < minText) return;
+    sol.hidden = false; reveal.hidden = true; needText.hidden = true;
+    askCtx(card, { feedback: 'Musterlösung (Kernpunkte): ' + keysText() });
+    Sound.play('click');
+  });
+  function rated(sel, fresh) {
+    checks.forEach((c, j) => { c.cb.checked = !!sel && sel.includes(j); c.cb.disabled = true; });
+    rate.disabled = true;
+    sol.hidden = false; reveal.hidden = true; needText.hidden = true;
+    if (!sel) { // bewertet, aber ohne gespeicherte Häkchen (Zwischenstand von früher)
+      sol.append(feedback(true, { title: 'Schon bewertet.' }));
+      askCtx(card, { solved: true, feedback: 'Musterlösung (Kernpunkte): ' + keysText() }, fresh);
+      return;
+    }
+    const k = sel.length;
+    const missing = keys.filter((_, j) => !sel.includes(j));
+    sol.append(feedback(k === keys.length, {
+      title: k === keys.length ? 'Vollständig!' : `${k} von ${keys.length} Kernpunkten drin.`,
+      body: missing.length ? 'Das fehlte noch: ' + missing.join(' · ') : 'Alle Kernpunkte erklärt.',
+      hint: missing.length ? 'Lies die fehlenden Punkte nochmal und formuliere sie in eigenen Worten.' : ''
+    }));
+    askCtx(card, { solved: true, feedback: `Musterlösung (Kernpunkte): ${keysText()} Abgehakt habe ich ${k} von ${keys.length}.` + (missing.length ? ' Gefehlt hat: ' + missing.map(plain).join(' · ') : '') }, fresh);
+  }
+  rate.addEventListener('click', () => {
+    if (rate.disabled) return;
+    const sel = checks.map((c, j) => (c.cb.checked ? j : -1)).filter(j => j >= 0);
+    rated(sel, true);
+    if (onRated) onRated(score(sel.length, keys.length), sel);
+  });
+  card.add(ta, h('div', { class: 'row' }, reveal), needText, sol);
+  syncText();
+  if (done) rated(Array.isArray(done.checked) ? done.checked : null, false); else gate();
+  return card;
 }
 
 /** HTML/Mini-TeX → lesbarer Klartext */
@@ -582,44 +898,67 @@ const ASK_URL_MAX = 2000;
 const askUrl = text => 'https://claude.ai/new?q=' + encodeURIComponent(text);
 const ASK_LEVEL = 'Ich lerne für eine Physik-Schularbeit (Oberstufe, Österreich).';
 
-/** Text für Claude: deine Frage, Thema, Aufgabe, Möglichkeiten, Werte, deine Antworten, Rückmeldung. */
-function askText(question, card = null) {
+/**
+ * Spiel-Angaben aus Texten für Claude entfernen (Claude kennt das Spiel nicht): Klammern mit „Welt N“,
+ * Zusätze wie „– Stoff von Welt 3“ und Sätze, die nur auf eine andere Welt verweisen.
+ */
+function askClean(s) {
+  let t = String(s == null ? '' : s);
+  if (!/\bWelt(?:en)? \d/.test(t)) return t;
+  t = t.replace(/\s*\([^()]*\bWelt(?:en)? \d[^()]*\)/g, '')
+    .replace(/\s*[–—]\s*(?:Stoff (?:von|aus|in) |siehe |mehr in |kommt in )?(?:\*\*)?Welt(?:en)? \d(?:\*\*)?[^.!?;]*/g, '');
+  const parts = t.split(/(?<=[.!?])\s+/);
+  const kept = parts.filter(p => !/\bWelt(?:en)? \d/.test(p));
+  return (kept.length ? kept : parts).join(' ').trim();
+}
+
+/**
+ * Text für Claude: deine Frage, Thema, Aufgabe, Möglichkeiten, Werte, deine Antworten, Rückmeldung.
+ * full: ungekürzt (zum Kopieren); sonst so gekürzt, dass er in einen Link passt.
+ */
+function askText(question, card = null, { full = false } = {}) {
   const own = String(question || '').trim();
   const a = card && card._ask ? card._ask : null;
   const m = Help.cur || {};
   const w = Help.where && Help.where.world;
   const cut = (x, n) => (x.length > n ? x.slice(0, Math.max(0, n - 1)) + '…' : x);
-  const vals = Object.assign({}, m.values || {}, (a && a.values) || {});
+  // Regler-Werte des Modus nur, wenn die Karte nicht ausdrücklich ohne sie auskommt (lab: false)
+  const vals = Object.assign({}, a && a.lab === false ? {} : (m.values || {}), (a && a.values) || {});
   const valStr = Object.entries(vals).map(([k, v]) => `${plain(k)} = ${plain(v)}`).join(', ');
-  const task = plain(a ? a.task : m.task);
-  const opts = a && a.options ? a.options.map((o, k) => `${'ABCDEFGH'[k] || '-'}) ${plain(o)}`) : [];
+  const task = plain(askClean(a ? a.task : m.task));
+  const opts = a && a.options ? a.options.map((o, k) => `${'ABCDEFGHIJKL'[k] || '-'}) ${plain(askClean(o))}`) : [];
   const tries = a ? (a.tries || []) : (m.answer ? [{ t: m.answer, ok: null }] : []);
-  const fb = plain(a ? a.feedback : m.feedback);
+  const fb = plain(askClean(a ? a.feedback : m.feedback));
   const solved = !!(a && a.solved);
+  // Eigener Text (Erklär-Frage): eine Antwort ohne richtig/falsch
+  const ownText = tries.length === 1 && tries[0].ok == null && !!a;
   const tail = own ? `${ASK_LEVEL} Erklär es mir bitte verständlich.`
-    : solved ? `${ASK_LEVEL} Erklär mir bitte verständlich, warum die richtige Antwort stimmt und was dahintersteckt.`
-      : tries.length ? `${ASK_LEVEL} Erklär mir bitte verständlich, was an meiner Antwort nicht stimmt und wie ich auf die richtige Lösung komme.`
-        : `${ASK_LEVEL} Erklär mir bitte verständlich, worum es bei dieser Aufgabe geht und wie ich sie lösen kann.`;
-  const build = (tl, ol, fl) => {
+    : ownText ? `${ASK_LEVEL} Sag mir bitte, was an meiner Erklärung stimmt und was noch fehlt, und erklär es mir verständlich.`
+      : solved ? `${ASK_LEVEL} Erklär mir bitte verständlich, warum die richtige Antwort stimmt und was dahintersteckt.`
+        : tries.length ? `${ASK_LEVEL} Erklär mir bitte verständlich, was an meiner Antwort nicht stimmt und wie ich auf die richtige Lösung komme.`
+          : `${ASK_LEVEL} Erklär mir bitte verständlich, worum es bei dieser Aufgabe geht und wie ich sie lösen kann.`;
+  const build = (tl, ol, fl, al) => {
     const L = [];
     if (own) L.push('Meine Frage: ' + own, '');
     if (w) L.push('Thema: ' + w.full);
     if (task) L.push('Aufgabe: ' + cut(task, tl));
-    if (opts.length) L.push('Antwortmöglichkeiten: ' + opts.map(o => cut(o, ol)).join(' | '));
+    if (opts.length) L.push(((a && a.optLabel) || 'Antwortmöglichkeiten') + ': ' + opts.map(o => cut(o, ol)).join(' | '));
     if (valStr) L.push('Werte: ' + cut(valStr, 300));
-    if (tries.length) L.push((tries.length > 1 ? 'Meine Antworten: ' : 'Meine Antwort: ') + tries.map(t => `„${cut(plain(t.t), 160)}“${t.ok === true ? ' (richtig)' : t.ok === false ? ' (falsch)' : ''}`).join(', '));
+    if (tries.length) L.push((tries.length > 1 ? 'Meine Antworten: ' : ownText ? 'Meine Erklärung: ' : 'Meine Antwort: ') + tries.map(t => `„${cut(plain(t.t), ownText ? al * 3 : al)}“${t.ok === true ? ' (richtig)' : t.ok === false ? ' (falsch)' : ''}`).join(', '));
     if (a && a.shown) L.push('Den Lösungsweg habe ich mir anzeigen lassen.');
     if (fb) L.push((solved ? 'Erklärung dazu: ' : 'Rückmeldung: ') + cut(fb, fl));
     L.push('', tail);
     return L.join('\n');
   };
-  // Kürzen, bis der Link passt: zuerst Rückmeldung und Möglichkeiten, die Aufgabe zuletzt
-  let tl = 1400, ol = 220, fl = 700, text = build(tl, ol, fl);
-  for (let k = 0; k < 10 && askUrl(text).length > ASK_URL_MAX; k++) {
-    fl = Math.max(160, Math.floor(fl * .7));
-    ol = Math.max(60, Math.floor(ol * .8));
-    if (k > 2) tl = Math.max(300, Math.floor(tl * .8));
-    text = build(tl, ol, fl);
+  // Kürzen, bis der Link passt: zuerst Rückmeldung, Möglichkeiten und Antworten, die Aufgabe zuletzt
+  if (full) return build(4000, 1000, 3000, 1000);
+  let tl = 1400, ol = 220, fl = 700, al = 160, text = build(tl, ol, fl, al);
+  for (let k = 0; k < 14 && askUrl(text).length > ASK_URL_MAX; k++) {
+    fl = Math.max(140, Math.floor(fl * .7));
+    ol = Math.max(45, Math.floor(ol * .8));
+    al = Math.max(60, Math.floor(al * .85));
+    if (k > 3) tl = Math.max(420, Math.floor(tl * .85));
+    text = build(tl, ol, fl, al);
   }
   return text;
 }
@@ -639,29 +978,34 @@ function openAsk(card) {
   const target = card && card.isConnected ? card : Help.pick();
   const q = h('textarea', { class: 'answer', id: 'ask-q', maxlength: '600', placeholder: 'Was verstehst du nicht? (darf auch leer bleiben, höchstens 600 Zeichen)' });
   const pre = h('pre', { class: 'ask-ctx' });
-  const aboutTask = target && target._ask ? plain(target._ask.task) : '';
+  const aboutTask = target && target._ask ? plain(target._ask.about || target._ask.task) : '';
   const about = aboutTask
     ? h('p', { class: 'ask-about' }, h('b', {}, 'Zu dieser Frage: '), aboutTask.length > 150 ? aboutTask.slice(0, 149) + '…' : aboutTask)
     : h('p', { class: 'ask-about' }, h('b', {}, 'Zu dieser Seite: '), 'keine einzelne Frage gewählt. Tipp: Jede Frage hat unten einen eigenen Knopf „Frag Claude“.');
   const webBtn = h('button', { class: 'btn primary block', onclick: () => go('web') }, 'In Claude öffnen (Browser)');
   const appBtn = h('button', { class: 'btn block', onclick: () => go('app') }, 'In der Claude-App öffnen');
   const longNote = h('p', { class: 'muted', hidden: true }, 'Zu lang für einen Link. Kopier den Text und füg ihn in Claude ein.');
+  const cutNote = h('p', { class: 'muted', hidden: true }, 'Der Link enthält eine gekürzte Fassung. „Nur kopieren“ nimmt den ganzen Text.');
+  // Angezeigt und kopiert wird der ganze Kontext, der Link bekommt bei Bedarf eine gekürzte Fassung
   const upd = () => {
-    const text = askText(q.value, target);
-    pre.textContent = text;
-    const tooLong = askUrl(text).length > ASK_URL_MAX;
+    const full = askText(q.value, target, { full: true });
+    const link = askText(q.value, target);
+    pre.textContent = full;
+    const tooLong = askUrl(link).length > ASK_URL_MAX;
     webBtn.hidden = appBtn.hidden = tooLong;
     longNote.hidden = !tooLong;
+    cutNote.hidden = tooLong || link === full;
   };
   q.addEventListener('input', upd);
   const go = async kind => {
     const text = askText(q.value, target);
+    const full = askText(q.value, target, { full: true });
     const url = askUrl(text);
     const linkOk = url.length <= ASK_URL_MAX;
     // Fenster sofort im Klick öffnen (Popup-Blocker), erst danach kopieren
     if (kind === 'web' && linkOk) window.open(url, '_blank', 'noopener');
     if (kind === 'app' && linkOk) location.href = 'claude://claude.ai/new?q=' + encodeURIComponent(text);
-    const ok = await copyText(text);
+    const ok = await copyText(full);
     toast(ok ? (kind === 'copy' || !linkOk ? 'Kontext kopiert – in Claude einfügen' : 'Kontext kopiert – falls das Feld leer ist, einfach einfügen') : 'Kopieren ging nicht – Text unten markieren und kopieren', 3200);
   };
   upd();
@@ -670,7 +1014,7 @@ function openAsk(card) {
     about,
     h('label', { class: 'pixel', for: 'ask-q' }, 'Deine Frage'), q,
     h('details', {}, h('summary', {}, 'Kontext anzeigen (wird mitgeschickt)'), pre),
-    h('div', { class: 'stack-s' }, webBtn, appBtn, longNote,
+    h('div', { class: 'stack-s' }, webBtn, appBtn, longNote, cutNote,
       h('button', { class: 'btn ghost block', onclick: () => go('copy') }, 'Nur kopieren')),
     h('button', { class: 'btn small ghost', onclick: () => Overlay.closeAll() }, 'Schließen'));
   Overlay.open(box);
