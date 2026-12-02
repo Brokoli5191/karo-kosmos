@@ -1,0 +1,68 @@
+/* =====================================================================
+   Welt 8 – Ringelspiel, Drehscheibe, Kräfte-Zeichner, Wetterkarte, Pendel
+   Farbakzent: Petrol (Wetterkarte, mitrotierendes System)
+   ===================================================================== */
+#app[data-world="w8"] { --w-accent: #0f7d84; --w-wash: rgba(15, 125, 132, .10); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #app[data-world="w8"] { --w-accent: #5fd0d6; --w-wash: rgba(95, 208, 214, .13); }
+}
+:root[data-theme="dark"] #app[data-world="w8"] { --w-accent: #5fd0d6; --w-wash: rgba(95, 208, 214, .13); }
+
+/* ---------- SVG-Szenen (Comic, Skizzen) ---------- */
+.w8-disc { fill: var(--sheet); stroke: var(--text); stroke-width: 2.4; }
+.w8-spoke { stroke: var(--pencil); stroke-width: 1.4; opacity: .6; }
+.w8-roof { fill: var(--sheet); stroke: var(--text); stroke-width: 2; }
+.w8-roof2 { fill: var(--w-accent); opacity: .85; }
+.w8-floor { fill: var(--w-wash); stroke: var(--text); stroke-width: 2; }
+.w8-seat { fill: var(--red); stroke: var(--text); stroke-width: 1.6; }
+.w8-isobar { fill: none; stroke: var(--w-accent); stroke-width: 1.6; opacity: .75; }
+.w8-iso-l { fill: var(--w-accent); }
+.w8-th { font-family: var(--font-pixel); font-weight: 700; font-size: 18px; }
+.w8-st-acc { stroke: var(--w-accent); stroke-width: 2.4; fill: none; stroke-linecap: round; }
+.svt.w8-acc, .w8-acc { fill: var(--w-accent); }
+.w8-sub { font-size: 70%; font-style: normal; }
+
+/* ---------- Canvas-Bühnen (gleiche Optik wie Welt 1–4) ---------- */
+.w8-stage {
+  position: relative;
+  width: 100%;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 3px 4px 0 var(--shade);
+  background: var(--paper);
+}
+.w8-stage canvas { display: block; width: 100%; height: auto; }
+
+/* ---------- Labor-Layout: Handy untereinander, breit nebeneinander ---------- */
+.w8-cq { container-type: inline-size; }
+.w8-lab { display: flex; flex-direction: column; gap: 12px; }
+.w8-lab > * { min-width: 0; }
+@container (min-width: 620px) {
+  .w8-lab { display: grid; grid-template-columns: minmax(0, 1fr) 272px; gap: 16px; align-items: start; }
+}
+.w8-fine { display: grid; grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap); gap: 8px; align-items: center; }
+.w8-fine .btn.w8-pm { padding: 0; font-family: var(--font-pixel); font-size: 1.2rem; }
+.w8-sl .lab { flex-wrap: wrap; }
+.w8-live { font-size: 1rem; line-height: 1.6; }
+.w8-fine .slider .lab .val { white-space: nowrap; }
+.pixel.w8-cap { font-size: .82rem; color: var(--pencil); }
+.w8-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .92rem; color: var(--pencil); }
+.w8-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.w8-legend svg { flex: none; overflow: visible; }
+.w8-small { font-size: .9rem; line-height: 1.3; }
+
+/* ---------- Kräfte-Zeichner: Skizze und Kraft-Kasten ---------- */
+.w8-draw { display: flex; flex-direction: column; gap: 12px; }
+.w8-draw > * { min-width: 0; }
+@container (min-width: 600px) {
+  .w8-draw { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+}
+.w8-sketch { background: var(--paper); border: 2px solid var(--grid); border-radius: 4px; }
+.w8-sketch svg { display: block; width: 100%; height: auto; max-height: 340px; }
+.w8-palette { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip.w8-force { display: inline-flex; align-items: center; gap: 8px; text-align: left; line-height: 1.2; padding: 6px 12px 6px 8px; border-radius: 12px; }
+.chip.w8-force .w8-glyph { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; font-family: var(--font-math); font-size: 1.1rem; border: 1.5px solid currentColor; border-radius: 6px; }
+.chip.w8-force[disabled] { cursor: default; opacity: .85; }
+
+/* ---------- Detektiv: Fall-Notiz in der Karte ---------- */
+.w8-case { padding: 10px 12px; background: var(--w-wash); border-left: 4px solid var(--w-accent); border-radius: 0 8px 8px 0; font-size: 1.02rem; }
