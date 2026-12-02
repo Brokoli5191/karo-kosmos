@@ -168,3 +168,8 @@ table.fill td.k { font-size: 1rem; line-height: 1.2; }
 /* Vorhersage ohne Richtig/Falsch (Garage): die gewählte Antwort bleibt markiert */
 .opt.picked { opacity: 1 !important; background: var(--w-wash); box-shadow: inset 0 0 0 3px var(--w-accent); }
 .opt.picked .key { background: var(--w-accent); color: var(--sheet); border-color: var(--w-accent); }
+
+/* Zwillinge: Kalender in den Alterskarten, Kuchen beim Wiedersehen, Bonus-Kasten */
+.age-card .pixel img { vertical-align: -6px; margin-right: 4px; }
+.w4-cake img { display: block; }
+.w4-bonus-box { border-left: 4px dashed var(--w-accent); }
