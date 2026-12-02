@@ -256,6 +256,18 @@
   box-shadow: 4px 6px 0 var(--shade);
   animation: popIn .3s cubic-bezier(.2, 1.4, .4, 1);
 }
+/* Formelheft als Fenster über der Seite */
+.modal.fbook-sheet { width: min(760px, 100%); padding-top: 18px; }
+.fbook-sheet-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.fbook-sheet-h h2 { margin: 0; }
+.fbook-sheet .fbook-sec { margin-top: 8px; }
+.fbook-top { flex: none; display: inline-flex; align-items: center; gap: 6px; }
+.fbook-top img { display: block; }
+@media (max-width: 380px) {
+  .fbook-top { padding: 6px 7px; }
+  /* Handy: „Frag Claude“ zweizeilig, damit der Titel Platz hat */
+  .topbar .ask-top { width: 4.4em; white-space: normal; line-height: 1.05; padding: 4px 6px; }
+}
 @keyframes fadeIn { from { opacity: 0; } }
 @keyframes popIn { from { opacity: 0; transform: scale(.85) rotate(-2deg); } }
 

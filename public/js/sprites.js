@@ -458,6 +458,20 @@ const SPR = {
     '..kyyyyyyyk...',
     '..kkkkkkkkk...'
   ],
+  /* Aufgeschlagenes Formelheft (Kopfzeile) */
+  fbook: [
+    '.kkkkkk.kkkkkk.',
+    'kwwwwwwkwwwwwwk',
+    'kwbbbbwkwbbbwwk',
+    'kwwwwwwkwwwwwwk',
+    'kwbbbwwkwbbbbwk',
+    'kwwwwwwkwwwwwwk',
+    'kwbbbbwkwbbwwwk',
+    'kwwwwwwkwwwwwwk',
+    'kwbbwwwkwbbbbwk',
+    'kwwwwwwkwwwwwwk',
+    '.kkkkkkkkkkkkk.'
+  ],
   /* --- Welt 2 --- */
   clock: [
     '...kkkkkk...',
