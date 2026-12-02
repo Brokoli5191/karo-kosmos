@@ -1,0 +1,113 @@
+/* =====================================================================
+   Welt 4 – Garage, Raumschiff, Zwillinge, Rezept-Trainer, Gericht
+   ===================================================================== */
+
+/* Canvas-Bühnen: gleiche Optik wie Welt 1/2 */
+.garage-wrap, .ship-wrap, .twin-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 3px 4px 0 var(--shade);
+  background: var(--paper);
+}
+.garage-wrap canvas, .ship-wrap canvas, .twin-wrap canvas { display: block; width: 100%; height: auto; }
+
+/* Kennzeichnung „Standardbeispiel“ (keine Buchseiten im Projekt) */
+.std-badge {
+  display: inline-block;
+  padding: 2px 9px;
+  font-family: var(--font-pixel);
+  font-size: .74rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--red);
+  border: 2px solid var(--red);
+  border-radius: 4px;
+  transform: rotate(-2deg);
+  background: var(--sheet);
+  white-space: nowrap;
+}
+
+/* ---------- Rezept-Trainer ---------- */
+.recipe-layout { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
+@media (min-width: 700px) {
+  .recipe-layout { grid-template-columns: 230px 1fr; }
+  .recipe-card { position: sticky; top: 76px; }
+}
+.recipe-card h3 { margin-bottom: 6px; }
+.recipe-steps { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 6px; font-size: 1rem; line-height: 1.25; }
+.recipe-steps li { color: var(--pencil); }
+.recipe-steps li.now { color: var(--text); font-weight: 700; }
+.recipe-steps li.now::marker { color: var(--red); }
+.recipe-steps li.done { color: var(--ok); }
+.recipe-steps li.done::after { content: " ✓"; }
+.recipe-log:empty { display: none; }
+.recipe-done {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 6px 10px;
+  background: var(--ink-wash);
+  border-left: 4px solid var(--ok);
+  border-radius: 4px;
+  font-size: 1rem;
+}
+.recipe-done .pixel { flex: none; }
+
+/* ---------- Tabelle zum Ausfüllen (Raumschiff) ---------- */
+table.fill { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+table.fill th, table.fill td { padding: 6px 6px; border-bottom: 1.5px dashed var(--grid); text-align: left; vertical-align: middle; }
+table.fill th { font-family: var(--font-pixel); font-weight: 500; font-size: .8rem; color: var(--pencil); }
+table.fill td.k { font-size: 1rem; line-height: 1.2; }
+.fill-cell { display: flex; align-items: center; gap: 4px; }
+.fill-cell input {
+  width: 5.2em;
+  min-height: 40px;
+  padding: 4px 6px;
+  font-family: var(--font-math);
+  font-size: 1.08rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 0;
+  border-bottom: 2.5px solid var(--ink);
+  border-radius: 4px 4px 0 0;
+}
+.fill-cell input:focus { outline: none; background: var(--ink-wash); }
+.fill-cell.ok input { border-bottom-color: var(--ok); background: transparent; color: var(--ok); }
+.fill-cell.bad input { border-bottom-color: var(--red); background: var(--red-wash); }
+.fill-cell .u { font-family: var(--font-math); font-size: .95rem; color: var(--pencil); }
+@media (max-width: 460px) {
+  table.fill th, table.fill td { padding: 5px 3px; }
+  .fill-cell input { width: 4.3em; }
+  table.fill td.k { font-size: .92rem; }
+}
+
+/* ---------- Paradox-Gericht ---------- */
+.court-case { position: relative; }
+.court-claim {
+  position: relative;
+  padding: 12px 14px;
+  background: var(--sheet);
+  border-left: 5px solid var(--red);
+  border-radius: 4px;
+  box-shadow: 2px 3px 0 var(--shade);
+  font-size: 1.08rem;
+}
+.court-claim .who { display: block; font-family: var(--font-pixel); font-size: .8rem; color: var(--red); margin-bottom: 2px; }
+.court-verdict { position: relative; min-height: 70px; }
+.court-verdict .stamp { position: absolute; right: 8px; top: -6px; }
+.effect-row { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 560px) { .effect-row { grid-template-columns: 1fr 1fr 1fr; } }
+
+/* ---------- Zwillinge / Raumschiff: Kennzahlen ---------- */
+.twin-ages { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.age-card { padding: 10px 12px; background: var(--sheet); border-radius: 6px; box-shadow: 2px 3px 0 var(--shade); }
+.age-card .pixel { display: block; font-size: .82rem; color: var(--pencil); }
+.age-card .big-num { font-size: 1.5rem; }
+.age-card.zw .big-num { color: var(--red); }
+
+@media (max-width: 380px) {
+  .recipe-done { font-size: .95rem; }
+  .court-claim { font-size: 1rem; }
+}

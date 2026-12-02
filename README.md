@@ -8,7 +8,7 @@ Live: https://physik.cowsay.win
 ```
 public/            statische Dateien (werden 1:1 ausgeliefert, kein Build-Schritt)
   index.html       lädt alle Skripte als klassische <script defer>
-  css/             base (Tokens, Papier), ui (Bausteine), screens (Karte, Formelheft), w1–w3 (Welten)
+  css/             base (Tokens, Papier), ui (Bausteine), screens (Karte, Formelheft), w1–w4 (Welten)
   js/core.js       Version + Changelog, Speicher (localStorage), Welten-Registry, Router, Formel-Renderer
   js/merge.js      Merge-Regeln für den Sync – dieselbe Datei läuft im Browser und im Worker
   js/sync.js       Local-first-Sync mit /api/progress
@@ -17,6 +17,7 @@ public/            statische Dateien (werden 1:1 ausgeliefert, kein Build-Schrit
   js/w1/*.js       Welt 1: w1.js meldet Welt, Modi und Formeln an, jede weitere Datei ist ein Modus
   js/w2/*.js       Welt 2: γ, Zeitdilatation, Längenkontraktion; physics.js ist auch in Node testbar
   js/w3/*.js       Welt 3: Relativität der Gleichzeitigkeit; physics.js (Node-testbar), draw.js (gemeinsame Zeichenhilfen)
+  js/w4/*.js       Welt 4: Garage, Sternreise, Zwillinge, Rezept für Verknüpfungsaufgaben; physics.js (KKLink) in Node testbar
   manifest.webmanifest, icons/   PWA (kein Service Worker, damit Updates sofort ankommen)
 src/worker.js      Worker: /api/* (Login, Fortschritt, Reset) mit eigener Prüfung des Access-JWT
 test/              node --test (Merge-Regeln, Sync mit zwei Geräten, Eingaben/Einheiten, JWT-Prüfung, Physik und Registry der Welten)
@@ -31,6 +32,8 @@ wrangler.jsonc     Worker + Static Assets, /api/* läuft immer zuerst durch den 
 - Zwischenstand eines Modus in `Store.data.parts['wN/modus']` speichern (Android-Zurück-Geste darf nichts kosten). Beim Abschluss `Progress.clearPart(w, m)` aufrufen, damit der Zwischenstand auf allen Geräten leer wird.
 - Sprachregel: Relativistische Effekte werden **gemessen**, nicht „gesehen“ („sehen“ nur für Doppler und optische Verzerrung). Statt „bewegter Beobachter“: „der Beobachter, relativ zu dem sich X bewegt“. „um den Faktor γ“ bzw. „auf L₀/γ“, nie „um γ“.
 - Version und Changelog in `public/js/core.js` hochzählen.
+- Beispiele aus dem Schulbuch: Liegen keine Fotos der Buchseiten im Projekt, wird ein Standardbeispiel gebaut und im Spiel als „Standardbeispiel“ gekennzeichnet (Welt 4: Garage, Sternreise, Station).
+- Zwischenstände, die nach dem Abschluss neu beginnen (Rezept-Trainer, Boss von Welt 4), laufen über einen Durchgangszähler `run`, weil der Sync Zahlen per Maximum zusammenführt.
 
 ## Sync
 

@@ -522,6 +522,62 @@ const SPR = {
     '.kky........',
     'ky..........'
   ],
+  /* --- Welt 4 --- */
+  recipe: [
+    '.kkkkkkkkkk.',
+    '.kppppppppk.',
+    '.kpEpkkkkpk.',
+    '.kEppppppkk.',
+    '.kppppppppk.',
+    '.kpEpkkkkpk.',
+    '.kEppppppkk.',
+    '.kppppppppk.',
+    '.kprpkkkkpk.',
+    '.kpppppppkk.',
+    '.kppppppkk..',
+    '.kkkkkkkk...'
+  ],
+  garage: [
+    '.....kk.....',
+    '...kkrrkk...',
+    '.kkrrrrrrkk.',
+    'krrrrrrrrrrk',
+    'kkkkkkkkkkkk',
+    'kWkggggggkWk',
+    'kWkGGGGGGkWk',
+    'kWkggggggkWk',
+    'kWkkbbbbkkWk',
+    'kWkbbccbbkWk',
+    'kWkbbbbbbkWk',
+    'kkkkGkkGkkkk'
+  ],
+  twins: [
+    '.q.qq....yyy..',
+    'qqqqqq..yyyyy.',
+    'qssssq.yssssy.',
+    'skssks.skssks.',
+    'ssssss.ssssss.',
+    '.qqqq...ssss..',
+    '..ss.....ss...',
+    'GGwwGG.bbwwbb.',
+    'GGGGGG.bbbbbb.',
+    'GGGGGG.bbbbbb.',
+    'kkkkkk.kkkkkk.'
+  ],
+  gavel: [
+    '.kkkkkkkkkk.',
+    '.knnnnnnnnk.',
+    '.kNNNNNNNNk.',
+    '.kkkkkkkkkk.',
+    '.....kk.....',
+    '.....nk.....',
+    '.....nk.....',
+    '.....nk.....',
+    '.....nk.....',
+    '..kkkkkkkk..',
+    '.kNNNNNNNNk.',
+    'kkkkkkkkkkkk'
+  ],
   error: [
     'kk.........kk',
     'krk.......krk',
