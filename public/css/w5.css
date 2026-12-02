@@ -1,0 +1,123 @@
+/* =====================================================================
+   Welt 5 – Dopplereffekt: Schallwellen, Sirene, Spektrallinien.
+   Akzent Violett: liegt zwischen Rot- und Blauverschiebung.
+   ===================================================================== */
+#app[data-world="w5"] { --w-accent: #7b3fc4; --w-wash: rgba(123, 63, 196, .09); --w5-road: #737a8c; --w5-lane: #f4f4ef; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #app[data-world="w5"] { --w-accent: #c4a2ff; --w-wash: rgba(196, 162, 255, .13); --w5-road: #3b4256; --w5-lane: #c9cede; }
+}
+:root[data-theme="dark"] #app[data-world="w5"] { --w-accent: #c4a2ff; --w-wash: rgba(196, 162, 255, .13); --w5-road: #3b4256; --w5-lane: #c9cede; }
+
+/* ---------- SVG-Szenen (ergänzt die Hilfsklassen aus w1.css) ---------- */
+.w5-crest { stroke: var(--w-accent); stroke-width: 1.7; fill: none; opacity: .8; }
+.w5-crest.faint { opacity: .4; }
+.st-acc { stroke: var(--w-accent); stroke-width: 2.4; fill: none; stroke-linecap: round; }
+.fl-acc { fill: var(--w-accent); }
+.fl-road { fill: var(--w5-road); }
+.st-lane { stroke: var(--w5-lane); stroke-width: 2.4; stroke-dasharray: 10 8; }
+.fl-air { fill: var(--pencil); opacity: .35; }
+.svt.acc, .svm.acc { fill: var(--w-accent); }
+.svt.bold { font-weight: 700; }
+.svt.siren { font-family: var(--font-pixel); font-weight: 700; fill: var(--red); letter-spacing: .06em; }
+.w5-spec-rect { shape-rendering: crispEdges; }
+
+/* ---------- Canvas-Bühnen ---------- */
+.w5-stage {
+  position: relative;
+  width: 100%;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 3px 4px 0 var(--shade);
+  background: var(--paper);
+}
+.w5-stage canvas { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.w5-stage.dragging canvas { touch-action: none; cursor: grabbing; }
+.w5-stage .w5-badge {
+  position: absolute; left: 8px; top: 8px;
+  padding: 2px 8px; font-family: var(--font-pixel); font-size: .72rem;
+  color: var(--w-accent); background: color-mix(in srgb, var(--sheet) 85%, transparent);
+  border: 1.5px solid var(--w-accent); border-radius: 4px; pointer-events: none;
+}
+
+/* ---------- Live-Werte ---------- */
+.w5-read { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.w5-read.three { grid-template-columns: 1fr 1fr 1fr; }
+@media (max-width: 520px) { .w5-read.three { grid-template-columns: 1fr 1fr; } }
+.w5-val {
+  min-width: 0;
+  padding: 8px 10px;
+  background: var(--sheet);
+  border-left: 4px solid var(--w-accent);
+  border-radius: 6px;
+  box-shadow: 2px 3px 0 var(--shade);
+}
+.w5-val .pixel { display: block; font-size: .78rem; color: var(--pencil); }
+.w5-val .big-num { font-size: 1.3rem; overflow-wrap: anywhere; }
+.w5-val small { display: block; color: var(--pencil); line-height: 1.25; }
+.w5-val.red { border-left-color: var(--red); }
+.w5-val.red .big-num { color: var(--red); }
+
+/* ---------- Steuerung ---------- */
+.w5-ctrl { display: flex; flex-direction: column; gap: 10px; }
+.w5-ctrl .seg .chip { font-size: .95rem; }
+.w5-ctrl .row .btn { flex: 0 0 auto; }
+
+/* ---------- Diagramme ---------- */
+.w5-plot { background: var(--sheet); border: 2px solid var(--grid); border-radius: 6px; padding: 4px; }
+.w5-plot svg { display: block; width: 100%; height: auto; }
+.w5-plot .ax { stroke: var(--pencil); stroke-width: 1.4; fill: none; }
+.w5-plot .gridl { stroke: var(--grid); stroke-width: 1; }
+.w5-plot .cur { stroke: var(--text); stroke-width: 1.4; stroke-dasharray: 4 4; }
+.w5-plot .lab { font-family: var(--font-hand); font-size: 12px; fill: var(--text); }
+.w5-plot .num { font-family: var(--font-math); font-size: 11px; fill: var(--pencil); }
+.w5-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .92rem; }
+.w5-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.w5-legend i { display: inline-block; width: 22px; height: 0; border-top: 3px solid currentColor; }
+.w5-legend i.dash { border-top-style: dashed; }
+
+/* ---------- Spektrograph ---------- */
+.w5-spec { background: var(--sheet); border: 2px solid var(--grid); border-radius: 6px; padding: 6px 4px; }
+.w5-spec svg { display: block; width: 100%; height: auto; }
+.w5-spec .cap { font-family: var(--font-pixel); font-size: .74rem; fill: var(--pencil); }
+
+/* ---------- Grußkarten-Zähler ---------- */
+.w5-counts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.w5-counts .w5-val .big-num { font-size: 1.5rem; }
+
+/* ---------- Tabelle schmal ---------- */
+.w5-tbl td.v { white-space: normal; }
+.w5-tbl td { font-size: 1rem; }
+
+/* ---------- Fehlerjagd: Zeilen sind Knöpfe (Optik aus w2.css), hier nur Abstand ---------- */
+.w5-lines { display: flex; flex-direction: column; gap: 10px; }
+
+/* ---------- Schularbeit ---------- */
+.w5-test-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px; }
+.w5-task-h { display: flex; align-items: baseline; gap: 8px; margin-bottom: -4px; }
+.w5-task-h .tlabel { flex: 1 1 auto; color: var(--pencil); font-size: .9rem; }
+
+@media (max-width: 380px) {
+  .w5-val .big-num { font-size: 1.15rem; }
+  .w5-read { gap: 8px; }
+}
+
+/* Beschriftung über Wellenbergen: Papier-Rand hinter der Schrift */
+.svt.halo, .svm.halo { paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+
+/* ---------- Labor-Layout: schmal eine Spalte, breit Aufträge links, Werte + Steuerung rechts ---------- */
+.w5-labwrap { container-type: inline-size; }
+.w5-lab {
+  display: grid; gap: 14px; align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "stage" "read" "steps" "ctrl";
+}
+.w5-lab.b { grid-template-areas: "stage" "plot" "read" "steps" "ctrl"; }
+.w5-g-stage { grid-area: stage; min-width: 0; }
+.w5-g-read { grid-area: read; }
+.w5-g-steps { grid-area: steps; min-width: 0; }
+.w5-g-ctrl { grid-area: ctrl; }
+.w5-g-plot { grid-area: plot; }
+@container (min-width: 640px) {
+  .w5-lab { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-areas: "stage stage" "steps read" "steps ctrl"; }
+  .w5-lab.b { grid-template-areas: "stage stage" "steps plot" "steps read" "steps ctrl"; }
+}

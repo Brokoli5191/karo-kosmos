@@ -1,0 +1,59 @@
+'use strict';
+/* =====================================================================
+   Welt 5: Dopplereffekt klassisch und relativistisch, Rot- und
+   Blauverschiebung. Diese Datei meldet die Welt an (Modi + Formeln).
+   Jeder Modus hängt sich in seiner eigenen Datei per registerMode ein.
+   Die Mitschrift enthält zu Doppler fast nichts: Inhalte aus der
+   Standardphysik, Formeln wie im Formelheft.
+   ===================================================================== */
+registerWorld({
+  id: 'w5',
+  intro: 'Tatütata! Fährt die Rettung an dir vorbei, kippt der Ton nach unten – obwohl der Sanitäter nichts verstellt. Das ist der **Dopplereffekt**, benannt nach dem Salzburger Christian Doppler (1842). Beim **Schall** gibt es ein Medium, die Luft: Es kommt darauf an, **wer sich gegenüber der Luft bewegt**. Beim **Licht** gibt es kein Medium (Welt 1). Dort zählt nur die Relativgeschwindigkeit, und in der Formel steckt die Zeitdilatation (Welt 2). Daraus folgen Rot- und Blauverschiebung in der Astronomie – und die Auflösung der Geburtstagsgrüße aus Welt 4.',
+  warn: { title: 'Achtung: Welches c?', text: 'In den Schallformeln ist $c$ die **Schallgeschwindigkeit** $≈ 343$ m/s (Luft, 20 °C), nicht die Lichtgeschwindigkeit. Nur beim Licht ist $c = 3·10^8$ m/s.' },
+  modes: [
+    { id: 'comic', title: 'Comic: Die Sirene', icon: 'iComic', stars: true,
+      desc: 'Die Rettung fährt vorbei: Warum kippt der Ton? Mit Sanitäter Toni, Vorhersage-Fragen und einem ersten Blick auf Licht und Sterne.' },
+    { id: 'labor', title: 'Wellen­fronten-Labor', icon: 'w5waves', stars: true,
+      desc: 'Wellenberge sehen und am Ohr zählen: Quelle oder Beobachter bewegt sich gegenüber der Luft? Dazu die Vorbeifahrt mit Tonhöhen-Schreiber.' },
+    { id: 'herleitung', title: 'Herleitungs-Puzzle', icon: 'iPuzzle', stars: true,
+      desc: 'Die Schallformeln Schritt für Schritt: $λ\' = λ − v·T$ für die Quelle, $c + v$ für den Beobachter. Dazu ein Lückentext.' },
+    { id: 'licht', title: 'Schall gegen Licht', icon: 'w5sl', stars: true,
+      desc: 'Gleiche Situation, Medium an oder aus. Warum die Lichtformel symmetrisch ist und die Zeitdilatation enthält.' },
+    { id: 'trainer', title: 'Rechen-Trainer', icon: 'w5calc', stars: true,
+      desc: 'Erst die richtige Formel wählen, dann rechnen: Rettung, Zug, Raumschiff, Stern, Radar – mit Zufallszahlen und Einheiten.' },
+    { id: 'spektrum', title: 'Spektral­linien-Detektiv', icon: 'w5spec', stars: true,
+      desc: 'Verschobene Spektren lesen: Kommt der Stern näher oder entfernt er sich, und wie schnell? Galaxien, Doppelsterne, Andromeda.' },
+    { id: 'gruss', title: 'Gruß­karten-Zähler', icon: 'w5card', stars: true,
+      desc: 'Die Geburtstagsgrüße der Zwillinge aus Welt 4: $2 + 18 = 20$ und $6 + 6 = 12$ – jetzt mit dem Dopplerfaktor erklärt.' },
+    { id: 'errors', title: 'Fehlerjagd', icon: 'error', stars: true,
+      desc: 'Lichtgeschwindigkeit in der Schallformel, falsches Vorzeichen, „lauter ist höher“ – finde die Fehler und begründe.' },
+    { id: 'boss', title: 'Boss: Schularbeit', icon: 'iBoss', stars: true,
+      desc: 'Multiple Choice, Rechnen mit Einheiten, eine Herleitung und Erklärungen – mit ca. 20 % Wiederholung aus Welt 1 bis 4.' },
+    { id: 'spick', title: 'Spickzettel', icon: 'iSpick', stars: false, requires: 'boss',
+      lockedText: 'Wird freigeschaltet, sobald du die Schularbeit (Boss) abgegeben hast – egal mit welcher Note.',
+      desc: 'Formeln, Fallen und Anwendungen auf einem Zettel.' }
+  ],
+  formulas: [
+    { id: 'w5-src-a', unlock: 'labor', title: 'Schall: Quelle nähert sich',
+      tex: 'f\' = f·\\frac{c}{c − v}',
+      note: '$c$ = **Schallgeschwindigkeit** $≈ 343$ m/s (Luft, 20 °C), $v$ = Geschwindigkeit der Quelle gegenüber der Luft. Vor der Quelle sind die Wellenberge zusammengedrängt: $λ\' = \\frac{c − v}{f}$, der Ton ist höher.' },
+    { id: 'w5-src-r', unlock: 'labor', title: 'Schall: Quelle entfernt sich',
+      tex: 'f\' = f·\\frac{c}{c + v}',
+      note: '$c$ = **Schallgeschwindigkeit** $≈ 343$ m/s (Luft, 20 °C). Hinter der Quelle sind die Wellenberge auseinandergezogen: $λ\' = \\frac{c + v}{f}$, der Ton ist tiefer.' },
+    { id: 'w5-obs-a', unlock: 'labor', title: 'Schall: Beobachter nähert sich',
+      tex: 'f\' = f·\\frac{c + v}{c}',
+      note: '$c$ = **Schallgeschwindigkeit** $≈ 343$ m/s (Luft, 20 °C). Die Quelle ruht in der Luft, $λ = \\frac{c}{f}$ bleibt gleich. Der Beobachter fährt den Wellenbergen mit $v$ entgegen: Sie kommen relativ zu ihm mit $c + v$ an.' },
+    { id: 'w5-obs-r', unlock: 'labor', title: 'Schall: Beobachter entfernt sich',
+      tex: 'f\' = f·\\frac{c − v}{c}',
+      note: '$c$ = **Schallgeschwindigkeit** $≈ 343$ m/s (Luft, 20 °C). Bei gleichem $v$ ist das Ergebnis ein anderes als bei der Quelle: Beim Schall zählt, wer sich gegenüber der Luft bewegt.' },
+    { id: 'w5-light-r', unlock: 'licht', title: 'Licht: Quelle entfernt sich',
+      tex: 'λ\' = λ·\\sqrt{\\frac{1 + v/c}{1 − v/c}}',
+      note: '$c = 3·10^8$ m/s. Kein Medium: Nur die Relativgeschwindigkeit $v$ zählt, die Formel enthält die Zeitdilatation. **Rotverschiebung**. Als Frequenz: $f\' = f·\\sqrt{\\frac{1 − v/c}{1 + v/c}}$. Beispiel: $v = 0{,}6\\,c$ ⇒ $λ\' = 2·λ$.' },
+    { id: 'w5-light-a', unlock: 'licht', title: 'Licht: Quelle nähert sich',
+      tex: 'λ\' = λ·\\sqrt{\\frac{1 − v/c}{1 + v/c}}',
+      note: '**Blauverschiebung**. Als Frequenz: $f\' = f·\\sqrt{\\frac{1 + v/c}{1 − v/c}}$. Ob sich Quelle oder Beobachter bewegt, ist beim Licht egal. Bei $0{,}8\\,c$ ist der Faktor genau 3 (Geburtstagsgrüße).' },
+    { id: 'w5-z', unlock: 'spektrum', title: 'Rotverschiebung',
+      tex: 'z = \\frac{Δλ}{λ} ≈ \\frac{v}{c}',
+      note: '$Δλ = λ\' − λ$, $λ$ = Wellenlänge im Labor. $z > 0$: Rotverschiebung (entfernt sich), $z < 0$: Blauverschiebung (nähert sich). $z ≈ v/c$ gilt nur für $v ≪ c$. Exakt: $1 + z = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$, bei $v = 0{,}5\\,c$ ist $z ≈ 0{,}73$ statt $0{,}5$.' }
+  ]
+});
