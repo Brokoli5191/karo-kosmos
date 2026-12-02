@@ -302,7 +302,7 @@
           hint: 'Der Weg ändert sich um $2·Δx$. Für einen Streifen muss das $λ$ sein.',
           onDone: (f, m) => {
             addMist(m);
-            tasks.append(numq({ label: 'Auftrag 2', q: 'Ein HeNe-Laser hat $λ = 633$ nm. Um wie viele **nm** musst du den Spiegel verschieben, damit **10 Streifen** durchwandern?', unit: 'nm', answer: 3165, tol: 6,
+            tasks.append(numq({ label: 'Auftrag 2', q: 'Ein HeNe-Laser hat $λ = 633$ nm. Um wie viele **nm** musst du den Spiegel verschieben, damit **10 Streifen** durchwandern?', unit: 'nm', answer: 3165, tol: Math.max(6, 3165 * .02),
               hint: 'Pro Streifen $λ/2$.',
               checks: [
                 { test: v => Math.abs(v - 6330) < 10, msg: '6330 nm ist $10·λ$. Pro Streifen braucht es aber nur $λ/2$, weil der Weg doppelt zählt.' },

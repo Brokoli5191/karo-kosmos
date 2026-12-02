@@ -108,8 +108,7 @@
         ...BINS.map(b => h('div', { class: 'stack-s' },
           h('span', { class: 'pixel' }, `${b.name} ${b.sub}`),
           h('ul', { class: 'clog' }, ...sorted[b.id].map(c => h('li', { html: rich(c.t) })))))));
-      Store.data.parts['w1/sorter'] = {};
-      Store.save();
+      Progress.clearPart('w1', 'sorter');
       ctx.finish(starsFrom(mistakes, 1, 4), `Sortiert! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Ohne einen einzigen Fehler.'} Die beiden Postulate stehen jetzt im Formelheft.`);
     }
     BINS.forEach(b => { binEls[b.id].querySelector('.bc').textContent = sorted[b.id].length; });

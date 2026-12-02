@@ -273,7 +273,7 @@
       say: 'Kein Ätherwind. Nirgends.' },
     { s: 'rescue', cap: 'Rettungsversuche: Die **Äthermitführung** (die Erde zieht den Äther mit) wurde widerlegt. **Lorentz und FitzGerald**: Der Arm in Bewegungsrichtung schrumpft um den Faktor $γ$. Das erklärt das Nullresultat, ist aber **ad hoc**, also nur für diesen Zweck angenommen.',
       say: 'Merk dir die Schrumpfung! In Welt 2 kommt sie als **Längenkontraktion** zurück, dann aber gut begründet.' },
-    { s: 'einstein', cap: '**1905: Albert Einstein** (26, Patentamt Bern). Es gibt keinen Äther und kein ausgezeichnetes Ruhesystem. Stattdessen zwei **Postulate**:',
+    { s: 'einstein', cap: '**1905: Albert Einstein** (26, Patentamt Bern). Es gibt keinen Äther und kein ausgezeichnetes Ruhesystem. Stattdessen zwei **Postulate**. Dafür ein Begriff aus der Mitschrift: Ein **Inertialsystem (IS)** ist ein unbeschleunigtes Bezugssystem. Darin bewegt sich ein Körper ohne Kraft geradlinig mit konstanter Geschwindigkeit.',
       list: ['**1. Relativitätsprinzip:** Die Naturgesetze sind in allen Inertialsystemen gleich. Kein Experiment kann eine „absolute“ Geschwindigkeit messen.',
         '**2. Konstanz der Lichtgeschwindigkeit:** $c$ im Vakuum ($≈ 3·10^8$ m/s) ist in allen Inertialsystemen gleich, unabhängig von der Bewegung von Quelle und Beobachter.'] },
     { s: 'rocket', cap: 'Teste Postulat 2!',
@@ -349,8 +349,7 @@
         if (next.disabled) return;
         if (idx === PANELS.length - 1) {
           ctx.finish(starsFrom(mistakes, 1, 3), `Comic geschafft! ${mistakes === 0 ? 'Alle Vorhersagen auf Anhieb richtig.' : `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'} bei den Vorhersagen.`}`);
-          Store.data.parts['w1/comic'] = { page: 0, solved: [] };
-          Store.save();
+          Progress.clearPart('w1', 'comic');
           return;
         }
         idx++;

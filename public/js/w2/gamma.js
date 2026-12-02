@@ -29,7 +29,7 @@
         { test: v => Math.abs(v - 1.05) < .02, msg: 'Prüf den Nenner: $1 − 0{,}95^2 = 1 − 0{,}9025 = 0{,}0975$.' },
         { test: v => Math.abs(v - .312) < .01, msg: 'Das ist $\\sqrt{1 − v^2/c^2} = 1/γ$. Kehrwert nehmen!' }
       ], hint: '$1 − 0{,}95^2 = 0{,}0975$.', solution: '$γ = \\frac{1}{\\sqrt{0{,}0975}} ≈ \\frac{1}{0{,}3122} ≈ 3{,}203$' },
-    { type: 'num', q: 'Umkehrung: Ein Raumschiff hat $γ = 2$. Mit welchem Bruchteil von $c$ fliegt es? Gib $v/c$ an.', answer: .866, tol: .004, unit: '',
+    { type: 'num', q: 'Umkehrung: Ein Raumschiff hat $γ = 2$. Mit welchem Bruchteil von $c$ fliegt es? Gib $v/c$ an.', answer: Math.sqrt(3) / 2, tol: .005, unit: '',
       checks: [
         { test: v => Math.abs(v - .5) < .01, msg: 'Bei $γ = 2$ ist nicht $v = 0{,}5\\,c$. Setz in $v = c·\\sqrt{1 − 1/γ^2}$ ein.' },
         { test: v => Math.abs(v - .75) < .01, msg: 'Rechne $1 − 1/2^2 = 1 − 0{,}25 = 0{,}75$, dann die Wurzel.' },
@@ -174,8 +174,7 @@
             if (taskIdx >= TASKS.length) {
               ctx.finish(starsFrom(mistakes, 0, 2), `γ-Werkstatt geschafft! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alles auf Anhieb richtig.'} $γ$ und $v(γ)$ sind jetzt im Formelheft.`);
               tabBar.markDone(1);
-              Store.data.parts['w2/gamma'] = {};
-              Store.save();
+              Progress.clearPart('w2', 'gamma');
             }
             show();
           }
@@ -187,7 +186,7 @@
       } else {
         cardSlot.append(numq({ q: T.q, label: 'γ-Werkstatt', unit: T.unit, answer: T.answer, tol: T.tol, checks: T.checks, hint: T.hint, solution: T.solution, onDone: (first, m) => done(m) }));
       }
-      body.append(head, cardSlot, nextSlot, h('p', { class: 'muted', html: rich('Kontrollfrage: **Wer sieht die Uhr fliegen? Der misst die längere Zeit.**') }));
+      body.append(head, cardSlot, nextSlot, h('p', { class: 'muted', html: rich('Kontrollfrage: **Relativ zu wem bewegt sich die Uhr? Der misst die längere Zeit.**') }));
     }
 
     function limitsTab() {
@@ -199,7 +198,7 @@
           h('div', { class: 'limits-grid' }, ...LIMITS.map(L => h('article', { class: 'limit-card note' },
             h('span', { class: 'pixel ink', html: rich(L.h) }), h('div', { class: 'limit-fx', html: rich(L.t) }), h('p', {}, h('span', { html: rich(L.b) }))))),
           h('div', { class: 'fb bad' }, h('div', { class: 'fb-h' }, 'Wichtig für die Schularbeit'), h('div', { html: rich('Die Mitschrift nennt bei $v → c$ „nahe schwarze Löcher“. Das ist **gravitative Zeitdilatation** aus der allgemeinen Relativitätstheorie: Dort krümmt die Masse die Raumzeit. Mit der speziellen Relativitätstheorie hat das nichts zu tun. Für die Schularbeit: sauber trennen.') }))),
-        why('**Warum ist $v = c$ für massebehaftete Körper unmöglich?** Die Formel liefert Division durch 0. Physikalisch bräuchte man unendlich viel Energie, um einen Körper mit Masse auf $c$ zu beschleunigen. Licht hat keine Ruhemasse – aber darum kann man für ein Photon auch kein Inertialsystem „mitbewegen“, in dem es ruht.', 'Warum kein Inertialsystem für Licht?')
+        why('**Warum ist $v = c$ für massebehaftete Körper unmöglich?** Die Formel liefert Division durch 0. Physikalisch bräuchte man unendlich viel Energie, um einen Körper mit Masse auf $c$ zu beschleunigen. Für Licht gilt etwas anderes: Licht ist in jedem Inertialsystem mit $c$ unterwegs (Postulat 2). Ein System, in dem es ruht, kann es darum nicht geben.', 'Warum kein Inertialsystem für Licht?')
       );
     }
 

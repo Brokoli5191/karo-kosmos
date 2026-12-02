@@ -222,8 +222,7 @@
       const st = h('div', { class: 'stamp stay' + (pct >= 50 ? '' : ' no') }, pct >= 50 ? grade.split(' (')[0].toUpperCase() : 'NOCHMAL!');
       $('.grade-card', result).append(st);
       submit.disabled = true;
-      Store.data.parts['w1/boss'] = {};
-      Store.save();
+      Progress.clearPart('w1', 'boss');
       ctx.finish(stars, `Schularbeit abgegeben: ${fmt(got, 2)} von ${total} Punkten (${grade}). Der Spickzettel ist jetzt freigeschaltet.`);
       result.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
     });

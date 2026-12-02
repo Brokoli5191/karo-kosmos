@@ -352,6 +352,7 @@ img.px { display: inline-block; vertical-align: middle; }
 
 /* Formeln */
 .m { font-family: var(--font-math); font-size: 1.02em; white-space: nowrap; color: inherit; }
+.m-long { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: bottom; scrollbar-width: thin; }
 .m i { font-style: italic; }
 .fx {
   font-family: var(--font-math);

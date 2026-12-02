@@ -139,7 +139,8 @@ Router.add('world', (root, p) => {
     h('div', { class: 'world-head stack' },
       h('h1', { class: 'world-title' }, w.title),
       h('div', { class: 'row' }, h('span', { html: starsHTML(st.max ? Math.round(3 * st.got / st.max) : 0) }), h('span', { class: 'muted' }, `${st.got} von ${st.max} Sternen`)),
-      w.intro ? profSays(w.intro) : null
+      w.intro ? profSays(w.intro) : null,
+      w.warn ? h('div', { class: 'fb bad world-warn', role: 'note' }, h('div', { class: 'fb-h' }, w.warn.title), h('div', { html: rich(w.warn.text) })) : null
     )
   );
   const list = h('ol', { class: 'mode-list' });
@@ -206,7 +207,7 @@ Router.add('formelheft', root => {
   const all = allFormulas();
   root.append(
     topbar({ title: 'Mein Formelheft', sub: `${unlocked.size} von ${all.length} Formeln`, back: 'karte', backLabel: 'Karte' }),
-    h('div', { class: 'note crumbs', html: rich('Jede Formel erscheint hier, sobald du den passenden Modus geschafft hast. Die Schreibweise ist dieselbe wie in deinem Heft.') })
+    h('div', { class: 'note crumbs', html: rich('Jede Formel erscheint hier, sobald du den passenden Modus geschafft hast. Die Formeln stehen so in deinem Heft; die Striche bedeuten je nach Kapitel Verschiedenes.') })
   );
   for (const wi of WORLD_INDEX) {
     const w = WORLDS[wi.id];

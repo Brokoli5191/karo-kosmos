@@ -34,7 +34,7 @@
   ];
 
   const GAPS = {
-    text: 'Für das Quer-Boot gilt nach Pythagoras $c^2 = v^2 +$ [0]. Also ist $c_{eff} =$ [1]. Das Längs-Boot fährt hin mit [2] und zurück mit [3]. Das Verhältnis $Δt_{quer}/Δt_{längs}$ ist [4], also für $0 < v < c$ immer [5] als 1. Der Rückweg gegen die Strömung kostet mehr Zeit, als der Hinweg [6]. Bei $v = c$ kommt das Längs-Boot [7] zurück, denn $c − v = 0$.',
+    text: 'Für das Quer-Boot gilt nach Pythagoras $c^2 = v^2 +$ [0]. Also ist $c_{eff} =$ [1]. Das Längs-Boot fährt hin mit [2] und zurück mit [3]. Das Verhältnis $Δt_{quer}/Δt_{längs}$ ist [4], also für $0 < v < c$ immer [5] als 1. Der Rückweg gegen die Strömung kostet mehr Zeit, als der Hinweg gegenüber stillem Wasser [6]. Bei $v = c$ kommt das Längs-Boot [7] zurück, denn $c − v = 0$.',
     gaps: [
       { opts: ['$c_{eff}^2$', '$c^2$', '$2cv$'], ok: 0, why: '$c$ (relativ zum Wasser) ist die Hypotenuse. Die Katheten sind $v$ und $c_{eff}$, also $c^2 = v^2 + c_{eff}^2$.' },
       { opts: ['$\\sqrt{c^2 + v^2}$', '$\\sqrt{c^2 − v^2}$', '$c − v$'], ok: 1, why: 'Auflösen: $c_{eff}^2 = c^2 − v^2$. Mit Plus wäre das Boot schneller als ganz ohne Strömung, das kann nicht sein.' },
@@ -42,7 +42,7 @@
       { opts: ['$c + v$', '$c − v$', '$c$'], ok: 1, why: 'Zurück geht es **gegen** die Strömung: $c − v$.' },
       { opts: ['$γ$', '$γ^2$', '$\\sqrt{1 − v^2/c^2}$'], ok: 2, why: 'Quer durch längs: $\\frac{γ}{γ^2} = \\frac{1}{γ} = \\sqrt{1 − v^2/c^2}$.' },
       { opts: ['größer', 'kleiner', 'gleich'], ok: 1, why: 'Unter der Wurzel steht $1 − v^2/c^2 < 1$, also ist auch die Wurzel kleiner als 1.' },
-      { opts: ['spart', 'kostet', 'verliert'], ok: 0, why: 'Der Hinweg mit der Strömung geht schneller, er **spart** Zeit. Der Rückweg kostet aber mehr, als gespart wurde.' },
+      { opts: ['spart', 'kostet', 'verliert'], ok: 0, why: 'Gegenüber stillem Wasser geht der Hinweg mit der Strömung schneller, er **spart** Zeit. Der Rückweg kostet aber mehr, als gespart wurde.' },
       { opts: ['sofort', 'nie', 'gleichzeitig'], ok: 1, why: 'Mit $c − v = 0$ steht das Boot auf dem Rückweg still: Division durch 0, es kommt **nie** zurück.' }
     ]
   };
@@ -58,13 +58,12 @@
       tabBar.markDone(i);
       if (['quer', 'laengs', 'ratio', 'gaps'].every(isDone) && !ctx.done()) {
         ctx.finish(starsFrom(mistakes, 1, 4), 'Herleitungen sitzen! Die drei Laufzeit-Formeln sind jetzt im Formelheft.');
-        Store.data.parts['w1/puzzle'] = {};
-        Store.save();
+        Progress.clearPart('w1', 'puzzle');
       }
     }
     const tabBar = tabs([...ORDERS.map(o => ({ label: o.label, done: isDone(o.key) })), { label: 'Lückentext', done: isDone('gaps') }], i => show(i));
     const body = h('div', { class: 'stack' });
-    root.append(tabBar, body);
+    root.append(h('div', { class: 'note', html: rich('**Hinweis zur Mitschrift:** Im Heft (IMG_45842) heißt $Δt_{quer}$ einfach $Δt\'$ (Boot 1) und $Δt_{längs}$ heißt $Δt\'\'$ (Boot 2). **Achtung:** In Welt 2 bei der Lichtuhr bekommen dieselben Striche eine andere Bedeutung. Merk dir hier lieber „quer“ und „längs“.') }), tabBar, body);
 
     function show(i) {
       body.innerHTML = '';

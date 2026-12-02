@@ -3,6 +3,7 @@
    Statische Dateien kommen aus /public (ASSETS). Nur /api/* landet hier.
    /api ist zusätzlich durch Cloudflare Access geschützt; der Worker prüft
    das Access-JWT trotzdem selbst (RS256, iss, aud, exp).
+   Zusammenführen und Reset-Epoch: public/js/merge.js (dieselbe Datei wie im Browser).
    ===================================================================== */
 import '../public/js/merge.js';
 
@@ -100,8 +101,10 @@ export default {
       return json({ email, progress: merged });
     }
 
+    // Reset über die Epoch (Zähler, keine Uhrzeit). Neue Clients schicken den Reset per PUT mit höherer Epoch;
+    // dieser Endpunkt bleibt für ältere Clients.
     if (p === '/api/reset' && m === 'POST') {
-      const fresh = empty(Date.now());
+      const fresh = empty((await load(env, key)).epoch + 1);
       await env.PROGRESS.put(key, JSON.stringify(fresh));
       return json({ email, progress: fresh });
     }

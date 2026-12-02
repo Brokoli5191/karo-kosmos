@@ -30,7 +30,8 @@ const Sync = (() => {
   /** Server-Stand in den lokalen Stand einmischen (Einstellungen bleiben lokal) */
   function adopt(remote) {
     const before = JSON.stringify(KKMerge.clean(Store.data));
-    Object.assign(Store.data, KKMerge.merge(Store.data, remote));
+    Store.adopt(KKMerge.merge(Store.data, remote));
+    meta().knownEpoch = Math.max(meta().knownEpoch || 0, KKMerge.clean(remote).epoch);
     Store.save(true);
     const changed = before !== JSON.stringify(KKMerge.clean(Store.data));
     if (changed && /^(karte|formelheft|info|w\d)$/.test(Router.current)) Router.render();
@@ -40,12 +41,6 @@ const Sync = (() => {
     if (busy) return;
     busy = true;
     try {
-      if (meta().pendingReset) {
-        const r = await call('POST', '/api/reset');
-        if (!r) return set('anon', null);
-        meta().pendingReset = false;
-        adopt(r.progress);
-      }
       const r = await call('GET', '/api/progress');
       if (!r) return set('anon', null);
       adopt(r.progress);
@@ -78,18 +73,23 @@ const Sync = (() => {
     timer = setTimeout(() => push(), 3000);
   }
 
+  /**
+   * Fortschritt löschen. Mit Konto zählt die Reset-Epoch hoch; der nächste Upload
+   * (sofort oder nach dem Reconnect) setzt den Reset auf dem Server und allen Geräten durch.
+   * Was nach einem Offline-Reset gespielt wird, bleibt erhalten.
+   */
   async function reset() {
-    Store.reset();
-    if (!meta().email) return 'local';
+    const linked = !!meta().email;
+    Store.reset(linked);
+    if (!linked) return 'local';
     try {
-      const r = await call('POST', '/api/reset');
-      if (!r) { set('anon', null); return 'local'; }
+      const r = await call('PUT', '/api/progress', KKMerge.clean(Store.data));
+      if (!r) { set('anon', null); return 'pending'; }
       adopt(r.progress);
       set('synced', r.email);
       return 'server';
     } catch (e) {
-      meta().pendingReset = true;
-      Store.save();
+      dirty = true;
       set('offline');
       return 'pending';
     }

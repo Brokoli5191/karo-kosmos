@@ -199,8 +199,7 @@
         if (missionIdx >= MISSIONS.length) {
           ctx.finish(starsFrom(mistakes, 1, 3), `Boot-Rennen geschafft! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alles auf Anhieb richtig.'} Im freien Spiel kannst du weiter experimentieren.`);
           tabBar.markDone(0);
-          Store.data.parts['w1/boot'] = { m: 0, mistakes: 0 };
-          Store.save();
+          Progress.clearPart('w1', 'boot');
         }
         renderMission();
         missionBox.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });

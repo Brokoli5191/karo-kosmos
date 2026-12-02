@@ -18,7 +18,7 @@ public/            statische Dateien (werden 1:1 ausgeliefert, kein Build-Schrit
   js/w2/*.js       Welt 2: γ, Zeitdilatation, Längenkontraktion; physics.js ist auch in Node testbar
   manifest.webmanifest, icons/   PWA (kein Service Worker, damit Updates sofort ankommen)
 src/worker.js      Worker: /api/* (Login, Fortschritt, Reset) mit eigener Prüfung des Access-JWT
-test/              node --test (Merge-Regeln, JWT-Prüfung, Welt-2-Physik und -Registry)
+test/              node --test (Merge-Regeln, Sync mit zwei Geräten, Eingaben/Einheiten, JWT-Prüfung, Welt-2-Physik und -Registry)
 wrangler.jsonc     Worker + Static Assets, /api/* läuft immer zuerst durch den Worker
 ```
 
@@ -27,7 +27,8 @@ wrangler.jsonc     Worker + Static Assets, /api/* läuft immer zuerst durch den 
 - Neue Welt = `public/js/wN/wN.js` (registerWorld) + eine Datei pro Modus (registerMode), Skripte in `index.html` eintragen.
 - Jeder Modus meldet seinen Zustand mit `ctx.setHelp({ task, answer, feedback, values })` – Pflicht, sonst weiß „Frag Claude“ nicht, worum es geht.
 - Keine Wisch-Navigation. Blättern nur per Knopf und Pfeiltasten. Drag & Drop in Puzzles ist erlaubt.
-- Zwischenstand eines Modus in `Store.data.parts['wN/modus']` speichern (Android-Zurück-Geste darf nichts kosten).
+- Zwischenstand eines Modus in `Store.data.parts['wN/modus']` speichern (Android-Zurück-Geste darf nichts kosten). Beim Abschluss `Progress.clearPart(w, m)` aufrufen, damit der Zwischenstand auf allen Geräten leer wird.
+- Sprachregel: Relativistische Effekte werden **gemessen**, nicht „gesehen“ („sehen“ nur für Doppler und optische Verzerrung). Statt „bewegter Beobachter“: „der Beobachter, relativ zu dem sich X bewegt“. „um den Faktor γ“ bzw. „auf L₀/γ“, nie „um γ“.
 - Version und Changelog in `public/js/core.js` hochzählen.
 
 ## Sync
@@ -36,6 +37,8 @@ wrangler.jsonc     Worker + Static Assets, /api/* läuft immer zuerst durch den 
 - Login nur für den Sync: Cloudflare Access (One-time PIN) schützt ausschließlich `physik.cowsay.win/api`.
 - Der Worker prüft das JWT aus `Cf-Access-Jwt-Assertion` selbst (RS256 gegen JWKS, iss, aud, exp). Schlüssel in KV ist die E-Mail.
 - Merge statt Überschreiben (siehe `public/js/merge.js`), Schreiben nur bei echten Änderungen, gebündelt nach ca. 3 s.
+- `modes` (echter Fortschritt) sind monoton: done per ODER, Sterne und last per Maximum. `parts` (Zwischenstände) sind Last-Write-Wins pro Schlüssel über den Zeitstempel `t`, den `Store.save()` setzt.
+- Reset über den Zähler `epoch` statt über Uhrzeiten: Ein Reset mit Konto (auch offline) setzt `epoch = bekannte Server-Epoch + 1`. Höhere Epoch gewinnt komplett, Gleichstand wird gemergt, die Epoch sinkt nie.
 
 ## Deploy
 

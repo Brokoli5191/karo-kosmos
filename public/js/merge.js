@@ -2,18 +2,22 @@
    Fortschritt zusammenführen – EINE Implementierung für Browser und Worker.
    Klassisches Skript ohne import/export: hängt sich an globalThis.KKMerge.
    Regeln:
-   - modes: done = ODER, stars = Maximum, last = Maximum
-   - parts: Booleans ODER, Listen vereinigen, Zahlen Maximum, Objekte rekursiv
-   - drafts: neuerer Eintrag gewinnt ({v, t})
+   - epoch: Reset-Zähler. Höhere Epoch gewinnt komplett, die andere Seite
+     wird vor dem Merge verworfen. Gleichstand: normal mergen. Die Epoch
+     sinkt nie; Uhren verschiedener Geräte werden dafür nie verglichen.
+   - modes (echter Fortschritt, monoton): done = ODER, stars = Maximum, last = Maximum
+   - parts (Zwischenstände): pro Schlüssel gewinnt der neuere Stand (Zeitstempel t).
+     Ein Abschluss schreibt { t } und leert damit den Zwischenstand auf allen Geräten.
+   - drafts: neuerer Eintrag gewinnt ({v, t}), bei gleichem t entscheidet der Wert
    - settings werden nie synchronisiert (clean() wirft sie raus)
-   - Reset: Seite mit updatedAt < resetAt wird vor dem Merge verworfen
    ===================================================================== */
 (function (root) {
   'use strict';
   const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
   const num = v => (Number.isFinite(+v) ? +v : 0);
+  const epochOf = v => Math.max(0, Math.floor(num(v)));
 
-  function empty(t) { return { modes: {}, parts: {}, drafts: {}, resetAt: num(t), updatedAt: num(t) }; }
+  function empty(epoch) { return { modes: {}, parts: {}, drafts: {}, epoch: epochOf(epoch), updatedAt: 0 }; }
 
   /** Nur die synchronisierten Felder, sauber typisiert */
   function clean(p) {
@@ -22,50 +26,9 @@
       modes: isObj(p.modes) ? p.modes : {},
       parts: isObj(p.parts) ? p.parts : {},
       drafts: isObj(p.drafts) ? p.drafts : {},
-      resetAt: num(p.resetAt),
+      epoch: epochOf(p.epoch),
       updatedAt: num(p.updatedAt)
     };
-  }
-
-  function mergeVal(a, b) {
-    if (a === undefined) return b;
-    if (b === undefined) return a;
-    if (typeof a === 'boolean' && typeof b === 'boolean') return a || b;
-    if (typeof a === 'number' && typeof b === 'number') return Math.max(a, b);
-    if (Array.isArray(a) && Array.isArray(b)) {
-      const seen = new Set(), out = [];
-      for (const x of a.concat(b)) { const k = JSON.stringify(x); if (!seen.has(k)) { seen.add(k); out.push(x); } }
-      return out;
-    }
-    if (isObj(a) && isObj(b)) {
-      const out = {};
-      for (const k of new Set(Object.keys(a).concat(Object.keys(b)))) out[k] = mergeVal(a[k], b[k]);
-      return out;
-    }
-    return b;
-  }
-
-  const draft = d => (isObj(d) ? { v: String(d.v == null ? '' : d.v), t: num(d.t) } : { v: String(d == null ? '' : d), t: 0 });
-
-  function merge(a, b) {
-    a = clean(a); b = clean(b);
-    const resetAt = Math.max(a.resetAt, b.resetAt);
-    if (a.updatedAt < resetAt) a = empty(0);
-    if (b.updatedAt < resetAt) b = empty(0);
-    const out = empty(resetAt);
-    out.updatedAt = Math.max(a.updatedAt, b.updatedAt, resetAt);
-    for (const k of new Set(Object.keys(a.modes).concat(Object.keys(b.modes)))) {
-      const x = isObj(a.modes[k]) ? a.modes[k] : {}, y = isObj(b.modes[k]) ? b.modes[k] : {};
-      out.modes[k] = { done: !!(x.done || y.done), stars: Math.max(num(x.stars), num(y.stars)), last: Math.max(num(x.last), num(y.last)) };
-    }
-    for (const k of new Set(Object.keys(a.parts).concat(Object.keys(b.parts)))) out.parts[k] = mergeVal(a.parts[k], b.parts[k]);
-    for (const k of new Set(Object.keys(a.drafts).concat(Object.keys(b.drafts)))) {
-      if (!(k in a.drafts)) { out.drafts[k] = draft(b.drafts[k]); continue; }
-      if (!(k in b.drafts)) { out.drafts[k] = draft(a.drafts[k]); continue; }
-      const x = draft(a.drafts[k]), y = draft(b.drafts[k]);
-      out.drafts[k] = y.t >= x.t ? y : x;
-    }
-    return out;
   }
 
   function canon(v) {
@@ -73,8 +36,62 @@
     if (isObj(v)) { const o = {}; for (const k of Object.keys(v).sort()) o[k] = canon(v[k]); return o; }
     return v;
   }
-  /** Gleicher synchronisierter Inhalt? (Schlüsselreihenfolge egal) */
-  function same(a, b) { return JSON.stringify(canon(clean(a))) === JSON.stringify(canon(clean(b))); }
+  const key = v => JSON.stringify(canon(v === undefined ? null : v));
 
-  root.KKMerge = { merge, clean, empty, same };
+  /** Neuerer Zwischenstand gewinnt; bei gleichem t entscheidet der Inhalt (damit a∘b = b∘a). */
+  const partT = v => (isObj(v) ? num(v.t) : 0);
+  function newerPart(x, y) {
+    const tx = partT(x), ty = partT(y);
+    if (tx !== ty) return tx > ty ? x : y;
+    return key(x) >= key(y) ? x : y;
+  }
+
+  const draft = d => (isObj(d) ? { v: String(d.v == null ? '' : d.v), t: num(d.t) } : { v: String(d == null ? '' : d), t: 0 });
+  function newerDraft(x, y) {
+    if (x.t !== y.t) return x.t > y.t ? x : y;
+    return x.v >= y.v ? x : y;
+  }
+
+  function merge(a, b) {
+    a = clean(a); b = clean(b);
+    // Reset: Die Seite mit der kleineren Epoch hat einen Reset verpasst und wird verworfen.
+    if (a.epoch > b.epoch) b = empty(a.epoch);
+    else if (b.epoch > a.epoch) a = empty(b.epoch);
+    const out = empty(a.epoch);
+    out.updatedAt = Math.max(a.updatedAt, b.updatedAt);
+    for (const k of new Set(Object.keys(a.modes).concat(Object.keys(b.modes)))) {
+      const x = isObj(a.modes[k]) ? a.modes[k] : {}, y = isObj(b.modes[k]) ? b.modes[k] : {};
+      out.modes[k] = { done: !!(x.done || y.done), stars: Math.max(num(x.stars), num(y.stars)), last: Math.max(num(x.last), num(y.last)) };
+    }
+    for (const k of new Set(Object.keys(a.parts).concat(Object.keys(b.parts)))) {
+      if (!(k in a.parts)) out.parts[k] = b.parts[k];
+      else if (!(k in b.parts)) out.parts[k] = a.parts[k];
+      else out.parts[k] = newerPart(a.parts[k], b.parts[k]);
+    }
+    for (const k of new Set(Object.keys(a.drafts).concat(Object.keys(b.drafts)))) {
+      if (!(k in a.drafts)) { out.drafts[k] = draft(b.drafts[k]); continue; }
+      if (!(k in b.drafts)) { out.drafts[k] = draft(a.drafts[k]); continue; }
+      out.drafts[k] = newerDraft(draft(a.drafts[k]), draft(b.drafts[k]));
+    }
+    return out;
+  }
+
+  /**
+   * Fortschritt löschen. linked = Gerät ist mit einem Konto verbunden:
+   * Dann zählt die Epoch über die zuletzt bekannte Server-Epoch hinaus, auch offline.
+   * Ohne Konto bleibt die Epoch, der Reset gilt nur für dieses Gerät.
+   */
+  function resetState(state, knownEpoch, linked) {
+    const cur = epochOf(state && state.epoch);
+    return empty(linked ? Math.max(cur, epochOf(knownEpoch) + 1) : cur);
+  }
+
+  /** Gleicher synchronisierter Inhalt? (Schlüsselreihenfolge egal, updatedAt egal) */
+  function same(a, b) {
+    const x = clean(a), y = clean(b);
+    delete x.updatedAt; delete y.updatedAt;
+    return key(x) === key(y);
+  }
+
+  root.KKMerge = { merge, clean, empty, same, resetState };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

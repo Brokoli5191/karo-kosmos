@@ -20,7 +20,7 @@
         { t: 'Weil die Lebensdauer der bewegten Myonen im Erdsystem um $γ$ verlängert ist.', ok: true, why: 'Zeitdilatation: $τ = γ·τ_0 ≈ 22{,}4·2{,}2\\,\\text{µs} ≈ 49\\,\\text{µs}$. Die Myonen „leben“ länger und schaffen die 10 km.' },
         { t: 'Weil die Myonen im Erdsystem schneller als $c$ fliegen.', why: 'Nein, $v = 0{,}999\\,c < c$. Die Geschwindigkeit ist fast $c$, aber nicht größer.' },
         { t: 'Weil die Atmosphäre im Erdsystem kürzer ist.', why: 'Die Atmosphäre ist im **Myonsystem** kürzer. Im Erdsystem ist sie 10 km dick; dort erklärt die Zeitdilatation das Ankommen.' }
-      ], hint: 'Wer sieht die Myonen fliegen? Das Erdsystem – also läuft dort ihre Uhr langsamer.' },
+      ], hint: 'Relativ zu wem bewegen sich die Myonen? Zur Erde – also misst das Erdsystem ihre Uhr als langsamer.' },
     { q: 'Wie erklärt das **Myon** dasselbe Ergebnis?',
       opts: [
         { t: 'In seinem System ist die Atmosphäre nur $10\\,\\text{km}/γ ≈ 447\\,\\text{m}$ dick.', ok: true, why: 'Längenkontraktion: $L = L_0/γ$. 447 m sind weniger als die klassische Reichweite 659 m, also kommen viele an.' },
@@ -30,22 +30,24 @@
     { q: 'Wer misst die **Eigenzeit** des Myons?',
       opts: [
         { t: 'Das Myon selbst – in seinem Ruhesystem.', ok: true, why: 'Eigenzeit = Zeit der Uhr in ihrem eigenen Ruhesystem. Für das Myon ist das seine Lebensdauer $τ_0 = 2{,}2\\,\\text{µs}$.' },
-        { t: 'Der Beobachter auf der Erde.', why: 'Der sieht das Myon fliegen und misst die **längere** Zeit $τ = γ·τ_0$.' },
+        { t: 'Der Beobachter auf der Erde.', why: 'Relativ zu ihm bewegt sich das Myon, er misst die **längere** Zeit $τ = γ·τ_0$.' },
         { t: 'Beide messen dieselbe Zeit.', why: 'Nein: $τ = γ·τ_0$. Die Eigenzeit ist immer die kleinste gemessene Zeit.' }
       ], hint: 'Eigenzeit = die Uhr, die mit dem Objekt mitfliegt.' },
     { q: 'Was folgt aus der Myon-Mission für die beiden relativistischen Sichten?',
       opts: [
-        { t: 'Beide sagen dasselbe Messergebnis voraus – nur die Erklärung ist anders.', ok: true, why: 'Genau: Zeitdilatation im Erdsystem, Längenkontraktion im Myonsystem. Physik ist frame-unabhängig; messbare Ergebnisse sind es auch.' },
+        { t: 'Beide sagen dasselbe Messergebnis voraus – nur die Erklärung ist anders.', ok: true, why: 'Genau: Zeitdilatation im Erdsystem, Längenkontraktion im Myonsystem. Zeiten und Längen hängen vom Bezugssystem ab, ob ein Myon den Boden erreicht, aber nicht.' },
         { t: 'Nur das Erdsystem hat recht, weil die Erde ruht.', why: 'Es gibt kein ausgezeichnetes Ruhesystem. Das Myonsystem ist genauso gültig.' },
         { t: 'Im Myonsystem kommen mehr Myonen an als im Erdsystem.', why: 'Das wäre ein Widerspruch. Beide Systeme müssen dieselbe Anzahl am Boden zählen.' }
       ], hint: 'Relativitätsprinzip: Kein Inertialsystem ist besonders.' }
   ];
 
-  const fmtTime = x => {
-    if (!Number.isFinite(x)) return '∞';
-    if (x >= 1e3) return fmt(x / 1e3, 3) + ' µs';
-    return fmt(x, 3) + ' µs';
+  /** Zeit in Sekunden → „49,2 µs“ bzw. „1,49 µs“ */
+  const fmtTime = s => {
+    if (!Number.isFinite(s)) return '∞';
+    const us = s * 1e6;
+    return fmt(us, us < 10 ? 2 : 1) + ' µs';
   };
+  const gammaText = (frame, g, d) => (frame === 'classic' ? '1 (klassisch)' : fmt(g, d));
 
   registerMode('w2', 'myon', (root, ctx) => {
     let frame = 'earth', qIdx = 0, mistakes = 0, animT = 0;
@@ -67,7 +69,7 @@
     root.append(
       profSays('Myonen entstehen in etwa **10 km Höhe**, ihre mittlere Lebensdauer ist $τ_0 = 2{,}2\\,\\text{µs}$ im eigenen System. Mit $v = 0{,}999\\,c$ schaffen sie klassisch nur etwa **659 m**. Gemessen werden aber viele am Boden. Wie geht das?', { scale: 2 }),
       seg, stageWrap, taskBox, valBox,
-      why('**Der Trick:** Es gibt nicht „die“ Zeit und „die“ Länge. Das **Erdsystem** sagt: Die Myonen leben wegen der Zeitdilatation länger ($τ = γ·τ_0$). Das **Myonsystem** sagt: Die Atmosphäre ist wegen der Längenkontraktion kürzer ($L = L_0/γ$). Beide kommen auf dieselbe Anzahl am Boden. Wer die Myonen fliegen sieht, misst die längere Zeit – das Myon selbst misst die Eigenzeit.', 'Beide Sichten'),
+      why('**Der Trick:** Es gibt nicht „die“ Zeit und „die“ Länge. Das **Erdsystem** sagt: Die Myonen leben wegen der Zeitdilatation länger ($τ = γ·τ_0$). Das **Myonsystem** sagt: Die Atmosphäre ist wegen der Längenkontraktion kürzer ($L = L_0/γ$). Beide kommen auf dieselbe Anzahl am Boden. Für wen sich die Myonen bewegen, der misst die längere Zeit – das Myon selbst misst die Eigenzeit.', 'Beide Sichten'),
       h('div', { class: 'note', html: rich('**Bonus (über dem Schulstoff):** Die Lebensdauer ist nur ein Mittelwert. Mit $N = N_0·e^{−t/τ_0}$ (t = Eigenzeit) kommen bei $0{,}995\\,c$ aus 10 km relativistisch etwa **22 %** an, klassisch etwa $2·10^{−7}$ – also praktisch keins.') })
     );
 
@@ -209,7 +211,7 @@
       ctx.setHelp({
         values: {
           System: frame === 'classic' ? 'klassisch' : frame === 'earth' ? 'Erdsystem' : 'Myonsystem',
-          'v/c': '0,999', γ: fmt(g, 2),
+          'v/c': '0,999', γ: gammaText(frame, g, 2),
           Höhe: frame === 'muon' ? fmt(D.h, 0) + ' m' : '10 000 m',
           Lebensdauer: fmtTime(D.tau),
           Flugzeit: fmtTime(D.t),
@@ -222,7 +224,7 @@
       const D = DATA[frame];
       const rows = [
         ['Bezugssystem', FRAMES.find(f => f.id === frame).name],
-        ['$γ$', fmt(g, 3)],
+        ['$γ$', gammaText(frame, g, 3)],
         ['Höhe / Atmosphäre', frame === 'muon' ? `${fmt(D.h, 0)} m (10 km / γ)` : '10 000 m'],
         ['Lebensdauer im System', fmtTime(D.tau)],
         ['Flugzeit bis zum Boden', fmtTime(D.t)],
@@ -257,15 +259,14 @@
             qIdx++; persist();
             if (qIdx >= QUESTIONS.length && !ctx.done()) {
               ctx.finish(starsFrom(mistakes, 0, 2), `Myon-Mission geschafft! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alle Fragen auf Anhieb richtig.'} Beide Sichten liefern dasselbe Ergebnis.`);
-              Store.data.parts['w2/myon'] = {};
-              Store.save();
+              Progress.clearPart('w2', 'myon');
             }
             renderTask();
           });
           taskBox.append(h('div', { class: 'row' }, next));
         }
       }));
-      taskBox.append(h('p', { class: 'muted', html: rich('Kontrollfrage: **Wer sieht die Uhr fliegen? Der misst die längere Zeit.**') }));
+      taskBox.append(h('p', { class: 'muted', html: rich('Kontrollfrage: **Relativ zu wem bewegt sich die Uhr? Der misst die längere Zeit.**') }));
     }
 
     function persist() {

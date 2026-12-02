@@ -234,6 +234,8 @@
 .modal {
   position: relative;
   width: min(460px, 100%);
+  max-width: calc(100vw - 32px);
+  min-width: 0;
   max-height: 100%;
   overflow-y: auto;
   padding: 26px 18px 18px;

@@ -34,9 +34,9 @@
     { world: 'w2', mode: 'lightclock', q: 'Wer misst die **Eigenzeit** einer bewegten Uhr?',
       opts: [
         { t: 'Die Uhr selbst in ihrem Ruhesystem.', ok: true, why: 'Beide Ticks am selben Ort. Das ist die Eigenzeit, immer die kleinste Zeit.' },
-        { t: 'Der Beobachter, der die Uhr fliegen sieht.', why: 'Der misst $Δt = γ·Δt_0$ – die längere Zeit.' },
+        { t: 'Der Beobachter, relativ zu dem sich die Uhr bewegt.', why: 'Der misst $Δt = γ·Δt_0$ – die längere Zeit.' },
         { t: 'Beide gleich.', why: 'Nein: $Δt = γ·Δt_0$.' }
-      ], hint: 'Wer sieht die Uhr fliegen?' },
+      ], hint: 'Relativ zu wem bewegt sich die Uhr?' },
     { world: 'w2', mode: 'train', q: 'In welche Richtung ist ein bewegter Zug verkürzt?',
       opts: [
         { t: 'Nur in Bewegungsrichtung.', ok: true, why: 'Quer zur Bewegung bleibt die Länge gleich – darum ist $d$ in der Lichtuhr in beiden Systemen gleich.' },
@@ -64,12 +64,12 @@
       ], hint: '$1 − 0{,}36 = 0{,}64$.', solution: '$γ = 1/\\sqrt{0{,}64} = 1{,}25$' },
     { world: 'w2', mode: 'lightclock', q: 'Ein Myon lebt in seinem Ruhesystem $2\\,\\text{µs}$. Wie lange lebt es im Erdsystem, wenn es mit $v = 0{,}6\\,c$ fliegt ($γ = 1{,}25$)?', unit: 'µs', answer: 2.5, tol: .02,
       checks: [
-        { test: v => Math.abs(v - 2) < .02, msg: 'Das ist die Eigenzeit $τ_0$. Im Erdsystem ist die bewegte Uhr länger: $τ = γ·τ_0$.' },
+        { test: v => Math.abs(v - 2) < .02, msg: 'Das ist die Eigenzeit $τ_0$. Im Erdsystem lebt das bewegte Myon länger: $τ = γ·τ_0$.' },
         { test: v => Math.abs(v - 1.6) < .02, msg: 'Durch $γ$ teilen wäre die falsche Richtung. Die bewegte Uhr lebt länger.' }
       ], hint: '$τ = γ·τ_0 = 1{,}25·2\\,\\text{µs}$.', solution: '$τ = 1{,}25·2\\,\\text{µs} = 2{,}5\\,\\text{µs}$' },
     { world: 'w2', mode: 'eigenzeit', q: 'Ein Stab hat die Eigenlänge $L_0 = 100$ m. Wie lang ist er für einen Beobachter, relativ zu dem er mit $v = 0{,}6\\,c$ fliegt ($γ = 1{,}25$)?', unit: 'm', answer: 80, tol: .5,
       checks: [
-        { test: v => Math.abs(v - 100) < .5, msg: 'Das ist die Eigenlänge $L_0$. Für den bewegten Beobachter ist der Stab kürzer.' },
+        { test: v => Math.abs(v - 100) < .5, msg: 'Das ist die Eigenlänge $L_0$. Für einen Beobachter, relativ zu dem sich der Stab bewegt, ist er kürzer.' },
         { test: v => Math.abs(v - 125) < .5, msg: 'Mit $γ$ multiplizieren ist falsch. Bewegte Längen sind kürzer: $L = L_0/γ$.' }
       ], hint: '$L = L_0/γ$.', solution: '$L = 100/1{,}25 = 80$ m' },
     { world: 'w2', mode: 'eigenzeit', q: 'Ein Raumschiff fliegt mit $0{,}8\\,c$ ($γ = 5/3$). Für die Crew dauert die Reise 3 Jahre. Wie lange dauert sie im Erdsystem?', unit: 'Jahre', answer: 5, tol: .05,
@@ -77,7 +77,7 @@
         { test: v => Math.abs(v - 3) < .05, msg: 'Das ist die Eigenzeit der Crew. Im Erdsystem ist die Zeit länger: $Δt = γ·Δt_0$.' },
         { test: v => Math.abs(v - 1.8) < .05, msg: 'Durch $γ$ teilen ist die falsche Richtung. Die bewegte Uhr geht langsamer, also misst die Erde **mehr** Zeit.' }
       ], hint: '$Δt = γ·Δt_0 = \\frac{5}{3}·3$ Jahre.', solution: '$Δt = \\frac{5}{3}·3 = 5$ Jahre' },
-    { world: 'w2', mode: 'gamma', q: 'Umkehrung: Ein Raumschiff hat $γ = 2$. Mit welchem Bruchteil von $c$ fliegt es? Gib $v/c$ an.', unit: '', answer: .866, tol: .004,
+    { world: 'w2', mode: 'gamma', q: 'Umkehrung: Ein Raumschiff hat $γ = 2$. Mit welchem Bruchteil von $c$ fliegt es? Gib $v/c$ an.', unit: '', answer: Math.sqrt(3) / 2, tol: .005,
       checks: [
         { test: v => Math.abs(v - .5) < .01, msg: 'Setz in $v = c·\\sqrt{1 − 1/γ^2}$ ein: $1 − 1/4 = 0{,}75$.' },
         { test: v => Math.abs(v - 2) < .01, msg: '2 ist $γ$, gefragt ist $v/c$.' }
@@ -96,9 +96,9 @@
 
   const EXPLAIN = [
     { world: 'w2', mode: 'lightclock', id: 'e1', q: 'Erkläre mit der Lichtuhr, warum eine bewegte Uhr langsamer geht.',
-      keys: ['Im ruhenden System: $Δt\' = d/c$, das Photon läuft senkrecht.', 'Im bewegten System läuft das Photon schräg: $e = c·Δt\'\'$ ist länger als $d$.', 'Die Uhr bewegt sich in $Δt\'\'$ um $s = v·Δt\'\'$ weiter.', 'Pythagoras: $d^2 = e^2 − s^2$ ⇒ $Δt\'\' = γ·Δt\'$.', 'Die Eigenzeit $Δt\'$ ist die kleinste Zeit; wer die Uhr fliegen sieht, misst länger.'] },
+      keys: ['Im ruhenden System: $Δt\' = d/c$, das Photon läuft senkrecht.', 'Im bewegten System läuft das Photon schräg: $e = c·Δt\'\'$ ist länger als $d$.', 'Die Uhr bewegt sich in $Δt\'\'$ um $s = v·Δt\'\'$ weiter.', 'Pythagoras: $d^2 = e^2 − s^2$ ⇒ $Δt\'\' = γ·Δt\'$.', 'Die Eigenzeit $Δt\'$ ist die kleinste Zeit; für wen sich die Uhr bewegt, der misst länger.'] },
     { world: 'w2', mode: 'train', id: 'e2', q: 'Warum misst der Bahnsteig den Zug kürzer, obwohl sich im Zug nichts ändert?',
-      keys: ['Im Zugsystem braucht der Bahnsteig die Zeit $Δt = L_0/v$; das messen zwei Uhren im Zug, also keine Eigenzeit.', 'Die Beobachterin am Bahnsteig erlebt Anfang und Ende am selben Ort: Ihre Uhr misst die Eigenzeit $Δt_0 = Δt/γ$.', 'Für sie ist der Zug $L = v·Δt_0 = L_0/γ$ lang.', 'Ursache ist die Relativität der Gleichzeitigkeit: Was im Bahnhof gleichzeitig ist, ist im Zug nicht gleichzeitig.', '$L_0$ ist die Eigenlänge im Ruhesystem des Zuges und immer die größte Länge.'] }
+      keys: ['Im Zugsystem braucht der Bahnsteig die Zeit $Δt = L_0/v$; das messen zwei Uhren im Zug, also keine Eigenzeit.', 'Die Beobachterin am Bahnsteig erlebt Anfang und Ende am selben Ort: Ihre Uhr misst die Eigenzeit $Δt_0 = Δt/γ$.', 'Für sie ist der Zug $L = v·Δt_0 = L_0/γ$ lang.', 'Grund ist die Relativität der Gleichzeitigkeit: Zwei Ereignisse an verschiedenen Orten längs der Fahrtrichtung, die im Bahnhof gleichzeitig sind, sind im Zug nicht gleichzeitig.', '$L_0$ ist die Eigenlänge im Ruhesystem des Zuges und immer die größte Länge.'] }
   ];
 
   const GRADES = [[87.5, 'Sehr gut (1)'], [75, 'Gut (2)'], [62.5, 'Befriedigend (3)'], [50, 'Genügend (4)'], [0, 'Nicht genügend (5)']];
@@ -116,7 +116,7 @@
         h('div', { class: 'pixel red' }, 'Schularbeit · Physik'),
         h('h2', {}, 'γ, Zeitdilatation & Längenkontraktion'),
         h('div', { class: 'test-meta' }, h('span', {}, 'Name: ', h('span', { class: 'hand-line' }, 'ich')), h('span', {}, 'Punkte: ', h('b', { class: 'pts-total' }, '0'), ' / ' + TOTAL))),
-      h('p', { class: 'muted', html: rich('Falsche Antworten werden erklärt, du darfst nochmal. Beim 1. Versuch gibt es volle Punkte, danach weniger. Am Ende abgeben. Kontrollfrage bei jeder Aufgabe: **Wer sieht die Uhr fliegen? Der misst die längere Zeit.**') })
+      h('p', { class: 'muted', html: rich('Falsche Antworten werden erklärt, du darfst nochmal. Beim 1. Versuch gibt es volle Punkte, danach weniger. Am Ende abgeben. Kontrollfrage bei jeder Aufgabe: **Relativ zu wem bewegt sich die Uhr? Der misst die längere Zeit.**') })
     );
     const submit = h('button', { class: 'btn primary block', disabled: true }, 'Schularbeit abgeben');
     const status = h('p', { class: 'muted center' });
@@ -161,7 +161,7 @@
     {
       const list = h('ol', { class: 'sort-list' });
       const order = shuffle(DERIVATION.map((_, i) => i));
-      if (order.every((v, i) => v === i)) order.reverse();
+      if (orderBad(order, [[0, 1]]) === -1) order.reverse();
       order.forEach(si => list.append(h('li', { class: 'sort-item', 'data-i': si },
         h('span', { class: 'grip', 'aria-label': 'Ziehen zum Verschieben', title: 'ziehen' }, '⋮⋮'),
         h('span', { class: 'num' }), h('div', { class: 'body', html: rich(DERIVATION[si]) }))));
@@ -177,7 +177,7 @@
         const cur = items.map(it => +it.dataset.i);
         items.forEach(x => x.classList.remove('ok', 'bad'));
         fb.innerHTML = '';
-        const bad = cur.findIndex((v, i) => v !== i);
+        const bad = orderBad(cur, [[0, 1]]); // Schritt 1 und 2 (RS1, RS2) dürfen tauschen
         if (bad === -1) {
           solvedDer = true;
           items.forEach(x => x.classList.add('ok'));
@@ -264,8 +264,7 @@
       const st = h('div', { class: 'stamp stay' + (pct >= 50 ? '' : ' no') }, pct >= 50 ? grade.split(' (')[0].toUpperCase() : 'NOCHMAL!');
       $('.grade-card', result).append(st);
       submit.disabled = true;
-      Store.data.parts['w2/boss'] = {};
-      Store.save();
+      Progress.clearPart('w2', 'boss');
       ctx.finish(stars, `Schularbeit abgegeben: ${fmt(got, 2)} von ${TOTAL} Punkten (${grade}). Der Spickzettel ist jetzt freigeschaltet.`);
       result.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
     });

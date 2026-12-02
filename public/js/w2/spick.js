@@ -7,7 +7,7 @@
     { h: 'Grundidee', b: [
       'Aus Welt 1: $c$ ist in allen Inertialsystemen gleich (Postulat 2).',
       'Daraus folgt: **Zeit und Länge sind nicht absolut**. Bewegte Uhren gehen langsamer, bewegte Längen sind in Bewegungsrichtung kürzer.',
-      '**Kontrollfrage für jede Aufgabe:** Wer sieht die Uhr fliegen? **Der misst die längere Zeit.**'] },
+      '**Kontrollfrage für jede Aufgabe:** Relativ zu wem bewegt sich die Uhr? **Der misst die längere Zeit.**'] },
     { h: 'Gamma-Faktor', b: [
       '$$γ = \\frac{1}{\\sqrt{1 − v^2/c^2}}$$',
       '$γ$ ist dimensionslos und immer $γ ≥ 1$. Bei $v = 0$ ist $γ = 1$; für $v → c$ geht $γ → ∞$.',
@@ -32,8 +32,8 @@
       '$$L = \\frac{L_0}{γ}$$',
       '$L_0$ = **Eigenlänge** (im Ruhesystem des Objekts gemessen) = immer die **größte** Länge.',
       'Nur in **Bewegungsrichtung**; quer zur Bewegung bleibt alles gleich.',
-      'Merksätze: „Aus der Sicht eines ruhenden Beobachters erscheint ein bewegter Gegenstand in seiner Bewegungsrichtung verkürzt, und zwar umso mehr, je größer seine Geschwindigkeit ist.“ – „Bewegte Uhren gehen langsamer, bewegte Objekte schrumpfen.“',
-      'Gedankenexperiment: Anfang und Ende **gleichzeitig** markieren (Kette synchronisierter Uhren, Farbpistolen). Was im Bahnhof gleichzeitig ist, ist im Zug nicht gleichzeitig.'] },
+      'Merksätze: „Aus der Sicht eines ruhenden Beobachters erscheint ein bewegter Gegenstand in seiner Bewegungsrichtung verkürzt, und zwar umso mehr, je größer seine Geschwindigkeit ist.“ (erscheint = wird gemessen, nicht gesehen) – „Bewegte Uhren gehen langsamer, bewegte Objekte schrumpfen.“',
+      'Gedankenexperiment: Anfang und Ende **gleichzeitig** markieren (Kette synchronisierter Uhren, Farbpistolen). Zwei Ereignisse an verschiedenen Orten längs der Fahrtrichtung, die im Bahnhof gleichzeitig sind, sind im Zug nicht gleichzeitig.'] },
     { h: 'Herleitung Längenkontraktion', b: [
       '1. Zug mit Eigenlänge $L_0$ fährt mit $v$ an B vorbei.',
       '2. Im Zugsystem saust B mit $v$ am Zug entlang: $Δt = L_0/v$. Das messen **zwei Uhren** im Zug – keine Eigenzeit.',
@@ -68,7 +68,7 @@
       'GPS-Satellit $3{,}87$ km/s: $≈ 7\\,\\text{µs}$ pro Tag langsamer. Die aRT wirkt mit $≈ +45\\,\\text{µs}$ pro Tag dagegen, netto $≈ +38\\,\\text{µs}$ pro Tag. Ohne Korrektur wäre GPS nach einem Tag um $≈ 10$ km daneben.'] },
     { h: 'Häufige Fehler', b: [
       '$d = e^2 − s^2$ ❌ → $d^2 = e^2 − s^2$ ✓',
-      '$Δt\'\' = Δt\'/γ$ ❌ → $Δt\'\' = Δt\'·γ$ ✓ (IMG_45849 nicht übernehmen: dort sind die Striche anders vergeben.)',
+      '$Δt\'\' = Δt\'/γ$ ❌ → $Δt\'\' = Δt\'·γ$ ✓ (IMG_45849 nicht übernehmen. Nicht über die Striche merken, sondern über die Rolle: $Δt = γ·Δt_0$, die Eigenzeit ist die kürzere.)',
       '$γ < 1$ ❌ → $γ ≥ 1$ ✓',
       'Kontraktion quer zur Bewegung ❌ → nur längs ✓',
       '$L = L_0·γ$ ❌ → $L = L_0/γ$ ✓',

@@ -20,19 +20,19 @@
       hint: 'Die bewegte Uhr geht langsamer – sie braucht für denselben Vorgang mehr Zeit.',
       reason: { q: 'Warum ist $Δt\'\' = Δt\'/γ$ falsch?',
         opts: [
-          { t: 'Weil die bewegte Uhr länger braucht: $Δt\'\' = γ·Δt\'$ mit $γ > 1$.', ok: true, why: 'Richtig. $Δt\'$ ist die Eigenzeit (kleinste Zeit), $Δt\'\'$ die Zeit des Beobachters, der die Uhr fliegen sieht. Also $Δt\'\' = γ·Δt\'$.' },
+          { t: 'Weil die bewegte Uhr länger braucht: $Δt\'\' = γ·Δt\'$ mit $γ > 1$.', ok: true, why: 'Richtig. $Δt\'$ ist die Eigenzeit (kleinste Zeit), $Δt\'\'$ die Zeit des Beobachters, relativ zu dem sich die Uhr bewegt. Also $Δt\'\' = γ·Δt\'$.' },
           { t: 'Weil $γ$ immer kleiner als 1 ist.', why: 'Nein, $γ ≥ 1$. Bei $v = 0$ ist $γ = 1$, sonst größer.' },
           { t: 'Weil $Δt\'$ die längere Zeit ist.', why: 'Umgekehrt: $Δt\'$ ist die Eigenzeit und damit die **kürzere** Zeit.' }
-        ], hint: 'Wer sieht die Uhr fliegen? Der misst die längere Zeit.' } },
-    { title: 'Stolperfalle aus einer anderen Mitschrift',
-      lines: ['Mitschrift IMG_45847: $Δt\'\' = Δt\'·γ$', 'Andere Mitschrift IMG_45849: $Δt\'\' = Δt\'/γ$', 'Formelheft: $Δt = γ·Δt_0$'], wrong: 1,
-      hint: 'In IMG_45849 sind die Striche anders vergeben. Nicht übernehmen – sondern prüfen, welche Uhr die bewegte ist.',
+        ], hint: 'Relativ zu wem bewegt sich die Uhr? Der misst die längere Zeit.' } },
+    { title: 'Stolperfalle aus der Mitschrift (IMG_45849)',
+      lines: ['Mitschrift IMG_45847: $Δt\'\' = Δt\'·γ$', 'Mitschrift IMG_45849: $Δt\'\' = Δt\'/γ$', 'Formelheft: $Δt = γ·Δt_0$'], wrong: 1,
+      hint: 'Nimm die Bezeichnungen der Herleitung: $Δt\'$ ist die Eigenzeit der Lichtuhr in RS1. Welche Zeit muss dann länger sein?',
       reason: { q: 'Warum ist die Zeile aus IMG_45849 hier falsch?',
         opts: [
-          { t: 'Weil dort die Bezeichnungen anders vergeben sind: Die bewegte Uhr misst die längere Zeit, also mal $γ$.', ok: true, why: 'Genau. IMG_45849 schreibt $Δt\'\'·γ = Δt\'$ bzw. $Δt\'\' = Δt\'/γ$ – das widerspricht IMG_45847, weil die Striche dort anders vergeben sind. Richtig bleibt: $Δt\'\' = Δt\'·γ$ und $Δt = γ·Δt_0$.' },
-          { t: 'Weil $γ$ dimensionslos ist.', why: 'Das stimmt, macht die Formel aber nicht falsch. Der Fehler ist die Richtung: Division durch $γ$ würde die bewegte Uhr **schneller** machen.' },
-          { t: 'Weil die Lichtuhr nur für Licht gilt.', why: 'Die Zeitdilatation gilt für jede Uhr, nicht nur für Lichtuhren.' }
-        ], hint: 'Vergleiche die Striche: Wer ist in welchem System die bewegte Uhr?' } },
+          { t: 'Mit den Bezeichnungen der Herleitung (IMG_45847: $Δt\'$ = Eigenzeit der Lichtuhr in RS1) steht $γ$ auf der falschen Seite. Richtig ist $Δt\'\' = γ·Δt\'$.', ok: true, why: 'Genau. Ob auf IMG_45849 die Striche anders vergeben wurden oder $γ$ verrutscht ist, sieht man nicht. Darum die Formel nie über die Striche merken, sondern über die Rolle: $Δt = γ·Δt_0$. Die Eigenzeit ist immer die kürzere.' },
+          { t: 'Weil $γ$ dimensionslos ist und deshalb nicht im Nenner stehen darf.', why: 'Dimensionslose Zahlen dürfen überall stehen. Entscheidend ist die Rolle der Zeiten: Mit $Δt\'$ als Eigenzeit würde Division durch $γ$ die Zeit in RS2 **kürzer** machen – sie muss aber länger sein.' },
+          { t: 'Weil die Lichtuhr-Herleitung nur für Lichtuhren gilt.', why: 'Die Zeitdilatation gilt für jede Uhr, nicht nur für Lichtuhren. Am Ergebnis $Δt = γ·Δt_0$ ändert das nichts.' }
+        ], hint: 'Welche der beiden Zeiten ist die Eigenzeit? Die muss die kürzere sein.' } },
     { title: 'Gamma-Faktor',
       lines: ['$γ ≥ 1$ für $0 ≤ v < c$', '$γ < 1$ bei kleinen Geschwindigkeiten', '$γ = 1$ bei $v = 0$'], wrong: 1,
       hint: 'Rechne $γ = 1/\\sqrt{1 − v^2/c^2}$ für ein kleines $v$ aus.',
@@ -65,8 +65,8 @@
       hint: 'Was würde im Ruhesystem eines Photons aus $c = 3·10^8$ m/s?',
       reason: { q: 'Warum gibt es kein Inertialsystem, in dem Licht ruht?',
         opts: [
-          { t: 'Weil in einem solchen System $c = 0$ wäre – das widerspricht Postulat 2.', ok: true, why: 'Richtig. In jedem Inertialsystem muss Licht mit $c$ unterwegs sein. Ein Ruhesystem des Lichts würde $c = 0$ verlangen – unmöglich.' },
-          { t: 'Weil Licht keine Masse hat.', why: 'Die fehlende Masse ist der Grund, warum Licht $c$ erreichen kann. Sie ist aber nicht der Grund, warum es kein Ruhesystem gibt.' },
+          { t: 'Weil in einem solchen System $c = 0$ wäre – das widerspricht Postulat 2.', ok: true, why: 'Richtig. Licht ist in jedem Inertialsystem mit $c$ unterwegs. Ein System, in dem es ruht, kann es darum nicht geben – dort wäre $c = 0$.' },
+          { t: 'Weil Licht in jedem Inertialsystem eine andere Geschwindigkeit hat.', why: 'Umgekehrt: Licht ist in jedem Inertialsystem mit $c$ unterwegs (Postulat 2). Ein System, in dem es ruht, kann es darum nicht geben.' },
           { t: 'Weil man Licht nicht sehen kann.', why: 'Man kann Licht sehr wohl messen. Es geht um die Geschwindigkeit $c$ in jedem System.' }
         ], hint: 'In einem Ruhesystem des Lichts wäre die Lichtgeschwindigkeit 0.' } },
     { title: 'Schwarze Löcher',
@@ -88,14 +88,14 @@
           { t: 'Weil $c$ dann größer wird.', why: '$c$ ist eine Naturkonstante und bleibt $3·10^8$ m/s.' }
         ], hint: 'Unter der Wurzel steht $1 − v^2/c^2$.' } },
     { title: 'Eigenzeit beim falschen Beobachter',
-      lines: ['Die Eigenzeit misst die Uhr im eigenen Ruhesystem', 'Wer die Uhr fliegen sieht, misst die längere Zeit', 'Die Eigenzeit misst der Beobachter, der die Uhr fliegen sieht'], wrong: 2,
+      lines: ['Die Eigenzeit misst die Uhr im eigenen Ruhesystem', 'Für wen sich die Uhr bewegt, der misst die längere Zeit', 'Die Eigenzeit misst der Beobachter, relativ zu dem sich die Uhr bewegt'], wrong: 2,
       hint: 'Eigenzeit: eine Uhr, beide Ereignisse am selben Ort.',
       reason: { q: 'Warum ist die markierte Aussage falsch?',
         opts: [
-          { t: 'Weil die Eigenzeit die Uhr selbst misst – der Beobachter, der sie fliegen sieht, misst $γ·Δt_0$.', ok: true, why: 'Richtig. Die Uhr im eigenen Ruhesystem ist bei beiden Ereignissen am selben Ort. Der Beobachter, der sie fliegen sieht, misst die längere Zeit $Δt = γ·Δt_0$.' },
+          { t: 'Weil die Eigenzeit die Uhr selbst misst – der Beobachter, relativ zu dem sie sich bewegt, misst $γ·Δt_0$.', ok: true, why: 'Richtig. Die Uhr im eigenen Ruhesystem ist bei beiden Ereignissen am selben Ort. Der Beobachter, relativ zu dem sie sich bewegt, misst die längere Zeit $Δt = γ·Δt_0$.' },
           { t: 'Weil es keine Eigenzeit gibt.', why: 'Doch: Jede Uhr misst in ihrem Ruhesystem eine Eigenzeit.' },
-          { t: 'Weil beide dieselbe Zeit messen.', why: 'Nein: $Δt = γ·Δt_0$ – der bewegte Beobachter misst länger.' }
-        ], hint: 'Wer sieht die Uhr fliegen? Der misst die längere Zeit.' } }
+          { t: 'Weil beide dieselbe Zeit messen.', why: 'Nein: $Δt = γ·Δt_0$ – der Beobachter, relativ zu dem sich die Uhr bewegt, misst länger.' }
+        ], hint: 'Relativ zu wem bewegt sich die Uhr? Der misst die längere Zeit.' } }
   ];
 
   registerMode('w2', 'errors', (root, ctx) => {
@@ -157,7 +157,7 @@
         list.append(b);
       });
       cardSlot.append(h('div', { class: 'sheet stack-s' }, list));
-      cardSlot.append(h('p', { class: 'muted', html: rich('Kontrollfrage: **Wer sieht die Uhr fliegen? Der misst die längere Zeit.**') }));
+      cardSlot.append(h('p', { class: 'muted', html: rich('Kontrollfrage: **Relativ zu wem bewegt sich die Uhr? Der misst die längere Zeit.**') }));
     }
 
     function showReason(I) {
@@ -172,8 +172,7 @@
               idx++; persist();
               if (idx >= ITEMS.length && !ctx.done()) {
                 ctx.finish(starsFrom(mistakes, 1, 4), `Fehlerjagd geschafft! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alle Fehler auf Anhieb gefunden.'} Die Stolperfallen kennst du jetzt.`);
-                Store.data.parts['w2/errors'] = {};
-                Store.save();
+                Progress.clearPart('w2', 'errors');
               }
               show();
             }

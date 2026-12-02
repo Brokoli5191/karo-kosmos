@@ -61,8 +61,9 @@
       h('p', { class: 'muted' }, 'Die Uhr mit $d = 1{,}5$ m braucht ruhend $Δt\' = d/c = 5$ ns pro Tick.'),
       h('div', { class: 'row' }, checkBtn, resetBtn));
 
-    root.append(tabBar, missionBox, lcWrap, resultBox, controls, valBox,
-      why('**Warum tickt die bewegte Uhr langsamer?** In der bewegten Uhr läuft das Photon schräg: Es muss den Spiegel „einholen“, der sich weiterbewegt. Der Weg $e = c·Δt\'\'$ ist länger als $d$. Weil $c$ aber fest ist, braucht das Photon für den längeren Weg mehr Zeit. Aus $d^2 = e^2 − s^2$ folgt $Δt\'\' = γ·Δt\'$.<br>**Wer sieht die Uhr fliegen?** Der Beobachter, in dessen System sich die Uhr bewegt – er misst die längere Zeit $Δt\'\'$. Die Uhr selbst misst die Eigenzeit $Δt\' = d/c$.', 'Warum? (Lichtuhr)'),
+    root.append(h('p', { class: 'muted', html: rich('**RS1** = Raumschiff von Zweistein, darin ruht Uhr B. **RS2** = Raumschiff von Einstein, darin ruht Uhr A. Jede Sicht zeigt alles aus einem der beiden Raumschiffe.') }),
+      tabBar, missionBox, lcWrap, resultBox, controls, valBox,
+      why('**Warum tickt die bewegte Uhr langsamer?** In der bewegten Uhr läuft das Photon schräg: Es muss den Spiegel „einholen“, der sich weiterbewegt. Der Weg $e = c·Δt\'\'$ ist länger als $d$. Weil $c$ aber fest ist, braucht das Photon für den längeren Weg mehr Zeit. Aus $d^2 = e^2 − s^2$ folgt $Δt\'\' = γ·Δt\'$.<br>**Relativ zu wem bewegt sich die Uhr?** Der Beobachter, in dessen System sich die Uhr bewegt, misst die längere Zeit $Δt\'\'$. Die Uhr selbst misst die Eigenzeit $Δt\' = d/c$.', 'Warum? (Lichtuhr)'),
       why('**Sicht RS1 / RS2:** In der Sicht RS2 ruht Uhr A (Einstein), Uhr B (Zweistein) fliegt vorbei. In der Sicht RS1 ist es umgekehrt: Uhr B ruht, Uhr A fliegt. In beiden Sichten tickt die **jeweils bewegte** Uhr langsamer. Das ist kein Widerspruch – die beiden Beobachter vergleichen unterschiedliche Uhrenpaare. Aufgelöst wird das in Welt 3 und 4.', 'Warum sind beide Sichten erlaubt?'));
 
     /* ---------- Canvas ---------- */
@@ -259,7 +260,7 @@
         h('div', { class: 'row' }, h('span', { class: 'pixel red' }, `Mission ${missionIdx + 1}/${MISSIONS.length}`), h('h3', {}, 'Einstellen')),
         h('div', { class: 'q-text', html: rich(M.text) }),
         h('p', { class: 'muted', html: rich('Tipp: ' + M.hint) }),
-        h('p', { class: 'muted', html: rich('Kontrollfrage: **Wer sieht die Uhr fliegen? Der misst die längere Zeit.**') })
+        h('p', { class: 'muted', html: rich('Kontrollfrage: **Relativ zu wem bewegt sich die Uhr? Der misst die längere Zeit.**') })
       );
       checkBtn.disabled = false;
     }
@@ -276,8 +277,7 @@
           persist();
           ctx.finish(starsFrom(mistakes, 0, 2), `Lichtuhr gemeistert! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alle Einstellungen auf Anhieb.'} Die Zeitdilatation ist jetzt im Formelheft.`);
           tabBar.markDone(0);
-          Store.data.parts['w2/lightclock'] = {};
-          Store.save();
+          Progress.clearPart('w2', 'lightclock');
           renderMission();
         } else {
           checkBtn.disabled = true;

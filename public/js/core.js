@@ -105,17 +105,54 @@ function fmtFix(x, digits = 2) {
   return x.toLocaleString('de-AT', { maximumFractionDigits: digits, minimumFractionDigits: digits });
 }
 
-/** Eingaben wie „0,4“, „1.1e-7“, „1,1·10^-7“, „3165 nm“ lesen. Gibt NaN zurück, wenn nichts Sinnvolles drinsteht. */
-function parseNum(str) {
-  if (str == null) return NaN;
-  let s = String(str).trim().toLowerCase();
-  s = s.replace(/[\s  ]/g, '').replace(/[−–]/g, '-');
-  s = s.replace(/[a-zµ]+$/i, m => (m === 'e' ? m : ''));          // Einheit hinten weg
+/* ---------------- Zahlen und Einheiten aus Eingaben lesen ----------------
+   „0,4“, „62.5“, „1,1·10^-7“, „1,1·10⁻⁷“, „1.5e8“, „5/3“, „3165 nm“, „3,2 µm“, „1.234,5“. */
+const UNITS = {
+  nm: [1e-9, 'L'], 'µm': [1e-6, 'L'], mm: [1e-3, 'L'], cm: [1e-2, 'L'], m: [1, 'L'], km: [1e3, 'L'],
+  ns: [1e-9, 'T'], 'µs': [1e-6, 'T'], ms: [1e-3, 'T'], s: [1, 'T']
+};
+const UNIT_ALIAS = { jahre: ['jahre', 'jahr', 'j', 'a'], streifen: ['streifen', 'str'] };
+const normUnit = u => String(u || '').trim().replace(/μ/g, 'µ').replace(/^u(?=[ms]$)/, 'µ');
+const SUP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-', '⁺': '+' };
+
+function parseBare(s) {
+  s = s.toLowerCase().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g, m => '^' + [...m].map(c => SUP[c]).join(''));
+  if (/^[-+]?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s) && (s.includes(',') || (s.match(/\./g) || []).length > 1)) s = s.replace(/\./g, ''); // 1.234,5 / 1.000.000
   s = s.replace(/(\d),(\d)/g, '$1.$2').replace(/,/g, '.');
-  s = s.replace(/[·x*×]10\^?\(?(-?\d+)\)?/, 'e$1');
-  s = s.replace(/^10\^\(?(-?\d+)\)?$/, '1e$1');
-  if (!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/.test(s)) return NaN;
+  s = s.replace(/[·x*×⋅]10\^?\(?([-+]?\d+)\)?$/, 'e$1');
+  s = s.replace(/^10\^\(?([-+]?\d+)\)?$/, '1e$1');
+  const NUM = '[-+]?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[-+]?\\d+)?';
+  const frac = new RegExp(`^(${NUM})/(${NUM})$`).exec(s);
+  if (frac) { const q = parseFloat(frac[1]) / parseFloat(frac[2]); return Number.isFinite(q) ? q : NaN; }
+  if (!new RegExp(`^${NUM}$`).test(s)) return NaN;
   return parseFloat(s);
+}
+
+/** Liest Zahl und (optional) Einheit: { value, unit } – unit ist '' wenn keine dasteht. */
+function parseQty(str) {
+  if (str == null) return { value: NaN, unit: '' };
+  let s = String(str).trim().replace(/[\s  ]/g, '').replace(/[−–]/g, '-');
+  const m = /^(.*?)([a-zäöüßµμ]+)$/i.exec(s);
+  let unit = '';
+  if (m && m[1] !== '') { s = m[1]; unit = normUnit(m[2]); }
+  return { value: parseBare(s), unit };
+}
+
+/** Nur die Zahl (Einheit wird ignoriert). */
+function parseNum(str) { return parseQty(str).value; }
+
+/**
+ * Eingabe in die Einheit der Frage umrechnen.
+ * → { value } oder { error: 'Einheit passt nicht, gefragt ist nm' }
+ */
+function toUnit(qty, want) {
+  const w = normUnit(want), u = qty.unit;
+  if (!u) return { value: qty.value };
+  const wl = w.toLowerCase(), ul = u.toLowerCase();
+  if (!w) return ul === 'c' ? { value: qty.value } : { error: 'Hier ist keine Einheit gefragt – gib nur die Zahl ein.' };
+  if (UNITS[w] && UNITS[u] && UNITS[w][1] === UNITS[u][1]) return { value: qty.value * UNITS[u][0] / UNITS[w][0] };
+  if (ul === wl || (UNIT_ALIAS[wl] || []).includes(ul)) return { value: qty.value };
+  return { error: `Einheit passt nicht, gefragt ist ${w}.` };
 }
 
 /* ---------------- Speicher (localStorage, immer in try/catch) ---------------- */
@@ -125,10 +162,27 @@ const Store = (() => {
   let available = true;
 
   const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
-  const fpOf = d => JSON.stringify([d.modes, d.parts, d.drafts]);
+  const fpOf = d => JSON.stringify([d.modes, d.parts, d.drafts, d.epoch]);
   let lastFp = '';
+  /* Zwischenstände (parts) tragen einen Zeitstempel t: Beim Sync gewinnt der neuere.
+     t wird hier zentral gesetzt, sobald sich der Inhalt eines Eintrags ändert. */
+  const partSnap = {};
+  const canon = v => (Array.isArray(v) ? v.map(canon) : isObj(v) ? Object.keys(v).sort().reduce((o, k) => (o[k] = canon(v[k]), o), {}) : v);
+  const partKey = v => { if (!isObj(v)) return JSON.stringify(v); const o = Object.assign({}, v); delete o.t; return JSON.stringify(canon(o)); };
+  function stampParts(fromSync) {
+    const now = Date.now();
+    for (const k of Object.keys(partSnap)) if (!(k in data.parts)) delete partSnap[k];
+    for (const k of Object.keys(data.parts)) {
+      let v = data.parts[k];
+      if (!isObj(v)) v = data.parts[k] = {};
+      const s = partKey(v);
+      if (partSnap[k] === s) continue;
+      partSnap[k] = s;
+      if (!fromSync) v.t = now;
+    }
+  }
 
-  function fresh() { return { modes: {}, parts: {}, drafts: {}, resetAt: 0, updatedAt: 0, settings: { sound: false, theme: 'auto' }, sync: { email: null, pendingReset: false } }; }
+  function fresh() { return { modes: {}, parts: {}, drafts: {}, epoch: 0, updatedAt: 0, settings: { sound: false, theme: 'auto' }, sync: { email: null, knownEpoch: 0 } }; }
 
   function load() {
     let raw = null;
@@ -139,13 +193,27 @@ const Store = (() => {
     for (const k of ['modes', 'parts', 'drafts', 'settings', 'sync']) if (!isObj(data[k])) data[k] = f[k];
     data.settings = Object.assign(f.settings, data.settings);
     data.sync = Object.assign(f.sync, data.sync);
-    data.resetAt = +data.resetAt || 0;
     data.updatedAt = +data.updatedAt || 0;
+    data.epoch = Math.max(0, Math.floor(+data.epoch || 0));
+    data.sync.knownEpoch = Math.max(0, Math.floor(+data.sync.knownEpoch || 0));
+    delete data.resetAt; // bis 1.2.0: Reset über Zeitstempel
+    if (data.sync.pendingReset) { // bis 1.2.0: offline gelöscht, Server noch nicht – jetzt über die Epoch
+      data.epoch = Math.max(data.epoch, data.sync.knownEpoch + 1);
+      delete data.sync.pendingReset;
+    }
+    for (const k of Object.keys(data.parts)) {
+      const v = data.parts[k];
+      if (!isObj(v)) data.parts[k] = {};
+      else if (!Number.isFinite(+v.t)) v.t = data.updatedAt; // Altstände ohne Zeitstempel
+    }
+    for (const k of Object.keys(partSnap)) delete partSnap[k];
+    stampParts(true);
     lastFp = fpOf(data);
     return data;
   }
   /** Speichert lokal. Echte Fortschritts-Änderungen setzen updatedAt und stoßen den Sync an. */
   function save(fromSync) {
+    stampParts(fromSync);
     const f = fpOf(data), changed = f !== lastFp;
     if (changed) { lastFp = f; if (!fromSync) data.updatedAt = Date.now(); }
     let ok = true;
@@ -153,17 +221,26 @@ const Store = (() => {
     if (changed && !fromSync && typeof Sync !== 'undefined') Sync.changed();
     return ok;
   }
-  /** Fortschritt löschen; Einstellungen und Login-Info bleiben (gelten pro Gerät). */
-  function reset() {
+  /**
+   * Fortschritt löschen; Einstellungen und Login-Info bleiben (gelten pro Gerät).
+   * Mit Konto zählt die Reset-Epoch hoch (auch offline) – der Reset erreicht so alle Geräte.
+   */
+  function reset(linked) {
     const keep = { settings: data.settings, sync: data.sync };
-    data = Object.assign(fresh(), keep);
-    data.resetAt = data.updatedAt = Date.now();
-    lastFp = fpOf(data);
-    try { window.localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { available = false; }
+    data = Object.assign(fresh(), KKMerge.resetState(data, data.sync.knownEpoch, linked), keep);
+    data.updatedAt = Date.now();
+    for (const k of Object.keys(partSnap)) delete partSnap[k];
+    save();
+  }
+  /** Server-Stand übernehmen (nach dem Merge). Einstellungen und Login-Info bleiben lokal. */
+  function adopt(merged) {
+    const keep = { settings: data.settings, sync: data.sync };
+    data = Object.assign(fresh(), KKMerge.clean(merged), keep);
+    save(true);
   }
   return {
     get data() { return data || load(); },
-    load, save, reset,
+    load, save, reset, adopt,
     get available() { return available; }
   };
 })();
@@ -185,6 +262,11 @@ const Progress = {
     return { firstTime: !before.done, improved: rec.stars > (before.stars || 0), stars: rec.stars, newFormulas: fresh };
   },
   part(w, m, p) { return !!(Store.data.parts[this.key(w, m)] || {})[p]; },
+  /** Zwischenstand nach dem Abschluss leeren. { t } setzt sich beim Sync auf allen Geräten durch. */
+  clearPart(w, m) {
+    Store.data.parts[this.key(w, m)] = { t: Date.now() };
+    Store.save();
+  },
   setPart(w, m, p, val = true) {
     const k = this.key(w, m);
     Store.data.parts[k] = Object.assign({}, Store.data.parts[k], { [p]: val });
@@ -322,7 +404,12 @@ const TeX = (() => {
   }
   return {
     html: src => parse(String(src)),
-    inline: src => `<span class="m">${parse(String(src))}</span>`,
+    inline: src => {
+      const html = `<span class="m">${parse(String(src))}</span>`;
+      // Lange Formeln dürfen am Handy nicht abgeschnitten werden: eigener Rahmen, notfalls seitlich scrollbar
+      const visible = String(src).replace(/\\[a-zA-Z]+/g, '').replace(/[{}^_\\]/g, '').length;
+      return visible > 22 ? `<span class="m-long">${html}</span>` : html;
+    },
     block: src => `<div class="fx">${parse(String(src))}</div>`
   };
 })();

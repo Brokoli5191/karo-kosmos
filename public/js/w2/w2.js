@@ -6,7 +6,8 @@
    ===================================================================== */
 registerWorld({
   id: 'w2',
-  intro: 'In Welt 1 war $c$ für alle gleich. Jetzt ziehen wir die Konsequenz: **Zeit und Länge sind nicht absolut**. Zuerst die Lichtuhr als Denkwerkzeug, dann $γ$, die Zeitdilatation und die Längenkontraktion – beide mit Herleitung. Merksatz für alles: **Wer die Uhr fliegen sieht, misst die längere Zeit.** Die Uhr selbst misst die **Eigenzeit** $Δt_0$ – sie ist immer die kleinste.',
+  intro: 'In Welt 1 war $c$ für alle gleich. Jetzt ziehen wir die Konsequenz: **Zeit und Länge sind nicht absolut**. Zuerst die Lichtuhr als Denkwerkzeug, dann $γ$, die Zeitdilatation und die Längenkontraktion – beide mit Herleitung. Merksatz für alles: **Für wen sich die Uhr bewegt, der misst die längere Zeit.** Die Uhr selbst misst die **Eigenzeit** $Δt_0$ – sie ist immer die kleinste.',
+  warn: { title: 'Achtung: Die Striche bedeuten jetzt etwas anderes!', text: 'In Welt 1 (Boot, Michelson-Morley) steht in der Mitschrift $Δt\'$ für **quer** und $Δt\'\'$ für **längs** (IMG_45842). Ab jetzt, bei der Lichtuhr (IMG_45847), ist $Δt\'$ die **Eigenzeit** der ruhenden Uhr in RS1 und $Δt\'\'$ die Zeit in RS2, für die die Uhr vorbeifliegt. Gleiche Striche, andere Bedeutung: Merk dir die **Rolle**, nicht den Strich – $Δt = γ·Δt_0$.' },
   modes: [
     { id: 'comic', title: 'Comic: Zweistein hat’s eilig', icon: 'iComic', stars: true,
       desc: 'Zweistein will mit der Lichtuhr beweisen, dass Zeit absolut ist. Einstein rechnet mit – inklusive $γ$.' },

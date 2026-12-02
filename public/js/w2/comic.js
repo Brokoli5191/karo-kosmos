@@ -94,7 +94,7 @@
       <line x1="134" y1="36" x2="134" y2="132" class="st-ink dash thin"/>
       ${txt(106, 96, 'd', 'svm')}
       ${txt(214, 70, 'e = c·Δt″', 'svm')}
-      ${txt(18, 24, 'Einstein sieht die Uhr vorbeifliegen', 'svt ink')}
+      ${txt(18, 24, 'Für Einstein fliegt die Uhr vorbei', 'svt ink')}
       ${arrow(280, 112, 250, 112, 'st-text')}
       ${txt(268, 108, 'v', 'svm')}
     `),
@@ -144,7 +144,7 @@
       ${txt(34, 112, 'Δt₀ = Δt′ = Eigenzeit', 'svm ink')}
       ${txt(34, 136, 'Uhr im eigenen Ruhesystem, beide Ticks am selben Ort.', 'svt tiny')}
       ${txt(34, 150, 'Sie ist immer die kleinste gemessene Zeit.', 'svt tiny red')}
-      ${txt(20, 174, 'Wer die Uhr fliegen sieht, misst die längere Zeit.', 'svt ink')}
+      ${txt(14, 174, 'Für wen sich die Uhr bewegt, der misst länger.', 'svt ink')}
     `),
     limits: () => wrap(`
       <line x1="40" y1="144" x2="286" y2="144" class="st-text"/>
@@ -232,7 +232,7 @@
           { t: '$Δt\' = \\frac{c}{d}$', why: 'Gestürzt: Zeit ist Weg durch Geschwindigkeit, nicht Geschwindigkeit durch Weg.' }
         ],
         hint: 'Ein Tick = einmal von einem Spiegel zum anderen.' } },
-    { s: 'rs1', cap: 'Zweistein reist **mit** der Uhr. In seinem System ruht die Uhr, zwei aufeinanderfolgende Ticks passieren am **selben Ort**. Diese Zeit heißt **Eigenzeit** $Δt\' = \\frac{d}{c}$.',
+    { s: 'rs1', cap: 'Wie in der Mitschrift: **RS1** und **RS2** sind zwei Raumschiffe, jedes ist ein eigenes Bezugssystem. Zweistein reist **mit** der Uhr in **RS1**. In seinem System (dem **Ruhesystem** der Uhr) ruht die Uhr, zwei aufeinanderfolgende Ticks passieren am **selben Ort**. Diese Zeit heißt **Eigenzeit** $Δt\' = \\frac{d}{c}$.',
       say: { who: 'Einstein', sprite: 'einstein', html: 'Wenn du die Uhr fliegen siehst, misst du etwas anderes.' },
       q: { q: 'Warum ist $Δt\' = \\frac{d}{c}$ die Eigenzeit?',
         opts: [
@@ -241,7 +241,7 @@
           { t: 'Weil Zweistein sich schneller bewegt.', why: 'Zweistein bewegt sich relativ zu Einstein, aber **nicht** relativ zu seiner Uhr. In seinem System ruht sie.' }
         ],
         hint: 'Eigenzeit = Zeit der Uhr in ihrem eigenen Ruhesystem.' } },
-    { s: 'rs2', cap: 'Einstein sieht die Uhr **vorbeifliegen**. Während $Δt\'\'$ legt die Uhr die Strecke $s = v·Δt\'\'$ zurück. Das Photon muss schräg laufen: $e = c·Δt\'\'$.',
+    { s: 'rs2', cap: 'Einstein sitzt in **RS2**. Für ihn fliegt die Uhr **vorbei**. Während $Δt\'\'$ legt die Uhr die Strecke $s = v·Δt\'\'$ zurück. Das Photon muss schräg laufen: $e = c·Δt\'\'$.',
       say: { who: 'Zweistein', sprite: 'prof', over: { h: '#ffd43b', H: '#dfa000' }, html: 'Aber das Photon muss doch in der Uhr bleiben!' },
       q: { q: 'Warum ist der Photonenweg $e$ länger als $d$?',
         opts: [
@@ -269,17 +269,17 @@
     { s: 'result', cap: 'Wurzel ziehen und umstellen: $Δt\' = Δt\'\'·\\sqrt{1 − v^2/c^2}$ ⇒ $Δt\'\' = Δt\'·\\frac{1}{\\sqrt{1 − v^2/c^2}} = Δt\'·γ$. Die bewegte Uhr tickt langsamer.',
       q: { q: 'Wer misst die längere Zeit $Δt\'\'$?',
         opts: [
-          { t: 'Einstein, der die Uhr vorbeifliegen sieht.', ok: true, why: 'Kontrollfrage: **Wer sieht die Uhr fliegen? Der misst die längere Zeit.** Das ist Einstein (RS2).' },
+          { t: 'Einstein, an dem die Uhr vorbeifliegt.', ok: true, why: 'Kontrollfrage: **Relativ zu wem bewegt sich die Uhr? Der misst die längere Zeit.** Das ist Einstein (RS2).' },
           { t: 'Zweistein, der mit der Uhr fliegt.', why: 'Zweistein ruht relativ zur Uhr. Er misst die **Eigenzeit** $Δt\'$ – die kürzere Zeit.' },
           { t: 'Beide gleich, Zeit ist absolut.', why: 'Genau das ist die klassische Annahme, die hier scheitert: $Δt\'\' = γ·Δt\' > Δt\'$ für $v > 0$.' }
         ],
-        hint: 'Wer sieht die Uhr fliegen?' } },
+        hint: 'Relativ zu wem bewegt sich die Uhr?' } },
     { s: 'bridge', cap: 'Schreibweisen: Mitschrift **$Δt\'\' = Δt\'·γ$**, Formelheft **$Δt = γ·Δt_0$**. Brücke: $Δt_0 = Δt\'$ = **Eigenzeit**. Sie ist die Zeit der Uhr in ihrem eigenen Ruhesystem, beide Ticks am selben Ort – und immer die kleinste gemessene Zeit.',
-      say: { who: 'Einstein', sprite: 'einstein', html: 'Wer die Uhr fliegen sieht, misst die längere Zeit.' },
+      say: { who: 'Einstein', sprite: 'einstein', html: 'Für wen sich die Uhr bewegt, der misst die längere Zeit.' },
       q: { q: 'Welche Zeit ist die Eigenzeit $Δt_0$?',
         opts: [
           { t: 'Die Zeit, die die Uhr selbst misst – in ihrem Ruhesystem.', ok: true, why: 'Richtig. Beide Ticks passieren bei der Uhr, also am selben Ort. Das ist die Eigenzeit.' },
-          { t: 'Die Zeit, die der Beobachter misst, der die Uhr fliegen sieht.', why: 'Der sieht die Uhr bewegt und misst die **längere** Zeit $Δt = γ·Δt_0$.' },
+          { t: 'Die Zeit, die der Beobachter misst, relativ zu dem sich die Uhr bewegt.', why: 'Für ihn bewegt sich die Uhr, er misst die **längere** Zeit $Δt = γ·Δt_0$.' },
           { t: 'Immer die größere der beiden Zeiten.', why: 'Umgekehrt: Die Eigenzeit ist immer die **kleinste** gemessene Zeit.' }
         ],
         hint: 'Eigenzeit = Zeit der Uhr in ihrem eigenen Ruhesystem.' } },
@@ -302,7 +302,7 @@
     { s: 'symmetry', cap: 'Verwirrend: Für Zweistein geht Einsteins Uhr langsamer – und für Einstein Zweisteins Uhr. **Beide haben recht**, solange sich keiner umdreht. Aufgelöst wird das in Welt 3 (Gleichzeitigkeit) und Welt 4 (Zwillinge).',
       q: { q: 'Wer hat recht?',
         opts: [
-          { t: 'Beide: In jedem Inertialsystem geht die Uhr des anderen langsamer.', ok: true, why: 'Die Situation ist symmetrisch. Solange beide gleichförmig fliegen, sieht jeder die andere Uhr langsamer. Das ist kein Widerspruch – sie vergleichen nur unterschiedliche Ereignisse.' },
+          { t: 'Beide: In jedem Inertialsystem geht die Uhr des anderen langsamer.', ok: true, why: 'Die Situation ist symmetrisch. Solange beide gleichförmig fliegen, misst jeder die andere Uhr als langsamer. Das ist kein Widerspruch – sie vergleichen nur unterschiedliche Ereignisse.' },
           { t: 'Nur Einstein, weil Zweistein sich bewegt.', why: '„Bewegt“ ist relativ. Für Zweistein bewegt sich Einstein genauso.' },
           { t: 'Nur Zweistein, weil er die Uhr bei sich hat.', why: 'Die Uhr bei sich zu haben macht ihn nicht zum absoluten Beobachter. Beide Systeme sind gleichberechtigt.' }
         ],
@@ -312,7 +312,7 @@
       q: { q: 'In welche Richtung ist ein bewegter Zug verkürzt?',
         opts: [
           { t: 'Nur in Bewegungsrichtung.', ok: true, why: 'Die Längenkontraktion wirkt nur längs. Quer zur Bewegung bleibt die Länge gleich.' },
-          { t: 'In Bewegungsrichtung und quer dazu.', why: 'Quer passiert nichts. Sonst würde eine bewegte Kugel zur Ellipse – das ist nicht der Fall.' },
+          { t: 'In Bewegungsrichtung und quer dazu.', why: 'Quer passiert nichts. Wäre auch quer verkürzt, könnte man daran ablesen, wer sich „wirklich“ bewegt. Das verbietet Postulat 1. Eine bewegte Kugel ist deshalb gemessen ein abgeplattetes Ellipsoid. (Gesehen wirkt sie trotzdem rund, das kommt in Welt 6.)' },
           { t: 'Gar nicht, das ist nur ein Messfehler.', why: 'Nein: $L = L_0/γ$ ist ein echter Effekt. Beide Beobachter messen unterschiedliche Längen, weil sie unterschiedliche Gleichzeitigkeit benutzen.' }
         ],
         hint: 'Nur die Richtung, in die sich der Zug bewegt.' } }
@@ -384,8 +384,7 @@
         if (next.disabled) return;
         if (idx === PANELS.length - 1) {
           ctx.finish(starsFrom(mistakes, 1, 3), `Comic geschafft! ${mistakes === 0 ? 'Alle Vorhersagen auf Anhieb richtig.' : `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'} bei den Vorhersagen.`}`);
-          Store.data.parts['w2/comic'] = { page: 0, solved: [] };
-          Store.save();
+          Progress.clearPart('w2', 'comic');
           return;
         }
         idx++;

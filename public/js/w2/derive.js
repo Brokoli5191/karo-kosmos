@@ -9,6 +9,7 @@
 (() => {
   const ORDERS = [
     { key: 'td', label: 'Zeitdilatation', title: 'Zeitdilatation: $Δt\'\' = Δt\'·γ$',
+      free: [[0, 1]], // RS1 und RS2 aufschreiben: Reihenfolge egal
       steps: [
         { t: 'In RS1 ruht die Lichtuhr. Ein Tick dauert $Δt\' = \\frac{d}{c}$, also $d = c·Δt\'$. Beide Ticks passieren an derselben Stelle: Das ist die **Eigenzeit**.', need: '' },
         { t: 'In RS2 bewegt sich die Uhr. In der Zeit $Δt\'\'$ legt RS1 die Strecke $s = v·Δt\'\'$ zurück, das Photon die schräge Strecke $e = c·Δt\'\'$.', need: 'Erst die beiden Strecken im bewegten System aufschreiben: $s$ für die Uhr, $e$ für das Photon.' },
@@ -44,7 +45,7 @@
       { opts: ['$(1 − v^2/c^2)$', '$(1 − v/c)$', '$(c^2 − v^2)$'], ok: 0, why: 'Nach dem Teilen durch $c^2$ bleibt $1 − v^2/c^2$ in der Klammer.' },
       { opts: ['$γ$', '$1/γ$', '$γ^2$'], ok: 0, why: '$\\frac{1}{\\sqrt{1 − v^2/c^2}} = γ$, also $Δt\'\' = Δt\'·γ$.' },
       { opts: ['eigenen Ruhesystem', 'bewegten System', 'Laborsystem'], ok: 0, why: 'Eigenzeit misst die Uhr in ihrem eigenen Ruhesystem – beide Ticks am selben Ort.' },
-      { opts: ['kleinste', 'größte', 'gleiche'], ok: 0, why: 'Die Eigenzeit ist immer die kleinste gemessene Zeit. Wer die Uhr fliegen sieht, misst länger.' },
+      { opts: ['kleinste', 'größte', 'gleiche'], ok: 0, why: 'Die Eigenzeit ist immer die kleinste gemessene Zeit. Für wen sich die Uhr bewegt, der misst länger.' },
       { opts: ['$L_0/γ$', '$L_0·γ$', '$L_0·γ^2$'], ok: 0, why: 'Bewegte Längen sind verkürzt: $L = L_0/γ$.' }
     ]
   };
@@ -62,8 +63,7 @@
       tabBar.markDone(i);
       if (keys.every(isDone) && !ctx.done()) {
         ctx.finish(starsFrom(mistakes, 1, 4), 'Herleitungen sitzen! Zeitdilatation und Längenkontraktion sind jetzt im Formelheft.');
-        Store.data.parts['w2/derive'] = {};
-        Store.save();
+        Progress.clearPart('w2', 'derive');
       }
     }
     const tabBar = tabs([...ORDERS.map(o => ({ label: o.label, done: isDone(o.key) })), { label: 'Lückentext', done: isDone('gaps') }], i => show(i));
@@ -80,7 +80,7 @@
       ctx.setHelp({ task: 'Herleitungs-Puzzle: Rechenschritte für ' + plain(O.title) + ' in die richtige Reihenfolge bringen.', answer: '', feedback: '' });
       const list = h('ol', { class: 'sort-list', 'aria-label': 'Rechenschritte' });
       const order = shuffle(O.steps.map((s, i) => i));
-      if (order.every((v, i) => v === i)) order.reverse();
+      if (orderBad(order, O.free) === -1) order.reverse();
       order.forEach(si => list.append(h('li', { class: 'sort-item', 'data-i': si },
         h('span', { class: 'grip', 'aria-label': 'Ziehen zum Verschieben', title: 'ziehen' }, '⋮⋮'),
         h('span', { class: 'num' }), h('div', { class: 'body', html: rich(O.steps[si].t) }))));
@@ -93,7 +93,7 @@
       body.append(card, why(O.key === 'lf'
         ? '**Bonus:** Diese Rechnung erklärt das Nullresultat im Äther-Bild – aber nur, weil Lorentz und FitzGerald die Verkürzung extra annehmen. Einstein braucht diese Annahme nicht: Bei ihm folgt $L = L_0/γ$ aus den Postulaten.'
         : '**Tipp zum Vorgehen:** Jeder Schritt darf nur verwenden, was vorher schon dasteht. Frag dich bei jedem Schritt: Woraus folgt er?'),
-        h('p', { class: 'muted', html: rich('Kontrollfrage: **Wer sieht die Uhr fliegen? Der misst die längere Zeit.**') }));
+        h('p', { class: 'muted', html: rich('Kontrollfrage: **Relativ zu wem bewegt sich die Uhr? Der misst die längere Zeit.**') }));
       sortable(list, { onChange: () => { $$('.sort-item', list).forEach(x => x.classList.remove('ok', 'bad')); } });
       if (isDone(O.key)) {
         const items = $$('.sort-item', list).sort((a, b) => a.dataset.i - b.dataset.i);
@@ -109,13 +109,13 @@
         const cur = items.map(it => +it.dataset.i);
         items.forEach(x => x.classList.remove('ok', 'bad'));
         fb.innerHTML = '';
-        const bad = cur.findIndex((v, i) => v !== i);
+        const bad = orderBad(cur, O.free);
         if (bad === -1) {
           items.forEach(x => x.classList.add('ok'));
           list.classList.add('locked');
           check.disabled = true;
           stamp(card, true); Sound.play('ok');
-          fb.append(feedback(true, { title: 'Richtig hergeleitet!', body: O.key === 'td' ? 'Vom ruhenden System über Pythagoras bis $Δt\'\' = Δt\'·γ$ – jeder Schritt folgt aus dem vorherigen.' : O.key === 'lc' ? 'Die Verkürzung folgt aus der Zeitdilatation – nicht umgekehrt.' : 'Im Äther-Bild würde die Kontraktion das Nullresultat erklären. Sie bleibt aber ad hoc.' }));
+          fb.append(feedback(true, { title: 'Richtig hergeleitet!', body: O.key === 'td' ? 'Vom ruhenden System über Pythagoras bis $Δt\'\' = Δt\'·γ$ – jeder Schritt folgt aus dem vorherigen.' : O.key === 'lc' ? 'In dieser Herleitung folgt die Verkürzung aus der Zeitdilatation. Grundsätzlich sind beide gleichwertige Folgen der Postulate.' : 'Im Äther-Bild würde die Kontraktion das Nullresultat erklären. Sie bleibt aber ad hoc.' }));
           const nextI = tabIdx + 1;
           fb.append(h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { tabBar.select(nextI); show(nextI); } }, nextI < ORDERS.length ? 'Weiter: ' + ORDERS[nextI].label : 'Weiter: Lückentext')));
           markDone(O.key, tabIdx);
@@ -149,7 +149,7 @@
         h('h2', { class: 'ink' }, 'Lückentext'),
         h('p', { class: 'muted' }, 'Tipp eine Lücke an und wähl unten im Wortkasten. Danach prüfen.'),
         para, bank, h('div', { class: 'row' }, check), fb);
-      body.append(card, h('p', { class: 'muted', html: rich('Kontrollfrage: **Wer sieht die Uhr fliegen? Der misst die längere Zeit.**') }));
+      body.append(card, h('p', { class: 'muted', html: rich('Kontrollfrage: **Relativ zu wem bewegt sich die Uhr? Der misst die längere Zeit.**') }));
       const parts = GAPS.text.split(/\[(\d)\]/);
       const gapBtns = [];
       parts.forEach((p, k) => {

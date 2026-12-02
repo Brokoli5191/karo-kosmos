@@ -120,12 +120,18 @@ function numq({ q, label = '', unit = '', answer, tol = null, rel = 0.02, hint =
   const ok = v => tol != null ? Math.abs(v - answer) <= tol : Math.abs(v - answer) <= Math.abs(answer) * rel;
   function check() {
     if (done) return;
-    const v = parseNum(inp.value);
+    const qty = parseQty(inp.value);
     fbSlot.innerHTML = '';
-    if (!Number.isFinite(v)) {
-      fbSlot.append(feedback(false, { title: 'Da fehlt eine Zahl.', body: 'Gib eine Zahl ein. Komma und Punkt gehen beide, z. B. 0,4 oder 62.5.' }));
+    if (!Number.isFinite(qty.value)) {
+      fbSlot.append(feedback(false, { title: 'Da fehlt eine Zahl.', body: 'Gib eine Zahl ein. Komma und Punkt gehen beide, z. B. 0,4 oder 62.5, auch 5/3 oder 1,1·10^-7.' }));
       return;
     }
+    const conv = toUnit(qty, unit);
+    if (conv.error) {
+      fbSlot.append(feedback(false, { title: conv.error, body: unit ? `Lass die Einheit weg oder nimm eine passende (bei ${unit} z. B. auch µm, mm oder m bzw. µs, ns oder s).` : '' }));
+      return;
+    }
+    const v = conv.value;
     if (ok(v)) {
       done = true;
       inp.disabled = true; btn.disabled = true;
@@ -238,6 +244,18 @@ const DnD = {
     });
   }
 };
+
+/**
+ * Erste falsche Position einer Reihenfolge (-1 = alles richtig).
+ * free: Gruppen von Positionen, deren Schritte untereinander vertauscht sein dürfen, z. B. [[0, 1]].
+ */
+function orderBad(cur, free = []) {
+  for (let i = 0; i < cur.length; i++) {
+    const g = free.find(x => x.includes(i));
+    if (g ? !g.includes(cur[i]) : cur[i] !== i) return i;
+  }
+  return -1;
+}
 
 /* ---------------- Sortierliste: Griff ziehen ODER antippen + Ziel antippen ---------------- */
 function sortable(list, { onChange } = {}) {

@@ -39,7 +39,7 @@
     again.addEventListener('click', () => { resetMark(); drawNow(); updateValues(); Sound.play('click'); });
     controls.append(h('h3', {}, 'Einstellungen'), sv, sl, h('div', { class: 'row' }, fire, again), viewSeg,
       h('p', { class: 'muted' }, 'Die Farbpistolen am Bahnhof feuern **gleichzeitig** in der Bahnhofszeit. Erst dann lässt sich die bewegte Länge messen.'),
-      h('p', { class: 'muted', html: rich('Kontrollfrage: **Wer sieht die Uhr fliegen? Der misst die längere Zeit.**') }));
+      h('p', { class: 'muted', html: rich('Kontrollfrage: **Für wen sind die beiden Marken gleichzeitig?**') }));
 
     root.append(
       profSays('Anfang und Ende eines bewegten Zuges müssen **gleichzeitig** markiert werden. Am Bahnhof stehen deshalb viele Uhren, die synchron gehen, und Männchen mit Farbpistolen. Drück auf „Gleichzeitig markieren“ und schau, was der Zug davon hält.', { scale: 2 }),
@@ -77,6 +77,18 @@
           c.beginPath(); c.arc(wx, y + h + 2, 7, 0, Math.PI * 2); c.fill();
         }
       }
+      c.restore();
+    }
+
+    /** Fahrtrichtungspfeil „v →“ (der Zug fährt relativ zum Bahnhof nach rechts) */
+    function drawVArrow(x, y, label) {
+      const c = S.ctx, len = 30;
+      c.save();
+      c.strokeStyle = cols.red; c.fillStyle = cols.red; c.lineWidth = 2.5;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + len, y); c.stroke();
+      c.beginPath(); c.moveTo(x + len + 2, y); c.lineTo(x + len - 7, y - 5); c.lineTo(x + len - 7, y + 5); c.closePath(); c.fill();
+      c.font = 'italic 600 15px "STIX Two Text", serif';
+      c.fillText(label, x + 8, y - 7);
       c.restore();
     }
 
@@ -140,6 +152,7 @@
         c.fillText('L₀', gx + 6, ty + trainH - 7);
       }
       drawTrain(tx, ty, trainW, trainH);
+      drawVArrow(tx + trainW + 6, ty + trainH / 2, 'v');
       // Uhr-Männchen-Kette
       const n = 6;
       const clockY = Math.max(84, ground - 120);
@@ -156,8 +169,9 @@
         c.fillStyle = cols.red;
         c.font = '600 14px "Pixelify Sans", monospace';
         const labelY = Math.max(58, clockY - 26);
-        c.fillText('vorne', tx - 6, labelY);
-        c.fillText('hinten', tx + trainW - 24, labelY);
+        // Der Zug fährt nach rechts: vorne = rechtes Ende
+        c.fillText('hinten', tx - 6, labelY);
+        c.fillText('vorne', tx + trainW - 30, labelY);
         c.fillStyle = 'rgba(207,36,48,.8)';
         c.beginPath(); c.arc(tx, ty + 14, 5, 0, Math.PI * 2); c.fill();
         c.beginPath(); c.arc(tx + trainW, ty + 14, 5, 0, Math.PI * 2); c.fill();
@@ -183,8 +197,12 @@
       c.beginPath(); c.moveTo(tx, ty - 10); c.lineTo(tx, ty + 70); c.stroke();
       c.beginPath(); c.moveTo(tx + trainW, ty - 10); c.lineTo(tx + trainW, ty + 70); c.stroke();
       c.fillStyle = cols.red; c.font = '600 13px "Pixelify Sans", monospace';
-      c.fillText('vorne: t′ = 0', tx, ty - 34);
-      c.fillText('hinten: t′ = ' + fmt(dtTrain() * 1e9, 0) + ' ns', Math.max(tx, tx + trainW - 86), ty - 14);
+      // Zug fährt relativ zum Bahnhof nach rechts: vorne = rechtes Ende, dort früher markiert
+      c.fillText('hinten: t′ = ' + fmt(dtTrain() * 1e9, 0) + ' ns', tx, ty - 26);
+      c.textAlign = 'right';
+      c.fillText('vorne: t′ = 0', tx + trainW, ty - 10);
+      c.textAlign = 'left';
+      drawVArrow(Math.min(W - 46, tx + trainW + 6), ty + 29, 'v');
       // Platform-Uhren mit Zeitunterschied
       const n = 5;
       for (let i = 0; i < n; i++) {
@@ -199,7 +217,7 @@
       c.fillText('Die Bahnhofsuhren sind im Zug nicht mehr synchron.', 14, H - 16);
       c.fillStyle = cols.note || cols.beam;
       c.fillStyle = cols.red; c.font = '600 14px "Pixelify Sans", monospace';
-      c.fillText(`Versatz: Δt_Zug = v·L₀/c² ≈ ${fmt(dtTrain() * 1e9, 0)} ns`, 14, 54);
+      c.fillText(`Versatz: Δt_Zug = v·L₀/c² ≈ ${fmt(dtTrain() * 1e9, 0)} ns`, 14, 40);
     }
 
     function drawNow() {
@@ -246,12 +264,12 @@
         return;
       }
       riddleBox.append(mcq({
-        q: 'Warum sieht der Zug die beiden Farbmarkierungen **nicht** als gleichzeitig?',
+        q: 'Warum misst der Zug die beiden Farbmarkierungen **nicht** als gleichzeitig?',
         label: 'Das Rätsel',
         opts: [
-          { t: 'Weil Gleichzeitigkeit relativ ist: Was im Bahnhof gleichzeitig ist, ist im Zug nicht gleichzeitig.', ok: true, why: 'Richtig. Die beiden Schüsse liegen im Bahnhof bei derselben Zeit $t$. Im Zugsystem ist der vordere Schuss um $Δt_{Zug} = v·L_0/c^2$ früher. Das ist die **Relativität der Gleichzeitigkeit** – Stoff von Welt 3.' },
+          { t: 'Weil Gleichzeitigkeit relativ ist: Zwei Ereignisse an verschiedenen Orten längs der Fahrtrichtung, die im Bahnhof gleichzeitig sind, sind im Zug nicht gleichzeitig.', ok: true, why: 'Richtig. Die beiden Schüsse liegen im Bahnhof bei derselben Zeit $t$. Im Zugsystem ist der vordere Schuss um $Δt_{Zug} = v·L_0/c^2$ früher. Das ist die **Relativität der Gleichzeitigkeit** – Stoff von Welt 3.' },
           { t: 'Weil die Farbpistolen zu langsam sind.', why: 'Die Pistolen sind nur eine Markierung. Entscheidend ist, **wann** die Ereignisse stattfinden, nicht wie schnell die Farbe fliegt.' },
-          { t: 'Weil der Zug kürzer ist.', why: 'Die Verkürzung ist die Folge, nicht die Ursache. Der Zug misst die Markierungen als nicht gleichzeitig, weil Gleichzeitigkeit vom Bezugssystem abhängt.' },
+          { t: 'Weil der Zug kürzer ist.', why: 'Die Verkürzung erklärt nicht, warum die Markierungen im Zug nicht gleichzeitig sind. Das liegt daran, dass Gleichzeitigkeit vom Bezugssystem abhängt. Verkürzung und Zeitdilatation sind gleichwertige Folgen der Postulate.' },
           { t: 'Weil das Licht im Zug langsamer ist.', why: 'Nein: $c$ ist in beiden Systemen gleich. Die Zeitordnung der Ereignisse ändert sich, nicht die Lichtgeschwindigkeit.' }
         ],
         hint: 'Im Bahnhof haben alle Uhren dieselbe Zeit. Im Zug nicht.',
@@ -259,8 +277,7 @@
           mistakes += m; riddleDone = true; persist();
           if (!ctx.done()) {
             ctx.finish(starsFrom(mistakes, 0, 1), `Zuglänge gemessen! ${mistakes ? mistakes + ' Fehlversuch.' : 'Das Rätsel auf Anhieb geknackt.'} Die Auflösung der Gleichzeitigkeit kommt in Welt 3.`);
-            Store.data.parts['w2/train'] = {};
-            Store.save();
+            Progress.clearPart('w2', 'train');
           }
           showRiddle();
         }
