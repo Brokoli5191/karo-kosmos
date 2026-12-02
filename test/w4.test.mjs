@@ -152,8 +152,9 @@ test('index.html lädt alle Welt-4-Dateien und das Stylesheet', () => {
   assert.ok(html.includes('css/w4.css'), 'w4.css fehlt in index.html');
 });
 
-test('Version 1.4.0 mit Changelog-Eintrag', () => {
+test('Version mindestens 1.4 mit Changelog-Eintrag 1.4.0', () => {
   const core = fs.readFileSync(new URL('../public/js/core.js', import.meta.url), 'utf8');
-  assert.match(core, /version: '1\.4\.0'/);
+  const [maj, min] = /version: '(\d+)\.(\d+)/.exec(core).slice(1).map(Number);
+  assert.ok(maj > 1 || min >= 4, 'Version mindestens 1.4');
   assert.match(core, /v: '1\.4\.0'/);
 });

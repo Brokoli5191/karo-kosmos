@@ -189,7 +189,7 @@ test('Boss: ca. 20 % Wiederholung aus Welt 1–2', () => {
   assert.ok(share >= .18 && share <= .22, `Wiederholungsanteil ${share}`);
 });
 
-test('index.html lädt alle Welt-3-Dateien und das Stylesheet, Version 1.3.0', () => {
+test('index.html lädt alle Welt-3-Dateien und das Stylesheet, Changelog 1.3.0', () => {
   const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
   const order = ['physics.js', 'draw.js', 'w3.js', 'comic.js', 'lamp.js', 'signal.js', 'clocks.js', 'order.js', 'length.js', 'errors.js', 'boss.js', 'spick.js'];
   let last = -1;
@@ -201,6 +201,7 @@ test('index.html lädt alle Welt-3-Dateien und das Stylesheet, Version 1.3.0', (
   assert.ok(html.indexOf('js/w3/') > html.indexOf('js/ui.js'), 'Welt 3 muss nach ui.js laden');
   assert.ok(html.includes('css/w3.css'), 'w3.css fehlt in index.html');
   const core = fs.readFileSync(new URL('../public/js/core.js', import.meta.url), 'utf8');
-  assert.ok(core.includes("version: '1.3.0'"));
+  const [maj, min] = /version: '(\d+)\.(\d+)/.exec(core).slice(1).map(Number);
+  assert.ok(maj > 1 || min >= 3, 'Version mindestens 1.3');
   assert.ok(core.includes("v: '1.3.0'"));
 });

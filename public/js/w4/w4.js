@@ -19,7 +19,7 @@ registerWorld({
       desc: 'Sternreise über 8 Lichtjahre: beide Sichten nebeneinander, Tabelle ausfüllen und die Frage „Wie spät ist es auf der Erde, wenn ich ankomme?“' },
     { id: 'zwillinge', title: 'Zwillings-Reise', icon: 'twins', stars: true,
       desc: 'Zeitleiste mit beiden Altersanzeigen, Umkehr mit Gleichzeitigkeitssprung, Regler für Entfernung und $v$ – und ein Zähler für Geburtstagsgrüße.' },
-    { id: 'gericht', title: 'Paradox-Gericht', icon: 'gavel', stars: true,
+    { id: 'gericht', title: 'Paradox-Gericht', icon: 'court', stars: true,
       desc: 'Paradox-Behauptungen vor Gericht. Du bist Richter: Welcher Effekt löst sie auf, und welche Annahme war falsch?' },
     { id: 'errors', title: 'Fehlerjagd', icon: 'error', stars: true,
       desc: '„Ist ja symmetrisch“, „die Beschleunigung bremst die Uhr“, „nur eine optische Täuschung“ – finde die Fehler und begründe.' },

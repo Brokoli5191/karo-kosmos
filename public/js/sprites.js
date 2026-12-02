@@ -564,7 +564,8 @@ const SPR = {
     'GGGGGG.bbbbbb.',
     'kkkkkk.kkkkkk.'
   ],
-  gavel: [
+  /* Richtertisch mit Hammer: „Paradox-Gericht“ (Welt 4) */
+  court: [
     '.kkkkkkkkkk.',
     '.knnnnnnnnk.',
     '.kNNNNNNNNk.',
