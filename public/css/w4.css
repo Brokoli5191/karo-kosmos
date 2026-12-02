@@ -75,30 +75,38 @@
 }
 
 /* ---------- Rezept-Trainer ---------- */
-.recipe-layout { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
+.recipe-layout { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
+.recipe-layout > * { min-width: 0; }
+.recipe-card h3 { margin-bottom: 6px; color: var(--w-accent); }
+.recipe-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; font-size: 1rem; line-height: 1.25; }
+.recipe-steps li { display: flex; align-items: baseline; gap: 8px; color: var(--pencil); }
+.recipe-steps .rn {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.55em;
+  height: 1.55em;
+  font-family: var(--font-pixel);
+  font-size: .8rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.recipe-steps li.now { color: var(--text); font-weight: 700; }
+.recipe-steps li.now .rn { color: var(--w-accent); background: var(--w-wash); }
+.recipe-steps li.done { color: var(--ok); }
+.recipe-steps li.done .rt::after { content: " ✓"; }
+/* Handy: nur Nummern, der aktuelle Schritt mit Namen (spart Platz über der Frage) */
+@media (max-width: 699px) {
+  .recipe-card { padding: 8px 12px; }
+  .recipe-card h3 { display: none; }
+  .recipe-steps { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .recipe-steps li .rt { display: none; }
+  .recipe-steps li.now .rt { display: inline; }
+}
 @media (min-width: 700px) {
-  .recipe-layout { grid-template-columns: 230px 1fr; }
+  .recipe-layout { grid-template-columns: 220px minmax(0, 1fr); gap: 18px; }
   .recipe-card { position: sticky; top: 76px; }
 }
-.recipe-card h3 { margin-bottom: 6px; }
-.recipe-steps { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 6px; font-size: 1rem; line-height: 1.25; }
-.recipe-steps li { color: var(--pencil); }
-.recipe-steps li.now { color: var(--text); font-weight: 700; }
-.recipe-steps li.now::marker { color: var(--red); }
-.recipe-steps li.done { color: var(--ok); }
-.recipe-steps li.done::after { content: " ✓"; }
-.recipe-log:empty { display: none; }
-.recipe-done {
-  display: flex;
-  gap: 8px;
-  align-items: baseline;
-  padding: 6px 10px;
-  background: var(--ink-wash);
-  border-left: 4px solid var(--ok);
-  border-radius: 4px;
-  font-size: 1rem;
-}
-.recipe-done .pixel { flex: none; }
 
 /* ---------- Tabelle zum Ausfüllen (Raumschiff) ---------- */
 table.fill { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }

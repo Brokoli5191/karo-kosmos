@@ -54,6 +54,8 @@ const W4 = {
     'Gegenprobe im anderen System',
     'Widerspruch? ⇒ nach der Gleichzeitigkeit suchen'
   ],
+  /** Kurzform für Karten-Etiketten (die werden großgeschrieben: γ würde zu Γ) */
+  RECIPE_LBL: ['Systeme festlegen', 'Eigenzeit und Eigenlänge', 'Gamma berechnen', 'In einem System rechnen', 'Gegenprobe', 'Gleichzeitigkeit suchen'],
   /** Zahl mit höchstens d Nachkommastellen, nie „−0“ */
   num(x, d = 2) {
     if (!Number.isFinite(x)) return fmt(x, d);
@@ -96,7 +98,7 @@ registerWorld({
     { id: 'rezept', title: 'Rezept-Trainer', icon: 'recipe', stars: true,
       desc: 'Vier Verknüpfungsaufgaben mit Zufallszahlen, Schritt für Schritt nach dem Rezept. Jeder Schritt wird einzeln geprüft.' },
     { id: 'garage', title: 'Garagen-Paradoxon', icon: 'garage', stars: true,
-      desc: '5-m-Auto, 4-m-Garage, $0{,}8\\,c$. Animation mit Umschalter Garagen- / Autosystem, Tor-Uhren, E1 und E2 – und $v_{min}$ finden.' },
+      desc: '5-m-Auto, 4-m-Garage, $0,8\\,c$. Animation mit Umschalter Garagen- / Autosystem, Tor-Uhren, E1 und E2 – und $v_{min}$ finden.' },
     { id: 'raumschiff', title: 'Raumschiff-Reise', icon: 'rocket', stars: true,
       desc: 'Sternreise über 8 Lichtjahre: beide Sichten nebeneinander, Tabelle ausfüllen und die Frage „Wie spät ist es auf der Erde, wenn ich ankomme?“' },
     { id: 'zwillinge', title: 'Zwillings-Reise', icon: 'twins', stars: true,
@@ -114,12 +116,12 @@ registerWorld({
   formulas: [
     { id: 'w4-reise', unlock: 'raumschiff', title: 'Reise: Erdzeit, Bordzeit, Schiffsstrecke',
       tex: 't_{Erde} = \\frac{s}{v} \\;\\; τ = \\frac{t_{Erde}}{γ} \\;\\; s_{Schiff} = \\frac{s}{γ}',
-      note: '$s$ = Strecke im Erdsystem (Eigenlänge, Erde und Stern ruhen dort). $τ$ = Bordzeit = **Eigenzeit** (die Schiffsuhr ist bei Start und Ankunft dabei). Gegenprobe: $\\frac{s_{Schiff}}{v} = τ$. Beispiel: 8 Lj, $0{,}8\\,c$ ⇒ 10 J, 6 J, 4,8 Lj.' },
+      note: '$s$ = Strecke im Erdsystem (Eigenlänge, Erde und Stern ruhen dort). $τ$ = Bordzeit = **Eigenzeit** (die Schiffsuhr ist bei Start und Ankunft dabei). Gegenprobe: $\\frac{s_{Schiff}}{v} = τ$. Beispiel: 8 Lj, $0,8\\,c$ ⇒ 10 J, 6 J, 4,8 Lj.' },
     { id: 'w4-zwillinge', unlock: 'zwillinge', title: 'Zwillinge: Altersunterschied',
       tex: 't_{Erde} − τ = t_{Erde}·(1 − \\frac{1}{γ})',
       note: 'Der Reisende ist jünger – er wechselt bei der Umkehr das Inertialsystem, der Daheimgebliebene nicht. Beispiel: 20 J − 12 J = 20 J·(1 − 3/5) = 8 J.' },
     { id: 'w4-sprung', unlock: 'zwillinge', title: 'Gleichzeitigkeitssprung bei der Umkehr (Bonus)',
       tex: 'Δt_{Sprung} = \\frac{2·v·L}{c^2}',
-      note: 'So weit springt für den Reisenden „jetzt auf der Erde“, wenn er in der Entfernung $L$ umkehrt. Mit Lj und Jahren ($c = 1$): $2·0{,}8·8 = 12{,}8$ Jahre. Bilanz: $3{,}6 + 12{,}8 + 3{,}6 = 20$.' }
+      note: 'So weit springt für den Reisenden „jetzt auf der Erde“, wenn er in der Entfernung $L$ umkehrt. Mit Lj und Jahren ($c = 1$): $2·0,8·8 = 12,8$ Jahre. Bilanz: $3,6 + 12,8 + 3,6 = 20$.' }
   ]
 });

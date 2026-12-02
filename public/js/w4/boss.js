@@ -30,8 +30,8 @@
     { world: 'w2', mode: 'myon', q: 'Wie erklärt das **Myon selbst**, dass es den Boden erreicht?',
       opts: [
         { t: 'In seinem System ist die Atmosphäre auf $10\\,\\text{km}/γ$ kontrahiert.', ok: true, why: 'Genau. Das Erdsystem erklärt es mit Zeitdilatation, das Myonsystem mit Längenkontraktion – gleiches Ergebnis.' },
-        { t: 'Seine eigene Uhr läuft in seinem System langsamer.', why: 'Im eigenen Ruhesystem ist die Myon-Uhr nicht gedehnt: $τ_0 = 2{,}2\\,\\text{µs}$.' },
-        { t: 'Es fliegt schneller als das Licht.', why: '$0{,}999\\,c < c$.' }
+        { t: 'Seine eigene Uhr läuft in seinem System langsamer.', why: 'Im eigenen Ruhesystem ist die Myon-Uhr nicht gedehnt: $τ_0 = 2,2\\,\\text{µs}$.' },
+        { t: 'Es fliegt schneller als das Licht.', why: '$0,999\\,c < c$.' }
       ], hint: 'Im Myonsystem ruht das Myon. Was bewegt sich?' },
     { world: 'w2', mode: 'train', q: 'In welche Richtung ist ein bewegter Körper kontrahiert?',
       opts: [
@@ -47,7 +47,7 @@
       ], hint: 'Welt 3: Gleichzeitigkeit hängt vom System ab.' },
     { world: 'w3', mode: null, alt: ['w4', 'raumschiff'], q: 'Zwei Uhren ruhen im Abstand $L_0$ und sind in **ihrem** System synchron. Was sieht ein Beobachter, an dem sie mit $v$ vorbeifliegen?',
       opts: [
-        { t: 'Die „hintere“ Uhr (hinten in Bewegungsrichtung) geht um $\\frac{v·L_0}{c^2}$ vor.', ok: true, why: 'Genau. Bei der Sternreise: Die Sternuhr geht für die Besatzung um $0{,}8·8 = 6{,}4$ J vor.' },
+        { t: 'Die „hintere“ Uhr (hinten in Bewegungsrichtung) geht um $\\frac{v·L_0}{c^2}$ vor.', ok: true, why: 'Genau. Bei der Sternreise: Die Sternuhr geht für die Besatzung um $0,8·8 = 6,4$ J vor.' },
         { t: 'Beide gehen synchron, nur langsamer.', why: 'Langsamer: ja. Synchron: nein – das ist der Gleichzeitigkeits-Effekt.' },
         { t: 'Die vordere Uhr geht um $\\frac{v·L_0}{c^2}$ vor.', why: 'Umgekehrt: Die hintere geht vor, die vordere nach.' }
       ], hint: 'Merksatz: „Hintere Uhr geht vor.“' },
@@ -56,14 +56,14 @@
         { t: 'Nur wenn $Δx > c·Δt$ – also kein Signal das eine mit dem anderen verbinden kann.', ok: true, why: 'Genau. Ursache und Wirkung behalten ihre Reihenfolge in allen Systemen.' },
         { t: 'Immer.', why: 'Dann könnte die Wirkung vor der Ursache kommen. Das passiert nie.' },
         { t: 'Nie.', why: 'Beim Garagen-Paradoxon kippt die Reihenfolge von E1 und E2.' }
-      ], hint: 'Garage: $Δx = 4$ m, $c·Δt = 1{,}25$ m.' },
+      ], hint: 'Garage: $Δx = 4$ m, $c·Δt = 1,25$ m.' },
     { world: 'w4', mode: 'zwillinge', q: 'Warum ist Zweistein beim Wiedersehen jünger und nicht Einstein?',
       opts: [
         { t: 'Weil Zweistein bei der Umkehr das Inertialsystem wechselt, Einstein nicht.', ok: true, why: 'Genau: Die Lage ist nicht symmetrisch. Beschleunigung ist absolut.' },
         { t: 'Weil die Beschleunigung seine Uhr bremst.', why: 'Uhren hängen nur von $v$ ab (Myonen im Speicherring).' },
         { t: 'Weil er sich „wirklich“ bewegt.', why: 'Gleichförmige Bewegung ist relativ. Absolut ist der Wechsel des Inertialsystems.' }
       ], hint: 'Wer spürt die Umkehr?' },
-    { world: 'w4', mode: 'garage', q: 'Garagen-Paradoxon: Garage 4 m, Auto 5 m, $0{,}8\\,c$. Wer hat recht?',
+    { world: 'w4', mode: 'garage', q: 'Garagen-Paradoxon: Garage 4 m, Auto 5 m, $0,8\\,c$. Wer hat recht?',
       opts: [
         { t: 'Beide – „beide Tore gleichzeitig zu“ gilt nur im Garagensystem.', ok: true, why: 'Genau. Messbar für alle: kein Unfall.' },
         { t: 'Nur die Garage.', why: 'Kein System ist ausgezeichnet.' },
@@ -75,47 +75,47 @@
         { t: 'Uhren gehen im Flugzeug Sekunden falsch.', why: 'Nur Nanosekunden.' },
         { t: 'Bewegung hat keinen Einfluss auf Uhren.', why: 'Doch – genau das wurde bestätigt.' }
       ], hint: 'Größenordnung: Nanosekunden.' },
-    { world: 'w4', mode: 'raumschiff', q: 'Sternreise (8 Lj, $0{,}8\\,c$): Welche Größe ist für die Besatzung **anders** als im Erdsystem?',
+    { world: 'w4', mode: 'raumschiff', q: 'Sternreise (8 Lj, $0,8\\,c$): Welche Größe ist für die Besatzung **anders** als im Erdsystem?',
       opts: [
         { t: 'Die Strecke Erde–Stern: 4,8 Lj statt 8 Lj.', ok: true, why: 'Genau. Was die Borduhr bei der Ankunft zeigt (6 J), ist dagegen in beiden Systemen gleich.' },
         { t: 'Was die Borduhr bei der Ankunft zeigt.', why: 'Ein Uhrenstand bei einem Ereignis ist ein Messwert – gleich in allen Systemen.' },
-        { t: 'Die Relativgeschwindigkeit.', why: 'Die ist in beiden Systemen $0{,}8\\,c$.' }
+        { t: 'Die Relativgeschwindigkeit.', why: 'Die ist in beiden Systemen $0,8\\,c$.' }
       ], hint: 'Messwerte bei Ereignissen sind absolut.' }
   ];
 
   const CALC = [
     { world: 'w1', mode: 'labor', q: 'Michelson-Morley: $d = 11$ m, $v = 3·10^4$ m/s, $c = 3·10^8$ m/s, $λ = 550$ nm. Berechne $N = \\frac{2d·v^2}{c^2·λ}$.', unit: 'Streifen', answer: .4, tol: .02,
-      checks: [{ test: v => Math.abs(v - .2) < .02, msg: 'Der Faktor 2 fehlt.' }, { test: v => v > 0 && v < 1e-6, msg: 'Einheiten: $λ = 5{,}5·10^{−7}$ m.' }],
-      hint: '$(v/c)^2 = 10^{−8}$.', solution: '$N = \\frac{2·11·10^{−8}}{5{,}5·10^{−7}} = 0{,}4$' },
-    { world: 'w2', mode: 'gamma', q: 'Berechne $γ$ für $v = 0{,}6\\,c$.', unit: '', answer: 1.25, tol: .005,
+      checks: [{ test: v => Math.abs(v - .2) < .02, msg: 'Der Faktor 2 fehlt.' }, { test: v => v > 0 && v < 1e-6, msg: 'Einheiten: $λ = 5,5·10^{−7}$ m.' }],
+      hint: '$(v/c)^2 = 10^{−8}$.', solution: '$N = \\frac{2·11·10^{−8}}{5,5·10^{−7}} = 0,4$' },
+    { world: 'w2', mode: 'gamma', q: 'Berechne $γ$ für $v = 0,6\\,c$.', unit: '', answer: 1.25, tol: .005,
       checks: [{ test: v => Math.abs(v - .8) < .005, msg: '0,8 ist $1/γ$. Kehrwert!' }, { test: v => Math.abs(v - 1.5625) < .005, msg: 'Das ist $γ^2$.' }],
-      hint: '$1 − 0{,}36 = 0{,}64$.', solution: '$γ = 1/\\sqrt{0{,}64} = 1{,}25$' },
-    { world: 'w2', mode: 'eigenzeit', q: 'Ein Stab hat die Eigenlänge 100 m und fliegt mit $0{,}8\\,c$ vorbei. Wie lang ist er für den Beobachter?', unit: 'm', answer: 60, tol: .5,
+      hint: '$1 − 0,36 = 0,64$.', solution: '$γ = 1/\\sqrt{0,64} = 1,25$' },
+    { world: 'w2', mode: 'eigenzeit', q: 'Ein Stab hat die Eigenlänge 100 m und fliegt mit $0,8\\,c$ vorbei. Wie lang ist er für den Beobachter?', unit: 'm', answer: 60, tol: .5,
       checks: [{ test: v => Math.abs(v - 100) < .5, msg: 'Das ist die Eigenlänge.' }, { test: v => Math.abs(v - 166.7) < 1, msg: 'Durch $γ$, nicht mal $γ$.' }],
       hint: '$L = L_0/γ$, $γ = 5/3$.', solution: '$L = 100·\\frac{3}{5} = 60$ m' },
-    { world: 'w3', mode: null, alt: ['w4', 'raumschiff'], q: 'Ein Zug hat die Eigenlänge 300 m und fährt mit $0{,}6\\,c$. Um wie viel geht für den Bahnsteig die Uhr am Zugende gegenüber der Uhr an der Spitze vor? $\\frac{v·L_0}{c^2}$ in ns.', unit: 'ns', answer: 600, tol: 6,
+    { world: 'w3', mode: null, alt: ['w4', 'raumschiff'], q: 'Ein Zug hat die Eigenlänge 300 m und fährt mit $0,6\\,c$. Um wie viel geht für den Bahnsteig die Uhr am Zugende gegenüber der Uhr an der Spitze vor? $\\frac{v·L_0}{c^2}$ in ns.', unit: 'ns', answer: 600, tol: 6,
       checks: [{ test: v => Math.abs(v - 480) < 6, msg: 'Mit der Eigenlänge $L_0$ rechnen, nicht mit der kontrahierten Länge.' }, { test: v => Math.abs(v - 6e-7) < 1e-8, msg: 'In ns angeben: mal $10^9$.' }],
-      hint: '$\\frac{0{,}6·3·10^8·300}{(3·10^8)^2}$ s.', solution: '$\\frac{0{,}6·300}{3·10^8}\\,\\text{s} = 6·10^{−7}$ s $= 600$ ns' },
-    { world: 'w4', mode: 'raumschiff', q: 'Ein Stern ist im Erdsystem 12 Lj entfernt, das Schiff fliegt mit $0{,}6\\,c$. Wie lange dauert der Flug für die **Besatzung**?', unit: 'Jahre', answer: 16, tol: .1,
-      checks: [{ test: v => Math.abs(v - 20) < .1, msg: 'Das ist die Erdzeit. Die Bordzeit ist um $γ = 1{,}25$ kürzer.' }, { test: v => Math.abs(v - 25) < .1, msg: 'Mal $γ$ ist die falsche Richtung.' }],
-      hint: '$t_{Erde} = 12/0{,}6$, dann durch $γ$.', solution: '$t_{Erde} = 20$ J, $τ = 20/1{,}25 = 16$ J' },
-    { world: 'w4', mode: 'raumschiff', q: 'Gleiche Reise (12 Lj, $0{,}6\\,c$): Wie lang ist die Strecke für die **Besatzung**?', unit: 'Lj', answer: 9.6, tol: .05,
+      hint: '$\\frac{0,6·3·10^8·300}{(3·10^8)^2}$ s.', solution: '$\\frac{0,6·300}{3·10^8}\\,\\text{s} = 6·10^{−7}$ s $= 600$ ns' },
+    { world: 'w4', mode: 'raumschiff', q: 'Ein Stern ist im Erdsystem 12 Lj entfernt, das Schiff fliegt mit $0,6\\,c$. Wie lange dauert der Flug für die **Besatzung**?', unit: 'Jahre', answer: 16, tol: .1,
+      checks: [{ test: v => Math.abs(v - 20) < .1, msg: 'Das ist die Erdzeit. Die Bordzeit ist um $γ = 1,25$ kürzer.' }, { test: v => Math.abs(v - 25) < .1, msg: 'Mal $γ$ ist die falsche Richtung.' }],
+      hint: '$t_{Erde} = 12/0,6$, dann durch $γ$.', solution: '$t_{Erde} = 20$ J, $τ = 20/1,25 = 16$ J' },
+    { world: 'w4', mode: 'raumschiff', q: 'Gleiche Reise (12 Lj, $0,6\\,c$): Wie lang ist die Strecke für die **Besatzung**?', unit: 'Lj', answer: 9.6, tol: .05,
       checks: [{ test: v => Math.abs(v - 12) < .05, msg: 'Strecke für die Besatzung nicht kontrahiert!' }, { test: v => Math.abs(v - 15) < .05, msg: 'Durch $γ$, nicht mal $γ$.' }],
-      hint: '$s_{Schiff} = s/γ$.', solution: '$12/1{,}25 = 9{,}6$ Lj; Gegenprobe $9{,}6/0{,}6 = 16$ J ✓' },
-    { world: 'w4', mode: 'zwillinge', q: 'Zweistein fliegt mit $0{,}8\\,c$ zu einem 6 Lj entfernten Stern und zurück. Um wie viele Jahre ist er beim Wiedersehen jünger?', unit: 'Jahre', answer: 6, tol: .05,
+      hint: '$s_{Schiff} = s/γ$.', solution: '$12/1,25 = 9,6$ Lj; Gegenprobe $9,6/0,6 = 16$ J ✓' },
+    { world: 'w4', mode: 'zwillinge', q: 'Zweistein fliegt mit $0,8\\,c$ zu einem 6 Lj entfernten Stern und zurück. Um wie viele Jahre ist er beim Wiedersehen jünger?', unit: 'Jahre', answer: 6, tol: .05,
       checks: [{ test: v => Math.abs(v - 9) < .05, msg: '9 J ist Zweisteins Bordzeit. Gefragt ist der Unterschied.' }, { test: v => Math.abs(v - 10) < .05, msg: 'Das wäre $t_{Erde}·(γ − 1)$. Richtig: $t_{Erde}·(1 − 1/γ)$.' }],
-      hint: '$t_{Erde} = 2·6/0{,}8$.', solution: '$t_{Erde} = 15$ J, $τ = 9$ J, Unterschied $6$ J' },
+      hint: '$t_{Erde} = 2·6/0,8$.', solution: '$t_{Erde} = 15$ J, $τ = 9$ J, Unterschied $6$ J' },
     { world: 'w4', mode: 'garage', q: 'Eine Garage ist 3 m lang, ein Auto 5 m. Wie schnell muss das Auto mindestens sein, damit es im Garagensystem hineinpasst? ($v/c$)', unit: '', answer: .8, tol: .005,
       checks: [{ test: v => Math.abs(v - 5 / 3) < .01, msg: 'Das ist $γ_{min}$. Jetzt $v = c·\\sqrt{1 − 1/γ^2}$.' }, { test: v => Math.abs(v - .6) < .005, msg: '0,6 c reicht für eine 4-m-Garage. Hier ist sie nur 3 m lang.' }],
-      hint: '$γ_{min} = \\frac{5}{3}$.', solution: '$γ_{min} = 5/3$ ⇒ $v = c·\\sqrt{1 − 9/25} = 0{,}8\\,c$' },
-    { world: 'w4', mode: 'zwillinge', q: 'Bonus-Formel: Zweistein kehrt bei $L = 10$ Lj mit $v = 0{,}6\\,c$ um. Wie groß ist sein Gleichzeitigkeitssprung $\\frac{2·v·L}{c^2}$?', unit: 'Jahre', answer: 12, tol: .05,
+      hint: '$γ_{min} = \\frac{5}{3}$.', solution: '$γ_{min} = 5/3$ ⇒ $v = c·\\sqrt{1 − 9/25} = 0,8\\,c$' },
+    { world: 'w4', mode: 'zwillinge', q: 'Bonus-Formel: Zweistein kehrt bei $L = 10$ Lj mit $v = 0,6\\,c$ um. Wie groß ist sein Gleichzeitigkeitssprung $\\frac{2·v·L}{c^2}$?', unit: 'Jahre', answer: 12, tol: .05,
       checks: [{ test: v => Math.abs(v - 6) < .05, msg: 'Bei der Umkehr doppelt: $2·v·L/c^2$.' }],
-      hint: 'Mit $c = 1$: $2·0{,}6·10$.', solution: '$2·0{,}6·10 = 12$ J' }
+      hint: 'Mit $c = 1$: $2·0,6·10$.', solution: '$2·0,6·10 = 12$ J' }
   ];
 
   /* Teil C: Verknüpfungsaufgabe nach Rezept, 8 Punkte */
   const RECIPE = {
-    intro: 'Ein Raumschiff fliegt mit $v = 0{,}6\\,c$ ($γ = 1{,}25$) zu einem Stern, der im Erdsystem $6$ Lj entfernt ist. Erd- und Sternuhr sind im Erdsystem synchronisiert. Arbeite nach dem Rezept.',
+    intro: 'Ein Raumschiff fliegt mit $v = 0,6\\,c$ ($γ = 1,25$) zu einem Stern, der im Erdsystem $6$ Lj entfernt ist. Erd- und Sternuhr sind im Erdsystem synchronisiert. Arbeite nach dem Rezept.',
     items: [
       { type: 'mc', pts: 1, q: '**Schritt 1–2:** Welche Uhr misst die Eigenzeit der Reise, und wo ist die Eigenlänge?',
         opts: [
@@ -124,23 +124,23 @@
           { t: 'Sternuhr; Eigenlänge 6 Lj im Erdsystem.', why: 'Die Sternuhr ist beim Start nicht dabei.' }
         ], hint: 'Eine Uhr, beide Ereignisse am selben Ort.' },
       { type: 'num', pts: 1, q: '**Schritt 4 (Erdsystem):** Flugzeit $t_{Erde}$?', unit: 'J', answer: 10, tol: .05,
-        checks: [{ test: v => Math.abs(v - 3.6) < .05, msg: 'Zeit ist Weg **durch** Geschwindigkeit.' }], hint: '$6/0{,}6$', solution: '$t_{Erde} = 6/0{,}6 = 10$ J' },
+        checks: [{ test: v => Math.abs(v - 3.6) < .05, msg: 'Zeit ist Weg **durch** Geschwindigkeit.' }], hint: '$6/0,6$', solution: '$t_{Erde} = 6/0,6 = 10$ J' },
       { type: 'num', pts: 2, q: '**Schritt 4 (Erdsystem):** Bordzeit $τ$?', unit: 'J', answer: 8, tol: .05,
-        checks: [{ test: v => Math.abs(v - 12.5) < .05, msg: 'Durch $γ$, nicht mal $γ$.' }], hint: '$τ = t_{Erde}/γ$', solution: '$τ = 10/1{,}25 = 8$ J' },
-      { type: 'num', pts: 2, q: '**Schritt 5 (Gegenprobe, Schiffssystem):** Wie lang ist die Strecke für die Besatzung? (Danach selbst prüfen: Strecke $/ 0{,}6$ = Bordzeit?)', unit: 'Lj', answer: 4.8, tol: .05,
-        checks: [{ test: v => Math.abs(v - 6) < .05, msg: 'Strecke für die Besatzung nicht kontrahiert!' }, { test: v => Math.abs(v - 7.5) < .05, msg: 'Durch $γ$, nicht mal $γ$.' }], hint: '$s/γ$', solution: '$6/1{,}25 = 4{,}8$ Lj; $4{,}8/0{,}6 = 8$ J ✓' },
-      { type: 'num', pts: 2, q: '**Schritt 6:** Für die Besatzung zeigt die Erduhr bei der Ankunft „jetzt“ $8/γ = 6{,}4$ J, die Sternuhr aber 10 J. Um wie viel geht die Sternuhr vom Schiff aus vor ($\\frac{v·L_0}{c^2}$)?', unit: 'J', answer: 3.6, tol: .05,
-        checks: [{ test: v => Math.abs(v - 7.2) < .05, msg: 'Ohne Umkehr nur einmal $v·L_0/c^2$.' }, { test: v => Math.abs(v - 2.88) < .05, msg: 'Mit der Eigenlänge 6 Lj rechnen.' }], hint: '$0{,}6·6$', solution: '$0{,}6·6 = 3{,}6$ J; $6{,}4 + 3{,}6 = 10$ ✓' }
+        checks: [{ test: v => Math.abs(v - 12.5) < .05, msg: 'Durch $γ$, nicht mal $γ$.' }], hint: '$τ = t_{Erde}/γ$', solution: '$τ = 10/1,25 = 8$ J' },
+      { type: 'num', pts: 2, q: '**Schritt 5 (Gegenprobe, Schiffssystem):** Wie lang ist die Strecke für die Besatzung? (Danach selbst prüfen: Strecke $/ 0,6$ = Bordzeit?)', unit: 'Lj', answer: 4.8, tol: .05,
+        checks: [{ test: v => Math.abs(v - 6) < .05, msg: 'Strecke für die Besatzung nicht kontrahiert!' }, { test: v => Math.abs(v - 7.5) < .05, msg: 'Durch $γ$, nicht mal $γ$.' }], hint: '$s/γ$', solution: '$6/1,25 = 4,8$ Lj; $4,8/0,6 = 8$ J ✓' },
+      { type: 'num', pts: 2, q: '**Schritt 6:** Für die Besatzung zeigt die Erduhr bei der Ankunft „jetzt“ $8/γ = 6,4$ J, die Sternuhr aber 10 J. Um wie viel geht die Sternuhr vom Schiff aus vor ($\\frac{v·L_0}{c^2}$)?', unit: 'J', answer: 3.6, tol: .05,
+        checks: [{ test: v => Math.abs(v - 7.2) < .05, msg: 'Ohne Umkehr nur einmal $v·L_0/c^2$.' }, { test: v => Math.abs(v - 2.88) < .05, msg: 'Mit der Eigenlänge 6 Lj rechnen.' }], hint: '$0,6·6$', solution: '$0,6·6 = 3,6$ J; $6,4 + 3,6 = 10$ ✓' }
     ]
   };
 
   const EXPLAIN = [
-    { world: 'w4', mode: 'garage', id: 'g', q: 'Löse das Garagen-Paradoxon auf (Garage 4 m, Auto 5 m, $0{,}8\\,c$).',
-      keys: ['Garagensystem: Auto $5/γ = 3$ m ⇒ passt, beide Tore können kurz zu sein (E1 4,2 ns vor E2).', 'Autosystem: Garage $4/γ = 2{,}4$ m ⇒ passt nie; E2 kommt 10,8 ns vor E1.', '„Beide Tore gleichzeitig zu“ ist eine Gleichzeitigkeitsaussage – sie gilt nur im Garagensystem.', 'Die Reihenfolge darf kippen, weil $Δx = 4$ m $> c·Δt = 1{,}25$ m (kein Signal verbindet E1 und E2).', 'Messbar und in beiden Systemen gleich: kein Unfall. Beide haben recht.'] },
-    { world: 'w4', mode: 'zwillinge', id: 'z', q: 'Erkläre, warum Zweistein (8 Lj, $0{,}8\\,c$) bei der Rückkehr jünger ist, obwohl sich aus seiner Sicht die Erde bewegt.',
-      keys: ['Erdsystem: $t_{Erde} = 20$ J, Borduhr bewegt ⇒ $τ = 20/γ = 12$ J, also 8 J jünger.', 'Die Lage ist nicht symmetrisch: Zweistein wechselt bei der Umkehr das Inertialsystem (Beschleunigung ist absolut), Einstein nicht.', 'Aus Zweisteins Sicht: Erduhr langsam ⇒ $3{,}6 + 3{,}6$ J auf den Flügen.', 'Bei der Umkehr springt sein „jetzt auf der Erde“ um $2·v·L/c^2 = 12{,}8$ J ⇒ Summe 20 J ✓.', 'Nicht die Beschleunigung bremst die Uhr; Uhren hängen nur von $v$ ab (Myonen im Speicherring).'] },
-    { world: 'w4', mode: 'raumschiff', id: 'r', q: 'Erkläre an der Sternreise (8 Lj, $0{,}8\\,c$), warum Zeitdilatation und Längenkontraktion dasselbe liefern.',
-      keys: ['Systeme: Erdsystem (Erde, Stern ruhen) und Schiffssystem (Schiff ruht).', 'Erdsystem: $t_{Erde} = 10$ J, Borduhr bewegt ⇒ $τ = 10/γ = 6$ J (Zeitdilatation).', 'Schiffssystem: Strecke kontrahiert auf $8/γ = 4{,}8$ Lj ⇒ $4{,}8/0{,}8 = 6$ J (Längenkontraktion).', 'Eigenzeit = Borduhr (bei Start und Ankunft dabei), Eigenlänge = 8 Lj im Erdsystem.', 'Das messbare Ergebnis (Borduhr zeigt bei der Ankunft 6 J) ist in beiden Systemen gleich.'] }
+    { world: 'w4', mode: 'garage', id: 'g', q: 'Löse das Garagen-Paradoxon auf (Garage 4 m, Auto 5 m, $0,8\\,c$).',
+      keys: ['Garagensystem: Auto $5/γ = 3$ m ⇒ passt, beide Tore können kurz zu sein (E1 4,2 ns vor E2).', 'Autosystem: Garage $4/γ = 2,4$ m ⇒ passt nie; E2 kommt 10,8 ns vor E1.', '„Beide Tore gleichzeitig zu“ ist eine Gleichzeitigkeitsaussage – sie gilt nur im Garagensystem.', 'Die Reihenfolge darf kippen, weil $Δx = 4$ m $> c·Δt = 1,25$ m (kein Signal verbindet E1 und E2).', 'Messbar und in beiden Systemen gleich: kein Unfall. Beide haben recht.'] },
+    { world: 'w4', mode: 'zwillinge', id: 'z', q: 'Erkläre, warum Zweistein (8 Lj, $0,8\\,c$) bei der Rückkehr jünger ist, obwohl sich aus seiner Sicht die Erde bewegt.',
+      keys: ['Erdsystem: $t_{Erde} = 20$ J, Borduhr bewegt ⇒ $τ = 20/γ = 12$ J, also 8 J jünger.', 'Die Lage ist nicht symmetrisch: Zweistein wechselt bei der Umkehr das Inertialsystem (Beschleunigung ist absolut), Einstein nicht.', 'Aus Zweisteins Sicht: Erduhr langsam ⇒ $3,6 + 3,6$ J auf den Flügen.', 'Bei der Umkehr springt sein „jetzt auf der Erde“ um $2·v·L/c^2 = 12,8$ J ⇒ Summe 20 J ✓.', 'Nicht die Beschleunigung bremst die Uhr; Uhren hängen nur von $v$ ab (Myonen im Speicherring).'] },
+    { world: 'w4', mode: 'raumschiff', id: 'r', q: 'Erkläre an der Sternreise (8 Lj, $0,8\\,c$), warum Zeitdilatation und Längenkontraktion dasselbe liefern.',
+      keys: ['Systeme: Erdsystem (Erde, Stern ruhen) und Schiffssystem (Schiff ruht).', 'Erdsystem: $t_{Erde} = 10$ J, Borduhr bewegt ⇒ $τ = 10/γ = 6$ J (Zeitdilatation).', 'Schiffssystem: Strecke kontrahiert auf $8/γ = 4,8$ Lj ⇒ $4,8/0,8 = 6$ J (Längenkontraktion).', 'Eigenzeit = Borduhr (bei Start und Ankunft dabei), Eigenlänge = 8 Lj im Erdsystem.', 'Das messbare Ergebnis (Borduhr zeigt bei der Ankunft 6 J) ist in beiden Systemen gleich.'] }
   ];
 
   const GRADES = [[87.5, 'Sehr gut (1)'], [75, 'Gut (2)'], [62.5, 'Befriedigend (3)'], [50, 'Genügend (4)'], [0, 'Nicht genügend (5)']];
@@ -223,7 +223,7 @@
       const slot = h('div', { class: 'stack' });
       box.append(slot);
       const nextItem = () => {
-        if (k >= RECIPE.items.length) { t.setPts(Math.round(got * 10) / 10); slot.append(feedback(true, { title: 'Verknüpfungsaufgabe fertig', body: `${fmt(got, 1)} von 8 Punkten. Die Gegenprobe ($4{,}8/0{,}6 = 8$ J) und die Gleichzeitigkeit ($6{,}4 + 3{,}6 = 10$) bestätigen alles.` })); return; }
+        if (k >= RECIPE.items.length) { t.setPts(Math.round(got * 10) / 10); slot.append(feedback(true, { title: 'Verknüpfungsaufgabe fertig', body: `${fmt(got, 1)} von 8 Punkten. Die Gegenprobe ($4,8/0,6 = 8$ J) und die Gleichzeitigkeit ($6,4 + 3,6 = 10$) bestätigen alles.` })); return; }
         const it = RECIPE.items[k];
         const done = (f, mis, revealed) => { got += revealed ? 0 : mis === 0 ? it.pts : mis === 1 ? it.pts / 2 : 0; k++; cState = { k, got }; saveBoss(); nextItem(); };
         slot.append(it.type === 'mc'

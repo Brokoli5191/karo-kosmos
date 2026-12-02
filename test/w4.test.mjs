@@ -8,7 +8,22 @@ import '../public/js/w4/physics.js';
 
 const L = globalThis.KKLink;
 const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${a} ≉ ${b}`);
+const read = f => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
 
+/* Welt 4 im vm-Kontext laden: Kern, UI-Bausteine, Physik, Weltdatei und alle Modi (ohne DOM) */
+const W4_FILES = ['physics.js', 'w4.js', 'comic.js', 'rezept.js', 'garage.js', 'raumschiff.js', 'zwillinge.js', 'gericht.js', 'errors.js', 'boss.js', 'spick.js'];
+function loadWorld() {
+  const ctx = vm.createContext({ console, Math, JSON, Date, window: {}, document: {} });
+  for (const f of ['../public/js/merge.js', '../public/js/core.js', '../public/js/ui.js', '../public/js/w2/physics.js', ...W4_FILES.map(f => '../public/js/w4/' + f)]) {
+    vm.runInContext(read(f), ctx, { filename: f });
+  }
+  return ctx;
+}
+const WORLD = loadWorld();
+const W4 = vm.runInContext('W4', WORLD);
+const plainOf = vm.runInContext('plain', WORLD);
+
+/* ---------------- Physik ---------------- */
 test('Garage: Längen in beiden Systemen', () => {
   const G = L.garage({ Lg: 4, Lc: 5, beta: .8 });
   near(G.gamma, 5 / 3, 1e-12);
@@ -30,7 +45,7 @@ test('Garage: E1 vor E2 im Garagensystem, E2 vor E1 im Autosystem', () => {
   near(G.bothClosed * 1e9, 4.1667, 1e-3);
 });
 
-test('Garage: Zeitstempel und Orte der Ereignisse', () => {
+test('Garage: Zeitstempel, Orte der Ereignisse und Tor-Uhren', () => {
   const G = L.garage();
   near(G.garageFrame.E1.t * 1e9, 12.5, 1e-6);
   near(G.garageFrame.E2.t * 1e9, 16.6667, 1e-3);
@@ -38,11 +53,16 @@ test('Garage: Zeitstempel und Orte der Ereignisse', () => {
   near(G.carFrame.E2.x, 5, 1e-9);           // Front
   near(G.carFrame.E1.t * 1e9, 20.8333, 1e-3);
   near(G.carFrame.E2.t * 1e9, 10, 1e-6);
-  // Uhren: Was eine Uhr bei einem Ereignis zeigt, ist in beiden Systemen gleich.
+  // Was eine Uhr bei einem Ereignis zeigt, ist in beiden Systemen gleich.
   near(G.garageClockAtCarTime(0, G.carFrame.E1.t), G.garageFrame.E1.t, 1e-15);
   near(G.garageClockAtCarTime(4, G.carFrame.E2.t), G.garageFrame.E2.t, 1e-15);
   near(G.carClockAtGarageTime(0, G.garageFrame.E1.t), G.carFrame.E1.t, 1e-15);
   near(G.carClockAtGarageTime(5, G.garageFrame.E2.t), G.carFrame.E2.t, 1e-15);
+  // Im Autosystem geht die Ausfahrt-Uhr (hinten in der Bewegung der Garage) um v·L/c² vor: 0,8·4 m / c ≈ 10,67 ns
+  near((G.garageClockAtCarTime(4, 0) - G.garageClockAtCarTime(0, 0)) * 1e9, .8 * 4 / 3e8 * 1e9, 1e-9);
+  // Lorentz-Transformation: invariantes Intervall für E1–E2
+  const c = 3e8, a = G.garageFrame, b = G.carFrame;
+  near((c * (a.E2.t - a.E1.t)) ** 2 - (a.E2.x - a.E1.x) ** 2, (c * (b.E2.t - b.E1.t)) ** 2 - (b.E2.x - b.E1.x) ** 2, 1e-9);
 });
 
 test('Garage: Mindestgeschwindigkeit 0,6 c', () => {
@@ -51,6 +71,7 @@ test('Garage: Mindestgeschwindigkeit 0,6 c', () => {
   near(G.betaMin, .6, 1e-12);
   near(L.garage({ beta: .6 }).dt, 0, 1e-18);
   assert.ok(L.garage({ beta: .5 }).dt < 0);
+  near(L.garage({ Lg: 3, Lc: 5 }).betaMin, .8, 1e-12);
 });
 
 test('Sternreise: 8 Lj mit 0,8 c', () => {
@@ -67,6 +88,9 @@ test('Sternreise: 8 Lj mit 0,8 c', () => {
     const t = L.trip({ L0: l, beta: b });
     near(t.starClock, t.tEarth, 1e-9);
   }
+  const t = L.trip({ L0: 12, beta: .6 });
+  near(t.tau, 16, 1e-12);
+  near(t.sShip, 9.6, 1e-12);
 });
 
 test('Zwillinge: 20 Jahre gegen 12 Jahre, Bilanz aus Zweisteins Sicht', () => {
@@ -82,9 +106,18 @@ test('Zwillinge: 20 Jahre gegen 12 Jahre, Bilanz aus Zweisteins Sicht', () => {
   const s = L.twinState({ L0: 8, beta: .8 }, 10);
   near(s.x, 8, 1e-12);
   near(s.tau, 6, 1e-12);
+  // Bilanz geht für alle L und v auf; der fehlende Rest ist genau der Sprung 2·v·L/c²
+  for (const [l, b] of [[3, .6], [15, .6], [8, .866], [20, .99]]) {
+    const w = L.twins({ L0: l, beta: b });
+    near(w.balance, w.tEarth, 1e-9);
+    near(w.tEarth - 2 * w.legEarthSeen, 2 * b * l, 1e-9);
+  }
+  near(L.twins({ L0: 6, beta: .8 }).diff, 6, 1e-12);
+  near(L.twins({ L0: 15, beta: .6 }).diff, 10, 1e-12);
+  near(L.gammaBeta(Math.sqrt(3) / 2), 2, 1e-12);
 });
 
-test('Geburtstagsgrüße: 2 + 18 = 20 und 6 + 6 = 12', () => {
+test('Geburtstagsgrüße: 2 + 18 = 20 und 6 + 6 = 12, Dopplerfaktor 3 bei 0,8 c', () => {
   const G = L.greetings({ L0: 8, beta: .8 });
   near(G.k, 3, 1e-12);
   assert.equal(G.toZweistein.length, 20);
@@ -107,54 +140,163 @@ test('Station: Stationsuhr misst die Eigenzeit', () => {
   near(S.check, S.tStation, 1e-18);
 });
 
+/* ---------------- Registry und Laden ---------------- */
 test('Welt-4-Definition: 9 Modi, 3 Formeln, Spick nach Boss', () => {
-  let def = null;
-  vm.runInNewContext(fs.readFileSync(new URL('../public/js/w4/w4.js', import.meta.url), 'utf8'), { registerWorld: d => { def = d; } });
+  const def = vm.runInContext('WORLDS.w4', WORLD);
   assert.ok(def);
-  assert.equal(def.id, 'w4');
   assert.equal(def.modes.map(m => m.id).join(','), 'comic,rezept,garage,raumschiff,zwillinge,gericht,errors,boss,spick');
   for (const m of def.modes) {
     assert.ok(m.title && m.desc && m.icon, `Modus ${m.id} unvollständig`);
     assert.equal(typeof m.stars, 'boolean');
+    assert.equal(typeof m.render, 'function', `Modus ${m.id} hat kein render`);
   }
   assert.equal(def.modes.find(m => m.id === 'spick').requires, 'boss');
+  assert.equal(def.modes.find(m => m.id === 'spick').stars, false);
   assert.equal(def.formulas.map(f => f.id).join(','), 'w4-reise,w4-zwillinge,w4-sprung');
   for (const f of def.formulas) {
     assert.ok(f.title && f.tex, `Formel ${f.id} unvollständig`);
     assert.ok(def.modes.some(m => m.id === f.unlock), `Formel ${f.id}: Modus ${f.unlock} fehlt`);
   }
+  // Icons: eigene Sprites (Kuchen, Kalender) stehen in w4.js
+  const src = read('../public/js/w4/w4.js');
+  for (const s of ['w4cake', 'w4cal']) assert.match(src, new RegExp(s + ': \\['), `Sprite ${s} fehlt`);
 });
 
-test('Welt-4-Modi registrieren sich ohne DOM', () => {
-  const files = {
-    comic: 'comic.js', rezept: 'rezept.js', garage: 'garage.js', raumschiff: 'raumschiff.js',
-    zwillinge: 'zwillinge.js', gericht: 'gericht.js', errors: 'errors.js', boss: 'boss.js', spick: 'spick.js'
-  };
-  for (const [id, file] of Object.entries(files)) {
-    const registered = [];
-    const code = fs.readFileSync(new URL('../public/js/w4/' + file, import.meta.url), 'utf8');
-    vm.runInNewContext(code, {
-      KKLink: L, KKRel: globalThis.KKRel, console,
-      registerMode: (world, mode, render) => registered.push({ world, mode, render })
-    });
-    assert.equal(registered.length, 1, `${file} registriert ${registered.length} Modi`);
-    assert.equal(registered[0].world, 'w4');
-    assert.equal(registered[0].mode, id);
-    assert.equal(typeof registered[0].render, 'function');
-  }
-});
-
-test('index.html lädt alle Welt-4-Dateien und das Stylesheet', () => {
-  const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
-  for (const f of ['physics.js', 'w4.js', 'comic.js', 'rezept.js', 'garage.js', 'raumschiff.js', 'zwillinge.js', 'gericht.js', 'errors.js', 'boss.js', 'spick.js']) {
-    assert.ok(html.includes('js/w4/' + f), `${f} fehlt in index.html`);
+test('index.html lädt alle Welt-4-Dateien in Reihenfolge und das Stylesheet', () => {
+  const html = read('../public/index.html');
+  let last = -1;
+  for (const f of W4_FILES) {
+    const i = html.indexOf('js/w4/' + f);
+    assert.ok(i > last, `${f} fehlt oder steht an falscher Stelle`);
+    last = i;
   }
   assert.ok(html.includes('css/w4.css'), 'w4.css fehlt in index.html');
 });
 
 test('Version mindestens 1.4 mit Changelog-Eintrag 1.4.0', () => {
-  const core = fs.readFileSync(new URL('../public/js/core.js', import.meta.url), 'utf8');
+  const core = read('../public/js/core.js');
   const [maj, min] = /version: '(\d+)\.(\d+)/.exec(core).slice(1).map(Number);
   assert.ok(maj > 1 || min >= 4, 'Version mindestens 1.4');
   assert.match(core, /v: '1\.4\.0'/);
+});
+
+/* ---------------- Qualität der Fragen ---------------- */
+const lenOf = t => plainOf(t).length;
+/** Multiple Choice: genau eine richtige, jede mit eigener Begründung, keine doppelten Texte */
+function checkMc(opts, where) {
+  assert.equal(opts.filter(o => o.ok).length, 1, `${where}: nicht genau eine richtige Antwort`);
+  for (const o of opts) assert.ok(o.why && o.why.length > 8, `${where}: Begründung fehlt bei „${o.t}“`);
+  assert.equal(new Set(opts.map(o => plainOf(o.t))).size, opts.length, `${where}: doppelte Option`);
+}
+/** Anteil der Fragen, bei denen die richtige Antwort deutlich die längste ist */
+function longestShare(list) {
+  let n = 0, longest = 0;
+  for (const opts of list) {
+    n++;
+    const ok = lenOf(opts.find(o => o.ok).t), other = Math.max(...opts.filter(o => !o.ok).map(o => lenOf(o.t)));
+    if (ok > other * 1.15) longest++;
+  }
+  return longest / n;
+}
+const TEXT_RULES = (s, where) => {
+  const t = String(s);
+  assert.ok(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/u.test(t.replace(/[✓✗]/g, '')), `${where}: Emoji in „${t.slice(0, 60)}“`);
+  assert.ok(!/\bum (\$γ\$|γ)(?!-)/.test(t), `${where}: „um γ“ statt „um den Faktor γ“`);
+  assert.ok(!/bewegte[rn]? Beobachter/.test(t), `${where}: „bewegter Beobachter“`);
+};
+
+test('Comic: 8–14 Bilder, Vorhersagen mit genau einer richtigen Antwort und eigenem Kontext', () => {
+  const P = W4.data.comic;
+  assert.ok(P.length >= 8 && P.length <= 14);
+  const mcs = [];
+  P.forEach((p, i) => {
+    TEXT_RULES(p.cap, `Bild ${i + 1}`);
+    if (!p.q) return;
+    checkMc(p.q.opts, `Bild ${i + 1}`);
+    assert.ok(p.q.ctx && p.q.ctx.length > 60, `Bild ${i + 1}: Kontext für Claude fehlt`);
+    assert.ok(!/\bBild \d|\bWelt \d|\bModus/.test(p.q.ctx), `Bild ${i + 1}: Spielangabe im Kontext`);
+    p.q.opts.forEach(o => { TEXT_RULES(o.t, `Bild ${i + 1}`); TEXT_RULES(o.why, `Bild ${i + 1}`); });
+    if (!p.bonus) mcs.push(p.q.opts);
+  });
+  assert.ok(longestShare(mcs) <= .34, 'Comic: richtige Antwort zu oft die längste');
+  // Bonus-Bilder sind markiert und nicht die einzigen Fragen
+  assert.ok(P.filter(p => p.bonus).length >= 1 && P.filter(p => p.q && !p.bonus).length >= 8);
+});
+
+test('Rezept-Trainer: 1000 Zufallsdurchgänge – Grenzen, Eindeutigkeit, Rundung', () => {
+  const RT = W4.recipeTasks;
+  const mcs = [];
+  const r2 = x => Math.round(x * 100) / 100, r3 = x => Math.round(x * 1000) / 1000, r1 = x => Math.round(x * 10) / 10, r0 = x => Math.round(x);
+  const seen = new Set();
+  for (let s = 0; s < 1000; s++) {
+    const seed = 1 + s * 7717;
+    const order = RT.orderFor(seed);
+    assert.equal([...order].sort().join(','), [...RT.ORDER].sort().join(','), 'jede Aufgabe genau einmal');
+    for (let ti = 0; ti < 4; ti++) {
+      const T = RT.build(seed, ti);
+      seen.add(T.key);
+      assert.ok(T.items.length >= 8 && T.items.length <= 10, `${T.key}: Anzahl Fragen`);
+      // Schritte 1–6 kommen alle vor, in aufsteigender Reihenfolge
+      const steps = T.items.map(i => i.step);
+      assert.deepEqual([...new Set(steps)], [0, 1, 2, 3, 4, 5], `${T.key}: Rezeptschritte`);
+      for (let i = 1; i < steps.length; i++) assert.ok(steps[i] >= steps[i - 1]);
+      for (const it of T.items) {
+        if (it.type === 'mc') { checkMc(it.opts, T.key); mcs.push(it.opts); continue; }
+        assert.ok(Number.isFinite(it.answer) && it.answer > 0, `${T.key}: Antwort ${it.answer}`);
+        assert.ok(it.tol > 0 && it.tol <= Math.max(.05, it.answer * .031), `${T.key}: Toleranz ${it.tol} zu ${it.answer}`);
+        assert.ok(['', 'Jahre', 'Lj', 'm', 'ns'].includes(it.unit), `${T.key}: Einheit ${it.unit}`);
+        for (const c of it.checks || []) assert.ok(!c.test(it.answer), `${T.key}: Typfehler-Prüfung trifft die richtige Antwort (${plainOf(it.q).slice(0, 50)})`);
+        assert.ok(it.solution && it.hint, `${T.key}: Lösungsweg/Tipp fehlt`);
+        for (const x of [it.q, it.solution, it.hint, it.explain || '']) assert.ok(!/\\frac\{[^}]*[_^]\{/.test(x), `${T.key}: verschachtelte Klammer in \\frac (plain)`);
+      }
+      // Rundung: Wer mit den angezeigten (gerundeten) Zwischenwerten weiterrechnet, liegt in der Toleranz
+      const num = T.items.filter(i => i.type === 'num');
+      const a = num.map(i => i.answer);
+      const ok = (k, v) => assert.ok(Math.abs(v - a[k]) <= num[k].tol, `${T.key} Zahl ${k}: ${v} statt ${a[k]} ± ${num[k].tol}`);
+      const g = a[0], gs = r3(g), b = Math.sqrt(1 - 1 / (g * g)), v = b * 3e8;
+      assert.ok(b > 0 && b < 1, 'v < c');
+      if (T.key === 'trip') {           // [γ, t_Erde, τ, s_Schiff, s/v, Erduhr jetzt, Vorlauf]
+        const L0 = a[1] * b;
+        ok(2, r2(a[1]) / gs); ok(3, L0 / gs); ok(4, r2(a[3]) / b); ok(5, r2(a[2]) / gs); ok(6, r2(a[1]) - r2(a[5]));
+      }
+      if (T.key === 'twins') {          // [γ, t_Erde, τ, Unterschied, Erdzeit der Flüge, fehlender Rest]
+        ok(2, r2(a[1]) / gs); ok(3, r2(a[1]) - r2(a[2])); ok(4, r2(a[2]) / gs); ok(5, r2(a[1]) - r2(a[4]));
+      }
+      if (T.key === 'station') {        // [γ, L, Δt0 (ns), Δt (ns), Δt/γ (ns)]
+        const L0 = a[1] * g;
+        ok(1, L0 / gs); ok(2, r1(a[1]) / v * 1e9); ok(4, r0(a[3]) / gs);
+      }
+      if (T.key === 'garage') {         // [γ, Auto, beide zu (ns), Garage, E2 vor E1 (ns)]
+        const Lc = a[1] * g, Lg = a[3] * g;
+        ok(1, Lc / gs); ok(2, (Lg - r2(a[1])) / v * 1e9); ok(3, Lg / gs); ok(4, (Lc - r2(a[3])) / v * 1e9);
+      }
+    }
+  }
+  assert.equal(seen.size, 4);
+  assert.ok(longestShare(mcs) <= .34, `Rezept: richtige Antwort zu oft die längste (${longestShare(mcs)})`);
+});
+
+test('Rezept-Trainer: Zahlen stimmen mit Formeln, Gegenprobe und Lorentz-Transformation überein', () => {
+  const RT = W4.recipeTasks;
+  for (let s = 0; s < 300; s++) {
+    for (let ti = 0; ti < 4; ti++) {
+      const T = RT.build(17 + s * 131, ti);
+      const a = T.items.filter(i => i.type === 'num').map(i => i.answer);
+      const g = a[0], b = Math.sqrt(1 - 1 / (g * g));
+      assert.ok([1.25, 5 / 3].some(x => Math.abs(x - g) < 1e-12), 'γ für 0,6 c oder 0,8 c');
+      if (T.key === 'trip') {
+        near(a[4], a[2], 1e-9);                       // Gegenprobe: s_Schiff/v = τ
+        near(a[5] + a[6], a[1], 1e-9);                // Erduhr jetzt + Vorlauf = Sternuhr = t_Erde
+        near(a[6], b * (a[1] * b), 1e-9);             // Vorlauf = v·L0/c² (Bonus-Formel)
+      }
+      if (T.key === 'twins') near(a[5], 2 * b * (a[1] * b / 2), 1e-9); // fehlender Rest = 2·v·L/c²
+      if (T.key === 'station') near(a[4], a[2], 1e-6); // Stationsuhr in beiden Systemen gleich
+      if (T.key === 'garage') {
+        const G = L.garage({ Lg: a[3] * g, Lc: a[1] * g, beta: b });
+        near(a[2], G.dt * 1e9, 1e-6);
+        near(a[4], -G.dtCar * 1e9, 1e-6);
+        assert.ok(G.spacelike && G.flipped && G.fitsGarageFrame && !G.fitsCarFrame);
+      }
+    }
+  }
 });

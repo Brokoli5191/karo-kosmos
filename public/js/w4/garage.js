@@ -65,7 +65,7 @@
     });
     const againBtn = h('button', { class: 'btn small', type: 'button' }, '↺ Von vorn');
     againBtn.addEventListener('click', () => { p = 0; playing = true; playBtn.textContent = '❚❚ Pause'; flash = { E1: 0, E2: 0 }; Sound.play('click'); });
-    const lockNote = h('p', { class: 'muted', html: rich('Der Regler ist bis zur Aufgabe $v_{min}$ auf $0{,}8\\,c$ fest – im freien Spiel ist er frei.') });
+    const lockNote = h('p', { class: 'muted', html: rich('Der Regler ist bis zur Aufgabe $v_{min}$ auf $0,8\\,c$ fest – im freien Spiel ist er frei.') });
     const controls = h('div', { class: 'sheet stack-s' },
       h('h3', {}, 'Steuerung'), viewSeg,
       h('div', { class: 'row' }, playBtn, againBtn),
@@ -74,9 +74,9 @@
 
     root.append(
       h('div', { class: 'row' }, h('span', { class: 'std-badge' }, 'Standardbeispiel'), h('span', { class: 'muted' }, 'Kein Buchfoto im Projekt – Zahlen nach dem Standard-Garagenparadoxon.')),
-      profSays('Eine Garage mit **4 m** Eigenlänge, Tor vorne (Einfahrt) und hinten (Ausfahrt). Ein Auto mit **5 m** Eigenlänge rast mit $v = 0{,}8\\,c$ hinein. **E1:** Das Heck passiert die Einfahrt – die Einfahrt schließt. **E2:** Die Front erreicht die Ausfahrt – die Ausfahrt öffnet. Passt das Auto hinein?', { scale: 2 }),
+      profSays('Eine Garage mit **4 m** Eigenlänge, Tor vorne (Einfahrt) und hinten (Ausfahrt). Ein Auto mit **5 m** Eigenlänge rast mit $v = 0,8\\,c$ hinein. **E1:** Das Heck passiert die Einfahrt – die Einfahrt schließt. **E2:** Die Front erreicht die Ausfahrt – die Ausfahrt öffnet. Passt das Auto hinein?', { scale: 2 }),
       tabBar, missionBox, stageWrap, controls, valBox,
-      why('**Ereignis = Ort + Zeit.** E1 passiert an der Einfahrt, E2 an der Ausfahrt – 4 m auseinander. Die Tor-Uhren sind **im Garagensystem** synchronisiert. Für den Fahrer sind sie es nicht: Die Ausfahrt-Uhr geht für ihn um $\\frac{v·L_0}{c^2} = \\frac{0{,}8·4\\,\\text{m}}{c} ≈ 10{,}7$ ns vor („hintere Uhr geht vor“, Welt 3). Was eine Uhr **bei** einem Ereignis anzeigt, ist dagegen in beiden Systemen dasselbe – das ist ein Messwert.', 'Warum zeigen die Tor-Uhren so komische Zeiten?'),
+      why('**Ereignis = Ort + Zeit.** E1 passiert an der Einfahrt, E2 an der Ausfahrt – 4 m auseinander. Die Tor-Uhren sind **im Garagensystem** synchronisiert. Für den Fahrer sind sie es nicht: Die Ausfahrt-Uhr geht für ihn um $\\frac{v·L_0}{c^2} = \\frac{0,8·4\\,\\text{m}}{c} ≈ 10,7$ ns vor („hintere Uhr geht vor“, Welt 3). Was eine Uhr **bei** einem Ereignis anzeigt, ist dagegen in beiden Systemen dasselbe – das ist ein Messwert.', 'Warum zeigen die Tor-Uhren so komische Zeiten?'),
       why('**Der Kern:** „Beide Tore sind gleichzeitig zu“ verknüpft zwei Ereignisse an verschiedenen Orten über das Wort **gleichzeitig**. Gleichzeitigkeit ist relativ (Welt 3). Darum ist „passt hinein“ eine Aussage, die nur im Garagensystem gilt. Messbar und in beiden Systemen gleich: Kein Tor trifft das Auto, das Auto fährt durch.', 'Fazit'));
 
     /* ---------- Canvas ---------- */
@@ -301,7 +301,7 @@
       missionBox.innerHTML = '';
       if (mode === 1) {
         lockSlider(false);
-        missionBox.append(h('h3', {}, 'Freies Spiel'), h('p', { html: rich('Stell $v$ ein, schalte zwischen den Systemen um und spul mit dem Zeitregler. Achte auf die rote Zone „beide zu“ im Garagensystem – und wie sie unter $v_{min} = 0{,}6\\,c$ verschwindet.') }));
+        missionBox.append(h('h3', {}, 'Freies Spiel'), h('p', { html: rich('Stell $v$ ein, schalte zwischen den Systemen um und spul mit dem Zeitregler. Achte auf die rote Zone „beide zu“ im Garagensystem – und wie sie unter $v_{min} = 0,6\\,c$ verschwindet.') }));
         ctx.setHelp({ task: 'Garagen-Paradoxon, freies Spiel: v einstellen, Garagen- und Autosystem vergleichen, E1/E2 beobachten.', answer: '', feedback: '' });
         return;
       }
@@ -319,11 +319,11 @@
       if (id === 'len') {
         const qs = [
           { q: '**Garagensystem:** Wie lang ist das fahrende Auto für die Garage?', unit: 'm', answer: 3, tol: .02,
-            checks: [{ test: v => Math.abs(v - 5) < .02, msg: 'Das ist die Eigenlänge des Autos. In der Garage fährt es mit $0{,}8\\,c$ – es ist kontrahiert.' }, { test: v => Math.abs(v - 25 / 3) < .05, msg: 'Mal $γ$ ist die falsche Richtung. Bewegte Längen sind kürzer.' }],
+            checks: [{ test: v => Math.abs(v - 5) < .02, msg: 'Das ist die Eigenlänge des Autos. In der Garage fährt es mit $0,8\\,c$ – es ist kontrahiert.' }, { test: v => Math.abs(v - 25 / 3) < .05, msg: 'Mal $γ$ ist die falsche Richtung. Bewegte Längen sind kürzer.' }],
             hint: '$γ = \\frac{5}{3}$, also $L = \\frac{5\\,\\text{m}}{γ}$.', solution: '$L = 5\\,\\text{m}·\\frac{3}{5} = 3$ m.' },
           { q: '**Autosystem:** Wie lang ist die heranrasende Garage für den Fahrer?', unit: 'm', answer: 2.4, tol: .02,
             checks: [{ test: v => Math.abs(v - 4) < .02, msg: 'Das ist die Eigenlänge der Garage. Für den Fahrer bewegt sie sich – sie ist kontrahiert.' }, { test: v => Math.abs(v - 20 / 3) < .05, msg: 'Mal $γ$ ist die falsche Richtung.' }],
-            hint: '$L = \\frac{4\\,\\text{m}}{γ}$.', solution: '$L = 4\\,\\text{m}·\\frac{3}{5} = 2{,}4$ m.' }
+            hint: '$L = \\frac{4\\,\\text{m}}{γ}$.', solution: '$L = 4\\,\\text{m}·\\frac{3}{5} = 2,4$ m.' }
         ];
         const Q = qs[sub];
         ctx.setHelp({ task: 'Garagen-Paradoxon, Lagebesprechung: ' + plain(Q.q), answer: '', feedback: '' });
@@ -349,7 +349,7 @@
         ctx.setHelp({ task: 'Garagen-Paradoxon, Garagensystem: Wie lange sind beide Tore gleichzeitig zu (Zeit von E1 bis E2)?', answer: '', feedback: '' });
         slot.append(numq({ q: 'Wie lange sind im Garagensystem **beide Tore gleichzeitig zu** (von E1 bis E2)?', label: 'Ablesen und rechnen', unit: 'ns', answer: ns(g.dt), tol: .12,
           checks: [{ test: v => Math.abs(v - 12.5) < .1 || Math.abs(v - 16.7) < .1, msg: 'Das ist ein einzelner Zeitstempel. Gefragt ist der **Abstand** von E1 bis E2.' }, { test: v => Math.abs(v - 10.8) < .15, msg: 'Das ist der Vorsprung von E2 im **Autosystem**. Hier zählt das Garagensystem.' }],
-          hint: '$t_{E2} − t_{E1} = 16{,}7\\,\\text{ns} − 12{,}5\\,\\text{ns}$.', solution: '$Δt = \\frac{4\\,\\text{m} − 3\\,\\text{m}}{0{,}8·3·10^8\\,\\text{m/s}} ≈ 4{,}2$ ns. In dieser Zeit sind beide Tore zu – mit dem Auto drin.',
+          hint: '$t_{E2} − t_{E1} = 16,7\\,\\text{ns} − 12,5\\,\\text{ns}$.', solution: '$Δt = \\frac{4\\,\\text{m} − 3\\,\\text{m}}{0,8·3·10^8\\,\\text{m/s}} ≈ 4,2$ ns. In dieser Zeit sind beide Tore zu – mit dem Auto drin.',
           onDone: (f, m) => advance(m) }));
       }
       if (id === 'cframe') {
@@ -357,16 +357,16 @@
         const second = () => {
           slot.innerHTML = '';
           ctx.setHelp({ task: 'Garagen-Paradoxon, Autosystem: Gegenprobe – um wie viel kommt E2 vor E1? (5 m − 2,4 m)/(0,8c)', answer: '', feedback: '' });
-          slot.append(numq({ q: '**Gegenprobe:** Im Autosystem fehlen der Garage $5\\,\\text{m} − 2{,}4\\,\\text{m}$. Um wie viel kommt E2 vor E1, $\\frac{5\\,\\text{m} − 2{,}4\\,\\text{m}}{0{,}8\\,c}$?', label: 'Gegenprobe', unit: 'ns', answer: 2.6 / (.8 * 3e8) * 1e9, tol: .15,
+          slot.append(numq({ q: '**Gegenprobe:** Im Autosystem fehlen der Garage $5\\,\\text{m} − 2,4\\,\\text{m}$. Um wie viel kommt E2 vor E1, $\\frac{5\\,\\text{m} − 2,4\\,\\text{m}}{0,8\\,c}$?', label: 'Gegenprobe', unit: 'ns', answer: 2.6 / (.8 * 3e8) * 1e9, tol: .15,
             checks: [{ test: v => Math.abs(v - 4.17) < .1, msg: 'Das ist die Zeit im Garagensystem.' }, { test: v => Math.abs(v - 1.08e-8) < 1e-9, msg: 'In ns angeben: mal $10^9$.' }],
-            hint: '$0{,}8\\,c = 2{,}4·10^8$ m/s.', solution: '$\\frac{2{,}6\\,\\text{m}}{2{,}4·10^8\\,\\text{m/s}} ≈ 1{,}08·10^{−8}$ s $= 10{,}8$ ns ✓ – passt zu den Zeitstempeln $t′_{E2} = 10{,}0$ ns und $t′_{E1} = 20{,}8$ ns.',
+            hint: '$0,8\\,c = 2,4·10^8$ m/s.', solution: '$\\frac{2,6\\,\\text{m}}{2,4·10^8\\,\\text{m/s}} ≈ 1,08·10^{−8}$ s $= 10,8$ ns ✓ – passt zu den Zeitstempeln $t′_{E2} = 10,0$ ns und $t′_{E1} = 20,8$ ns.',
             onDone: (f, m) => advance(m) }));
         };
         if (sub === 1) { second(); return; }
         ctx.setHelp({ task: 'Garagen-Paradoxon, Autosystem: In welcher Reihenfolge passieren E1 und E2?', answer: '', feedback: '' });
         slot.append(mcq({ q: 'Was passiert im **Autosystem** mit E1 und E2?', label: 'Beobachten',
           opts: [
-            { t: 'E2 kommt zuerst: Die Ausfahrt öffnet, die Front ist draußen, bevor das Heck drin ist. Erst dann schließt die Einfahrt.', ok: true, why: 'Genau: $t′_{E2} = 10{,}0$ ns, $t′_{E1} ≈ 20{,}8$ ns. Für den Fahrer sind nie beide Tore zu – sondern eine Weile beide offen.' },
+            { t: 'E2 kommt zuerst: Die Ausfahrt öffnet, die Front ist draußen, bevor das Heck drin ist. Erst dann schließt die Einfahrt.', ok: true, why: 'Genau: $t′_{E2} = 10,0$ ns, $t′_{E1} ≈ 20,8$ ns. Für den Fahrer sind nie beide Tore zu – sondern eine Weile beide offen.' },
             { t: 'E1 kommt zuerst, wie im Garagensystem.', why: 'Schau aufs Protokoll im Autosystem: E2 bei 10,0 ns, E1 bei 20,8 ns. Die Reihenfolge ist gekippt.' },
             { t: 'E1 und E2 passieren gleichzeitig.', why: 'Gleichzeitig wären sie nur bei $v = v_{min}$ im Garagensystem. Hier liegen 10,8 ns dazwischen.' }
           ], hint: 'Lies die beiden Zeitstempel $t′$ im Autosystem ab.',
@@ -374,10 +374,10 @@
       }
       if (id === 'why') {
         ctx.setHelp({ task: 'Garagen-Paradoxon: Warum darf die Reihenfolge von E1 und E2 kippen? Δx = 4 m, c·Δt = 1,25 m.', answer: '', feedback: '' });
-        slot.append(mcq({ q: 'Im Garagensystem: $Δx = 4$ m, aber $c·Δt = 3·10^8\\,\\text{m/s}·4{,}2\\,\\text{ns} = 1{,}25$ m. Warum darf die Reihenfolge von E1 und E2 je nach System kippen?', label: 'Rückbezug Welt 3',
+        slot.append(mcq({ q: 'Im Garagensystem: $Δx = 4$ m, aber $c·Δt = 3·10^8\\,\\text{m/s}·4,2\\,\\text{ns} = 1,25$ m. Warum darf die Reihenfolge von E1 und E2 je nach System kippen?', label: 'Rückbezug Welt 3',
           opts: [
             { t: 'Weil $Δx > c·Δt$: Nicht einmal Licht kommt von E1 rechtzeitig zu E2. Keines kann das andere verursachen – also gibt es keine absolute Reihenfolge.', ok: true, why: 'Genau. Solche Ereignisse heißen „raumartig getrennt“. Ihre zeitliche Reihenfolge hängt vom System ab. Ursache-Wirkung bleibt trotzdem überall erhalten, weil hier keine besteht.' },
-            { t: 'Weil das Auto schneller als das Licht fährt.', why: '$0{,}8\\,c < c$. Es geht um den Abstand der **Ereignisse** in Raum und Zeit.' },
+            { t: 'Weil das Auto schneller als das Licht fährt.', why: '$0,8\\,c < c$. Es geht um den Abstand der **Ereignisse** in Raum und Zeit.' },
             { t: 'Weil die Tor-Uhren falsch gehen.', why: 'Die Uhren sind im Garagensystem korrekt synchronisiert. Sie sind nur im Autosystem nicht synchron – und das ist kein Fehler, sondern Relativität der Gleichzeitigkeit.' }
           ], hint: 'Vergleiche $Δx$ mit der Strecke, die Licht in $Δt$ schafft.',
           onDone: (f, m) => advance(m) }));
@@ -404,7 +404,7 @@
             res.innerHTML = '';
             if (Math.abs(beta - .6) < .005) {
               Sound.play('ok');
-              res.append(feedback(true, { title: 'Genau getroffen!', body: 'Bei $v = 0{,}6\\,c$ ist das Auto im Garagensystem exakt 4 m lang: E1 und E2 sind gleichzeitig, die Zone „beide zu“ schrumpft auf null. Darunter passt es auch im Garagensystem nicht mehr.' }));
+              res.append(feedback(true, { title: 'Genau getroffen!', body: 'Bei $v = 0,6\\,c$ ist das Auto im Garagensystem exakt 4 m lang: E1 und E2 sind gleichzeitig, die Zone „beide zu“ schrumpft auf null. Darunter passt es auch im Garagensystem nicht mehr.' }));
               chk.disabled = true;
               step++; persist();
               ctx.finish(starsFrom(mistakes, 1, 3), `Garagen-Paradoxon gelöst! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Beide haben recht – Gleichzeitigkeit ist relativ.`);
@@ -424,8 +424,8 @@
         if (sub === 1) { second(); return; }
         ctx.setHelp({ task: 'Garagen-Paradoxon: Mindestgeschwindigkeit, damit das 5-m-Auto im Garagensystem in die 4-m-Garage passt.', answer: '', feedback: '' });
         slot.append(numq({ q: 'Wie schnell muss das Auto **mindestens** sein, damit es im Garagensystem hineinpasst? Gib $v/c$ an.', label: 'Aufgabe $v_{min}$', unit: '', answer: .6, tol: .005,
-          checks: [{ test: v => Math.abs(v - .8) < .005, msg: 'Bei $0{,}8\\,c$ passt es sicher – aber geht es auch langsamer?' }, { test: v => Math.abs(v - 1.25) < .01, msg: '1,25 ist $γ_{min} = 5/4$. Jetzt noch $v = c·\\sqrt{1 − 1/γ^2}$.' }, { test: v => Math.abs(v - .2) < .01, msg: '$1 − 4/5$ ist nicht der Weg. Erst $γ$ bestimmen: $γ_{min} = \\frac{5}{4}$.' }],
-          hint: 'Bedingung: $\\frac{5\\,\\text{m}}{γ} ≤ 4\\,\\text{m}$ ⇒ $γ ≥ \\frac{5}{4}$. Dann $v = c·\\sqrt{1 − 1/γ^2}$.', solution: '$γ_{min} = \\frac{5}{4}$ ⇒ $v = c·\\sqrt{1 − \\frac{16}{25}} = c·\\sqrt{\\frac{9}{25}} = 0{,}6\\,c$.',
+          checks: [{ test: v => Math.abs(v - .8) < .005, msg: 'Bei $0,8\\,c$ passt es sicher – aber geht es auch langsamer?' }, { test: v => Math.abs(v - 1.25) < .01, msg: '1,25 ist $γ_{min} = 5/4$. Jetzt noch $v = c·\\sqrt{1 − 1/γ^2}$.' }, { test: v => Math.abs(v - .2) < .01, msg: '$1 − 4/5$ ist nicht der Weg. Erst $γ$ bestimmen: $γ_{min} = \\frac{5}{4}$.' }],
+          hint: 'Bedingung: $\\frac{5\\,\\text{m}}{γ} ≤ 4\\,\\text{m}$ ⇒ $γ ≥ \\frac{5}{4}$. Dann $v = c·\\sqrt{1 − 1/γ^2}$.', solution: '$γ_{min} = \\frac{5}{4}$ ⇒ $v = c·\\sqrt{1 − \\frac{16}{25}} = c·\\sqrt{\\frac{9}{25}} = 0,6\\,c$.',
           onDone: (f, m) => { mistakes += m; sub = 1; persist(); lockSlider(false); setTimeout(() => { if (step === 6) second(); }, 900); } }));
       }
     }

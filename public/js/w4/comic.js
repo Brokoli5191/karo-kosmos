@@ -218,7 +218,7 @@
   const TRIP = 'Zwillinge Einstein und Zweistein, beide 20 Jahre alt: Zweistein fliegt mit v = 0,8 c (γ = 5/3) zu einem Stern, der von der Erde 8 Lichtjahre entfernt ist (gemessen im Erdsystem, in dem Erde und Stern ruhen), kehrt dort sofort um und fliegt mit 0,8 c zurück. Einstein bleibt auf der Erde.';
 
   const PANELS = [
-    { s: 'farewell', cap: '**Einstein** und **Zweistein** sind Zwillinge, beide 20 Jahre alt. Zweistein fliegt mit $v = 0{,}8\\,c$ zu einem Stern, der von der Erde **8 Lichtjahre** entfernt ist, kehrt dort sofort um und fliegt genauso schnell zurück. Einstein bleibt auf der Erde.',
+    { s: 'farewell', cap: '**Einstein** und **Zweistein** sind Zwillinge, beide 20 Jahre alt. Zweistein fliegt mit $v = 0,8\\,c$ zu einem Stern, der von der Erde **8 Lichtjahre** entfernt ist, kehrt dort sofort um und fliegt genauso schnell zurück. Einstein bleibt auf der Erde.',
       say: { who: 'Zweistein', sprite: 'prof', over: ZW, html: 'Bis bald! Bewegung ist doch relativ – wir altern sicher gleich.' },
       q: { q: 'Was sagst du voraus: Wer von beiden ist beim Wiedersehen älter?',
         ctx: 'Zwillinge Einstein und Zweistein, beide 20 Jahre alt: Zweistein fliegt mit v = 0,8 c zu einem Stern, der von der Erde 8 Lichtjahre entfernt ist (gemessen im Erdsystem), kehrt dort sofort um und fliegt mit 0,8 c zurück. Einstein bleibt auf der Erde. Wer von beiden ist beim Wiedersehen älter?',
@@ -227,7 +227,7 @@
           { t: 'Beide gleich alt, denn Bewegung ist ja relativ.', why: 'Klingt fair, stimmt aber nicht: Die Lage ist **nicht symmetrisch**. Zweistein kehrt um und wechselt dabei das Inertialsystem, Einstein nicht. Mehr dazu gleich.' },
           { t: 'Zweistein, denn für ihn fliegt ja Einsteins Uhr.', why: 'Das ist genau das Paradoxon, um das es hier geht. Es löst sich auf, sobald man beachtet, wer das Inertialsystem wechselt: Am Ende ist Zweistein der Jüngere.' }
         ], hint: 'Wer bleibt die ganze Zeit in **einem** Inertialsystem, wer nicht?' } },
-    { s: 'systems', cap: '**Rezept, Schritt 1: Systeme festlegen.** Im **Erdsystem** ruhen Erde und Stern, das Schiff fliegt. Im **Schiffssystem** (Hinflug) ruht Zweistein, und Erde und Stern fliegen mit $0{,}8\\,c$ an ihm vorbei. **Schritt 2:** Eigenzeit und Eigenlänge finden.',
+    { s: 'systems', cap: '**Rezept, Schritt 1: Systeme festlegen.** Im **Erdsystem** ruhen Erde und Stern, das Schiff fliegt. Im **Schiffssystem** (Hinflug) ruht Zweistein, und Erde und Stern fliegen mit $0,8\\,c$ an ihm vorbei. **Schritt 2:** Eigenzeit und Eigenlänge finden.',
       q: { q: 'Die Strecke Erde–Stern ist im Erdsystem 8 Lichtjahre lang. In welchem System ist das ihre **Eigenlänge**?',
         ctx: 'Raumschiff-Reise: Ein Stern ist von der Erde 8 Lichtjahre entfernt, gemessen im Erdsystem, in dem Erde und Stern ruhen. Zweistein fliegt mit 0,8 c von der Erde zum Stern; in seinem Schiffssystem ruht er, und Erde und Stern fliegen an ihm vorbei. Eigenlänge = Länge im Ruhesystem des Objekts. In welchem System sind die 8 Lichtjahre die Eigenlänge der Strecke Erde–Stern?',
         opts: [
@@ -243,22 +243,22 @@
           { t: 'Einsteins Uhr auf der Erde, denn die Erde ruht ja.', why: 'Einsteins Uhr ist bei der Ankunft am Stern nicht dabei. Im Erdsystem braucht man für diese Zeit zwei Uhren (Erde und Stern) – das ist keine Eigenzeit.' },
           { t: 'Beide gleich, denn beide Uhren gehen ja richtig.', why: 'Beide Uhren gehen richtig, aber nur eine ist bei beiden Ereignissen dabei: die Borduhr. Nur sie misst die Eigenzeit.' }
         ], hint: 'Eigenzeit: eine Uhr, beide Ereignisse am selben Ort.' } },
-    { s: 'shipclock', cap: '**Schritt 3:** $γ = \\frac{1}{\\sqrt{1 − 0{,}8^2}} = \\frac{5}{3}$. **Schritt 4: in einem System rechnen,** hier im Erdsystem: Bis zum Stern braucht Zweistein $t = \\frac{8\\,\\text{Lj}}{0{,}8\\,c} = 10$ Jahre. (Mit Lichtjahren und Jahren ist $c = 1$ Lj pro Jahr.)',
+    { s: 'shipclock', cap: '**Schritt 3:** $γ = \\frac{1}{\\sqrt{1 − 0,8^2}} = \\frac{5}{3}$. **Schritt 4: in einem System rechnen,** hier im Erdsystem: Bis zum Stern braucht Zweistein $t = \\frac{8\\,\\text{Lj}}{0,8\\,c} = 10$ Jahre. (Mit Lichtjahren und Jahren ist $c = 1$ Lj pro Jahr.)',
       say: { who: 'Einstein', sprite: 'einstein', html: 'Merksatz aus Welt 2: Für wen sich die Uhr bewegt, der misst die längere Zeit.' },
       q: { q: 'Was zeigt Zweisteins Borduhr bei der Ankunft am Stern, wenn sie beim Abflug auf 0 stand?',
         ctx: 'Raumschiff-Reise: Zweistein fliegt mit v = 0,8 c (γ = 5/3) von der Erde zu einem Stern in 8 Lichtjahren Entfernung (Erdsystem). Im Erdsystem dauert der Hinflug 10 Jahre. Seine Borduhr ist bei Abflug und Ankunft dabei und misst die Eigenzeit. Was zeigt die Borduhr bei der Ankunft am Stern, wenn sie beim Abflug auf 0 stand?',
         opts: [
           { t: '6 Jahre', ok: true, why: '$τ = \\frac{t}{γ} = 10\\,\\text{J}·\\frac{3}{5} = 6$ J. Die Borduhr ist im Erdsystem die bewegte Uhr: Sie misst die kürzere Zeit, die Eigenzeit.' },
-          { t: '$16{,}7$ Jahre', why: 'Das wäre $10·γ$, also die falsche Richtung. Die Eigenzeit ist immer die **kürzeste** gemessene Zeit.' },
+          { t: '$16,7$ Jahre', why: 'Das wäre $10·γ$, also die falsche Richtung. Die Eigenzeit ist immer die **kürzeste** gemessene Zeit.' },
           { t: '10 Jahre', why: '10 Jahre vergehen im Erdsystem. Zweisteins Uhr ist dort die bewegte Uhr und zeigt weniger.' }
         ], hint: 'Die Eigenzeit ist die kürzeste gemessene Zeit: $τ = t/γ$.' } },
-    { s: 'contracted', cap: '**Schritt 5: Gegenprobe im anderen System.** Zweistein rechnet in **seinem** System. Dort ruht er, und Erde und Stern fliegen mit $0{,}8\\,c$ an ihm vorbei.',
+    { s: 'contracted', cap: '**Schritt 5: Gegenprobe im anderen System.** Zweistein rechnet in **seinem** System. Dort ruht er, und Erde und Stern fliegen mit $0,8\\,c$ an ihm vorbei.',
       q: { q: 'Wie lang ist die Strecke Erde–Stern **in Zweisteins System**?',
         ctx: 'Raumschiff-Reise: Ein Stern ist von der Erde 8 Lichtjahre entfernt (Erdsystem: Erde und Stern ruhen). Zweistein fliegt mit v = 0,8 c (γ = 5/3) hin; seine Borduhr zeigt bei der Ankunft 6 Jahre. In seinem Schiffssystem ruht er, Erde und Stern fliegen mit 0,8 c an ihm vorbei. Wie lang ist die Strecke Erde–Stern in Zweisteins System?',
         opts: [
-          { t: '$4{,}8$ Lj, denn für ihn ist die Strecke kontrahiert.', ok: true, why: 'Für Zweistein bewegt sich die Strecke Erde–Stern: $L = \\frac{L_0}{γ} = 8·\\frac{3}{5} = 4{,}8$ Lj. Gegenprobe: $\\frac{4{,}8}{0{,}8} = 6$ J, genau was seine Borduhr zeigt.' },
-          { t: '8 Lj, denn eine Strecke ist nun einmal eine Strecke.', why: 'Der häufigste Fehler: Strecke für die Besatzung nicht kontrahiert. Dann käme $8/0{,}8 = 10$ J heraus, im Widerspruch zu den 6 J seiner Uhr.' },
-          { t: '$13{,}3$ Lj, denn für ihn ist die Strecke gedehnt.', why: 'Das wäre $8·γ$. Bewegte Längen werden **kürzer**, nicht länger.' }
+          { t: '$4,8$ Lj, denn für ihn ist die Strecke kontrahiert.', ok: true, why: 'Für Zweistein bewegt sich die Strecke Erde–Stern: $L = \\frac{L_0}{γ} = 8·\\frac{3}{5} = 4,8$ Lj. Gegenprobe: $\\frac{4,8}{0,8} = 6$ J, genau was seine Borduhr zeigt.' },
+          { t: '8 Lj, denn eine Strecke ist nun einmal eine Strecke.', why: 'Der häufigste Fehler: Strecke für die Besatzung nicht kontrahiert. Dann käme $8/0,8 = 10$ J heraus, im Widerspruch zu den 6 J seiner Uhr.' },
+          { t: '$13,3$ Lj, denn für ihn ist die Strecke gedehnt.', why: 'Das wäre $8·γ$. Bewegte Längen werden **kürzer**, nicht länger.' }
         ], hint: 'Im Schiffssystem bewegen sich Erde und Stern. Bewegte Längen sind kürzer.' } },
     { s: 'turn', cap: 'Am Stern bremst Zweistein, wendet und beschleunigt wieder, jetzt Richtung Erde. Einstein bleibt die ganze Zeit auf der Erde.',
       q: { q: 'Wer von beiden spürt die Umkehr, zum Beispiel an einem Beschleunigungsmesser?',
@@ -277,12 +277,12 @@
           { t: 'Die Beschleunigung bei der Umkehr bremst Zweisteins Uhr.', why: 'Nein: Wie schnell eine Uhr geht, hängt nur von $v$ ab. Die Beschleunigung zeigt nur an, dass Zweistein das System **wechselt**; sie bremst keine Uhr. Den Beweis gibt es gleich.' },
           { t: 'Die Erde ist viel schwerer als Zweisteins Raumschiff.', why: 'Die Masse spielt in der speziellen Relativitätstheorie hier keine Rolle. Es geht darum, wer in einem Inertialsystem bleibt.' }
         ], hint: 'Wer bleibt die ganze Zeit in einem Inertialsystem, wer nicht?' } },
-    { s: 'jump', cap: '**Schritt 6: Widerspruch? ⇒ nach der Gleichzeitigkeit suchen** (Welt 3). Zweistein rechnet in seinen Systemen: Auf dem Hinflug geht für ihn die Erduhr langsam. In seinen 6 Jahren vergehen „jetzt auf der Erde“ nur $\\frac{6}{γ} = 3{,}6$ Jahre, auf dem Rückflug wieder $3{,}6$. Zusammen $7{,}2$ Jahre – Einstein ist aber um 20 Jahre älter geworden.',
+    { s: 'jump', cap: '**Schritt 6: Widerspruch? ⇒ nach der Gleichzeitigkeit suchen** (Welt 3). Zweistein rechnet in seinen Systemen: Auf dem Hinflug geht für ihn die Erduhr langsam. In seinen 6 Jahren vergehen „jetzt auf der Erde“ nur $\\frac{6}{γ} = 3,6$ Jahre, auf dem Rückflug wieder $3,6$. Zusammen $7,2$ Jahre – Einstein ist aber um 20 Jahre älter geworden.',
       say: { who: 'Einstein', sprite: 'einstein', html: 'Mitschrift: „Während Zweistein beschleunigt, altert für ihn Einstein schneller. Fliegt er mit konstanter Geschwindigkeit, vergeht die Zeit auf der Erde langsamer.“' },
-      q: { q: 'Wo stecken die fehlenden $12{,}8$ Jahre in Zweisteins Rechnung?',
+      q: { q: 'Wo stecken die fehlenden $12,8$ Jahre in Zweisteins Rechnung?',
         ctx: TRIP + ' Zweisteins Borduhr zählt 6 Jahre pro Strecke, im Erdsystem vergehen insgesamt 20 Jahre. Zweistein rechnet in seinem jeweiligen Inertialsystem: Auf Hin- und Rückflug geht für ihn die Erduhr langsam, in seinen 6 Jahren vergehen auf der Erde jeweils nur 6/γ = 3,6 Jahre, zusammen 7,2 Jahre. Wo stecken die fehlenden 12,8 Jahre?',
         opts: [
-          { t: 'In der Umkehr: Sein „jetzt auf der Erde“ springt nach vorn.', ok: true, why: 'Bei der Umkehr wechselt Zweistein vom Hinflug- ins Rückflug-System, und damit kippt, was für ihn „gleichzeitig auf der Erde“ ist: vorher 3,6 J, danach 16,4 J. Bilanz: $3{,}6 + 12{,}8 + 3{,}6 = 20$ ✓. **Bonus-Formel:** Sprung $= \\frac{2·v·L}{c^2} = 2·0{,}8·8 = 12{,}8$ J (mit Lj und Jahren ist $c = 1$).' },
+          { t: 'In der Umkehr: Sein „jetzt auf der Erde“ springt nach vorn.', ok: true, why: 'Bei der Umkehr wechselt Zweistein vom Hinflug- ins Rückflug-System, und damit kippt, was für ihn „gleichzeitig auf der Erde“ ist: vorher 3,6 J, danach 16,4 J. Bilanz: $3,6 + 12,8 + 3,6 = 20$ ✓. **Bonus-Formel:** Sprung $= \\frac{2·v·L}{c^2} = 2·0,8·8 = 12,8$ J (mit Lj und Jahren ist $c = 1$).' },
           { t: 'Nirgends: Zweistein hat sich verrechnet, es sind nur 7,2 J.', why: 'Das Wiedersehen ist ein messbares Ereignis: Einstein ist dann 40. Darin müssen alle Systeme übereinstimmen. Zweisteins Rechnung stimmt auf den Flügen, ihr fehlt nur die Umkehr.' },
           { t: 'In seiner Borduhr: Sie steht bei der Umkehr 12,8 J still.', why: 'Uhren bleiben nicht stehen, und Zweisteins Uhr zählt die ganze Zeit richtig 12 Jahre. Was sich bei der Umkehr ändert, ist seine **Gleichzeitigkeit**, nicht der Gang seiner Uhr.' }
         ], hint: 'Was passiert bei der Umkehr mit Zweisteins Inertialsystem – und damit mit „gleichzeitig“?' } },
@@ -295,14 +295,14 @@
           { t: '40 Jahre', why: '40 ist Einstein. Zweisteins Uhr zählt nur 12 Jahre.' },
           { t: '26 Jahre', why: '$20 + 6$ ist nur der Hinflug. Zurück kommen noch einmal 6 Jahre dazu.' }
         ], hint: 'Startalter plus Bordzeit (Eigenzeit) der ganzen Reise.' } },
-    { s: 'notacc', cap: '**Bremst die Beschleunigung die Uhr?** Ein Experiment am CERN (1977): Myonen kreisen in einem Speicherring mit $v ≈ 0{,}9994\\,c$ ($γ ≈ 29{,}3$). Auf der Kreisbahn spüren sie eine Beschleunigung von rund $10^{18}\\,g$. Gemessen wird eine mittlere Lebensdauer von etwa $64\\,\\text{µs}$ statt $2{,}2\\,\\text{µs}$ in Ruhe.',
+    { s: 'notacc', cap: '**Bremst die Beschleunigung die Uhr?** Ein Experiment am CERN (1977): Myonen kreisen in einem Speicherring mit $v ≈ 0,9994\\,c$ ($γ ≈ 29,3$). Auf der Kreisbahn spüren sie eine Beschleunigung von rund $10^{18}\\,g$. Gemessen wird eine mittlere Lebensdauer von etwa $64\\,\\text{µs}$ statt $2,2\\,\\text{µs}$ in Ruhe.',
       q: { q: 'Was folgt daraus für Zweisteins Uhr bei der Umkehr?', label: 'Frage',
         ctx: 'Myonen-Speicherring am CERN (1977): Myonen (mittlere Lebensdauer in Ruhe 2,2 µs) kreisen mit v ≈ 0,9994 c (γ ≈ 29,3) und spüren auf der Kreisbahn eine Beschleunigung von rund 10^18 g. Gemessen wird eine mittlere Lebensdauer von etwa 64 µs, also 2,2 µs·γ. Was folgt daraus für eine Uhr, die wie Zweistein beim Zwillingsparadoxon bei der Umkehr stark beschleunigt wird?',
         opts: [
-          { t: 'Ihr Gang hängt nur von $v$ ab, nicht von der Beschleunigung.', ok: true, why: 'Richtig: $2{,}2\\,\\text{µs}·29{,}3 ≈ 64\\,\\text{µs}$, also genau um den Faktor $γ$ länger – trotz der riesigen Beschleunigung. Die kurze Umkehr trägt darum praktisch nichts bei: Die 8 Jahre Unterschied sammeln sich in den langen Flugphasen mit konstantem $v$.' },
-          { t: 'Die Beschleunigung bei der Umkehr bremst sie stark ab.', why: 'Dann müssten die Myonen bei $10^{18}\\,g$ noch viel länger leben als $γ·2{,}2\\,\\text{µs}$. Gemessen wurde genau der $γ$-Wert.' },
+          { t: 'Ihr Gang hängt nur von $v$ ab, nicht von der Beschleunigung.', ok: true, why: 'Richtig: $2,2\\,\\text{µs}·29,3 ≈ 64\\,\\text{µs}$, also genau um den Faktor $γ$ länger – trotz der riesigen Beschleunigung. Die kurze Umkehr trägt darum praktisch nichts bei: Die 8 Jahre Unterschied sammeln sich in den langen Flugphasen mit konstantem $v$.' },
+          { t: 'Die Beschleunigung bei der Umkehr bremst sie stark ab.', why: 'Dann müssten die Myonen bei $10^{18}\\,g$ noch viel länger leben als $γ·2,2\\,\\text{µs}$. Gemessen wurde genau der $γ$-Wert.' },
           { t: 'Uhren auf Kreisbahnen gehen anders als auf geraden.', why: 'Gemessen wurde genau das, was $γ$ aus der Geschwindigkeit vorhersagt. Die Kreisbahn ändert daran nichts.' }
-        ], hint: 'Vergleiche $2{,}2\\,\\text{µs}·γ$ mit den gemessenen 64 µs.' } },
+        ], hint: 'Vergleiche $2,2\\,\\text{µs}·γ$ mit den gemessenen 64 µs.' } },
     { s: 'greetings', bonus: 'Bonus · Teaser Welt 5', cap: 'Beide schicken einmal pro **eigenem** Jahr einen Geburtstagsgruß per Licht. Zweistein bekommt auf dem Hinflug nur alle 3 Jahre einen Gruß (2 Stück), auf dem Rückflug 3 pro Jahr (18 Stück): 20 – so viele Geburtstage hatte Einstein. Einstein bekommt lange nur alle 3 Jahre einen, ganz am Schluss 3 pro Jahr: 12 – so viele hatte Zweistein. Warum, klärt Welt 5 (Dopplereffekt).',
       q: { q: 'Wann **sieht** Einstein, dass Zweistein umgekehrt ist?', label: 'Bonus-Frage',
         ctx: 'Zwillingsparadoxon: Zweistein fliegt mit 0,8 c zu einem Stern in 8 Lichtjahren Entfernung (Erdsystem), kehrt dort nach 10 Jahren Erdzeit um und ist nach 20 Jahren zurück. Einstein auf der Erde erfährt von der Umkehr nur durch Licht, das vom Umkehrpunkt zur Erde läuft (8 Lichtjahre). Nach wie vielen Jahren Erdzeit sieht Einstein die Umkehr?',
@@ -320,6 +320,8 @@
           { t: 'Die Uhren lagen danach Sekunden auseinander.', why: 'Nein, nur Nanosekunden. Flugzeuge sind viel langsamer als $c$.' }
         ], hint: 'Größenordnung: Nanosekunden.' } }
   ];
+
+  (W4.data = W4.data || {}).comic = PANELS; // für die Tests (Antwortqualität)
 
   registerMode('w4', 'comic', (root, ctx) => {
     let idx = 0, mistakes = 0, ended = false;

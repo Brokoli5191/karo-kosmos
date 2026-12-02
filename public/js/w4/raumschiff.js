@@ -15,7 +15,7 @@
     { k: 'Strecke Erde–Stern', u: 'Lj', earth: 8, crew: 4.8,
       err: { earth: [[4.8, 'Im Erdsystem ruhen Erde und Stern – dort gilt die Eigenlänge.']], crew: [[8, 'Strecke für die Besatzung nicht kontrahiert! Für sie fliegen Erde und Stern: $8/γ$.'], [40 / 3, 'Bewegte Längen werden kürzer: durch $γ$, nicht mal $γ$.']] } },
     { k: 'Reisedauer in diesem System', u: 'J', earth: 10, crew: 6,
-      err: { earth: [[6, 'Das ist die Bordzeit. Im Erdsystem: $8\\,\\text{Lj} / 0{,}8\\,c$.'], [6.4, '$8·0{,}8$ – Zeit ist Weg **durch** Geschwindigkeit.']], crew: [[10, 'Die Besatzung fliegt die **kontrahierte** Strecke: $4{,}8 / 0{,}8$.'], [50 / 3, 'Mal $γ$ ist die falsche Richtung.']] } },
+      err: { earth: [[6, 'Das ist die Bordzeit. Im Erdsystem: $8\\,\\text{Lj} / 0,8\\,c$.'], [6.4, '$8·0,8$ – Zeit ist Weg **durch** Geschwindigkeit.']], crew: [[10, 'Die Besatzung fliegt die **kontrahierte** Strecke: $4,8 / 0,8$.'], [50 / 3, 'Mal $γ$ ist die falsche Richtung.']] } },
     { k: 'Schiffsuhr bei der Ankunft', u: 'J', earth: 6, crew: 6,
       err: { earth: [[10, 'Die Schiffsuhr ist im Erdsystem die bewegte Uhr: $10/γ$.']], crew: [[10, 'Die Schiffsuhr misst die Bordzeit (Eigenzeit).']] } },
     { k: 'Sternuhr bei der Ankunft', u: 'J', earth: 10, crew: 10,
@@ -56,10 +56,10 @@
 
     root.append(
       h('div', { class: 'row' }, h('span', { class: 'std-badge' }, 'Standardbeispiel'), h('span', { class: 'muted' }, 'Kein Buchfoto im Projekt – Standard-Sternreise.')),
-      profSays('Ein Stern in **8 Lichtjahren** Entfernung (Erdsystem), das Schiff fliegt mit $v = 0{,}8\\,c$, also $γ = \\frac{5}{3}$. Die Erde sagt: Flugzeit 10 Jahre, Bordzeit 6 Jahre. Die Besatzung sagt: Strecke nur 4,8 Lj, also 6 Jahre. Rechne mit Lj und Jahren: $c = 1$.', { scale: 2 }),
+      profSays('Ein Stern in **8 Lichtjahren** Entfernung (Erdsystem), das Schiff fliegt mit $v = 0,8\\,c$, also $γ = \\frac{5}{3}$. Die Erde sagt: Flugzeit 10 Jahre, Bordzeit 6 Jahre. Die Besatzung sagt: Strecke nur 4,8 Lj, also 6 Jahre. Rechne mit Lj und Jahren: $c = 1$.', { scale: 2 }),
       tabBar, missionBox, stageWrap, controls, valBox,
-      why('**Zwei Wege, ein Ergebnis.** Erdsicht: Die Schiffsuhr ist bewegt und geht langsam – **Zeitdilatation**: $τ = \\frac{10\\,\\text{J}}{γ} = 6$ J. Schiffssicht: Die Strecke Erde–Stern ist bewegt und verkürzt – **Längenkontraktion**: $\\frac{8\\,\\text{Lj}}{γ} = 4{,}8$ Lj, bei $0{,}8\\,c$ also 6 J. Das messbare Ergebnis (Schiffsuhr zeigt 6 J bei der Ankunft) ist dasselbe.', 'Warum liefern beide dasselbe?'),
-      why('**Wie spät ist es auf der Erde?** Für die Besatzung laufen die Erduhren langsam: Bei der Ankunft zeigt die Erduhr „jetzt“ erst $\\frac{6}{γ} = 3{,}6$ J. Die Sternuhr direkt neben dem Schiff zeigt aber 10 J. Erd- und Sternuhr sind nur **im Erdsystem** synchronisiert. Vom Schiff aus geht die „hintere“ Uhr – die Sternuhr, hinten in Bewegungsrichtung von Erde und Stern – um $\\frac{v·L_0}{c^2} = 0{,}8·8 = 6{,}4$ J vor. $3{,}6 + 6{,}4 = 10$ ✓', 'Warum zeigt die Sternuhr 10 Jahre?'));
+      why('**Zwei Wege, ein Ergebnis.** Erdsicht: Die Schiffsuhr ist bewegt und geht langsam – **Zeitdilatation**: $τ = \\frac{10\\,\\text{J}}{γ} = 6$ J. Schiffssicht: Die Strecke Erde–Stern ist bewegt und verkürzt – **Längenkontraktion**: $\\frac{8\\,\\text{Lj}}{γ} = 4,8$ Lj, bei $0,8\\,c$ also 6 J. Das messbare Ergebnis (Schiffsuhr zeigt 6 J bei der Ankunft) ist dasselbe.', 'Warum liefern beide dasselbe?'),
+      why('**Wie spät ist es auf der Erde?** Für die Besatzung laufen die Erduhren langsam: Bei der Ankunft zeigt die Erduhr „jetzt“ erst $\\frac{6}{γ} = 3,6$ J. Die Sternuhr direkt neben dem Schiff zeigt aber 10 J. Erd- und Sternuhr sind nur **im Erdsystem** synchronisiert. Vom Schiff aus geht die „hintere“ Uhr – die Sternuhr, hinten in Bewegungsrichtung von Erde und Stern – um $\\frac{v·L_0}{c^2} = 0,8·8 = 6,4$ J vor. $3,6 + 6,4 = 10$ ✓', 'Warum zeigt die Sternuhr 10 Jahre?'));
 
     /* ---------- Canvas ---------- */
     const S = makeCanvas(stageWrap, 1, 330);
@@ -232,7 +232,7 @@
         return;
       }
       if (step >= 5) {
-        missionBox.append(h('h3', {}, 'Reise geschafft!'), h('p', { html: rich('Zeitdilatation (Erdsicht) und Längenkontraktion (Schiffssicht) liefern dasselbe. Und „jetzt auf der Erde“ ist relativ: $3{,}6 + 6{,}4 = 10$. Im freien Spiel kannst du andere Reisen ausprobieren.') }));
+        missionBox.append(h('h3', {}, 'Reise geschafft!'), h('p', { html: rich('Zeitdilatation (Erdsicht) und Längenkontraktion (Schiffssicht) liefern dasselbe. Und „jetzt auf der Erde“ ist relativ: $3,6 + 6,4 = 10$. Im freien Spiel kannst du andere Reisen ausprobieren.') }));
         ctx.setHelp({ task: 'Raumschiff-Reise: geschafft.', answer: '', feedback: '' });
         return;
       }
@@ -270,12 +270,12 @@
         ctx.setHelp({ task: 'Raumschiff-Reise: Um wie viel geht die Sternuhr vom Schiff aus vor? v·L0/c² mit L0 = 8 Lj, v = 0,8c.', answer: '', feedback: '' });
         missionBox.append(numq({ q: 'Um wie viel geht die Sternuhr vom Schiff aus vor? $\\frac{v·L_0}{c^2}$ mit $L_0 = 8$ Lj (in Jahren, $c = 1$)', label: 'Vorlauf der hinteren Uhr', unit: 'J', answer: 6.4, tol: .05,
           checks: [{ test: v => Math.abs(v - 12.8) < .1, msg: 'Doppelt ist es nur bei einer **Umkehr** (Zwillinge). Hier fliegt das Schiff nur hin.' }, { test: v => Math.abs(v - 3.84) < .05, msg: 'Nicht mit der kontrahierten Strecke: In $v·L_0/c^2$ steht die **Eigenlänge** $L_0 = 8$ Lj.' }, { test: v => Math.abs(v - 10) < .05, msg: '10 J zeigt die Sternuhr. Gefragt ist der Vorsprung gegenüber der Erduhr.' }],
-          hint: '$0{,}8·8$.', solution: '$\\frac{v·L_0}{c^2} = 0{,}8·8 = 6{,}4$ J.', onDone: (f, m) => { mistakes += m; persist(); setTimeout(next, 900); } }));
+          hint: '$0,8·8$.', solution: '$\\frac{v·L_0}{c^2} = 0,8·8 = 6,4$ J.', onDone: (f, m) => { mistakes += m; persist(); setTimeout(next, 900); } }));
         return;
       }
       if (step === 4) {
         ctx.setHelp({ task: 'Raumschiff-Reise: 3,6 + 6,4 = 10. Was ist die Antwort auf „Wie spät ist es auf der Erde, wenn ich ankomme?“', answer: '', feedback: '' });
-        missionBox.append(h('div', { class: 'note', html: rich('$$3{,}6\\,\\text{J} + 6{,}4\\,\\text{J} = 10\\,\\text{J}$$ Erduhr „jetzt“ (Schiffssicht) plus Vorlauf der Sternuhr ergibt genau, was die Sternuhr bei der Ankunft zeigt ✓') }));
+        missionBox.append(h('div', { class: 'note', html: rich('$$3,6\\,\\text{J} + 6,4\\,\\text{J} = 10\\,\\text{J}$$ Erduhr „jetzt“ (Schiffssicht) plus Vorlauf der Sternuhr ergibt genau, was die Sternuhr bei der Ankunft zeigt ✓') }));
         missionBox.append(mcq({ q: 'Also: „Wie spät ist es auf der Erde, wenn ich ankomme?“', label: 'Antwort',
           opts: [
             { t: 'Das hängt vom System ab: im Erdsystem 10 J, im Schiffssystem 3,6 J. Gleich ist für alle, was die Sternuhr bei der Ankunft zeigt: 10 J.', ok: true, why: 'Genau. „Jetzt auf der Erde“ verknüpft zwei weit entfernte Orte – das ist eine Gleichzeitigkeitsaussage und damit relativ. Messwerte (Uhr neben dem Schiff) sind absolut.' },

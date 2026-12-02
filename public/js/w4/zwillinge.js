@@ -11,13 +11,13 @@
 
   const MISSIONS = [
     { id: 'diff', lock: { L: 8, beta: .8 }, title: 'Wiedersehen',
-      text: 'Spiel die Reise mit **8 Lj** und $0{,}8\\,c$ bis zum Ende ab. Wie viele Jahre ist Zweistein beim Wiedersehen **jünger** als Einstein?' },
+      text: 'Spiel die Reise mit **8 Lj** und $0,8\\,c$ bis zum Ende ab. Wie viele Jahre ist Zweistein beim Wiedersehen **jünger** als Einstein?' },
     { id: 'jump', lock: { L: 8, beta: .8 }, title: 'Der Sprung',
       text: 'Achte auf die rote Marke „jetzt auf der Erde laut Zweistein“. Um wie viele Jahre springt sie bei der Umkehr?' },
     { id: 'half', lock: { L: 8 }, title: 'Halb so alt',
       text: 'Stell $v$ so ein, dass Zweistein während der Reise **nur halb so viel** altert wie Einstein.' },
     { id: 'ten', lock: { beta: .6 }, title: 'Zehn Jahre',
-      text: 'Bei $v = 0{,}6\\,c$: Stell die **Entfernung** so ein, dass Zweistein genau **10 Jahre jünger** zurückkommt.' },
+      text: 'Bei $v = 0,6\\,c$: Stell die **Entfernung** so ein, dass Zweistein genau **10 Jahre jünger** zurückkommt.' },
     { id: 'greet', lock: { L: 8, beta: .8 }, greet: true, title: 'Bonus: Geburtstagsgrüße',
       text: 'Die Grüße sind eingeschaltet: Jeder schickt einmal pro **eigenem** Jahr einen Lichtgruß. Spiel die Reise ab und beobachte die Zähler.' }
   ];
@@ -63,7 +63,7 @@
     root.append(
       profSays('Einstein bleibt auf der Erde, Zweistein fliegt zum Stern und zurück. Beide starten mit **20 Jahren**. Die rote Marke zeigt, was für Zweistein gerade „**jetzt auf der Erde**“ ist. Pass bei der Umkehr gut auf!', { scale: 2 }),
       tabBar, missionBox, ages, h('div', { class: 'row' }, phaseEl), stageWrap, greetBox, controls, valBox,
-      why('**Bilanz aus Zweisteins Sicht** (8 Lj, $0{,}8\\,c$): Hinflug 6 Jahre Bordzeit, die Erduhr läuft für ihn langsam ⇒ $+\\frac{6}{γ} = +3{,}6$ J. Bei der Umkehr wechselt er das Inertialsystem, seine Gleichzeitigkeit kippt: „jetzt auf der Erde“ springt um $\\frac{2·v·L}{c^2} = 12{,}8$ J. Rückflug wieder $+3{,}6$ J. Summe: **20 J** ✓ – genau, was Einstein erlebt.<br>Mitschrift: „Während Zweistein beschleunigt, altert für ihn Einstein schneller. Fliegt er mit konstanter Geschwindigkeit, vergeht die Zeit auf der Erde langsamer.“', 'Die Bilanz'),
+      why('**Bilanz aus Zweisteins Sicht** (8 Lj, $0,8\\,c$): Hinflug 6 Jahre Bordzeit, die Erduhr läuft für ihn langsam ⇒ $+\\frac{6}{γ} = +3,6$ J. Bei der Umkehr wechselt er das Inertialsystem, seine Gleichzeitigkeit kippt: „jetzt auf der Erde“ springt um $\\frac{2·v·L}{c^2} = 12,8$ J. Rückflug wieder $+3,6$ J. Summe: **20 J** ✓ – genau, was Einstein erlebt.<br>Mitschrift: „Während Zweistein beschleunigt, altert für ihn Einstein schneller. Fliegt er mit konstanter Geschwindigkeit, vergeht die Zeit auf der Erde langsamer.“', 'Die Bilanz'),
       why('**Nicht die Beschleunigung bremst die Uhr.** Uhren hängen nur von $v$ ab. Myonen im CERN-Speicherring erfahren rund $10^{18}\\,g$ und leben trotzdem nur $γ$-mal länger. Die Umkehr ist hier sogar unendlich kurz gerechnet – das Ergebnis ändert sich praktisch nicht, wenn sie ein paar Tage dauert. Die Beschleunigung ist nur das Zeichen dafür, dass Zweistein das Inertialsystem **wechselt**.', 'Und die Beschleunigung?'));
 
     /* ---------- Canvas ---------- */
@@ -269,7 +269,7 @@
     function renderMission() {
       missionBox.innerHTML = '';
       if (mode === 1) {
-        missionBox.append(h('h3', {}, 'Freies Spiel'), h('p', { html: rich('Alle Regler frei. Probier extreme Werte: Bei $0{,}99\\,c$ wird der Sprung riesig, bei $0{,}1\\,c$ ist fast nichts zu sehen. Die Bilanz geht **immer** auf.') }));
+        missionBox.append(h('h3', {}, 'Freies Spiel'), h('p', { html: rich('Alle Regler frei. Probier extreme Werte: Bei $0,99\\,c$ wird der Sprung riesig, bei $0,1\\,c$ ist fast nichts zu sehen. Die Bilanz geht **immer** auf.') }));
         ctx.setHelp({ task: 'Zwillings-Reise, freies Spiel: Entfernung und v einstellen, Altersanzeigen und den Gleichzeitigkeitssprung beobachten.', answer: '', feedback: '' });
         return;
       }
@@ -290,19 +290,19 @@
       if (M.id === 'jump') {
         missionBox.append(numq({ q: 'Sprung von „jetzt auf der Erde“ bei der Umkehr:', unit: 'Jahre', answer: 12.8, tol: .06,
           checks: [{ test: v => Math.abs(v - 6.4) < .06, msg: 'Das ist $v·L/c^2$ – nur die halbe Wahrheit. Bei der Umkehr kippt der Vorlauf auf die andere Seite: doppelt.' }, { test: v => Math.abs(v - 16.4) < .06, msg: '16,4 J ist der Stand **nach** dem Sprung. Gefragt ist die Differenz zu vorher (3,6 J).' }, { test: v => Math.abs(v - 8) < .06, msg: '8 J ist der Altersunterschied, nicht der Sprung.' }],
-          hint: 'Lies die rote Marke vor (3,6 J) und nach der Umkehr ab.', solution: '$16{,}4 − 3{,}6 = 12{,}8$ J $= \\frac{2·v·L}{c^2} = 2·0{,}8·8$. Bilanz: $3{,}6 + 12{,}8 + 3{,}6 = 20$ ✓.', onDone: (f, m) => advance(m) }));
+          hint: 'Lies die rote Marke vor (3,6 J) und nach der Umkehr ab.', solution: '$16,4 − 3,6 = 12,8$ J $= \\frac{2·v·L}{c^2} = 2·0,8·8$. Bilanz: $3,6 + 12,8 + 3,6 = 20$ ✓.', onDone: (f, m) => advance(m) }));
       }
       if (M.id === 'half') {
         missionBox.append(sliderCheck(() => Math.abs(tw.gamma - 2) <= .04,
-          () => `$v = ${fmt(beta, 3)}\\,c$ ⇒ $γ ≈ ${fmt(tw.gamma, 3)}$. Halb so viel altern heißt $τ = t_{Erde}/2$, also $γ = 2$ ⇒ $v = c·\\sqrt{1 − 1/4} ≈ 0{,}866\\,c$. Die Entfernung spielt dafür keine Rolle.`,
+          () => `$v = ${fmt(beta, 3)}\\,c$ ⇒ $γ ≈ ${fmt(tw.gamma, 3)}$. Halb so viel altern heißt $τ = t_{Erde}/2$, also $γ = 2$ ⇒ $v = c·\\sqrt{1 − 1/4} ≈ 0,866\\,c$. Die Entfernung spielt dafür keine Rolle.`,
           () => `Bei $v = ${fmt(beta, 3)}\\,c$ ist $γ = ${fmt(tw.gamma, 3)}$: Zweistein altert ${fmt(tw.tau, 1)} J, Einstein ${fmt(tw.tEarth, 1)} J.`,
           'Halb so viel altern heißt $γ = 2$. Welches $v$ gehört dazu?'));
       }
       if (M.id === 'ten') {
         missionBox.append(sliderCheck(() => Math.abs(tw.diff - 10) <= .2,
-          () => `$L = ${fmt(L, 1)}$ Lj: $t_{Erde} = \\frac{2·${fmt(L, 1)}}{0{,}6} = ${fmt(tw.tEarth, 1)}$ J, Unterschied $${fmt(tw.tEarth, 1)}·(1 − 0{,}8) = ${fmt(tw.diff, 1)}$ J ✓`,
+          () => `$L = ${fmt(L, 1)}$ Lj: $t_{Erde} = \\frac{2·${fmt(L, 1)}}{0,6} = ${fmt(tw.tEarth, 1)}$ J, Unterschied $${fmt(tw.tEarth, 1)}·(1 − 0,8) = ${fmt(tw.diff, 1)}$ J ✓`,
           () => `Bei $L = ${fmt(L, 1)}$ Lj ist der Unterschied $${fmt(tw.diff, 2)}$ J.`,
-          'Bei $0{,}6\\,c$ ist $1 − 1/γ = 0{,}2$. Also muss $t_{Erde} = 50$ J sein – welche Entfernung gehört dazu?'));
+          'Bei $0,6\\,c$ ist $1 − 1/γ = 0,2$. Also muss $t_{Erde} = 50$ J sein – welche Entfernung gehört dazu?'));
       }
       if (M.id === 'greet') {
         missionBox.append(mcq({ q: 'Wie viele Grüße erhält Einstein insgesamt – und wann **sieht** er die Umkehr?', label: 'Beobachten',
