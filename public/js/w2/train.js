@@ -258,7 +258,7 @@
     function showRiddle() {
       riddleBox.innerHTML = '';
       if (riddleDone) {
-        riddleBox.append(h('div', { class: 'note', html: rich('**Rätsel gelöst:** Gleichzeitigkeit ist relativ. Die beiden Markierungen sind im Bahnhof gleichzeitig, im Zug nicht. Wie das genau zusammenhängt, kommt in **Welt 3**.') }));
+        riddleBox.append(h('div', { class: 'note stack-s' }, h('div', { html: rich('**Rätsel gelöst:** Gleichzeitigkeit ist relativ. Die beiden Markierungen sind im Bahnhof gleichzeitig, im Zug nicht. Wie das genau zusammenhängt, zeigt **Welt 3** mit Zahlen: $80/64\\,\\text{m}$ und $100/125\\,\\text{m}$.') }), h('div', { class: 'row' }, h('button', { class: 'btn small', onclick: () => Router.go('w3-length') }, 'Zur Auflösung in Welt 3'))));
         return;
       }
       riddleBox.append(mcq({

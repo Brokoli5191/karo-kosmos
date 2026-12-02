@@ -1,0 +1,45 @@
+/* =====================================================================
+   Welt 3 – Stile für Lampen-Labor, Signale, Uhrenkette, Richter, Zuglänge
+   ===================================================================== */
+
+/* Canvas-Bühnen: gleiche Optik wie Welt 1 und 2 */
+.w3-stage {
+  position: relative;
+  width: 100%;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 3px 4px 0 var(--shade);
+  background: var(--paper);
+}
+.w3-stage canvas { display: block; width: 100%; height: auto; }
+
+/* Zeitstempel-Leiste unter einer Bühne */
+.w3-hits { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
+.w3-hit {
+  display: flex; flex-direction: column; gap: 2px; min-width: 0;
+  padding: 8px 10px; background: var(--sheet); border: 2px dashed var(--grid); border-radius: 8px;
+}
+.w3-hit .pixel { font-size: .78rem; color: var(--pencil); }
+.w3-hit.on { border-style: solid; border-color: var(--red); }
+.w3-hit.on b { color: var(--red); }
+.w3-hits .stamp { position: static; grid-column: 1 / -1; justify-self: center; margin: 4px 0 2px; font-size: 1.15rem; }
+
+/* Sehen oder Passieren: Aussendezeiten */
+.scene-card:empty { display: none; }
+.scene-card > svg { display: block; width: 100%; height: auto; background: var(--paper); border: 2px solid var(--grid); border-radius: 4px; }
+.emit-row {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 10px 12px; border-left: 4px solid var(--beam);
+  background: var(--paper); border-radius: 6px;
+}
+.emit-row .num-row { flex-wrap: wrap; }
+.emit-row .num-in { max-width: 130px; }
+.num-in.ok { border-color: var(--ok); color: var(--ok); }
+.num-in.bad { border-color: var(--red); color: var(--red); }
+
+/* Zuglänge: Rätsel gelöst */
+.solved-note { position: relative; padding-right: 120px; }
+.solved-note .stamp { top: 10px; right: 10px; font-size: 1.15rem; }
+@media (max-width: 480px) {
+  .solved-note { padding-right: 14px; padding-top: 58px; }
+}
