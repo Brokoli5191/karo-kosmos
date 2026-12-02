@@ -466,16 +466,20 @@ function makeCanvas(parent, aspect = .75, maxH = 520) {
   const cv = h('canvas', { class: 'px stage-cv' });
   parent.append(cv);
   const ctx = cv.getContext('2d');
-  const state = { w: 0, h: 0, dpr: 1 };
+  const state = { w: 0, h: 0, dpr: 1, onResize: null };
   function fit() {
     const w = Math.max(200, parent.clientWidth);
     const hh = Math.min(maxH, Math.round(w * aspect));
     const dpr = Math.min(3, window.devicePixelRatio || 1);
+    // Gleiche Größe: nichts tun – ein neues cv.width würde die Zeichnung löschen
+    if (w === state.w && hh === state.h && dpr === state.dpr) return;
     cv.width = Math.round(w * dpr); cv.height = Math.round(hh * dpr);
     cv.style.width = w + 'px'; cv.style.height = hh + 'px';
     Object.assign(state, { w, h: hh, dpr });
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = false;
+    // Modi, die nur bei Änderungen zeichnen, setzen state.onResize = zeichne
+    if (typeof state.onResize === 'function') { try { state.onResize(); } catch (e) { console.error(e); } }
   }
   fit();
   let ro = null;

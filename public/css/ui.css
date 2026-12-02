@@ -111,7 +111,8 @@
 .q-scene { padding: 10px 12px; background: var(--paper); border: 2px dashed var(--grid); border-radius: 10px; font-size: 1.02rem; }
 .q-scene .q-scene-h { display: block; font-family: var(--font-pixel); font-size: .8rem; color: var(--ink); margin-bottom: 2px; }
 .btn.pulse { animation: kk-pulse 1.4s ease-in-out infinite; }
-@keyframes kk-pulse { 50% { transform: translateY(-2px); box-shadow: 0 0 0 4px var(--ink-wash); } }
+/* nur Leuchten, keine Bewegung: der Knopf bleibt ruhig unter dem Finger (und für Tests „stabil“) */
+@keyframes kk-pulse { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--ink) 22%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .btn.pulse { animation: none; } }
 .q-text .lbl { font-family: var(--font-pixel); font-size: .8rem; color: var(--red); display: block; letter-spacing: .04em; text-transform: uppercase; }
 .opts { display: flex; flex-direction: column; gap: 10px; }
