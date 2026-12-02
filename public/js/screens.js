@@ -298,7 +298,7 @@ const FbDock = {
         h('button', { class: 'btn small', type: 'button', onclick: () => this.toggle() }, 'Zuklappen')),
       exam
         ? h('div', { class: 'note', html: rich('**Schularbeit:** Das Formelheft ist erlaubt – hier stehen alle Formeln, auch die noch nicht freigeschalteten.') })
-        : h('p', { class: 'muted' }, 'Deine freigeschalteten Formeln. Die aktuelle Welt steht oben.'),
+        : h('p', { class: 'muted' }, 'Dein Formelheft: freigeschaltete Formeln und was noch fehlt. Die aktuelle Welt steht oben.'),
       ...formelSections({ all: exam, first: wid, skipEmpty: true }));
   }
 };
