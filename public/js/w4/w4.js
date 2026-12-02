@@ -71,7 +71,7 @@ const W4 = {
   yr(x, d = 2) { return W4.num(x, d) + ' J'; },
   /** Situationskasten oben in einer Frage-Karte: jede Frage ist für sich verständlich */
   scene(card, head, text) {
-    card.insertBefore(h('div', { class: 'q-scene' }, h('span', { class: 'q-scene-h' }, head), h('span', { html: rich(text) })), card.firstChild);
+    card.insertBefore(h('div', { class: 'q-scene' }, h('span', { class: 'q-scene-h' }, head), h('div', { html: rich(text) })), card.firstChild);
     return card;
   },
   /** Fehlversuche-Zeile */

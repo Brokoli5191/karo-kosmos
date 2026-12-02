@@ -39,20 +39,20 @@
       const g = T.gamma, lead = T.tEarth - T.earthNowShip;
       return {
         key: 'trip', title: 'Sternreise', std: false,
-        text: `Ein Raumschiff fliegt mit $v = ${f2(b)}\\,c$ von der Erde zu einem Stern, der im Erdsystem $L_0 = ${L}$ Lj entfernt ist (Erde und Stern ruhen zueinander). Gesucht: die Reisezeit für die Besatzung, mit Gegenprobe. Rechne in Lichtjahren und Jahren, dann ist $c = 1$ Lj pro Jahr.`,
+        text: `Ein Raumschiff fliegt mit $v = ${f2(b)}\\,c$ von der Erde zu einem Stern. Erde und Stern ruhen zueinander; im Erdsystem ist die Strecke Erde–Stern $s = L_0 = ${L}$ Lj lang. Am Stern steht eine Uhr (Sternuhr). Erd- und Sternuhr ruhen im Erdsystem, sind dort synchronisiert und zeigen beim Start 0, die Borduhr auch. Gesucht: die Reisezeit für die Besatzung mit Gegenprobe, und was die Besatzung über die Erd- und die Sternuhr sagt. Rechne in Lichtjahren und Jahren, dann ist $c = 1$ Lj pro Jahr.`,
         items: [
           { step: 0, type: 'mc', q: 'Welche zwei Systeme brauchst du, und was ruht in welchem?',
             opts: [
               { t: 'Erdsystem: Erde und Stern ruhen. Schiffssystem: das Schiff ruht.', ok: true, why: 'Genau: zwei Inertialsysteme, die sich mit $v$ gegeneinander bewegen. Im Schiffssystem fliegen Erde und Stern am Schiff vorbei.' },
               { t: 'Erdsystem: das Schiff ruht. Schiffssystem: Erde und Stern ruhen.', why: 'Vertauscht: Ein System heißt nach dem, was darin ruht. Im Erdsystem ruhen Erde und Stern, das Schiff fliegt.' },
               { t: 'Nur das Erdsystem, denn die Erde ruht absolut, das Schiff fliegt.', why: 'Kein System ruht absolut (Postulat 1). Für die Gegenprobe brauchst du gerade das zweite System, das Schiffssystem.' }
-            ], hint: 'Ein System heißt nach dem, was darin ruht.', sum: 'Erdsystem · Schiffssystem' },
+            ], hint: 'Ein System heißt nach dem, was darin ruht.', sum: 'Systeme: Erdsystem und Schiffssystem' },
           { step: 1, type: 'mc', q: 'Welche Uhr misst die **Eigenzeit** der Reise, und welche Strecke ist die **Eigenlänge**?',
             opts: [
               { t: 'Eigenzeit: die Borduhr. Eigenlänge: $L_0$ im Erdsystem.', ok: true, why: 'Die Borduhr ist bei Start und Ankunft dabei, beide Ereignisse passieren bei ihr. Die Strecke Erde–Stern ruht im Erdsystem, dort hat sie ihre Eigenlänge $L_0$.' },
               { t: 'Eigenzeit: die Erduhr. Eigenlänge: $L_0$ im Erdsystem.', why: 'Die Erduhr ist bei der Ankunft am Stern nicht dabei. Im Erdsystem braucht man dafür zwei Uhren (Erde und Stern) – das ist keine Eigenzeit.' },
               { t: 'Eigenzeit: die Borduhr. Eigenlänge: die Strecke im Schiffssystem.', why: 'Im Schiffssystem bewegt sich die Strecke Erde–Stern. Dort ist sie kontrahiert und gerade **nicht** die Eigenlänge.' }
-            ], hint: 'Eigenzeit: eine Uhr, beide Ereignisse am selben Ort. Eigenlänge: im Ruhesystem des Objekts.', sum: 'Eigenzeit: Borduhr, Eigenlänge: $L_0$' },
+            ], hint: 'Eigenzeit: eine Uhr, beide Ereignisse am selben Ort. Eigenlänge: im Ruhesystem des Objekts.', sum: 'Eigenzeit: Borduhr, Eigenlänge: $L_0$ (Erdsystem)' },
           gammaItem(b, g),
           { step: 3, type: 'num', q: '**Im Erdsystem:** Wie lange dauert der Flug, $t_{Erde} = \\frac{L_0}{v}$?', unit: 'Jahre', answer: T.tEarth, tol: tolOf(T.tEarth),
             checks: [{ test: v => near(v, L * b), msg: 'Du hast $L_0·v$ gerechnet. Zeit ist Weg **durch** Geschwindigkeit: $L_0/v$.' }, { test: v => Math.abs(v - L) < .02, msg: 'Das ist die Strecke in Lichtjahren. Bei $v < c$ dauert der Flug länger als $L_0$ Jahre.' }],
@@ -96,13 +96,13 @@
               { t: 'Stationssystem: die Station ruht. Schiffssystem: das Schiff ruht.', ok: true, why: 'Richtig: zwei gleichberechtigte Inertialsysteme. Im Schiffssystem fliegt die Station am Schiff entlang.' },
               { t: 'Stationssystem: das Schiff ruht. Schiffssystem: die Station ruht.', why: 'Vertauscht: Ein System heißt nach dem, was darin ruht.' },
               { t: 'Nur das Stationssystem, denn nur das Schiff bewegt sich wirklich.', why: 'Für die Besatzung ruht das Schiff, und die Station fliegt vorbei. Beide Systeme sind gleichberechtigt – und für die Gegenprobe brauchst du beide.' }
-            ], hint: 'Ein System heißt nach dem, was darin ruht.', sum: 'Stationssystem · Schiffssystem' },
+            ], hint: 'Ein System heißt nach dem, was darin ruht.', sum: 'Systeme: Stationssystem und Schiffssystem' },
           { step: 1, type: 'mc', q: 'Wer misst hier die **Eigenzeit**, und was ist die **Eigenlänge**?',
             opts: [
               { t: 'Eigenzeit: die eine Stationsuhr. Eigenlänge: $L_0$ im Schiffssystem.', ok: true, why: 'Bug und Heck passieren beide direkt beim Techniker: eine Uhr, ein Ort – Eigenzeit. Das Schiff ruht im Schiffssystem, dort hat es seine Eigenlänge.' },
               { t: 'Eigenzeit: die Uhren an Bug und Heck. Eigenlänge: $L_0$ im Schiffssystem.', why: 'Das sind **zwei** Uhren an verschiedenen Orten. Ihre Zeitdifferenz ist keine Eigenzeit.' },
               { t: 'Eigenzeit: die Stationsuhr. Eigenlänge: die Länge im Stationssystem.', why: 'Im Stationssystem bewegt sich das Schiff. Dort ist es kontrahiert, also gerade **nicht** seine Eigenlänge.' }
-            ], hint: 'Eigenzeit: eine Uhr, beide Ereignisse am selben Ort.', sum: 'Eigenzeit: Stationsuhr, Eigenlänge: $L_0$' },
+            ], hint: 'Eigenzeit: eine Uhr, beide Ereignisse am selben Ort.', sum: 'Eigenzeit: Stationsuhr, Eigenlänge: $L_0$ (Schiffssystem)' },
           gammaItem(b, g),
           { step: 3, type: 'num', q: '**Im Stationssystem:** Wie lang ist das vorbeifliegende Schiff, $L = \\frac{L_0}{γ}$?', unit: 'm', answer: S.lenStation, tol: tolOf(S.lenStation, .01, .5),
             checks: [{ test: v => Math.abs(v - L0) < .5, msg: 'Das ist die Eigenlänge. Für die Station bewegt sich das Schiff, es ist kürzer.' }, { test: v => near(v, L0 * g, .01, 1), msg: 'Durch $γ$, nicht mal $γ$: Bewegte Längen sind kürzer.' }],
@@ -141,7 +141,7 @@
               { t: 'Einstein bleibt im Erdsystem. Zweistein wechselt vom Hin- ins Rückflugsystem.', ok: true, why: 'Genau das ist die Asymmetrie: Zweistein **wechselt** bei der Umkehr das Inertialsystem, Einstein nicht.' },
               { t: 'Erdsystem und Zweisteins System: beide gleichwertig, also symmetrisch.', why: 'Zweisteins „System“ ist nicht **ein** Inertialsystem: Bei der Umkehr wechselt er es. Darum ist die Lage nicht symmetrisch.' },
               { t: 'Nur das Erdsystem, denn Zweisteins Systeme sind wegen der Umkehr verboten.', why: 'Hin- und Rückflugphase sind jeweils Inertialsysteme. Man darf sie benutzen – nur nicht so tun, als wäre es ein einziges.' }
-            ], hint: 'Wer spürt die Umkehr?', sum: 'Erdsystem (Einstein) · Hin- und Rückflugsystem (Zweistein)' },
+            ], hint: 'Wer spürt die Umkehr?', sum: 'Systeme: Erdsystem (Einstein), Hin- und Rückflugsystem (Zweistein)' },
           { step: 1, type: 'mc', q: 'Nimm den Hinflug, von „Abschied“ bis „Umkehr“. Welche Uhr ist bei **beiden** Ereignissen dabei und misst die **Eigenzeit**?',
             opts: [
               { t: 'Zweisteins Borduhr, sie ist bei Abschied und Umkehr dabei.', ok: true, why: 'Sie ist beim Abschied und bei der Umkehr dabei. Im Erdsystem ist sie die bewegte Uhr: $τ = t/γ$. Die Eigenlänge der Strecke ist $L$ im Erdsystem.' },
@@ -192,7 +192,7 @@
               { t: 'Garagensystem: die Garage ruht. Autosystem: das Auto ruht.', ok: true, why: 'Genau: zwei gleichberechtigte Inertialsysteme. Im Autosystem kommt die Garage dem Auto entgegen.' },
               { t: 'Garagensystem: das Auto ruht. Autosystem: die Garage ruht.', why: 'Vertauscht: Ein System heißt nach dem, was darin ruht.' },
               { t: 'Nur das Garagensystem, weil die Garage fest am Boden steht.', why: 'Für den Fahrer steht das Auto, und die Garage kommt ihm entgegen. Beide Systeme sind erlaubt und gleichberechtigt.' }
-            ], hint: 'Ein System heißt nach dem, was darin ruht.', sum: 'Garagensystem · Autosystem' },
+            ], hint: 'Ein System heißt nach dem, was darin ruht.', sum: 'Systeme: Garagensystem und Autosystem' },
           { step: 1, type: 'mc', q: 'Welche Längen sind die **Eigenlängen**?',
             opts: [
               { t: `Garage: $${Lg}$ m im Garagensystem. Auto: $${Lc}$ m im Autosystem.`, ok: true, why: 'Eigenlänge = im Ruhesystem des Objekts gemessen. Jedes Objekt hat seine Eigenlänge in seinem eigenen System.' },
@@ -281,19 +281,20 @@
     function drawHead() {
       head.innerHTML = '';
       head.append(h('span', { class: 'pixel' }, `Aufgabe ${ti + 1} von ${ORDER.length}`), h('h3', {}, task.title),
-        task.std ? h('span', { class: 'std-badge' }, 'Standardbeispiel') : null, tally);
+        ...(task.std ? [h('span', { class: 'std-badge' }, 'Standardbeispiel')] : []), tally);
     }
     /** Frage i der aktuellen Aufgabe: Situation + Bekanntes + Frage auf einer Karte */
     function make(i, done, next) {
       const it = task.items[i];
-      const known = task.items.slice(0, i).map(x => x.sum).filter(Boolean).join(' · ');
-      const taskText = `${plain(task.text)}${known ? ' Bekannt: ' + plain(known) + '.' : ''} ${plain(it.q)}`;
+      // Bekanntes: in der Karte eine Liste (ein Ergebnis pro Zeile), für Claude mit „;“ getrennt – nie mit „·“ (liest sich als Produkt)
+      const known = task.items.slice(0, i).map(x => x.sum).filter(Boolean);
+      const taskText = `${plain(task.text)}${known.length ? ' Bekannt: ' + known.map(x => plain(x)).join('; ') + '.' : ''} ${plain(it.q)}`;
       const label = `Rezept-Schritt ${it.step + 1}: ${W4.RECIPE_LBL[it.step]}`;
       const onDone = (first, m) => { mistakes += m; showTally(); next(); };
       const el = it.type === 'mc'
         ? mcq({ q: it.q, label, opts: it.opts, hint: it.hint, task: taskText, done, onDone })
         : numq({ q: it.q, label, unit: it.unit, answer: it.answer, tol: it.tol, checks: it.checks, hint: it.hint, solution: it.solution, explain: it.explain || '', task: taskText, done, onDone });
-      W4.scene(el, task.title, task.text + (known ? `<br>**Bekannt:** ${known}` : ''));
+      W4.scene(el, task.title, task.text + (known.length ? `<span class="w4-known-h">Bekannt:</span><ul class="w4-known">${known.map(x => `<li>${x}</li>`).join('')}</ul>` : ''));
       return askCtx(el, { lab: false }, false);
     }
     function startTask() {

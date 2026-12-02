@@ -108,6 +108,11 @@
   .recipe-card { position: sticky; top: 76px; }
 }
 
+/* Bekannte Ergebnisse in der Aufgabenbox: eins pro Zeile */
+.q-scene .w4-known-h { display: block; margin-top: 6px; font-weight: 700; }
+.q-scene .w4-known { margin: 2px 0 0; padding-left: 1.3em; }
+.q-scene .w4-known li { margin: 1px 0; }
+
 /* ---------- Tabelle zum Ausfüllen (Raumschiff) ---------- */
 table.fill { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 table.fill th, table.fill td { padding: 6px 6px; border-bottom: 1.5px dashed var(--grid); text-align: left; vertical-align: middle; }
@@ -116,7 +121,7 @@ table.fill td.k { font-size: 1rem; line-height: 1.2; }
 .fill-cell { display: flex; align-items: center; gap: 4px; }
 .fill-cell input {
   width: 5.2em;
-  min-height: 40px;
+  min-height: 44px;
   padding: 4px 6px;
   font-family: var(--font-math);
   font-size: 1.08rem;
