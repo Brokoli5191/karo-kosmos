@@ -135,7 +135,7 @@ Router.add('world', (root, p) => {
   }
   const st = Progress.worldStars(w.id);
   root.append(
-    topbar({ title: `Welt ${w.num}`, sub: w.full, back: 'karte', backLabel: 'Karte' }),
+    topbar({ title: `Welt ${w.num}`, sub: w.full, back: 'karte', backLabel: 'Karte', right: fbookBtn() }),
     h('div', { class: 'world-head stack' },
       h('h1', { class: 'world-title' }, w.title),
       h('div', { class: 'row' }, h('span', { html: starsHTML(st.max ? Math.round(3 * st.got / st.max) : 0) }), h('span', { class: 'muted' }, `${st.got} von ${st.max} Sternen`)),
@@ -177,7 +177,7 @@ Router.add('mode', (root, p) => {
   const m = idx >= 0 ? w.modes[idx] : null;
   if (!m || !m.render) { Router.go(p.world || 'karte'); return; }
   const askBtn = h('button', { class: 'btn small ask-top', type: 'button', onclick: () => openAsk() }, 'Frag Claude');
-  root.append(topbar({ title: m.title, sub: `Welt ${w.num} · Modus ${idx + 1}`, back: w.id, backLabel: 'Welt', right: askBtn }));
+  root.append(topbar({ title: m.title, sub: `Welt ${w.num} · Modus ${idx + 1}`, back: w.id, backLabel: 'Welt', right: [fbookBtn(), askBtn] }));
   if (m.requires && !Progress.isDone(w.id, m.requires)) {
     root.append(h('div', { class: 'sheet stack center' },
       h('div', { html: Sprites.img('lock', 5) }),
@@ -209,18 +209,31 @@ Router.add('formelheft', root => {
     topbar({ title: 'Mein Formelheft', sub: `${unlocked.size} von ${all.length} Formeln`, back: 'karte', backLabel: 'Karte' }),
     h('div', { class: 'note crumbs', html: rich('Jede Formel erscheint hier, sobald du den passenden Modus geschafft hast. Die Formeln stehen so in deinem Heft; die Striche bedeuten je nach Kapitel Verschiedenes.') })
   );
-  for (const wi of WORLD_INDEX) {
+  root.append(...formelSections());
+});
+
+/**
+ * Abschnitte des Formelhefts. all: auch noch gesperrte Formeln zeigen (Schularbeit: ganzes Heft erlaubt).
+ * first: diese Welt zuerst. skipEmpty: Welten ohne Formeln weglassen.
+ */
+function formelSections({ all = false, first = null, skipEmpty = false } = {}) {
+  const unlocked = unlockedFormulaIds();
+  const head = first ? WORLD_INDEX.filter(x => x.id === first) : [];
+  const out = [];
+  for (const wi of [...head, ...WORLD_INDEX.filter(x => x.id !== first)]) {
     const w = WORLDS[wi.id];
+    const has = !!(w && w.formulas && w.formulas.length);
+    if (!has && skipEmpty) continue;
     const sec = h('section', { class: 'fbook-sec stack' }, h('h2', { class: 'fbook-h' }, h('span', { class: 'wn' }, `Welt ${wi.num}`), ' ', wi.title));
-    if (!w || !w.formulas || !w.formulas.length) {
+    if (!has) {
       sec.append(h('p', { class: 'muted wip-line' }, 'in Arbeit'));
-      root.append(sec);
+      out.push(sec);
       continue;
     }
     const grid = h('div', { class: 'fbook-grid' });
     for (const f of w.formulas) {
       const mode = w.modes.find(x => x.id === f.unlock);
-      if (unlocked.has(f.id)) {
+      if (all || unlocked.has(f.id)) {
         grid.append(h('article', { class: 'fcard sheet' },
           h('h3', {}, f.title),
           f.tex ? h('div', { html: TeX.block(f.tex) }) : null,
@@ -237,9 +250,38 @@ Router.add('formelheft', root => {
       }
     }
     sec.append(grid);
-    root.append(sec);
+    out.push(sec);
   }
-});
+  return out;
+}
+
+/** Knopf „Formelheft“ für die Kopfzeile: öffnet das Heft über der Seite, ohne den Modus zu verlassen. */
+function fbookBtn() {
+  return h('button', { class: 'btn small fbook-top', type: 'button', 'aria-label': 'Formelheft öffnen', title: 'Formelheft', onclick: () => { Sound.play('click'); openFormelheft(); } },
+    Sprites.el('fbook', 2, { alt: '' }), h('span', { class: 'bl' }, 'Formelheft'));
+}
+
+/**
+ * Formelheft als Fenster über der aktuellen Seite (Zwischenstand bleibt, nichts wird verlassen).
+ * In der Schularbeit (Boss) gilt wie in echt: Das ganze Formelheft ist erlaubt, auch noch gesperrte Formeln.
+ */
+function openFormelheft() {
+  const where = Help.where || {};
+  const wid = where.world ? where.world.id : (/^(w\d)/.exec(Router.current || '') || [])[1] || null;
+  const exam = !!(where.mode && where.mode.id === 'boss');
+  let close = () => {};
+  const secs = formelSections({ all: exam, first: wid, skipEmpty: true });
+  const box = h('div', { class: 'modal stack fbook-sheet', 'aria-label': 'Mein Formelheft' },
+    h('div', { class: 'fbook-sheet-h' },
+      h('h2', { class: 'ink' }, 'Mein Formelheft'),
+      h('button', { class: 'btn small', type: 'button', onclick: () => close() }, 'Schließen')),
+    exam
+      ? h('div', { class: 'note', html: rich('**Schularbeit:** Das Formelheft ist erlaubt – hier stehen alle Formeln, auch die noch nicht freigeschalteten. Deine Antworten bleiben, wie sie sind.') })
+      : h('p', { class: 'muted' }, 'Hier stehen die Formeln, die du schon freigeschaltet hast. Deine Eingaben auf der Seite bleiben, wie sie sind.'),
+    secs.length ? secs : h('p', { class: 'muted' }, 'Noch keine Formeln.'),
+    h('button', { class: 'btn primary block', type: 'button', onclick: () => close() }, exam ? 'Zurück zur Schularbeit' : 'Zurück zur Seite'));
+  close = Overlay.open(box);
+}
 
 /* ---------------- Info: Version, Changelog, Einstellungen ---------------- */
 Router.add('info', root => {

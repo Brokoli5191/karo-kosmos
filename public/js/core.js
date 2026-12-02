@@ -35,6 +35,12 @@ const CHANGELOG = [
     ]
   },
   {
+    v: '1.2.3', date: '02.12.2026', items: [
+      '**Formelheft überall:** Oben auf jeder Welt- und Modus-Seite öffnet ein Knopf dein Formelheft als Fenster über der Seite – ohne den Modus zu verlassen, deine Eingaben bleiben.',
+      '**Schularbeit mit Formelheft:** Wie in echt ist das Formelheft bei der Schularbeit erlaubt. Dort stehen alle Formeln, auch die noch nicht freigeschalteten.'
+    ]
+  },
+  {
     v: '1.2.2', date: '02.12.2026', items: [
       '**Frag Claude:** Jede Frage hat jetzt ihren eigenen Knopf. Der Knopf oben nimmt die Frage, die gerade am Bildschirm steht – auch eine, die du schon beantwortet hast.',
       'Claude bekommt nur noch, was es braucht: Thema, Aufgabe, Antwortmöglichkeiten, deine Antworten und die Rückmeldung. Keine Welt-, Level- oder Versionsangaben mehr, und Claude soll einfach verständlich erklären.',
