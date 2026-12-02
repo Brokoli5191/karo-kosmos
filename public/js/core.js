@@ -7,11 +7,18 @@
 
 const APP = {
   name: 'Karo & Kosmos',
-  version: '1.2.1',
+  version: '1.2.2',
   date: '02.12.2026'
 };
 
 const CHANGELOG = [
+  {
+    v: '1.2.2', date: '02.12.2026', items: [
+      '**Frag Claude:** Jede Frage hat jetzt ihren eigenen Knopf. Der Knopf oben nimmt die Frage, die gerade am Bildschirm steht – auch eine, die du schon beantwortet hast.',
+      'Claude bekommt nur noch, was es braucht: Thema, Aufgabe, Antwortmöglichkeiten, deine Antworten und die Rückmeldung. Keine Welt-, Level- oder Versionsangaben mehr, und Claude soll einfach verständlich erklären.',
+      'Im Frag-Claude-Fenster steht, zu welcher Frage der Kontext gehört.'
+    ]
+  },
   {
     v: '1.2.1', date: '02.12.2026', items: [
       '**Physik korrigiert:** Fehlerjagd-Karte zu IMG_45849 (die bewegte Uhr misst nicht die längere Zeit), eine bewegte Kugel ist gemessen ein abgeplattetes Ellipsoid, Gleichzeitigkeit nur für Ereignisse an verschiedenen Orten längs der Bewegung, keine Beschleunigung als Ursache beim Zwilling.',

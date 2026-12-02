@@ -189,7 +189,7 @@ Router.add('mode', (root, p) => {
   const body = h('div', { class: 'mode-body' });
   root.append(body);
   Help.reset({ world: w, mode: m });
-  Help.set({ task: m.title + ': ' + plain(m.desc) });
+  Help.set({ task: plain(m.desc) });
   const ctx = {
     world: w, mode: m,
     setHelp: o => Help.set(o),
