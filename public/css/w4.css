@@ -164,3 +164,7 @@ table.fill td.k { font-size: 1rem; line-height: 1.2; }
   .recipe-done { font-size: .95rem; }
   .court-claim { font-size: 1rem; }
 }
+
+/* Vorhersage ohne Richtig/Falsch (Garage): die gewählte Antwort bleibt markiert */
+.opt.picked { opacity: 1 !important; background: var(--w-wash); box-shadow: inset 0 0 0 3px var(--w-accent); }
+.opt.picked .key { background: var(--w-accent); color: var(--sheet); border-color: var(--w-accent); }

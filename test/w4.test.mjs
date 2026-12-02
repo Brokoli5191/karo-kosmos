@@ -300,3 +300,13 @@ test('Rezept-Trainer: Zahlen stimmen mit Formeln, Gegenprobe und Lorentz-Transfo
     }
   }
 });
+
+test('Zahlen-Helfer: Nanosekunden und Jahre ohne „−0“ und ohne lange Kommazahlen', () => {
+  assert.equal(W4.ns(-1e-12), '0,0 ns');
+  assert.equal(W4.ns(1.25e-8), '12,5 ns');
+  assert.equal(W4.ns(4.16667e-9, 2), '4,17 ns');
+  assert.equal(W4.ns(-1.0833e-8), '-10,8 ns');
+  assert.equal(W4.yr(3.6), '3,6 J');
+  assert.equal(W4.num(-0.0001, 2), '0');
+  assert.equal(W4.num(16.66666, 2), '16,67');
+});
