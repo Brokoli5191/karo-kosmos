@@ -506,7 +506,7 @@ function makeCanvas(parent, aspect = .75, maxH = 520) {
   const state = { w: 0, h: 0, dpr: 1, onResize: null };
   function fit() {
     const w = Math.max(200, parent.clientWidth);
-    const hh = Math.min(maxH, Math.round(w * aspect));
+    const hh = Math.min(typeof maxH === 'function' ? maxH() : maxH, Math.round(w * aspect)); // Funktion: z. B. je nach Labor-Layout
     const dpr = Math.min(3, window.devicePixelRatio || 1);
     // Gleiche Größe: nichts tun – ein neues cv.width würde die Zeichnung löschen
     if (w === state.w && hh === state.h && dpr === state.dpr) return;
@@ -625,11 +625,15 @@ function qcard({ q, label = '', ctx = {} } = {}) {
  * Fragen nebeneinander, und die Simulation bleibt beim Scrollen der Fragen stehen. Die Seite wird dafür breiter
  * (#app.lab-wide); Texte über und unter dem Labor behalten ihre gewohnte Zeilenlänge.
  * Canvas-Modi, die nur bei Änderungen zeichnen, brauchen state.onResize (die Spaltenbreite ändert sich).
+ * phone (optional): alle Teile in der Handy-Reihenfolge, wenn sie dort anders stehen als „erst sim, dann side“
+ * (z. B. Reiter oder Umschalter über der Bühne, Fragen zwischen Bühne und Reglern). Am Handy bleibt dann alles
+ * in dieser Reihenfolge untereinander, am Laptop gilt die Aufteilung sim | side.
  */
-function labSplit(sim, side) {
+function labSplit(sim, side, phone = null) {
   const list = x => [].concat(x).filter(Boolean);
+  if (phone) list(phone).forEach((x, i) => x.style.setProperty('--ph', i));
   const simEl = h('div', { class: 'lab-sim' }, ...list(sim));
-  const el = h('div', { class: 'lab-split' }, h('div', { class: 'lab-grid' }, simEl, h('div', { class: 'lab-q' }, ...list(side))));
+  const el = h('div', { class: 'lab-split' + (phone ? ' lab-ph' : '') }, h('div', { class: 'lab-grid' }, simEl, h('div', { class: 'lab-q' }, ...list(side))));
   // Anheften (.pin) nur, wenn die Simulation ganz auf den Schirm passt: Sonst bliebe ihr unterer Teil verdeckt,
   // solange die Fragen daneben scrollen. Neu prüfen, wenn sie wächst (Bonus, Werte) oder das Fenster sich ändert.
   el._fit = () => el.classList.toggle('pin', simEl.offsetHeight + 80 <= window.innerHeight);

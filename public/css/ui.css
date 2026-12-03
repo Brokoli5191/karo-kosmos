@@ -546,12 +546,22 @@ textarea.answer {
    Fragen rechts. Texte außerhalb des Labors behalten ihre Zeilenlänge. */
 .lab-split { container-type: inline-size; }
 .lab-grid, .lab-sim, .lab-q { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+/* labSplit(…, phone): am Handy eine Liste in der Handy-Reihenfolge, mit dem Abstand des Modus-Rahmens */
+.lab-ph .lab-sim, .lab-ph .lab-q { display: contents; }
+.lab-ph .lab-sim > *, .lab-ph .lab-q > * { order: var(--ph, 0); }
+.mode-body > .lab-ph > .lab-grid { gap: 18px; }
 @media (min-width: 1000px) {
   #app.lab-wide { max-width: 1240px; }
   #app.lab-wide .mode-body > :not(.lab-split) { width: 100%; max-width: 760px; margin-inline: auto; }
+  /* Labor in einer Hülle (z. B. Reiter-Inhalt): die Hülle wird breit, ihre Texte bleiben schmal */
+  #app.lab-wide .mode-body > :has(> .lab-split) { max-width: none; }
+  #app.lab-wide .mode-body > :has(> .lab-split) > :not(.lab-split) { width: 100%; max-width: 760px; margin-inline: auto; }
 }
 @container (min-width: 820px) {
   .lab-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: start; gap: 22px; }
+  .lab-ph .lab-sim, .lab-ph .lab-q { display: flex; }
+  .lab-ph .lab-sim > *, .lab-ph .lab-q > * { order: 0; }
+  .mode-body > .lab-ph > .lab-grid { gap: 22px; }
 }
 /* Stehen bleiben nur, wenn die Simulation ganz auf den Schirm passt (sonst wäre ihr unterer Teil unerreichbar) */
 @media (min-height: 700px) {
