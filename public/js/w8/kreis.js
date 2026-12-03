@@ -9,7 +9,7 @@
   /* steps in richtiger Reihenfolge; deps = worauf ein Schritt aufbaut (für die Tests: free deckt genau diese Freiheit ab) */
   const PUZZLES = [
     { key: 'v', tab: 'v = ω·r', title: 'Bahngeschwindigkeit: $v = ω·r$',
-      q: 'Wie folgt die Bahngeschwindigkeit $v = ω·r$? Bring die Schritte in eine Reihenfolge, in der jeder Schritt nur verwendet, was vorher schon dasteht.',
+      q: 'Wie kommt man auf die Bahngeschwindigkeit $v = ω·r$? Bring die Schritte in eine Reihenfolge, in der jeder Schritt nur verwendet, was vorher schon dasteht.',
       task: 'Ein Körper läuft auf einem Kreis mit Radius r einmal in der Umlaufdauer T herum. Herleitung, dass seine Bahngeschwindigkeit v = ω·r ist: Bringe die Schritte in eine Reihenfolge, in der jeder Schritt nur verwendet, was vorher schon dasteht.',
       ok: 'Vom Umfang über die Umlaufdauer zu $v = ω·r$. Ob $v$ oder $ω$ zuerst kommt, ist egal – beide brauchen nur den Umlauf.',
       free: [[1, 2]],

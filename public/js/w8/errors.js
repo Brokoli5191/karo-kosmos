@@ -175,7 +175,7 @@
       const I = ITEMS[i];
       const q = 'Warum ist diese Zeile falsch?';
       const card = mcq({ q, label: 'Begründung', opts: I.reason.opts, hint: I.reason.hint, done,
-        task: `${intro(I)} Diese Aussage ist falsch: „${plain(I.lines[I.wrong].t)}“. Warum ist sie falsch?`,
+        task: `${intro(I)} Diese Aussage ist falsch: „${plain(I.lines[I.wrong].t).replace(/\.$/, '')}“. Warum ist sie falsch?`,
         onDone: () => next() });
       W8.scene(card, `Karte ${i + 1}: die falsche Zeile`, rich(I.lines[I.wrong].t));
       return W8.own(card);

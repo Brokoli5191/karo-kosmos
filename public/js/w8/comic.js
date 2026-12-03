@@ -65,7 +65,7 @@
       ${txt(176, 46, 'relativ zum Sitz:', 'svt ink')}
       ${txt(176, 66, solved ? 'v = 0' : 'v = ?', 'svm big')}
       ${txt(176, 104, 'relativ zum Boden:', 'svt red')}
-      ${txt(176, 124, solved ? 'v = ω·r' : 'v = ?', 'svm big red')}
+      ${txt(176, 124, solved ? 'v ≠ 0 (Kreisbahn)' : 'v = ?', 'svm big red')}
       ${txt(176, 168, 'Draufsicht', 'svt tiny')}`),
     galilei: solved => wrap(`
       <line x1="6" y1="78" x2="314" y2="78" class="st-text"/>
@@ -209,7 +209,7 @@
 
   const ZW = W8.ZW, EIN = W8.EIN, FOU = W8.FOU;
   const PANELS = [
-    { s: 'title', cap: '**Prater, Wien.** Zweistein fährt Ringelspiel, Einstein steht daneben. Zweistein will Einstein einen Ball zuwerfen. Die Leitfrage dieser Welt: **Kann ein Ball „um die Kurve“ fliegen, obwohl ihn niemand ablenkt?**',
+    { s: 'title', cap: '**Prater, Wien.** Zweistein fährt Ringelspiel, Einstein steht daneben. Zweistein will Einstein einen Ball zuwerfen. **Leitfrage:** **Kann ein Ball „um die Kurve“ fliegen, obwohl ihn niemand ablenkt?**',
       say: { p: ZW, html: 'Ich dreh mich, du stehst. Aber wer von uns bewegt sich eigentlich?' } },
     { s: 'ref', cap: 'Ein Satz aus der Mitschrift: **Geschwindigkeit braucht ein Bezugssystem.** Ein Bezugssystem ist der Standpunkt (mit Maßstab und Uhr), von dem aus man Orte und Geschwindigkeiten misst.',
       q: { label: 'Nachgedacht', q: 'Zweistein sitzt fest auf seinem Sitz auf dem drehenden Ringelspiel. Einstein steht daneben auf dem Boden. Wie schnell bewegt sich Zweistein?',
@@ -279,7 +279,7 @@
     { s: 'coriolis', cap: 'Im rotierenden System wird jeder **bewegte** Körper seitlich abgelenkt: die **Corioliskraft**, ebenfalls eine Scheinkraft. Dreht sich das System gegen den Uhrzeigersinn (von oben), lenkt sie nach **rechts** ab. Ihr Betrag in der Schulform (für $v ⟂ ω$): $F = 2·m·v·ω$.',
       q: { q: 'Ein Ringelspiel dreht sich im Uhrzeigersinn (von oben). Zweistein rollt eine Kugel über den Boden des Ringelspiels. Wohin lenkt die Corioliskraft sie in seinem mitrotierenden System ab, in Bewegungsrichtung gesehen?',
         opts: [
-          { t: 'Nach links.', ok: true, why: 'Genau: umgekehrter Drehsinn, umgekehrte Ablenkung. Gegen den Uhrzeigersinn nach rechts, im Uhrzeigersinn nach links.' },
+          { t: 'Nach links, es dreht im Uhrzeigersinn.', ok: true, why: 'Genau: umgekehrter Drehsinn, umgekehrte Ablenkung. Gegen den Uhrzeigersinn nach rechts, im Uhrzeigersinn nach links.' },
           { t: 'Nach rechts, das ist immer so.', why: 'Nach rechts gilt für Drehung gegen den Uhrzeigersinn (wie auf der Nordhalbkugel). Hier dreht es sich andersrum.' },
           { t: 'Gar nicht, das gibt es nur auf der Erde.', why: 'Coriolis gibt es in jedem rotierenden System, auch auf dem Ringelspiel.' }
         ], hint: 'Gegen den Uhrzeigersinn lenkt sie nach rechts ab – hier ist der Drehsinn umgekehrt.' } },
@@ -290,7 +290,7 @@
           { t: 'Auch gegen den Uhrzeigersinn, Coriolis wirkt überall gleich.', why: 'Auf der Südhalbkugel lenkt Coriolis nach links ab. Darum drehen Tiefs dort im Uhrzeigersinn.' },
           { t: 'Gar nicht, auf der Südhalbkugel gibt es keine Corioliskraft.', why: 'Die gibt es dort auch, nur in die andere Richtung. Null ist ihr waagrechter Anteil nur am Äquator.' }
         ], hint: 'Auf der Südhalbkugel ist die Ablenkung umgekehrt.' } },
-    { s: 'tub', cap: 'Zweistein: „Dann dreht mein Badewannen-Wirbel auch wegen Coriolis!“ Stimmt das? Erst abschätzen: $a = 2·v·ω ≈ 2·0{,}1\\,\\text{m/s}·7{,}3·10^{−5}\\,\\text{1/s} ≈ 1{,}5·10^{−5}\\,\\text{m/s}^2$ – rund ein Millionstel der Fallbeschleunigung.',
+    { s: 'tub', cap: 'Zweistein: „Dann dreht mein Badewannen-Wirbel auch wegen Coriolis!“ Stimmt das? Erst abschätzen: $a = 2·v·ω ≈ 1{,}5·10^{−5}\\,\\text{m/s}^2$ – rund ein Millionstel der Fallbeschleunigung.',
       q: { label: 'Nachgedacht', q: 'In einer Badewanne strömt Wasser mit etwa $0{,}1\\,\\text{m/s}$ zum Abfluss. Die Coriolisbeschleunigung ist dabei nur rund $1{,}5·10^{−5}\\,\\text{m/s}^2$. Bestimmt die Corioliskraft, in welche Richtung der Abflusswirbel dreht?',
         opts: [
           { t: 'Nein: Sie ist viel zu schwach, Restströmungen und die Form der Wanne entscheiden.', ok: true, why: 'Genau – der Badewannen-Wirbel ist ein **Mythos**. Beim Tief wirkt Coriolis über Hunderte Kilometer und Tage. In der Wanne gewinnen Restströmungen; nur in sorgfältig beruhigten Laborversuchen sieht man den Effekt.' },

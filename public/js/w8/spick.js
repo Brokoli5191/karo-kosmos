@@ -44,7 +44,8 @@
       'Luft strömt vom hohen zum tiefen Druck, also zum **Tief** hin, und wird abgelenkt.',
       '**Tief:** Nordhalbkugel gegen den Uhrzeigersinn, Südhalbkugel im Uhrzeigersinn. **Hoch:** umgekehrt.',
       'Am Äquator keine waagrechte Ablenkung: In einem Streifen von etwa 5° um den Äquator entstehen kaum Wirbelstürme.',
-      'Badewanne: $a = 2·v·ω ≈ 2·0{,}1\\,\\text{m/s}·7{,}3·10^{−5}\\,\\text{1/s} ≈ 1{,}5·10^{−5}\\,\\text{m/s}^2$ – viel zu schwach. Den Drehsinn bestimmen Restströmungen und die Wannenform (Mythos).'] },
+      'Badewanne: $a = 2·v·ω ≈ 2·0{,}1\\,\\text{m/s}·7{,}3·10^{−5}\\,\\text{1/s}$',
+      'Also $a ≈ 1{,}5·10^{−5}\\,\\text{m/s}^2$ – viel zu schwach. Den Drehsinn bestimmen Restströmungen und die Wannenform (Mythos).'] },
     { h: 'Erde und Foucault-Pendel', b: [
       '$$ω_{Erde} = \\frac{2π}{24\\,\\text{h}} = 7{,}27·10^{−5}\\,\\text{1/s}$$',
       '**Foucault, Paris 1851** (Panthéon, Pendel 67 m lang, Kugel 28 kg): Die Schwingungsebene dreht sich langsam gegenüber dem Boden – Nachweis der Erddrehung ohne Blick zum Himmel.',
@@ -54,7 +55,7 @@
       'Plattenspieler, 45 Umdrehungen pro Minute: $T ≈ 1{,}33\\,\\text{s}$, $ω ≈ 4{,}71\\,\\text{1/s}$.',
       'Wiener Riesenrad: $d ≈ 61\\,\\text{m}$, $T ≈ 255\\,\\text{s}$ ⇒ $v ≈ 0{,}75\\,\\text{m/s} = 2{,}7\\,\\text{km/h}$.',
       'Kurve: $m = 1200\\,\\text{kg}$, $54\\,\\text{km/h} = 15\\,\\text{m/s}$, $r = 75\\,\\text{m}$ ⇒ $F = 3600\\,\\text{N}$.',
-      'Coriolis am Pol: Zug $400\\,\\text{t}$, $72\\,\\text{km/h}$ ⇒ $F = 2·400\\,000·20·7{,}27·10^{−5}\\,\\text{N} ≈ 1160\\,\\text{N}$.'] },
+      'Coriolis am Pol: Zug $400\\,\\text{t}$, $72\\,\\text{km/h}$ ⇒ $F = 2·m·v·ω$ mit $400\\,000\\,\\text{kg}$, $20\\,\\text{m/s}$, also $F ≈ 1160\\,\\text{N}$.'] },
     { h: 'Typische Fallen', b: [
       '**Falsch:** „Im Inertialsystem wirkt eine Zentrifugalkraft nach außen.“ **Richtig:** nur im mitrotierenden System.',
       '**Falsch:** „Die losgelassene Kugel fliegt nach außen.“ **Richtig:** von außen tangential geradeaus.',
