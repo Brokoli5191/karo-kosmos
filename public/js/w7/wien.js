@@ -1,7 +1,7 @@
 'use strict';
 /* =====================================================================
    Welt 7 · Modus 3: Wien-Rechner
-   λ_max ↔ T mit Zufallszahlen: Sterne, Glühendes, Alltag, Wärmebild,
+   λ_max aus T und T aus λ_max mit Zufallszahlen: Sterne, Glühendes, Alltag, Wärmebild,
    Verhältnis, Bereich (UV/sichtbar/IR) und die Falle „Wien sagt die
    Farbe“. Einheiten-Fallen (nm/m/µm, °C/K) mit gezielten Hinweisen.
    Die Generatoren sind rein (Seed → Aufgabe) und in Node testbar.
@@ -38,7 +38,8 @@
     const c = [chk(ans * 1000, 'Dein Ergebnis ist 1000-mal zu groß: Die Konstante ist $2{,}9·10^{−3}\\,\\text{m·K}$, nicht $2{,}9\\,\\text{m·K}$.'), chk(B * lam, 'Umstellen! $T = \\frac{2{,}9·10^{−3}\\,\\text{m·K}}{λ_{max}}$ – durch $λ_{max}$ teilen.')];
     if (given === 'nm') c.unshift(chk(ans * 1e-9, `Du hast $λ_{max}$ in nm eingesetzt. Erst in Meter umrechnen: $${n0(lam * 1e9)}\\,\\text{nm} = ${sciTex(lam)}\\,\\text{m}$.`), chk(ans * 1e-6, 'Du hast $λ_{max}$ in µm eingesetzt. Erst in Meter umrechnen.'));
     if (given === 'µm') c.unshift(chk(ans * 1e-6, `Du hast $λ_{max}$ in µm eingesetzt. Erst in Meter umrechnen: $${fmt(lam * 1e6, 2)}\\,\\text{µm} = ${sciTex(lam)}\\,\\text{m}$.`));
-    c.push(chk(ans - 273, 'Das ist die Temperatur in °C. Wien liefert direkt Kelvin – nichts abziehen.'));
+    // nur, solange sich °C und K deutlich unterscheiden (bei sehr heißen Sternen liegt T − 273 innerhalb der Toleranz)
+    if (ans < 6000) c.push(chk(ans - 273, 'Das ist die Temperatur in °C. Wien liefert direkt Kelvin – nichts abziehen.'));
     return c;
   }
   /* Lösungswege als „Größe = Ansatz = Ergebnis“: Der Hinweis „So fängt die Rechnung an“ zeigt nur „Größe = Ansatz“ */
@@ -52,7 +53,7 @@
   const GEN = {
     starT2L(r) {
       const kind = W7.pick(r, [
-        ['Ein roter Zwerg', 2800, 3600], ['Ein orangefarbener Stern (Spektralklasse K)', 4000, 5100],
+        ['Ein Roter Zwerg', 2800, 3600], ['Ein orangefarbener Stern (Spektralklasse K)', 4000, 5100],
         ['Ein sonnenähnlicher Stern (Spektralklasse G)', 5300, 5900], ['Ein gelblich-weißer Stern (Spektralklasse F)', 6100, 7400]]);
       const T = W7.between(r, kind[1], kind[2], 100);
       const ans = B / T * 1e9;
@@ -82,7 +83,7 @@
       const C = W7.between(r, o[1], o[2], 10);
       const T = C + 273.15, ans = B / T * 1e6;
       return { kind: 'num', type: 'glowC', given: { C },
-        q: `${o[0]} $${n0(C)}\\,\\text{°C}$. Bei welcher Wellenlänge liegt das Maximum seiner Strahlung? Gib $λ_{max}$ in µm an.`,
+        q: `${o[0]} $${n0(C)}\\,\\text{°C}$. Bei welcher Wellenlänge liegt das Strahlungsmaximum? Gib $λ_{max}$ in µm an.`,
         unit: 'µm', answer: ans, checks: lamChecks(ans, 'µm', 1e-6, T, C),
         hint: 'Zuerst in Kelvin: $T = ϑ + 273$. Dann Wien; $1\\,\\text{m} = 10^6\\,\\text{µm}$.',
         solution: `In Kelvin: $T = ${n0(C)} + 273 = ${n0(C + 273)}\\,\\text{K}$. ` + solLam(C + 273, ans, 'µm') + ` Das Maximum liegt ${lamWord(ans * 1000)} – sichtbar ist nur der kurzwellige Ausläufer.`,
@@ -118,7 +119,7 @@
       const C = W7.between(r, o[1], o[2], o[2] - o[1] > 20 ? 10 : 1);
       const T = C + 273.15, ans = B / T * 1e6;
       return { kind: 'num', type: 'coolC', given: { C },
-        q: `${o[0]} $${n0(C)}\\,\\text{°C}$. Bei welcher Wellenlänge liegt das Maximum ihrer Wärmestrahlung? Gib $λ_{max}$ in µm an.`,
+        q: `${o[0]} $${n0(C)}\\,\\text{°C}$. Bei welcher Wellenlänge liegt das Maximum der Wärmestrahlung? Gib $λ_{max}$ in µm an.`,
         unit: 'µm', answer: ans, checks: lamChecks(ans, 'µm', 1e-6, T, C),
         hint: 'Zuerst in Kelvin umrechnen: $T = ϑ + 273$.',
         solution: `In Kelvin: $T = ${n0(C)} + 273 = ${n0(C + 273)}\\,\\text{K}$. ` + solLam(C + 273, ans, 'µm') + ' Das ist Infrarot – darum sieht man kein Glühen.',

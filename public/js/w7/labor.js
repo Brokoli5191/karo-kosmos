@@ -207,7 +207,7 @@
         ['Anteil im Sichtbaren', vfTxt, '380–780 nm'],
         ['Bonus: Strahlung gesamt ($∼T^4$)', `${fmtSig(Math.pow(T / 5800, 4), 2)} × Sonne`, 'pro Fläche']
       ];
-      readout.innerHTML = `<div class="tbl-wrap"><table class="vals"><tbody>${rows.map(([a, b, n]) => `<tr><td>${rich(a)}<br><small class="muted">${n}</small></td><td class="v">${b}</td></tr>`).join('')}</tbody></table></div>`;
+      readout.innerHTML = `<div class="tbl-wrap"><table class="vals"><tbody>${rows.map(([a, b, n]) => `<tr><td>${rich(a)} <small class="muted w7-vnote">${n}</small></td><td class="v">${b}</td></tr>`).join('')}</tbody></table></div>`;
       ctx.setHelp({ task: 'Ein idealer Schwarzer Strahler mit einstellbarer Temperatur: Strahlungskurve, Lage des Maximums (Wien: λmax·T = 2,9·10^−3 m·K) und Farbeindruck.', values: { T: `${fmt(T, 0)} K`, 'λmax': plain(W7.fmtLam(lp)), 'Anteil im Sichtbaren': vfTxt, Farbeindruck: S.colorWord(T), Vergleichskurve: ref ? `${fmt(ref, 0)} K` : 'keine' } });
     }
     let saveTimer = 0;

@@ -53,11 +53,13 @@
 .w7-mini-h { font-size: .8rem; color: var(--pencil); }
 .w7-sec-h { color: var(--w-accent); margin-top: 6px; }
 .w7-readout table.vals td.v { white-space: normal; }
+.w7-vnote { margin-left: .35em; white-space: nowrap; }
 
 /* ---------- HRD-Modi (labSplit): Diagramm neben den Fragen, nie höher als der Schirm ---------- */
 @container (min-width: 820px) {
   .lab-sim .w7-hrd { width: 100%; max-width: max(320px, calc((100vh - 200px) * 340 / 322)); margin-inline: auto; }
-  .w7-life .lab-sim .w7-hrd { max-width: max(300px, calc((100vh - 400px) * 340 / 322)); }
+  /* Zeitreise: unter dem Diagramm stehen noch Hinweis und Regler – alles zusammen passt auf 1366 × 768 */
+  .w7-life .lab-sim .w7-hrd { max-width: max(300px, calc((100vh - 460px) * 340 / 322)); }
 }
 .w7-hrd.picking { outline: 2.5px dashed var(--w-accent); outline-offset: 3px; cursor: crosshair; }
 .w7-hrd.picking .w7-hrd-svg { touch-action: none; }

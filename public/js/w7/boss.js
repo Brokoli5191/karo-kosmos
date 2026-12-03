@@ -16,12 +16,12 @@
       opts: [
         { t: 'B ist heißer: Sein Maximum liegt bei kürzeren Wellenlängen.', ok: true, why: 'Genau. Je heißer, desto kürzer $λ_{max}$ (Wien) und desto bläulicher die Mischung im Sichtbaren. Rot ist die kühlste Glühfarbe.' },
         { t: 'A ist heißer: Rot steht schließlich für große Hitze.', why: 'Das ist die Alltagsfalle (roter Wasserhahn). Ein Körper glüht zuerst rot – bei der niedrigsten Glühtemperatur.' },
-        { t: 'Beide gleich: Die Farbe hängt nur von der Entfernung ab.', why: 'Die Farbe eines Sterns kommt von seiner Oberflächentemperatur, nicht von der Entfernung.' }
+        { t: 'Beide gleich heiß: Die Farbe hängt nur von der Entfernung ab.', why: 'Die Farbe eines Sterns kommt von seiner Oberflächentemperatur, nicht von der Entfernung.' }
       ], hint: 'Welche Farbe glüht ein Körper zuerst, wenn er heiß wird?' },
     { world: 'w7', mode: 'hrd', q: 'Ein Stern steht im HRD **ganz links unten**. Was weißt du über ihn?',
       opts: [
         { t: 'Er ist heiß, aber sehr lichtschwach – ein Weißer Zwerg.', ok: true, why: 'Links heißt heiß, unten heißt lichtschwach. Heiß und trotzdem lichtschwach geht nur mit winziger Oberfläche: ein Weißer Zwerg.' },
-        { t: 'Er ist kühl und sehr lichtschwach – ein Roter Zwerg.', why: 'Temperaturachse verkehrt gelesen: Im HRD nimmt die Temperatur nach rechts ab. Rote Zwerge stehen rechts unten.' },
+        { t: 'Er ist kühl und sehr lichtschwach – ein Roter Zwerg wie Proxima.', why: 'Temperaturachse verkehrt gelesen: Im HRD nimmt die Temperatur nach rechts ab. Rote Zwerge stehen rechts unten.' },
         { t: 'Er ist heiß und extrem hell – ein blauer Überriese.', why: 'Heiß stimmt (links), aber unten heißt lichtschwach. Überriesen stehen ganz oben.' }
       ], hint: 'Wie laufen die beiden Achsen im HRD?' },
     { world: 'w7', mode: 'labor', q: 'Die Sonne hat ihr Strahlungsmaximum bei etwa 500 nm, im Blaugrünen. Warum wirkt sie trotzdem **weiß**?',
@@ -45,7 +45,7 @@
     { world: 'w1', mode: 'sorter', q: 'Was besagt das **zweite Postulat** der speziellen Relativitätstheorie?',
       opts: [
         { t: 'Licht hat in jedem Inertialsystem dieselbe Geschwindigkeit $c$.', ok: true, why: 'Genau: die Konstanz der Lichtgeschwindigkeit, unabhängig von der Bewegung der Quelle und des Beobachters.' },
-        { t: 'Licht ist in Bewegungsrichtung der Quelle schneller als $c$.', why: 'Das wäre die klassische Geschwindigkeitsaddition. Für Licht gilt sie nicht: Es hat in jedem Inertialsystem $c$.' },
+        { t: 'Licht ist in Fahrtrichtung der Quelle schneller als $c$, nach hinten langsamer.', why: 'Das wäre die klassische Geschwindigkeitsaddition. Für Licht gilt sie nicht: Es hat in jedem Inertialsystem $c$.' },
         { t: 'Licht breitet sich nur im Ruhesystem des Äthers mit $c$ aus.', why: 'Einen Äther gibt es nicht – das zeigt der Michelson-Morley-Versuch. Licht hat in jedem Inertialsystem $c$.' }
       ], hint: 'Postulat 1 betrifft die Naturgesetze, Postulat 2 das Licht.' },
     { world: 'w2', mode: 'eigenzeit', q: 'Eine Uhr fliegt schnell an dir vorbei. Welche Zeit **misst** du im Vergleich zu ihrer Eigenzeit $Δt_0$?',

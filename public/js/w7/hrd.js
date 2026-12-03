@@ -14,14 +14,20 @@
   const GROUP_OPTS = ['ms', 'giant', 'super', 'wd'];
   const ALL = ['ms', 'giant', 'super', 'wd'];
 
-  /** Sternauswahl eines Durchgangs: Sonne zuerst, dann 2 Hauptreihe, 1 Weißer Zwerg, 1 Riese, 2 Überriesen (gemischt) */
+  /** Sternauswahl eines Durchgangs: Sonne zuerst, dann 2 Hauptreihe (ein heißer, ein Roter Zwerg), 1 Weißer Zwerg, 1 Riese,
+      2 Überriesen (ein roter, ein bläulich-weißer), gemischt. Je Paar nur einer, weil die beiden im HRD fast an derselben
+      Stelle stehen (Sirius A und Wega, Proxima und Barnards Pfeilstern, Beteigeuze und Antares). */
   function pickStars(seed) {
     const r = W7.rng(seed);
-    const take = (ids, n) => { const a = ids.slice(), out = []; while (out.length < n) out.push(a.splice(Math.floor(r() * a.length), 1)[0]); return out; };
-    const rest = [...take(['siriusA', 'wega', 'proxima', 'barnard'], 2), ...take(['siriusB', 'procyonB'], 1), ...take(['aldebaran', 'arktur'], 1), ...take(['beteigeuze', 'antares', 'rigel', 'deneb'], 2)];
+    const one = ids => ids[Math.floor(r() * ids.length)];
+    const rest = [one(['siriusA', 'wega']), one(['proxima', 'barnard']), one(['siriusB', 'procyonB']), one(['aldebaran', 'arktur']), one(['beteigeuze', 'antares']), one(['rigel', 'deneb'])];
     for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
     return ['sonne', ...rest];
   }
+
+  /* Name links vom Punkt bei roten Sternen (rechter Rand), Überriesen (oben stehen ein roter und ein heißer
+     Überriese auf gleicher Höhe) und Sternen nahe der Sonne unterhalb; sonst rechts */
+  const anchorOf = s => (s.T < 4000 || s.L >= 1e4 || (s.T < 6500 && s.L < 3) ? 'end' : 'start');
 
   /* ---------- Texte ---------- */
   function tBracket(T) {
@@ -192,7 +198,7 @@
       const groups = n >= STEPS.length ? ALL : [...new Set(solvedSteps.filter(x => x.type === 'group').map(x => x.s.group))];
       const hideRegions = st && st.type === 'group' && open;
       const hl = st && st.s ? st.s.id : null;
-      const inner = placed.map(s => W7.hrdStar(s.T, s.L, { r: 5.5, label: s.name, anchor: s.T < 4000 || (s.T < 6500 && s.L < 3) ? 'end' : 'start', cls: hl === s.id ? 'hl' : '' })).join('');
+      const inner = placed.map(s => W7.hrdStar(s.T, s.L, { r: 5.5, label: s.name, anchor: anchorOf(s), cls: hl === s.id ? 'hl' : '' })).join('');
       view.draw({ regions: hideRegions ? [] : groups, labels: true, inner });
     }
 
@@ -204,11 +210,11 @@
       make: makeStep,
       onShow: () => sync()
     });
-    root.append(labSplit([view.el, h('p', { class: 'muted w7-hrd-tip' }, 'Tippen oder klicken setzt die Markierung, ziehen verschiebt sie. Am Computer gehen auch die Pfeiltasten.')], [F.tally, F.el]));
+    root.append(labSplit([view.el, h('p', { class: 'muted w7-hrd-tip' }, 'Tippen oder klicken setzt die Markierung, ziehen verschiebt sie. Am Computer gehen auch die Pfeiltasten, Enter prüft.')], [F.tally, F.el]));
     root.append(why('**Warum ist die Temperaturachse „verkehrt“?** Historisch wurde nach Spektralklassen O B A F G K M sortiert, und die beginnen bei den heißen Sternen. Darum steht heiß links. Wer die Achse verkehrt herum liest, setzt heiße Sterne nach rechts – eine typische Falle.<br>**Warum logarithmisch?** Die Leuchtkräfte reichen von etwa $10^{−4}$ bis $10^6\\,L_☉$. Nur mit Zehnerpotenzen passen alle in ein Bild.<br>**Bonus: Stefan-Boltzmann.** Die Leuchtkraft ist $L = 4πR^2·σT^4$, also $L ∼ R^2·T^4$. Gleich heiß, aber 100-mal so hell heißt: 10-mal so großer Radius.', 'Warum? (HRD)'));
     F.persist();
     sync();
   });
 
-  W7.data.hrd = { pickStars, groupWhy, fullNote, SIZE, TOL_T, TOL_L, placeTask, groupTask };
+  W7.data.hrd = { pickStars, anchorOf, groupWhy, fullNote, SIZE, TOL_T, TOL_L, placeTask, groupTask };
 })();

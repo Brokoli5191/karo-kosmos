@@ -13,7 +13,7 @@
   /* Aussagen zum Lebensabschnitt (ähnlich lang, damit die Länge nichts verrät) */
   const SAY = {
     msSun: 'Er verschmilzt im Kern Wasserstoff, wird später ein Roter Riese und am Ende ein Weißer Zwerg.',
-    msMassive: 'Er verschmilzt im Kern Wasserstoff, lebt aber nur wenige Millionen Jahre und endet als Supernova.',
+    msMassive: 'Er verschmilzt im Kern Wasserstoff, lebt aber nur einige 10 Millionen Jahre und endet als Supernova.',
     redDwarf: 'Er verschmilzt sparsam Wasserstoff und bleibt länger auf der Hauptreihe, als das Universum alt ist.',
     giant: 'Sein Wasserstoff im Kern ist verbraucht; später stößt er die Hülle ab und wird ein Weißer Zwerg.',
     super: 'Er hat den Wasserstoff im Kern längst verbraucht, ist riesig und endet bald als Supernova.',

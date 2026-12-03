@@ -200,6 +200,8 @@ const W7 = (() => {
       const p = pt(e);
       if (!inPlot(p.x, p.y)) return;
       e.preventDefault();
+      // preventDefault verhindert auch den Fokus: mit der Maus danach gleich Pfeiltasten und Enter erlauben
+      if (e.pointerType === 'mouse') el.focus({ preventScroll: true });
       drag = true;
       try { el.setPointerCapture(e.pointerId); } catch (_) { /* egal */ }
       setMark(p);

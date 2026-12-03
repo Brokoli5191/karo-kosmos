@@ -69,7 +69,7 @@
       reason: { q: 'Das Maximum der Sonne liegt bei 500 nm. Warum ist „Deshalb leuchtet die Sonne grün“ falsch?',
         opts: [
           { t: 'Alle sichtbaren Farben kommen kräftig an, die Mischung ist Weiß.', ok: true, why: 'Genau. Wien liefert die Lage des Maximums, nicht allein den Farbeindruck. Darum gibt es auch keine grünen Sterne.' },
-          { t: 'Das Grün wird auf dem Weg zur Erde von der Luft verschluckt.', why: 'Auch im Weltall, ohne Luft, ist die Sonne weiß. Das Licht ist schon an der Quelle eine Mischung aller Farben.' },
+          { t: 'Das Grün wird auf dem Weg zu uns von der Erdatmosphäre verschluckt.', why: 'Auch im Weltall, ohne Luft, ist die Sonne weiß. Das Licht ist schon an der Quelle eine Mischung aller Farben.' },
           { t: 'Das Maximum liegt in Wahrheit im Gelben, darum ist sie gelb.', why: 'Das Maximum liegt wirklich bei rund 500 nm. Und auch ein Maximum im Gelben bestimmte nicht allein die Farbe – entscheidend ist das ganze sichtbare Stück der Kurve.' }
         ], hint: 'Wie breit ist die Kurve um das Maximum herum?' } },
     { title: 'Helligkeit und Größe',

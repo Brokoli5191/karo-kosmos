@@ -36,7 +36,7 @@
       q: 'Im Diagramm steht die Sonne heute, auf der Hauptreihe. In einigen Milliarden Jahren wird sie zum **Roten Riesen**. In welche Richtung wandert sie dabei im HRD?',
       task: 'Ein sonnenähnlicher Stern steht heute auf der Hauptreihe des Hertzsprung-Russell-Diagramms (Temperatur waagrecht, nach rechts abnehmend; Leuchtkraft senkrecht, nach oben zunehmend). Später wird er zum Roten Riesen. In welche Richtung wandert er dabei im Diagramm?',
       opts: [
-        { t: 'Nach rechts oben: kühler und heller.', ok: true, why: 'Die Hülle bläht sich riesig auf und kühlt dabei ab (rechts). Wegen der riesigen Oberfläche strahlt der Stern insgesamt aber viel mehr ab (oben). Gleich kannst du es abspielen.' },
+        { t: 'Nach rechts oben: kühler und heller.', ok: true, why: 'Die Hülle bläht sich riesig auf und kühlt dabei ab (rechts). Wegen der riesigen Oberfläche strahlt der Stern insgesamt aber viel mehr ab (oben).' },
         { t: 'Nach links oben: heißer und heller.', why: 'Heller wird er, aber nicht heißer: Die aufgeblähte Hülle kühlt ab. Kühler heißt im HRD: nach rechts.' },
         { t: 'Nach rechts unten: kühler und lichtschwächer.', why: 'Kühler wird er, aber nicht lichtschwächer: Die Oberfläche wird so viel größer, dass die Leuchtkraft stark steigt.' }
       ], hint: 'Rot heißt kühl, Riese heißt riesige Oberfläche.' },
@@ -87,7 +87,8 @@
     const chips = h('div', { class: 'seg', role: 'group', 'aria-label': 'Masse' });
     const chipOf = new Map();
     S.TRACKS.forEach(t => {
-      const c = h('button', { class: 'chip', type: 'button', 'aria-pressed': String(t === tr) }, t.title.replace(' (Sonne)', ''));
+      // kurze Beschriftung (die Einheit steht darüber), damit alle fünf in eine Zeile passen
+      const c = h('button', { class: 'chip', type: 'button', 'aria-pressed': String(t === tr), 'aria-label': t.title }, t.M === 1 ? '1 (Sonne)' : fmt(t.M));
       c.addEventListener('click', () => { if (lock) return; tr = t; u = 0; playing = false; playBtn.textContent = 'Abspielen'; setupTrack(); Sound.play('click'); save(); });
       chipOf.set(t, c);
       chips.append(c);
@@ -102,7 +103,7 @@
       playing = true; playBtn.textContent = 'Pause'; Sound.play('click');
     });
     restartBtn.addEventListener('click', () => { if (lock) return; u = 0; playing = false; playBtn.textContent = 'Abspielen'; update(); save(); Sound.play('click'); });
-    const lockNote = h('p', { class: 'note w7-lock', hidden: true }, 'Erst die Vorhersage beantworten – danach kannst du abspielen.');
+    const lockNote = h('p', { class: 'note w7-lock', hidden: true }, 'Erst die Vorhersage bei den Aufträgen beantworten – danach kannst du abspielen.');
     const controls = h('div', { class: 'sheet stack-s w7-ctrl' }, h('span', { class: 'pixel w7-mini-h' }, 'Masse (in Sonnenmassen)'), chips, sl, h('div', { class: 'row' }, playBtn, restartBtn));
     const readout = h('div', { class: 'w7-life-read', 'aria-live': 'off' });
     const timeline = h('div', { class: 'w7-tl' });
@@ -120,8 +121,8 @@
       lockNote.hidden = !lock;
       timeline.hidden = !!(lock && lock.hideLife);
       sl.set(u);
-      // Der gestrichelte Weg voraus erst, wenn keine Vorhersage offen ist (er würde sie verraten)
-      view.draw({ regions: ['ms', 'giant', 'super', 'wd'], labels: true, inner: lock ? '' : `<path d="${poly(pts())}" class="w7-track future"/>` });
+      // Der gestrichelte Weg voraus und die Gebiete (Riesen …) erst, wenn keine Vorhersage offen ist (sie würden sie verraten)
+      view.draw({ regions: lock ? [] : ['ms', 'giant', 'super', 'wd'], labels: true, inner: lock ? '' : `<path d="${poly(pts())}" class="w7-track future"/>` });
       drawTimeline();
       update();
     }
@@ -148,7 +149,8 @@
       const svg = view.el.querySelector('svg');
       const clip = svg && svg.querySelector('clipPath') ? svg.querySelector('clipPath').id : '';
       const left = x < W7.G.x0 + 150;
-      view.dyn(`<g clip-path="url(#${clip})"><path d="${poly(done)}" class="w7-track"/></g>` +
+      // bei offener Vorhersage nur der Stern, ohne gelaufenen Weg (auch der Weg des Protosterns würde in die Irre führen)
+      view.dyn((lock ? '' : `<g clip-path="url(#${clip})"><path d="${poly(done)}" class="w7-track"/></g>`) +
         `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${S.color(Math.min(p.T, 40000)).hex}" stroke="#ffffff" stroke-width="2"/>` +
         W7.txt(left ? x + 11 : x - 11, y > W7.G.y0 + 20 ? y - 10 : y + 20, S.STAGE[p.st], 'w7-stage-lab', `text-anchor="${left ? 'start' : 'end'}"`) + off);
       const ph = S.phases(tr), total = ph[ph.length - 1].to;
