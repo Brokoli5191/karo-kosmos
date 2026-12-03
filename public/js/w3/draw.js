@@ -88,6 +88,14 @@ const W3Draw = (() => {
   const stampSvg = (x, y, t, { red = false, rot = -8, size = 15 } = {}) => `<g transform="rotate(${rot} ${x} ${y})"><text x="${x}" y="${y}" class="svt stampy ${red ? 'red' : 'ink'}" text-anchor="middle" font-size="${size}">${t}</text></g>`;
 
   /* ---------------- Canvas ---------------- */
+  /** Farben fürs Canvas: neu gelesen, sobald das Thema wechselt (auch „automatisch“ mit dem System). In jedem draw() holen. */
+  let palKey = '', pal = null;
+  function palette() {
+    const dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const key = (document.documentElement.getAttribute('data-theme') || '') + (dark ? '|dunkel' : '|hell');
+    if (!pal || key !== palKey) { pal = colors(); palKey = key; }
+    return pal;
+  }
   function colors() {
     return {
       text: cssVar('--text'), ink: cssVar('--ink'), red: cssVar('--red'), pencil: cssVar('--pencil'), sheet: cssVar('--sheet'),
@@ -181,29 +189,46 @@ const W3Draw = (() => {
   const own = (card, o = {}) => askCtx(card, Object.assign({ lab: false }, o), false);
 
   /**
-   * Labor-Auftrag als Frage-Karte: erledigt, sobald solve(versuch, rückmeldung) aufgerufen wird.
-   * Die Regler-Werte des Labors gehören dazu (kein lab: false).
+   * Fehlversuche sofort melden, nicht erst beim Lösen (sie zählen auch nach dem Neuladen): Nach jedem Klick
+   * und jedem Enter in el werden die falschen Antworten der Frage-Karten darin nachgezählt, onMiss(neu).
    */
-  function taskCard({ q, label = 'Labor-Auftrag', task, done = false, doneTry = '', doneFb = '' }) {
+  function liveMiss(el, onMiss) {
+    const cards = () => (el._ask ? [el] : [...el.querySelectorAll('.q-ask')]);
+    const wrong = () => cards().reduce((n, c) => n + ((c._ask && c._ask.tries) || []).filter(t => t.ok === false).length, 0);
+    let seen = wrong();
+    const look = () => { const n = wrong(); if (n > seen) onMiss(n - seen); seen = n; };
+    el.addEventListener('click', look);
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') look(); });
+    return el;
+  }
+
+  /**
+   * Labor-Auftrag als Frage-Karte: erledigt, sobald solve(versuch, rückmeldung, frisch, werte) aufgerufen wird.
+   * Offen gehören die aktuellen Regler-Werte dazu; erledigt nur noch die Werte des Versuchs, der ihn erledigt hat
+   * (doneValues beim Wiederherstellen), sonst widersprechen sich Antwort und Werte.
+   */
+  function taskCard({ q, label = 'Labor-Auftrag', task, done = false, doneTry = '', doneFb = '', doneValues = null }) {
     const card = qcard({ q, label, ctx: { task } });
     const fb = h('div', { class: 'stack-s' });
     card.add(fb);
-    card.solve = (t, body, fresh = true) => {
+    card.solve = (t, body, fresh = true, values = null) => {
       if (card._ask.solved) return false;
-      if (fresh) askTry(card, t, true, { solved: true, feedback: plain(body) });
-      else askCtx(card, { tries: [{ t, ok: true }], solved: true, feedback: plain(body) }, false);
+      const fixed = { lab: false, values: values || {} };
+      if (fresh) askTry(card, t, true, Object.assign({ solved: true, feedback: plain(body) }, fixed));
+      else askCtx(card, Object.assign({ tries: [{ t, ok: true }], solved: true, feedback: plain(body) }, fixed), false);
       fb.innerHTML = '';
       fb.append(feedback(true, { title: fresh ? 'Erledigt!' : 'Schon erledigt.', body }));
       if (fresh) { stamp(card, true); Sound.play('ok'); }
       return true;
     };
-    if (done) card.solve(doneTry, doneFb, false);
+    if (done) card.solve(doneTry, doneFb, false, doneValues);
     return card;
   }
 
   /**
    * Fragen-Folge eines Modus mit Zwischenstand in parts['w3/<mode>'] = { n, at, mistakes, …extra() }.
-   * make(j, done, next, F) baut Frage j. F.miss(m) zählt Fehlversuche, F.persist() speichert,
+   * make(j, done, next, F) baut Frage j. Fehlversuche in offenen Karten zählt liveMiss sofort (F.miss),
+   * onDone der Karten ruft nur noch next(). F.persist() speichert,
    * onShow(i) meldet, welche Frage gerade am Schirm steht (z. B. damit ein Labor mitschaltet).
    * Nach „Fertig“: ctx.finish, Progress.clearPart, danach wird nichts mehr gespeichert.
    * Kommt man nach dem Abschluss ohne Zwischenstand zurück, stehen alle Fragen gelöst da (readOnly),
@@ -227,7 +252,7 @@ const W3Draw = (() => {
     F.at = has ? saved.at : null;
     const Q = qFlow({
       label, total, solved: F.n, at: F.at,
-      make: (j, done, next) => make(j, done, next, F),
+      make: (j, done, next) => { const el = make(j, done, next, F); if (!done) liveMiss(el, F.miss); return el; },
       save: s => { F.n = s.n; F.at = s.at; F.persist(); if (onShow) onShow(s.at); },
       onAll: (last, isFresh) => {
         if (F.readOnly && !isFresh) {
@@ -253,5 +278,5 @@ const W3Draw = (() => {
     return F;
   }
 
-  return { scene, own, taskCard, flow, NUM, NUM_S, ZW, EIN, ZW_OVER, ns, signed, spr, txt, arrow, wrap, trainSvg, trackSvg, boltSvg, flashSvg, clockSvg, stampSvg, colors, rr, trainCv, clockCv, label, splat, arrowCv, platformCv };
+  return { scene, own, liveMiss, taskCard, flow, palette, NUM, NUM_S, ZW, EIN, ZW_OVER, ns, signed, spr, txt, arrow, wrap, trainSvg, trackSvg, boltSvg, flashSvg, clockSvg, stampSvg, colors, rr, trainCv, clockCv, label, splat, arrowCv, platformCv };
 })();

@@ -172,8 +172,9 @@ function allMcq() {
   const out = [];
   Q.comic.filter(p => p.q).forEach((p, i) => out.push({ where: 'comic ' + i, q: p.q.q, task: p.q.ctx, opts: p.q.opts }));
   Q.lamp.filter(s => s.kind === 'mcq').forEach((s, i) => out.push({ where: 'lamp ' + i, q: s.q, task: s.task, opts: s.opts }));
-  Q.clocks.STEPS.filter(s => s.kind === 'mcq').forEach((s, i) => out.push({ where: 'clocks ' + i, q: s.q, task: s.task, opts: s.opts, fixed: s.mix === false }));
+  Q.clocks.STEPS.filter(s => s.kind === 'mcq').forEach((s, i) => out.push({ where: 'clocks ' + i, q: s.q, task: s.task, opts: s.opts }));
   out.push({ where: 'signal', q: Q.signal.FINAL.q, task: Q.signal.FINAL.task, opts: Q.signal.FINAL.opts });
+  Q.length.Q.filter(q => q.opts).forEach((q, i) => out.push({ where: 'length Auswahl ' + i, q: q.q, task: q.task, opts: q.opts }));
   out.push({ where: 'length', q: Q.length.FINAL.q, task: Q.length.FINAL.task, opts: Q.length.FINAL.opts });
   Q.errors.forEach((I, i) => out.push({ where: 'errors ' + i, q: I.reason.q, task: I.scene, opts: I.reason.opts }));
   Q.boss.MC.forEach((m, i) => out.push({ where: 'boss ' + i, q: m.q, task: m.q, opts: m.opts }));
@@ -265,10 +266,21 @@ test('Zahlenfragen der Labore stimmen mit der Physik überein und vertragen Rund
   near(C[1].answer, ns(pro.frontRuns), 1e-6);
   near(Q.clocks.BONUS.answer, ns(S.clockLead(300, .8)), 1e-6);
   const v1 = S.lengthV1(100, .6), v2 = S.lengthV2(100, .6), LQ = Q.length.Q;
-  [v1.station, ns(v1.dtTrain), v1.drift, v1.sepTrain, ns(v2.dtStation), v2.drift, v2.sepStation].forEach((a, i) => near(LQ[i].answer, a, 1e-6));
+  [v1.station, null, v1.drift, v1.sepTrain, ns(v2.dtStation), v2.drift, v2.sepStation].forEach((a, i) => { if (a !== null) near(LQ[i].answer, a, 1e-6); });
+  // Frage 2 ist eine Auswahl (die Zahl steht in der Frage): richtig ist der Uhrenvorsprung, 200 ns in Zugzeit
+  near(ns(v1.dtTrain), 200, 1e-6);
+  assert.equal(plainOf(LQ[1].opts.find(o => o.ok).t), '200 ns');
   // 250 ns in Version 2 = γ · 200 ns (Uhrenvorsprung, Zeitdilatation)
   near(ns(v2.dtStation), v2.gamma * ns(S.clockLead(100, .6)), 1e-6);
-  [...L, ...C, Q.clocks.BONUS, ...LQ].forEach((q, i) => roundedOk(q, 'Labor ' + i));
+  [...L, ...C, Q.clocks.BONUS, ...LQ.filter(q => !q.opts)].forEach((q, i) => roundedOk(q, 'Labor ' + i));
+});
+
+test('Zuglänge: das Labor zeigt das System der Frage am Schirm', () => {
+  for (const q of Q.length.Q) {
+    assert.ok(q.f === 'station' || q.f === 'train', 'System fehlt: ' + q.q);
+    if (/Bahnhofssystem:\*\*|\*\*im Bahnhofssystem\*\*/.test(q.q)) assert.equal(q.f, 'station', q.q);
+    if (/Zugsystem:\*\*|\*\*im Zugsystem\*\*|Für den Zug/.test(q.q)) assert.equal(q.f, 'train', q.q);
+  }
 });
 
 test('Boss: Teil A–D, 35 Punkte, 20 % Wiederholung, Rechnungen stimmen', () => {
@@ -299,6 +311,90 @@ test('Aufgaben für „Frag Claude“: eigenständig, ohne Spielangaben', () => 
   for (const t of tasks) {
     assert.ok(t && t.length >= 60, 'Aufgabe fehlt oder ist zu knapp: ' + t);
     assert.ok(!/\b(Welt \d|Modus|Level|Auftrag \d|Mission|Stern)/.test(t), 'Spielangabe in: ' + t);
+  }
+});
+
+/* ---------- Texte für „Frag Claude“, so wie askText sie bekommt: plain(askClean(…)) ---------- */
+const forClaude = s => plainOf(get('askClean')(s));
+function claudeTexts() {
+  const out = [];
+  const add = (where, s) => { if (s != null && s !== '') out.push({ where, s: String(s) }); };
+  const mc = (where, q, task) => {
+    add(where + ' Aufgabe', task || q.task || q.q);
+    (q.opts || []).forEach((o, i) => { add(`${where} Option ${i + 1}`, o.t); add(`${where} Begründung ${i + 1}`, o.why); });
+    add(where + ' Tipp', q.hint);
+    add(where + ' Erklärung', q.explain);
+  };
+  const num = (where, q) => {
+    add(where + ' Aufgabe', q.task || q.q);
+    add(where + ' Tipp', q.hint);
+    add(where + ' Lösungsweg', q.solution);
+    add(where + ' Erklärung', q.explain);
+    (q.checks || []).forEach((c, i) => add(`${where} Rückmeldung ${i + 1}`, c.msg));
+  };
+  Q.comic.forEach((p, i) => { add(`Comic ${i + 1} Bildtext`, p.cap); if (p.q) mc(`Comic ${i + 1}`, p.q, p.q.ctx || p.q.q); });
+  Q.lamp.forEach((s, i) => (s.kind === 'num' ? num : mc)(`Lampe ${i + 1}`, s));
+  Q.clocks.STEPS.forEach((s, i) => (s.kind === 'num' ? num : mc)(`Uhren ${i + 1}`, s));
+  num('Uhren Bonus', Q.clocks.BONUS);
+  mc('Signal Fazit', Q.signal.FINAL);
+  Q.length.Q.forEach((s, i) => (s.opts ? mc : num)(`Zuglänge ${i + 1}`, s));
+  mc('Zuglänge Fazit', Q.length.FINAL);
+  Q.errors.forEach((I, i) => {
+    const w = `Fehlerjagd ${i + 1}`;
+    add(w + ' Situation', I.scene);
+    I.lines.forEach((l, k) => { add(`${w} Zeile ${k + 1}`, l); add(`${w} Bestätigung ${k + 1}`, I.ok[k]); });
+    add(w + ' Tipp', I.hint);
+    mc(w + ' Begründung', I.reason);
+  });
+  Q.boss.MC.forEach((m, i) => mc(`Boss MC ${i + 1}`, m));
+  Q.boss.CALC.forEach((c, i) => num(`Boss Rechnung ${i + 1}`, c));
+  Q.boss.PRO.forEach((p, i) => { add(`Boss Ordnen ${i + 1}`, p.t); add(`Boss Ordnen ${i + 1} Hinweis`, p.need); });
+  Q.boss.EXPLAIN.forEach((e, i) => { add(`Boss Erklären ${i + 1}`, e.q); e.keys.forEach((k, j) => add(`Boss Erklären ${i + 1} Punkt ${j + 1}`, k)); });
+  for (const cs of S.orderCases(S.mulberry32(11), 8)) {
+    Q.order.judgeOpts(cs).forEach((o, i) => { add(`Richter ${cs.kind} Option ${i + 1}`, o.t); add(`Richter ${cs.kind} Begründung ${i + 1}`, o.why); });
+    if (cs.kind === 'space') { const t = Q.order.calcText(cs); add('Richter Lösungsweg', t.solution); add('Richter Erklärung', t.explain); }
+  }
+  return out;
+}
+
+test('Frag Claude: kein TeX-Rest, keine Spiel- oder Bedienwörter, keine Foto-Nummern', () => {
+  const all = claudeTexts();
+  assert.ok(all.length > 300, 'zu wenige Texte: ' + all.length);
+  const META = /\b(Welt(en)? \d|Modus|Level|Auftrag \d|Mission|Sterne?\b|Labor|Bühne|Kästchen|Regler|Knopf|Profi-Check|Uhrenkette|Fehlerjagd|Schularbeit|Spickzettel|Reihenfolge-Richter|Sehen oder Passieren|Comic|Formelheft)|IMG_\d/;
+  for (const { where, s } of all) {
+    const t = forClaude(s);
+    assert.ok(!/[\\{}$]/.test(t), `${where}: TeX-Rest in „${t}“`);
+    assert.ok(!META.test(t), `${where}: Spielangabe in „${t}“`);
+  }
+});
+
+test('Bonus-Formel v·L₀/c²: in Pflichtinhalten immer als Bonus markiert', () => {
+  for (const { where, s } of claudeTexts()) {
+    if (where.startsWith('Uhren Bonus') || !/v·L_0|v·L₀|v·L0/.test(s)) continue;
+    assert.ok(/Bonus/.test(s), `${where}: Bonus-Formel ohne Hinweis: ${s}`);
+  }
+});
+
+test('Zahlenfragen: der erste Schritt des Lösungswegs verrät nie das Ergebnis', () => {
+  const firstStep = get('firstStep');
+  const nums = [];
+  Q.lamp.filter(s => s.kind === 'num').forEach((q, i) => nums.push(['Lampe ' + i, q]));
+  Q.clocks.STEPS.filter(s => s.kind === 'num').forEach((q, i) => nums.push(['Uhren ' + i, q]));
+  nums.push(['Uhren Bonus', Q.clocks.BONUS]);
+  Q.length.Q.filter(s => !s.opts).forEach((q, i) => nums.push(['Zuglänge ' + i, q]));
+  Q.boss.CALC.forEach((q, i) => nums.push(['Boss ' + i, q]));
+  for (let seed = 1; seed <= 1000; seed++) {
+    for (const cs of S.orderCases(S.mulberry32(seed), 8)) {
+      if (cs.kind === 'space') nums.push([`Richter ${seed}`, { answer: cs.beta, tol: .005, solution: Q.order.calcText(cs).solution }]);
+    }
+  }
+  const numbers = t => (t.match(/\d+(?:[.,]\d+)?/g) || []).map(x => +x.replace(',', '.'));
+  for (const [where, q] of nums) {
+    const acc = v => accepts(q, v);
+    const raw = plainOf(firstStep(q.solution));
+    assert.ok(raw.length > 3, `${where}: kein erster Schritt`);
+    assert.ok(!numbers(raw).some(acc), `${where}: erster Schritt enthält das Ergebnis: ${raw}`);
+    assert.equal(plainOf(firstStep(q.solution, acc)), raw, `${where}: Schutz in firstStep greift, der Lösungsweg beginnt ungünstig`);
   }
 });
 

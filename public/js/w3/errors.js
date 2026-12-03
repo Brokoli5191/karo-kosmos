@@ -17,7 +17,7 @@
       hint: 'Denk an zwei Ereignisse am selben Ort – und an ein IS, das sich quer zur Verbindungslinie bewegt.',
       reason: { q: 'Was ist an diesem Merksatz falsch?',
         opts: [
-          { t: 'Zu absolut: Er gilt nur für **verschiedene Orte** und ein IS, das sich **entlang ihrer Verbindungslinie** bewegt.', ok: true, why: 'Genau. Ausnahmen: Am **selben Ort** ist es dasselbe Ereignis – gleichzeitig in jedem IS. Bewegt sich das IS **quer** zur Verbindungslinie, bleiben die Ereignisse gleichzeitig. (Schon ein Anteil der Bewegung entlang der Linie macht sie ungleichzeitig.)' },
+          { t: 'Zu absolut: Er gilt nur für **verschiedene Orte** und ein IS, dessen Bewegung einen Anteil **entlang ihrer Verbindungslinie** hat.', ok: true, why: 'Genau. Ausnahmen: Am **selben Ort** ist es dasselbe Ereignis – gleichzeitig in jedem IS. Bewegt sich das IS **genau quer** zur Verbindungslinie, bleiben die Ereignisse gleichzeitig. Schon ein Anteil der Bewegung entlang der Linie macht sie ungleichzeitig, auch bei schräger Bewegung.' },
           { t: 'Er ist falsch, weil Gleichzeitigkeit absolut ist: Was in einem IS gleichzeitig ist, ist es auch in jedem anderen.', why: 'Nein: Die Lampe im Zug zeigt es – im Zug gleichzeitig, am Bahnsteig nicht.' },
           { t: 'Er gilt nur für Lichtsignale; für Blitze oder Schüsse stimmt er nicht, weil die keine Lichtgeschwindigkeit haben.', why: 'Es geht um **Ereignisse** (wo und wann etwas passiert), egal welche. Entscheidend sind Ort und Bewegungsrichtung, nicht die Art des Ereignisses.' }
         ], hint: 'Wann bleiben Ereignisse in jedem IS gleichzeitig?' } },
@@ -36,12 +36,12 @@
       scene: 'Zwei Beobachter in verschiedenen Inertialsystemen (am Bahnsteig und im Zug) beurteilen, ob zwei Blitzeinschläge gleichzeitig waren, und rechnen dabei die Laufzeit des Lichts heraus.',
       lines: ['Alles, was man sieht, ist in der Vergangenheit passiert.', 'Beide Beobachter rechnen die Signallaufzeit heraus und urteilen trotzdem verschieden.', 'Die Relativität der Gleichzeitigkeit ist nur ein Laufzeit-Effekt.'], wrong: 2,
       ok: ['Stimmt: Licht braucht Zeit bis zum Auge. Was man sieht, ist schon passiert.', 'Stimmt: Einstein und Zweistein rechnen beide korrekt heraus – der Unterschied bleibt.', null],
-      hint: 'Im Lampen-Labor stehen die Bahnsteig-Uhren direkt an den Wänden.',
+      hint: 'Uhren direkt am Ort der Ereignisse brauchen keine Laufzeitkorrektur.',
       reason: { q: 'Warum ist „nur ein Laufzeit-Effekt“ falsch?',
         opts: [
           { t: 'Weil der Unterschied **nach** dem Herausrechnen der Laufzeit bestehen bleibt.', ok: true, why: 'Genau. Einstein und Zweistein rechnen beide korrekt die Laufzeit heraus – und urteilen trotzdem verschieden. Und Uhren direkt am Ort der Ereignisse zeigen den Unterschied auch ohne jede Laufzeit.' },
           { t: 'Weil Licht unendlich schnell ist und es deshalb gar keine Laufzeit gibt.', why: 'Licht braucht Zeit ($0{,}3\\,\\text{m/ns}$). Gerade deshalb muss man die Laufzeit abziehen – und danach bleibt der Unterschied trotzdem.' },
-          { t: 'Weil man Laufzeiten nie genau berechnen kann und das Urteil deshalb offen bleibt.', why: 'Doch: Laufzeit $= d/c$. Das hast du in „Sehen oder Passieren?“ gemacht – das Urteil ist danach eindeutig, nur eben je IS verschieden.' }
+          { t: 'Weil man Laufzeiten nie genau berechnen kann und das Urteil deshalb offen bleibt.', why: 'Doch: Laufzeit $= d/c$, man rechnet sie heraus – danach ist das Urteil eindeutig, nur eben je IS verschieden.' }
         ], hint: 'Was bleibt übrig, wenn die Laufzeit schon abgezogen ist?' } },
     { title: 'Ursache und Wirkung',
       scene: 'Ursache und Wirkung (z. B. Schuss und Treffer) sind zwei Ereignisse mit Abstand Δx und Zeitabstand Δt, verbunden durch ein Signal, das höchstens mit Lichtgeschwindigkeit c läuft.',
@@ -57,20 +57,20 @@
     { title: 'Selber Ort',
       scene: 'Gleichzeitigkeit von Ereignissen am selben Ort und an verschiedenen Orten, betrachtet in verschiedenen Inertialsystemen (IS).',
       lines: ['Zwei Züge stoßen zusammen: Das ist ein einziges Ereignis.', 'Zwei Ereignisse, die am selben Ort gleichzeitig passieren, können in einem anderen IS ungleichzeitig sein.', 'Relativ ist nur die Gleichzeitigkeit von Ereignissen an verschiedenen Orten.'], wrong: 1,
-      ok: ['Stimmt: Der Zusammenstoß findet statt oder nicht – darüber sind sich alle IS einig.', null, 'Stimmt: In $Δt\' = γ·(Δt − v·Δx/c^2)$ entsteht ein Versatz nur, wenn $Δx ≠ 0$ ist.'],
+      ok: ['Stimmt: Der Zusammenstoß findet statt oder nicht – darüber sind sich alle IS einig.', null, 'Stimmt: Einen Zeitversatz zwischen zwei IS gibt es nur, wenn die Ereignisse entlang der Bewegung auseinanderliegen; am selben Ort gibt es keinen.'],
       hint: 'Zwei Ereignisse am selben Ort zur selben Zeit – wie viele Ereignisse sind das?',
       reason: { q: 'Warum ist diese Aussage falsch?',
         opts: [
-          { t: 'Am selben Ort zur selben Zeit ist **dasselbe Ereignis** – gleichzeitig in jedem IS.', ok: true, why: 'Genau. Ein Zusammenstoß findet statt oder nicht – darüber sind sich alle IS einig. In $Δt\' = γ·(Δt − v·Δx/c^2)$ ist mit $Δt = 0$ und $Δx = 0$ auch $Δt\' = 0$.' },
+          { t: 'Am selben Ort zur selben Zeit ist **dasselbe Ereignis** – gleichzeitig in jedem IS.', ok: true, why: 'Genau. Ein Zusammenstoß findet statt oder nicht – darüber sind sich alle IS einig. Ein Zeitversatz zwischen zwei IS entsteht nur zwischen Ereignissen an verschiedenen Orten.' },
           { t: 'Weil es an einem einzigen Ort gar keine Zeit gibt, die man messen könnte.', why: 'Es gibt dort Zeit – aber zwei Ereignisse am selben Ort zur selben Zeit fallen zusammen.' },
           { t: 'Weil zwei Dinge nie am selben Ort sein können, auch nicht für einen Augenblick.', why: 'Doch: Beim Zusammenstoß sind beide Züge am selben Ort. Das ist dann ein einziges Ereignis.' }
-        ], hint: 'Setz $Δx = 0$ und $Δt = 0$ ein.' } },
+        ], hint: 'Kann ein anderes IS einen Zusammenstoß in zwei getrennte Ereignisse zerlegen?' } },
     { title: 'Zuguhren',
       scene: 'Uhren in einem fahrenden Zug wurden im Zugsystem nach Einstein (Lichtblitz aus der Mitte) synchronisiert und werden im Bahnsteigsystem beurteilt.',
       lines: ['Die Zuguhren sind im Zugsystem mit Licht aus der Mitte synchronisiert.', 'Im Bahnsteigsystem zeigen die Zuguhren gleichzeitig verschiedene Werte.', 'Die Zuguhren sind falsch gestellt.'], wrong: 2,
       ok: ['Stimmt: So werden Uhren in einem IS gestellt (Einstein-Synchronisation).', 'Stimmt: Hintere Uhren gehen vor, vordere gehen nach – im selben Bahnsteig-Moment abgelesen.', null],
       hint: 'Wer hat die Zuguhren synchronisiert – und mit welchem Licht?',
-      reason: { q: 'Warum sind die Zuguhren **nicht** falsch gestellt?',
+      reason: { q: 'Warum sind die Zuguhren **richtig** gestellt?',
         opts: [
           { t: 'Im Zug sind sie korrekt synchron; für den Zug sind dafür die Bahnsteig-Uhren versetzt.', ok: true, why: 'Genau. Jedes IS synchronisiert korrekt mit seinem eigenen Licht (Postulat 2). Keines ist falsch – sie verstehen „gleichzeitig“ verschieden.' },
           { t: 'Weil Zuguhren moderner und genauer sind als die Uhren, die am Bahnsteig hängen.', why: 'Genauigkeit ist nicht das Thema. Beide Uhrensätze sind gleich gut.' },
@@ -78,7 +78,7 @@
         ], hint: 'Postulat 2 gilt in jedem IS.' } },
     { title: 'Welche Uhr geht vor?',
       scene: 'Zuguhren (Abstand L0 im Zugsystem), im Zugsystem synchronisiert, werden im Bahnsteigsystem im selben Moment abgelesen; der Zug fährt mit v.',
-      lines: ['Im Bahnsteigsystem geht die vordere Zuguhr vor.', 'Im Bahnsteigsystem geht die hintere Zuguhr um $v·L_0/c^2$ vor.', 'Bei $100\\,\\text{m}$ Abstand und $0{,}6\\,c$ sind das $200\\,\\text{ns}$.'], wrong: 0,
+      lines: ['Im Bahnsteigsystem geht die vordere Zuguhr vor.', 'Im Bahnsteigsystem geht die hintere Zuguhr um $v·L_0/c^2$ vor (Bonus-Formel).', 'Bei $100\\,\\text{m}$ Abstand und $0{,}6\\,c$ sind das $200\\,\\text{ns}$.'], wrong: 0,
       ok: [null, 'Stimmt: Das ist der Vorsprung der hinteren Uhr (Bonus-Formel, $L_0$ = Abstand im Zugsystem).', 'Stimmt: $\\frac{0{,}6·100\\,\\text{m}}{3·10^8\\,\\text{m/s}} = 2·10^{−7}\\,\\text{s} = 200\\,\\text{ns}$.'],
       hint: 'Mitschrift: „Hintere Uhren gehen vor, vordere gehen nach.“',
       reason: { q: 'Warum geht im Bahnsteigsystem die **hintere** Uhr vor?',
@@ -89,23 +89,23 @@
         ], hint: 'Welche Uhr kommt dem Synchronisier-Licht im Bahnsteigsystem entgegen?' } },
     { title: 'Quer zur Bewegung',
       scene: 'Zwei Ereignisse sind in einem IS gleichzeitig; ein anderes IS bewegt sich entweder entlang oder quer zur Verbindungslinie der beiden Ereignisorte.',
-      lines: ['Gleichzeitigkeit kippt nur, wenn sich das andere IS entlang der Verbindungslinie bewegt.', 'Quer zur Bewegung wird Gleichzeitigkeit auch relativ.', 'Quer zur Bewegung gibt es auch keine Längenkontraktion.'], wrong: 1,
-      ok: ['Stimmt: Nur ein Abstand entlang der Bewegung erzeugt den Versatz $v·Δx/c^2$ (schon ein Anteil entlang der Linie reicht).', null, 'Stimmt: Wie die Gleichzeitigkeit betrifft auch die Längenkontraktion nur die Richtung der Bewegung.'],
-      hint: 'In $Δt\' = γ·(Δt − v·Δx/c^2)$ steht nur der Abstand **entlang** der Bewegung.',
+      lines: ['Gleichzeitigkeit kippt nur, wenn die Bewegung des anderen IS einen Anteil entlang der Verbindungslinie hat.', 'Quer zur Bewegung wird Gleichzeitigkeit auch relativ.', 'Quer zur Bewegung gibt es auch keine Längenkontraktion.'], wrong: 1,
+      ok: ['Stimmt: Nur ein Abstand entlang der Bewegung erzeugt einen Zeitversatz – schon ein Anteil der Bewegung entlang der Linie reicht.', null, 'Stimmt: Wie die Gleichzeitigkeit betrifft auch die Längenkontraktion nur die Richtung der Bewegung.'],
+      hint: 'Zwei Lampen links und rechts vom Gleis, genau quer zur Fahrtrichtung, blitzen gleichzeitig. Gilt das auch im Zugsystem?',
       reason: { q: 'Warum bleibt Gleichzeitigkeit bei Bewegung quer zur Verbindungslinie erhalten?',
         opts: [
-          { t: 'Nur der Abstand entlang der Bewegung zählt: Liegen die Orte quer, ist er null, also $Δt\' = 0$.', ok: true, why: 'Genau. Zwei Lampen links und rechts am Gleis, die gleichzeitig blitzen, blitzen auch für den Zug gleichzeitig. Genau wie die Längenkontraktion wirkt der Effekt nur in Bewegungsrichtung.' },
+          { t: 'Nur der Abstand entlang der Bewegung zählt – und der ist bei quer liegenden Orten null.', ok: true, why: 'Genau. Zwei Lampen links und rechts am Gleis, die gleichzeitig blitzen, blitzen auch für den Zug gleichzeitig. Genau wie die Längenkontraktion wirkt der Effekt nur in Bewegungsrichtung.' },
           { t: 'Weil quer zur Bewegung kein Licht laufen kann und man dort deshalb nichts synchronisieren muss.', why: 'Licht läuft in jede Richtung. Entscheidend ist der Abstand **entlang** der Bewegung.' },
-          { t: 'Weil quer zur Bewegung die Zeit stillsteht und sich deshalb an der Reihenfolge nichts ändert.', why: 'Die Zeit steht nirgends still. Quer gibt es nur keinen Versatz $v·Δx/c^2$.' }
-        ], hint: 'Welcher Abstand steckt in $v·Δx/c^2$?' } },
+          { t: 'Weil quer zur Bewegung die Zeit stillsteht und sich deshalb an der Reihenfolge nichts ändert.', why: 'Die Zeit steht nirgends still. Quer zur Bewegung entsteht nur kein Zeitversatz.' }
+        ], hint: 'Welcher Abstand erzeugt den Zeitversatz: der entlang oder der quer zur Bewegung?' } },
     { title: 'Lampe am Bahnsteig',
       scene: LAMP,
-      lines: ['Im Bahnsteigsystem ist der Zug $80\\,\\text{m}$ lang.', 'Hinten trifft das Licht nach $83{,}3\\,\\text{ns}$, vorne nach $333{,}3\\,\\text{ns}$.', 'Der Unterschied ist $v·L_0/c^2 = 200\\,\\text{ns}$.'], wrong: 2,
+      lines: ['Im Bahnsteigsystem ist der Zug $80\\,\\text{m}$ lang.', 'Hinten trifft das Licht nach $83{,}3\\,\\text{ns}$, vorne nach $333{,}3\\,\\text{ns}$.', 'Der Unterschied ist $200\\,\\text{ns}$.'], wrong: 2,
       ok: ['Stimmt: $L = L_0/γ = 100\\,\\text{m}/1{,}25 = 80\\,\\text{m}$.', 'Stimmt: $40\\,\\text{m}/(1{,}6\\,c) ≈ 83{,}3\\,\\text{ns}$ und $40\\,\\text{m}/(0{,}4\\,c) ≈ 333{,}3\\,\\text{ns}$.', null],
       hint: 'Rechne $333{,}3 − 83{,}3$ nach.',
-      reason: { q: 'Was ist an der markierten Zeile falsch?',
+      reason: { q: 'Was ist an dieser Zeile falsch?',
         opts: [
-          { t: 'Der Unterschied ist $250\\,\\text{ns} = γ·v·L_0/c^2$; $200\\,\\text{ns}$ ist der Vorsprung der hinteren Zuguhr.', ok: true, why: 'Genau. $333{,}3 − 83{,}3 = 250\\,\\text{ns}$. Profi-Check: In diesen $250\\,\\text{ns}$ läuft die bewegte vordere Uhr $200\\,\\text{ns}$ weiter – genau ihr Rückstand.' },
+          { t: 'Der Unterschied ist $250\\,\\text{ns}$; $200\\,\\text{ns}$ ist der Vorsprung der hinteren Zuguhr im Bahnsteigsystem.', ok: true, why: 'Genau. $333{,}3 − 83{,}3 = 250\\,\\text{ns}$. Zum Vergleich: In diesen $250\\,\\text{ns}$ läuft die bewegte vordere Uhr $200\\,\\text{ns}$ weiter – genau ihr Rückstand.' },
           { t: 'Der Unterschied ist $0\\,\\text{ns}$, weil das Licht aus der Mitte kommt und nach beiden Seiten gleich weit läuft.', why: 'Das gilt nur im Zugsystem. Im Bahnsteigsystem laufen die Wände mit.' },
           { t: 'Der Unterschied ist $416{,}7\\,\\text{ns}$, weil man die beiden Zeitstempel addieren muss.', why: 'Gefragt ist die Differenz der Zeitstempel, nicht die Summe.' }
         ], hint: '$333{,}3 − 83{,}3$' } },
@@ -126,12 +126,12 @@
   registerMode('w3', 'errors', (root, ctx) => {
     const intro = I => `Fehlersuche zum Thema „${I.title}“. ${I.scene}`;
 
-    /* Frage 1 je Karte: die falsche Zeile antippen (Zeilen gemischt) */
+    /* Frage 1 je Karte: die falsche Zeile antippen (Zeilen gemischt). Fehlversuche zählt D.flow (liveMiss). */
     function lineCard(k, done, next, F) {
       const I = ITEMS[k];
       const order = shuffle(I.lines.map((_, i) => i));
       const card = qcard({ q: 'Genau **eine** dieser Zeilen ist falsch. Tippe sie an.', label: I.title,
-        ctx: { task: intro(I) + ' Genau eine der folgenden Zeilen ist falsch. Welche?', options: order.map(i => I.lines[i]), optLabel: 'Zeilen', lab: false } });
+        ctx: { task: intro(I) + ' Genau eine der folgenden Aussagen ist falsch. Welche?', options: order.map(i => I.lines[i]), optLabel: 'Aussagen', lab: false } });
       D.scene(card, 'Worum es geht', `<p>${esc(I.scene)}</p>`);
       const list = h('div', { class: 'err-lines' });
       const fb = h('div', { class: 'stack-s' });
@@ -151,15 +151,14 @@
           if (i === I.wrong) {
             mark();
             Sound.play('ok'); stamp(card, true);
-            askTry(card, I.lines[i], true, { solved: true, feedback: 'Richtig markiert: Das ist die falsche Zeile.' });
+            askTry(card, askClean(I.lines[i]), true, { solved: true, feedback: 'Richtig erkannt: Diese Aussage ist falsch.' });
             fb.append(feedback(true, { title: 'Richtig markiert!', body: 'Jetzt begründen: Warum ist diese Zeile falsch? (Weiter)' }));
             next();
           } else {
-            F.miss(1);
             b.classList.add('bad'); b.disabled = true;
             Sound.play('no'); stamp(card, false);
             const okWhy = I.ok[i] || '';
-            askTry(card, I.lines[i], false, { feedback: `Diese Zeile stimmt. ${plain(okWhy)} Tipp: ${plain(I.hint)}` });
+            askTry(card, askClean(I.lines[i]), false, { feedback: `Diese Aussage stimmt. ${plain(okWhy)} Tipp: ${plain(I.hint)}` });
             fb.append(feedback(false, { title: 'Diese Zeile stimmt.', reason: okWhy, hint: I.hint }));
           }
         });
@@ -168,7 +167,7 @@
       card.add(h('div', { class: 'sheet stack-s' }, list), fb);
       if (done) {
         mark();
-        askCtx(card, { solved: true, tries: [{ t: I.lines[I.wrong], ok: true }], feedback: 'Das ist die falsche Zeile.' }, false);
+        askCtx(card, { solved: true, tries: [{ t: askClean(I.lines[I.wrong]), ok: true }], feedback: 'Diese Aussage ist falsch.' }, false);
         fb.append(feedback(true, { title: 'Schon gefunden.' }));
       }
       return card;
@@ -177,8 +176,8 @@
     function reasonCard(k, done, next, F) {
       const I = ITEMS[k];
       const card = mcq({ q: I.reason.q, label: 'Begründung', opts: I.reason.opts, hint: I.reason.hint, done,
-        task: `${intro(I)} Diese Zeile ist falsch: „${plain(I.lines[I.wrong])}“. ${plain(I.reason.q)}`,
-        onDone: (first, m) => { F.miss(m); next(); } });
+        task: `${intro(I)} Diese Aussage ist falsch: „${plain(I.lines[I.wrong])}“. ${plain(I.reason.q)}`,
+        onDone: () => next() });
       D.scene(card, `${I.title}: die falsche Zeile`, rich(I.lines[I.wrong]));
       return D.own(card);
     }
@@ -188,12 +187,12 @@
       make: (j, done, next, F) => (j % 2 ? reasonCard : lineCard)(Math.floor(j / 2), done, next, F),
       msg: m => `Fehlerjagd geschafft! ${m ? m + ' Fehlversuch(e).' : 'Alle Fehler auf Anhieb gefunden.'} Beide Merksätze kennst du jetzt in der korrigierten Form.`
     });
-    ctx.setHelp({ task: 'Fehlersuche zur Relativität der Gleichzeitigkeit: In jeder Karte ist genau eine Zeile falsch. Sie finden und begründen.', values: {} });
+    ctx.setHelp({ task: 'Fehlersuche zur Relativität der Gleichzeitigkeit: Von je drei Aussagen ist genau eine falsch. Sie finden und begründen, warum sie falsch ist.', values: {} });
     root.append(
       h('div', { class: 'w3-rail', 'aria-hidden': 'true' }),
-      profSays('In jeder Karte ist **genau eine** Zeile falsch. Tippe sie an – dann begründe, warum sie falsch ist. Achtung: Beide **Merksätze aus der Mitschrift** stehen hier in Originalform – sie sind zu absolut.', { scale: 2 }),
+      profSays('In jeder Karte ist **genau eine** Zeile falsch. Tippe sie an – dann begründe, warum sie falsch ist. Achtung: Auch Sätze aus der Mitschrift können zu ungenau sein.', { scale: 2 }),
       F.tally, F.el,
-      why('**Merksatz 1, korrigiert:** Sind zwei Ereignisse an verschiedenen Orten in einem IS gleichzeitig, dann sind sie in keinem IS gleichzeitig, das sich (auch nur teilweise) entlang ihrer Verbindungslinie bewegt.<br>**Merksatz 2, korrigiert:** Sind zwei Ereignisse nicht gleichzeitig und ist $Δx > c·Δt$, dann sind sie in einem IS mit $v = c^2·Δt/Δx$ gleichzeitig. Ist $Δx ≤ c·Δt$, ist die Reihenfolge in allen IS gleich.', 'Die Merksätze, korrigiert'),
-      why('**Die Klassiker:** Merksatz 1 zu absolut (selber Ort, quer), Merksatz 2 nur für $Δx > c·Δt$, „nur ein Laufzeit-Effekt“, „Ursache und Wirkung tauschen“, „Zuguhren falsch gestellt“, „die vordere Uhr geht vor“, „quer wird es auch relativ“ und $v·L_0/c^2$ statt $γ·v·L_0/c^2$ beim Lampen-Unterschied.', 'Die Stolperfallen'));
+      why('**Merksatz 1, korrigiert:** Sind zwei Ereignisse an verschiedenen Orten in einem IS gleichzeitig, dann sind sie in keinem IS gleichzeitig, dessen Bewegung einen Anteil entlang ihrer Verbindungslinie hat.<br>**Merksatz 2, korrigiert:** Sind zwei Ereignisse nicht gleichzeitig und ist $Δx > c·Δt$, dann sind sie in einem IS mit $v = c^2·Δt/Δx$ gleichzeitig. Ist $Δx ≤ c·Δt$, ist die Reihenfolge in allen IS gleich.', 'Die Merksätze, korrigiert'),
+      why('**Die Klassiker:** Merksatz 1 zu absolut (selber Ort, quer), Merksatz 2 nur für $Δx > c·Δt$, „nur ein Laufzeit-Effekt“, „Ursache und Wirkung tauschen“, „Zuguhren falsch gestellt“, „die vordere Uhr geht vor“, „quer wird es auch relativ“ und $200\\,\\text{ns}$ statt $250\\,\\text{ns}$ beim Lampen-Unterschied.', 'Die Stolperfallen'));
   });
 })();

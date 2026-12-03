@@ -101,8 +101,13 @@
     function check() {
       if (solved) return;
       fbSlot.innerHTML = '';
-      const vals = inputs.map(i => parseNum(i.value));
-      if (vals.some(v => !Number.isFinite(v))) { fbSlot.append(feedback(false, { title: 'Da fehlt noch etwas.', body: 'Trag für beide Ereignisse ein, wann sie passiert sind (in ns).' })); return; }
+      const qtys = inputs.map(i => parseQty(i.value));
+      if (qtys.some(q => !Number.isFinite(q.value))) { fbSlot.append(feedback(false, { title: 'Da fehlt noch etwas.', body: 'Trag für beide Ereignisse ein, wann sie passiert sind (in ns).' })); return; }
+      // Eingaben mit Einheit (z. B. 0,3 µs) umrechnen; eine Länge statt einer Zeit ist kein Fehlversuch
+      const conv = qtys.map(q => toUnit(q, 'ns'));
+      const wrongUnit = conv.find(c => c.error);
+      if (wrongUnit) { fbSlot.append(feedback(false, { title: wrongUnit.error, body: unitHint('ns') })); return; }
+      const vals = conv.map(c => c.value);
       if (!pick) { fbSlot.append(feedback(false, { title: 'Dein Urteil fehlt.', body: 'Wähle unter „Urteil“, welches Ereignis zuerst passiert ist – oder ob beide gleichzeitig waren.' })); return; }
       const msgs = [];
       rows.forEach((r, i) => {
@@ -115,7 +120,7 @@
         else if (Math.abs(v - t) <= 1.5) msgs.push(`${r.label}: Das ist nur die Laufzeit. Gefragt ist der Zeitpunkt: Ankunft minus Laufzeit.`);
         else msgs.push(`${r.label}: Rechne $t_{Ereignis} = t_{an} − \\frac{d}{c}$ mit $30\\,\\text{m} ≙ 100\\,\\text{ns}$.`);
       });
-      const said = rows.map((r, i) => `${r.label}: ${inputs[i].value} ns`).join(', ') + ' · Urteil: ' + vText(pick);
+      const said = rows.map((r, i) => `${r.label}: ${inputs[i].value.trim()}${qtys[i].unit ? '' : ' ns'}`).join(', ') + ' · Urteil: ' + vText(pick);
       if (!msgs.length && pick === truth) {
         lock(false);
         askTry(card, said, true, { solved: true, feedback: plain(okBody()) });
@@ -178,7 +183,7 @@
     const again = !Number.isInteger(sv.n) && ctx.done();
 
     function make(j, done, next, F) {
-      const onDone = (first, m) => { F.miss(m); next(); };
+      const onDone = () => next();
       const onShow = () => { rev.add(j); F.persist(); };
       if (j < 3) {
         const cs = cases[j];
@@ -209,7 +214,7 @@
       const tbl = `<div class="tbl-wrap"><table class="vals w3-vals"><thead><tr><th></th><th>hinten</th><th>vorne</th><th>Urteil</th></tr></thead><tbody>
         <tr><td>Einstein (Bahnsteig)</td><td class="v">${nsT(EIN_ROWS[0].emit)}</td><td class="v">${nsT(EIN_ROWS[1].emit)}</td><td>gleichzeitig</td></tr>
         <tr><td>Zweistein (Zug)</td><td class="v">${nsT(ZW_ROWS[0].emit)}</td><td class="v">${nsT(ZW_ROWS[1].emit)}</td><td>vorne ${nsT(ZW_ROWS[0].emit - ZW_ROWS[1].emit)} früher</td></tr></tbody></table></div>`;
-      D.scene(card, 'Beide Rechnungen nebeneinander', tbl + `<p class="muted">${rich('Der Zug-Unterschied $200\\,\\text{ns} = v·L_0/c^2$ – derselbe Wert wie der Vorsprung der hinteren Zuguhr.')}</p>`);
+      D.scene(card, 'Beide Rechnungen nebeneinander', tbl + `<p class="muted">${rich('Der Zug-Unterschied von $200\\,\\text{ns}$ ist derselbe Wert wie der Vorsprung der hinteren Zuguhr.')}</p>`);
       return D.own(card);
     }
 

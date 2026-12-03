@@ -17,16 +17,16 @@
   const SETUP = 'Im Zug (Eigenlänge L0 = 100 m) hängen drei Uhren: H hinten, M in der Mitte, V vorne, je 50 m auseinander. Von M geht ein Lichtblitz aus, M zeigt dabei 0. Wenn das Licht bei H und bei V eintrifft, wird jede auf 0 + 50 m/c ≈ 166,7 ns gestellt (Licht: 0,3 m pro ns).';
   const STEPS = [
     { kind: 'run', need: { view: 'train', beta: null },
-      q: 'Stell oben das **Zugsystem** ein und drück **Lichtblitz aus der Mitte**. Beobachte, wann H und V gestellt werden.',
+      q: 'Stell bei den Reglern das **Zugsystem** ein und drück **Lichtblitz aus der Mitte**. Beobachte, wann H und V gestellt werden.',
       task: SETUP + ' Im Simulator soll das Zugsystem (der Zug ruht) gewählt und der Lichtblitz ausgelöst werden.' },
-    { kind: 'mcq', q: 'Warum dürfen H und V beim Eintreffen des Lichts auf **denselben Wert** gestellt werden?',
+    { kind: 'mcq', label: 'Warum?', q: 'Warum dürfen H und V beim Eintreffen des Lichts auf **denselben Wert** gestellt werden?',
       task: SETUP + ' Betrachtet im Zugsystem (der Zug ruht): Warum dürfen H und V beim Eintreffen des Lichts auf denselben Wert gestellt werden?',
       opts: [
         { t: 'Das Licht läuft von M aus nach beiden Seiten gleich weit und hat im Zug in beide Richtungen $c$.', ok: true, why: 'Genau: Einstein-Synchronisation. Gleiche Wege ($50\\,\\text{m}$), gleiche Geschwindigkeit ($c$, Postulat 2) ⇒ das Licht trifft **im Zugsystem** gleichzeitig bei H und V ein.' },
         { t: 'Weil H und V gleich gebaut sind und deshalb von selbst immer dieselbe Zeit anzeigen.', why: 'Gleiche Bauart sorgt für gleiches Tempo, aber nicht für gleiche Anzeige. Dafür braucht es das Signal aus der Mitte.' },
         { t: 'Weil der Zug fährt und sich die beiden Laufzeiten nach vorne und nach hinten genau ausgleichen.', why: 'Im Zugsystem fährt der Zug nicht – er ruht. Dort hat das Licht in beide Richtungen $c$ und gleich lange Wege.' }
       ], hint: 'Gleiche Wege, gleiche Geschwindigkeit.' },
-    { kind: 'mcq', q: 'Vorhersage: Der Zug fährt mit $v = 0{,}6\\,c$ an einem Bahnsteig vorbei. Werden H und V **im Bahnsteigsystem** gleichzeitig gestellt?',
+    { kind: 'mcq', label: 'Vorhersage', q: 'Der Zug fährt mit $v = 0{,}6\\,c$ an einem Bahnsteig vorbei. Werden H und V **im Bahnsteigsystem** gleichzeitig gestellt?',
       task: SETUP + ' Der Zug fährt mit v = 0,6c an einem Bahnsteig vorbei. Betrachtet im Bahnsteigsystem (auch dort hat das Licht in beide Richtungen die Geschwindigkeit c): Werden H und V gleichzeitig gestellt?',
       opts: [
         { t: 'Nein: H fährt dem Licht entgegen und wird früher gestellt, V fährt ihm davon und wird später gestellt.', ok: true, why: 'Genau. Im Bahnsteigsystem erreicht das Licht H nach $83{,}3\\,\\text{ns}$, V erst nach $333{,}3\\,\\text{ns}$. H wird früher gestellt und läuft danach schon weiter – darum zeigt H im Bahnsteigsystem mehr an: **Hintere Uhren gehen vor.**' },
@@ -36,7 +36,7 @@
     { kind: 'run', need: { view: 'platform', beta: .6 },
       q: 'Schalte auf **Bahnsteigsystem** mit $v = 0{,}6\\,c$ und drück **Lichtblitz aus der Mitte**. Schau, wann H und wann V gestellt werden.',
       task: SETUP + ' Der Zug fährt mit v = 0,6c an einem Bahnsteig vorbei. Im Simulator soll das Bahnsteigsystem mit v = 0,6c gewählt und der Lichtblitz ausgelöst werden; abzulesen ist, wann H und V gestellt werden und was die Uhren danach anzeigen.' },
-    { kind: 'mcq', mix: false, grid: true, q: 'Nach dem Stellen, im Bahnsteigsystem ($v = 0{,}6\\,c$): In einem Moment, in dem alle Bahnsteig-Uhren dieselbe Zeit zeigen, liest man H, M und V ab. Welche Zuguhr zeigt **am meisten** an?',
+    { kind: 'mcq', label: 'Ablesen', grid: true, q: 'Nach dem Stellen, im Bahnsteigsystem ($v = 0{,}6\\,c$): In einem Moment, in dem alle Bahnsteig-Uhren dieselbe Zeit zeigen, liest man H, M und V ab. Welche Zuguhr zeigt **am meisten** an?',
       task: SETUP + ' Der Zug fährt mit v = 0,6c an einem Bahnsteig vorbei. Nachdem H und V gestellt sind, werden die drei Zuguhren in einem Moment des Bahnsteigsystems abgelesen (alle Bahnsteig-Uhren zeigen dieselbe Zeit). Welche Zuguhr zeigt am meisten an?',
       opts: [
         { t: 'Uhr H (hinten)', ok: true, why: 'Genau: **Hintere Uhren gehen vor, vordere gehen nach** (Mitschrift). H zeigt $200\\,\\text{ns}$ mehr als V, M liegt genau dazwischen.' },
@@ -44,26 +44,26 @@
         { t: 'Uhr V (vorne)', why: 'Umgekehrt: Die **vordere** Uhr geht nach. Sie fährt dem Licht davon und wird später gestellt.' },
         { t: 'Alle drei gleich viel', why: 'Das gilt im **Zugsystem**. Im Bahnsteigsystem wurden H und V zu verschiedenen Zeiten gestellt.' }
       ], hint: 'Welche Uhr wurde im Bahnsteigsystem zuerst gestellt und läuft seitdem schon weiter?' },
-    { kind: 'num', pro: 1, q: 'Profi-Check, Schritt 1: Im Bahnsteigsystem wird H $83{,}3\\,\\text{ns}$ nach dem Blitz gestellt, V $333{,}3\\,\\text{ns}$ nach dem Blitz. Wie viel **Bahnsteigzeit** liegt dazwischen?',
+    { kind: 'num', pro: 1, label: 'Profi-Check', q: 'Profi-Check, Schritt 1: Im Bahnsteigsystem wird H $83{,}3\\,\\text{ns}$ nach dem Blitz gestellt, V $333{,}3\\,\\text{ns}$ nach dem Blitz. Wie viel **Bahnsteigzeit** liegt dazwischen?',
       task: 'Ein Zug (Eigenlänge 100 m) fährt mit v = 0,6c (γ = 1,25) an einem Bahnsteig vorbei. Die Zuguhren H (hinten) und V (vorne), 100 m auseinander, werden mit einem Lichtblitz aus der Zugmitte gestellt. Im Bahnsteigsystem erreicht das Licht H 83,3 ns nach dem Blitz und V 333,3 ns nach dem Blitz. Wie viel Bahnsteigzeit liegt zwischen diesen beiden Ereignissen?',
       unit: 'ns', answer: 250,
       checks: [
         { test: v => Math.abs(v - 200) < 3, msg: '$200\\,\\text{ns}$ ist der spätere Vorsprung von H. Gefragt ist die Bahnsteigzeit zwischen den beiden Ereignissen: $333{,}3 − 83{,}3$.' },
         { test: v => Math.abs(v - 1250 / 3) < 5, msg: 'Das ist die Summe. Gefragt ist der Abstand der beiden Zeitpunkte: $333{,}3 − 83{,}3$.' }
       ],
-      hint: '$333{,}3\\,\\text{ns} − 83{,}3\\,\\text{ns}$', solution: '$333{,}3\\,\\text{ns} − 83{,}3\\,\\text{ns} = 250\\,\\text{ns}$', explain: '$250\\,\\text{ns}$ Bahnsteigzeit zwischen „H gestellt“ und „V gestellt“.' },
-    { kind: 'num', pro: 2, q: 'Schritt 2: H ist schon gestellt und fährt mit dem Zug ($γ = 1{,}25$). Wie viele Nanosekunden läuft H während dieser $250\\,\\text{ns}$ Bahnsteigzeit weiter?',
+      hint: '$333{,}3\\,\\text{ns} − 83{,}3\\,\\text{ns}$', solution: '$Δt = t_{vorne} − t_{hinten} = 333{,}3\\,\\text{ns} − 83{,}3\\,\\text{ns} = 250\\,\\text{ns}$', explain: '$250\\,\\text{ns}$ Bahnsteigzeit zwischen „H gestellt“ und „V gestellt“.' },
+    { kind: 'num', pro: 2, label: 'Profi-Check', q: 'Schritt 2: H ist schon gestellt und fährt mit dem Zug ($γ = 1{,}25$). Wie viele Nanosekunden läuft H während dieser $250\\,\\text{ns}$ Bahnsteigzeit weiter?',
       task: 'Ein Zug fährt mit v = 0,6c (γ = 1,25) an einem Bahnsteig vorbei. Die Zuguhr H ist gestellt und fährt mit dem Zug. Im Bahnsteigsystem vergehen 250 ns. Wie viele Nanosekunden läuft die Uhr H in dieser Zeit weiter?',
       unit: 'ns', answer: 200,
       checks: [
         { test: v => Math.abs(v - 312.5) < 4, msg: 'Mal $γ$ wäre die falsche Richtung. Eine Uhr, die sich relativ zum Bahnsteig bewegt, geht im Bahnsteigsystem **langsamer**: $250/1{,}25$.' },
-        { test: v => Math.abs(v - 250) < 3, msg: 'H fährt mit dem Zug – im Bahnsteigsystem geht sie langsamer (Zeitdilatation, Welt 2): durch $γ$ teilen.' }
+        { test: v => Math.abs(v - 250) < 3, msg: 'H fährt mit dem Zug – im Bahnsteigsystem geht sie langsamer (Zeitdilatation): durch $γ$ teilen.' }
       ],
-      hint: 'Bewegte Uhren gehen langsamer: durch $γ$ teilen.', solution: '$\\frac{250\\,\\text{ns}}{1{,}25} = 200\\,\\text{ns}$', explain: '$250/1{,}25 = 200\\,\\text{ns}$: Zeitdilatation aus Welt 2.' },
-    { kind: 'mcq', pro: 3, q: 'Schritt 3: V wird auf $166{,}7\\,\\text{ns}$ gestellt. Was zeigt H in genau diesem Moment des Bahnsteigsystems – und was folgt daraus?',
+      hint: 'Bewegte Uhren gehen langsamer: durch $γ$ teilen.', solution: 'H läuft weiter: $Δt_H = \\frac{Δt}{γ} = \\frac{250\\,\\text{ns}}{1{,}25} = 200\\,\\text{ns}$', explain: '$250\\,\\text{ns}/1{,}25 = 200\\,\\text{ns}$: H bewegt sich relativ zum Bahnsteig und geht im Bahnsteigsystem um den Faktor $γ$ langsamer (Zeitdilatation).' },
+    { kind: 'mcq', pro: 3, label: 'Profi-Check', q: 'Schritt 3: V wird auf $166{,}7\\,\\text{ns}$ gestellt. Was zeigt H in genau diesem Moment des Bahnsteigsystems – und was folgt daraus?',
       task: 'Ein Zug (Eigenlänge 100 m) fährt mit v = 0,6c (γ = 1,25). Die Zuguhren H (hinten) und V (vorne), 100 m auseinander, werden mit Licht aus der Zugmitte synchronisiert und beim Eintreffen jeweils auf 166,7 ns gestellt. Im Bahnsteigsystem wird H 83,3 ns nach dem Blitz gestellt, V 333,3 ns nach dem Blitz; in den 250 ns Bahnsteigzeit dazwischen läuft H um 200 ns weiter. Was zeigt H in dem Moment des Bahnsteigsystems, in dem V gestellt wird, und was folgt daraus?',
       opts: [
-        { t: 'H zeigt $366{,}7\\,\\text{ns}$, V $166{,}7\\,\\text{ns}$: Im Bahnsteigsystem geht H um $200\\,\\text{ns}$ vor.', ok: true, why: 'Genau. $166{,}7 + 200 = 366{,}7\\,\\text{ns}$. Der Vorsprung $200\\,\\text{ns} = v·L_0/c^2$ ist „hintere Uhren gehen vor“. Im Zugsystem zeigen trotzdem alle Uhren gleichzeitig dasselbe – keine ist falsch gestellt.' },
+        { t: 'H zeigt $366{,}7\\,\\text{ns}$, V $166{,}7\\,\\text{ns}$: Im Bahnsteigsystem geht H um $200\\,\\text{ns}$ vor.', ok: true, why: 'Genau. $166{,}7 + 200 = 366{,}7\\,\\text{ns}$. Der Vorsprung von $200\\,\\text{ns}$ ist „hintere Uhren gehen vor“ (Bonus-Formel: $v·L_0/c^2$). Im Zugsystem zeigen trotzdem alle Uhren gleichzeitig dasselbe – keine ist falsch gestellt.' },
         { t: 'H zeigt $416{,}7\\,\\text{ns}$: H läuft die vollen $250\\,\\text{ns}$ weiter und geht um $250\\,\\text{ns}$ vor.', why: 'H fährt mit dem Zug: In $250\\,\\text{ns}$ Bahnsteigzeit läuft sie nur $250/1{,}25 = 200\\,\\text{ns}$ weiter.' },
         { t: 'Beide zeigen $166{,}7\\,\\text{ns}$, denn beide wurden auf genau diesen Wert gestellt.', why: 'Auf denselben Wert ja – aber im Bahnsteigsystem zu verschiedenen Zeiten. H lief in der Zwischenzeit schon $200\\,\\text{ns}$ weiter.' }
       ], hint: 'Startwert von H plus das, was H inzwischen weitergelaufen ist.' }
@@ -79,7 +79,7 @@
     ],
     hint: '$Δt = \\frac{0{,}8·c·300\\,\\text{m}}{c^2} = \\frac{0{,}8·300\\,\\text{m}}{3·10^8\\,\\text{m/s}}$',
     solution: '$Δt = \\frac{v·L_0}{c^2} = \\frac{0{,}8·300\\,\\text{m}}{3·10^8\\,\\text{m/s}} = 8·10^{−7}\\,\\text{s} = 800\\,\\text{ns}$',
-    explain: '$Δt = \\frac{v·L_0}{c^2} = \\frac{0{,}8·300\\,\\text{m}}{3·10^8\\,\\text{m/s}} = 800\\,\\text{ns}$. Kontrolle mit dem Labor: $100\\,\\text{m}$ bei $0{,}6\\,c$ ⇒ $200\\,\\text{ns}$.'
+    explain: '$Δt = \\frac{v·L_0}{c^2} = \\frac{0{,}8·300\\,\\text{m}}{3·10^8\\,\\text{m/s}} = 800\\,\\text{ns}$. Zum Vergleich: $100\\,\\text{m}$ bei $0{,}6\\,c$ ⇒ $200\\,\\text{ns}$.'
   };
   (globalThis.W3Q = globalThis.W3Q || {}).clocks = { STEPS, BONUS };
 
@@ -89,11 +89,11 @@
     return D.wrap(`
       <line x1="16" y1="100" x2="304" y2="100" class="st-text"/>
       ${D.arrow(294, 100, 310, 100, 'st-text')}
-      ${D.txt(310, 122, 'Bahnsteigzeit t', 'svt tiny', 'text-anchor="end"')}
+      ${D.txt(312, 122, 't in ns', 'svt tiny', 'text-anchor="end"')}
       ${[0, 250 / 3, 1000 / 3].map(t => `<line x1="${X(t)}" y1="92" x2="${X(t)}" y2="108" class="st-ink"/>`).join('')}
       ${D.txt(X(0), 124, '0', 'svm', 'text-anchor="middle"')}
       ${D.txt(X(250 / 3), 124, '83,3', 'svm', 'text-anchor="middle"')}
-      ${D.txt(X(1000 / 3), 124, '333,3 ns', 'svm', 'text-anchor="middle"')}
+      ${D.txt(X(1000 / 3), 124, '333,3', 'svm', 'text-anchor="middle"')}
       ${D.txt(X(0), 84, 'Blitz', 'svt tiny', 'text-anchor="middle"')}
       ${D.txt(X(250 / 3), 84, 'H gestellt', 'svt tiny red', 'text-anchor="middle"')}
       ${D.txt(X(1000 / 3), 84, 'V gestellt', 'svt tiny red', 'text-anchor="middle"')}
@@ -146,8 +146,8 @@
     }
 
     /* ---------- Canvas ---------- */
-    const S = makeCanvas(stageWrap, .8, 300);
-    const k = D.colors();
+    const S = makeCanvas(stageWrap, .8, 270); // höchstens 270 px: flacher in der breiten Laptop-Spalte, am Handy (360 px) unverändert
+    let k = D.palette();
     const lampImg = Sprites.canvas('lamp');
     function windowM() {
       if (view === 'train') return [-78, 78];
@@ -156,6 +156,7 @@
     }
     function draw() {
       const W = S.w, H = S.h, c = S.ctx, u = Math.max(1, H / 250);
+      k = D.palette();
       const [x0, x1] = windowM(), pad = 12;
       const toPx = m => pad + (m - x0) / (x1 - x0) * (W - 2 * pad);
       const l = lampOf();
@@ -199,7 +200,7 @@
       });
       // Kopf
       D.label(c, view === 'train' ? 'Zugsystem' : 'Bahnsteigsystem', 10, 18, { font: '600 14px "Pixelify Sans", monospace', color: k.ink });
-      D.label(c, view === 'train' ? `Zug ruht, Bahnsteig fährt mit ${fmt(beta, 2)} c nach links` : `Zug fährt mit ${fmt(beta, 2)} c nach rechts`, 10, 35, { color: k.pencil });
+      D.label(c, beta === 0 ? 'Zug und Bahnsteig ruhen zueinander' : view === 'train' ? `Zug ruht, Bahnsteig fährt mit ${fmt(beta, 2)} c nach links` : `Zug fährt mit ${fmt(beta, 2)} c nach rechts`, 10, 35, { color: k.pencil });
       D.label(c, `${view === 'train' ? 't′' : 't'} = ${D.ns(T)}`, W - 10, 18, { font: D.NUM, color: k.text, align: 'right' });
       if (beta > 0) {
         if (view === 'platform') { const ax = Math.min(toPx(pos.V) + 8, W - 40); D.arrowCv(c, ax, yTrain + hT * .4, ax + 28, yTrain + hT * .4, k.red, 2.5); }
@@ -226,13 +227,33 @@
     function done() {
       phase = 'done'; fireBtn.disabled = false;
       renderReadout();
-      const hh = hits(), sys = view === 'train' ? 'Zugsystem' : 'Bahnsteigsystem';
-      const said = `${sys}, v = ${fmt(beta, 2)}c: H gestellt nach ${D.ns(hh.H)}, V gestellt nach ${D.ns(hh.V)}; danach H ${D.ns(reading('H'))}, M ${D.ns(reading('M'))}, V ${D.ns(reading('V'))}`;
-      ctx.setHelp({ values: Object.assign(labValues(), { 'letzter Blitz': said }) });
+      const r = flashResult(view, beta);
+      ctx.setHelp({ values: Object.assign(labValues(), { 'letzter Blitz': r.said }) });
       if (pending && pending.need.view === view && (pending.need.beta == null || Math.abs(pending.need.beta - beta) < 1e-6)) {
         const p = pending; pending = null;
-        if (p.card.solve(said, `${sys}, $v = ${fmt(beta, 2)}\\,c$: H gestellt nach **${D.ns(hh.H)}**, V nach **${D.ns(hh.V)}**. ${Math.abs(hh.H - hh.V) < .05 ? 'Gleichzeitig gestellt.' : 'H zuerst gestellt.'}`)) p.next();
+        if (p.card.solve(r.said, r.body, true, r.values)) p.next();
       }
+    }
+    /**
+     * Ergebnis eines Lichtblitzes im System v bei b = v/c (b = null: im Zugsystem egal), am Ende der Animation:
+     * Antwort, Rückmeldung und Werte – auch für schon erledigte Aufträge.
+     */
+    function flashResult(v, b) {
+      const l = KKSim.lamp(L0, b == null ? .6 : b), r = v === 'train' ? 1 : 1 / l.gamma;
+      const hh = v === 'train' ? { H: l.trainBack * 1e9, V: l.trainFront * 1e9 } : { H: l.back * 1e9, V: l.front * 1e9 };
+      const end = hh.V * 1.15 + 20;
+      const shows = `H ${D.ns(T_SET + (end - hh.H) * r)}, M ${D.ns(end * r)}, V ${D.ns(T_SET + (end - hh.V) * r)}`;
+      const sys = v === 'train' ? 'Zugsystem' : 'Bahnsteigsystem';
+      const head = b == null ? sys : b === 0 ? 'v = 0 (Zug und Bahnsteig ruhen zueinander)' : `${sys}, v = ${fmt(b, 2)}c`;
+      const same = Math.abs(hh.H - hh.V) < .05;
+      const values = { System: v === 'train' ? 'Zugsystem (Zug ruht)' : 'Bahnsteigsystem (Zug fährt)' };
+      if (b != null) Object.assign(values, { v: fmt(b, 2) + 'c', γ: fmt(l.gamma, 3) });
+      Object.assign(values, { 'H gestellt nach': D.ns(hh.H), 'V gestellt nach': D.ns(hh.V), 'Zuguhren H, M, V danach': shows });
+      return {
+        said: `${head}: H gestellt nach ${D.ns(hh.H)}, V gestellt nach ${D.ns(hh.V)}; danach ${shows}`,
+        body: `${b == null ? sys : b === 0 ? '$v = 0$' : `${sys}, $v = ${fmt(b, 2)}\\,c$`}: H gestellt nach **${D.ns(hh.H)}**, V nach **${D.ns(hh.V)}**. ${same ? 'Gleichzeitig gestellt.' : 'H zuerst gestellt.'}`,
+        values
+      };
     }
     function labValues() {
       return { System: view === 'train' ? 'Zugsystem (Zug ruht)' : 'Bahnsteigsystem (Zug fährt)', v: fmt(beta, 2) + 'c', γ: fmt(lampOf().gamma, 3), 'Zuguhren H, M, V': `${D.ns(reading('H'))}, ${D.ns(reading('M'))}, ${D.ns(reading('V'))}` };
@@ -255,7 +276,6 @@
     }
 
     /* ---------- Aufträge ---------- */
-    const needText = n => `${n.view === 'train' ? 'Zugsystem' : 'Bahnsteigsystem'}${n.beta != null ? `, v = ${fmt(n.beta, 1)}c` : ''}, Lichtblitz ausgelöst`;
     const F = D.flow({
       ctx, mode: 'clocks', total: STEPS.length, label: 'Auftrag', stars: [1, 3],
       extra: () => ({ beta, view }),
@@ -263,14 +283,15 @@
       make: (j, done, next, F) => {
         const S = STEPS[j];
         if (S.kind === 'run') {
-          const card = D.taskCard({ q: S.q, task: S.task, done, doneTry: needText(S.need), doneFb: 'Lichtblitz ausgelöst: H und V wurden gestellt.' });
+          const r = done ? flashResult(S.need.view, S.need.beta) : {};
+          const card = D.taskCard({ q: S.q, task: S.task, done, doneTry: r.said, doneFb: r.body, doneValues: r.values });
           if (!done) pending = { card, need: S.need, next };
           return card;
         }
-        const onDone = (first, m) => { F.miss(m); next(); };
+        const onDone = () => next();
         const card = S.kind === 'num'
-          ? numq({ q: S.q, label: 'Profi-Check', unit: S.unit, answer: S.answer, checks: S.checks, hint: S.hint, solution: S.solution, explain: S.explain, task: S.task, done, onDone })
-          : mcq({ q: S.q, label: S.pro ? 'Profi-Check' : j === 2 ? 'Vorhersage' : j === 4 ? 'Ablesen' : 'Warum?', opts: S.opts, hint: S.hint, task: S.task, mix: S.mix !== false, grid: !!S.grid, done, onDone });
+          ? numq({ q: S.q, label: S.label, unit: S.unit, answer: S.answer, checks: S.checks, hint: S.hint, solution: S.solution, explain: S.explain, task: S.task, done, doneValue: fmtSig(S.answer, 4), onDone })
+          : mcq({ q: S.q, label: S.label, opts: S.opts, hint: S.hint, task: S.task, grid: !!S.grid, done, onDone });
         if (S.pro) D.scene(card, 'Im Bahnsteigsystem, v = 0,6 c', proSvg());
         return D.own(card);
       }
@@ -284,8 +305,8 @@
     root.append(
       h('div', { class: 'w3-rail', 'aria-hidden': 'true' }),
       profSays('Im Zug hängen drei Uhren: **H** (hinten), **M** (Mitte) und **V** (vorne). Ein Lichtblitz aus der Mitte stellt sie nach Einstein. Schau dir das im **Zugsystem** und im **Bahnsteigsystem** an. Mitschrift: „**Hintere Uhren gehen vor, vordere gehen nach.**“', { scale: 2 }),
-      stageWrap, readout, controls,
-      F.tally, F.el,
+      // Laptop: Bühne und Uhren-Anzeige links, Steuerung und Aufträge rechts (Handy: untereinander wie bisher)
+      labSplit([stageWrap, readout], [controls, F.tally, F.el]),
       bonus,
       why('**Warum gehen hintere Uhren vor?** Im Bahnsteigsystem fährt H dem Synchronisier-Licht entgegen und wird früher gestellt als V. In der Zwischenzeit läuft H schon weiter. Liest man im selben Bahnsteig-Moment ab (alle Bahnsteig-Uhren zeigen dieselbe Zeit), zeigt H mehr an.<br>**Falsch gestellt?** Nein. Im Zugsystem sind alle Zuguhren korrekt synchron. Für den Zug gehen umgekehrt die Bahnsteig-Uhren auseinander – schalte im Labor auf „Zugsystem“ und schau auf die Bahnsteig-Uhren.', 'Hintere Uhren gehen vor'));
 
