@@ -7,11 +7,16 @@
 
 const APP = {
   name: 'Karo & Kosmos',
-  version: '1.4.2',
+  version: '1.4.3',
   date: '03.12.2026'
 };
 
 const CHANGELOG = [
+  {
+    v: '1.4.3', date: '03.12.2026', items: [
+      '**Am Handy:** Reiterleisten brechen in eine zweite Zeile um, statt Reiter seitlich zu verstecken, z. B. „Lückentext“ im Herleitungs-Puzzle von Welt 1 und 2 oder „Alltag (Bonus)“ bei Gamma.'
+    ]
+  },
   {
     v: '1.4.2', date: '03.12.2026', items: [
       '**Welt 2:** Falsche Antworten zählen sofort, auch wenn du zwischendurch neu lädst. In der Schularbeit gibt es nach dem Neuladen keine vollen Punkte mehr für eine schon falsch beantwortete Aufgabe, und die Prozentangabe wird abgerundet.',
@@ -182,15 +187,15 @@ function shuffle(arr) {
   return a;
 }
 
-/** Zahl deutsch formatieren: 0,4 · 1 234,5 */
+/** Zahl deutsch formatieren: 0,4 · 2911 · 12 345,5 (Tausender-Abstand erst ab fünf Stellen, wie in den Texten: 2900 K, 10 000 K) */
 function fmt(x, digits = 2) {
   if (x === Infinity) return '∞';
   if (!Number.isFinite(x)) return '–';
-  return x.toLocaleString('de-AT', { maximumFractionDigits: digits, minimumFractionDigits: 0 });
+  return x.toLocaleString('de-AT', { maximumFractionDigits: digits, minimumFractionDigits: 0, useGrouping: 'min2' });
 }
 function fmtFix(x, digits = 2) {
   if (!Number.isFinite(x)) return x === Infinity ? '∞' : '–';
-  return x.toLocaleString('de-AT', { maximumFractionDigits: digits, minimumFractionDigits: digits });
+  return x.toLocaleString('de-AT', { maximumFractionDigits: digits, minimumFractionDigits: digits, useGrouping: 'min2' });
 }
 
 /* ---------------- Zahlen und Einheiten aus Eingaben lesen ----------------
