@@ -122,43 +122,56 @@
   const T_LASER = 'Michelson-Interferometer mit einem Helium-Neon-Laser (λ = 633 nm): Um wie viele Nanometer muss man einen der beiden Spiegel verschieben, damit 10 Interferenzstreifen an einer Markierung vorbeiwandern?';
   const T_DARK = 'Interferenz zweier gleich starker Teilstrahlen im Michelson-Interferometer: An einer Stelle des Schirms beträgt der Gangunterschied Δs = 1,5·λ. Ist die Stelle hell oder dunkel?';
   const T_ETHER = 'Michelson-Morley-Experiment, gedacht in einer Welt mit ruhendem Äther: Lichtweg pro Arm d ≈ 11 m, Geschwindigkeit der Erde relativ zum Äther v = 30 km/s, Wellenlänge λ = 550 nm. Der Apparat wird von 0° auf 90° gedreht, dabei tauschen die beiden Arme ihre Rollen (längs bzw. quer zum Ätherwind). Um wie viele Streifen müsste sich das Interferenzmuster dabei verschieben?';
-  const T_REAL = 'Michelson-Morley-Experiment 1887: Mit Äther hätte sich das Interferenzmuster beim Drehen des Apparats um 90° um etwa 0,4 Streifen verschieben müssen. Aufgabe im Simulator: auf die echte Messung umschalten und den Apparat auf 90° drehen.';
+  const T_REAL = 'Michelson-Morley-Experiment 1887: Mit Äther hätte sich das Interferenzmuster beim Drehen des Apparats um 90° um etwa 0,4 Streifen verschieben müssen. Aufgabe: den Apparat in der echten Messung (statt in der gedachten Welt mit Äther) auf 90° drehen und beobachten, was die Streifen tun.';
   const T_RESULT = 'Michelson und Morley drehten 1887 ihr Interferometer um 90°. Mit Äther hätten sie eine Verschiebung des Interferenzmusters um etwa 0,4 Streifen erwartet. Was zeigte die echte Messung?';
   const T_TURN = 'Michelson-Morley-Experiment: Das Interferometer mit seinen zwei senkrechten Armen wurde während der Messung um 90° gedreht, und man verglich das Interferenzmuster vor und nach der Drehung. Warum haben Michelson und Morley den Apparat überhaupt gedreht?';
   const T_POS = 'Michelson-Morley-Experiment: Mit Äther erwartet man in einer Stellung des Apparats (also noch ohne Drehen) zwischen den beiden Armen einen Gangunterschied Δs ≈ d·v²/c². Berechne Δs für d = 11 m und v/c = 10⁻⁴ in nm.';
 
   registerMode('w1', 'labor', (root, ctx) => {
-    const state = () => Store.data.parts['w1/labor'] || {};
-    let mistakes = state().mistakes || 0;
+    /*
+     * Zwischenstand: mem spiegelt parts['w1/labor'] und bleibt nach dem Abschluss für diesen Besuch stehen
+     * (Reiter zeigen dann alles gelöst). Gespeichert wird danach nichts mehr: Beim nächsten Mal beginnt das Labor frisch.
+     */
+    let mem = Object.assign({}, Store.data.parts['w1/labor'] || {});
+    // Bis 1.4.0 blieb der Zwischenstand nach dem Abschluss stehen (alles gelöst, keine Wiederholung möglich)
+    if (ctx.done() && ['a', 'b', 'c'].every(p => mem[p])) { Progress.clearPart('w1', 'labor'); mem = {}; }
+    let ended = false;
+    const state = () => mem;
+    const part = p => !!mem[p];
+    const setPart = (k, v) => { mem[k] = v; if (!ended) ctx.setPart(k, v); };
+    let mistakes = mem.mistakes || 0;
     const cleanups = [];
-    const addMist = m => { if (!m) return; mistakes += m; ctx.setPart('mistakes', mistakes); };
-    const doneParts = () => ['a', 'b', 'c'].every(p => ctx.part(p));
+    const addMist = m => { if (!m) return; mistakes += m; setPart('mistakes', mistakes); };
+    /** Fehlversuche in Multiple-Choice- und Zahlenkarten sofort zählen und speichern (nicht erst beim Lösen). */
+    const live = (card, solvedBefore) => (solvedBefore ? card : liveMiss(card, addMist));
+    const doneParts = () => ['a', 'b', 'c'].every(part);
     function partDone(p, idx) {
-      if (!ctx.part(p)) { ctx.setPart(p, true); tabBar.markDone(idx); }
-      if (doneParts() && !ctx.done()) {
+      if (!part(p)) { setPart(p, true); tabBar.markDone(idx); }
+      if (doneParts() && !ended) {
+        ended = true;
         ctx.finish(starsFrom(mistakes, 1, 4), 'Labor geschafft: aufgebaut, Streifen gezählt, Apparat gedreht. Und kein Ätherwind gefunden, genau wie 1887.');
-        ctx.setPart('mistakes', 0);
+        Progress.clearPart('w1', 'labor');
       }
     }
     const tab0 = clamp(Math.floor(+state().tab || 0), 0, 2);
     const tabBar = tabs([
-      { label: 'a) Aufbau', done: ctx.part('a') },
-      { label: 'b) Spiegel', done: ctx.part('b') },
-      { label: 'c) Drehen', done: ctx.part('c') }
+      { label: 'a) Aufbau', done: part('a') },
+      { label: 'b) Spiegel', done: part('b') },
+      { label: 'c) Drehen', done: part('c') }
     ], i => show(i), tab0);
     const body = h('div', { class: 'stack w1-lab-body' });
     root.append(tabBar, body);
 
     function clear() { while (cleanups.length) { try { cleanups.pop()(); } catch (e) { /* weiter */ } } body.innerHTML = ''; }
-    function show(i) { clear(); ctx.setPart('tab', i); [partA, partB, partC][i](); }
+    function show(i) { clear(); setPart('tab', i); [partA, partB, partC][i](); }
 
     /** Fragen eines Teils als Folge: gelöste bleiben gelöst (auch nach dem Neuladen), gezeigt wird die zuletzt offene Stelle. */
     function flow(p, total, make, onAll) {
       const s = state();
       return qFlow({
         label: 'Auftrag', total, make, onAll,
-        solved: ctx.part(p) ? total : s['s' + p], at: s['at' + p],
-        save: ({ n, at }) => { ctx.setPart('s' + p, n); ctx.setPart('at' + p, at); }
+        solved: part(p) ? total : s['s' + p], at: s['at' + p],
+        save: ({ n, at }) => { setPart('s' + p, n); setPart('at' + p, at); }
       });
     }
     const nextBtn = (label, i) => h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => { tabBar.select(i); show(i); window.scrollTo(0, 0); } }, label));
@@ -244,7 +257,7 @@
           if (placed[slot]) { fb.append(feedback(false, { title: 'Da steht schon was.', body: 'Dieses Feld ist schon belegt. Such ein freies Feld.' })); return; }
           if (pt.ok.includes(slot)) {
             put(pt, slot);
-            ctx.setPart('pa', Object.assign({}, placed));
+            setPart('pa', Object.assign({}, placed));
             stamp(board, true); Sound.play('ok');
             askTry(card, `${pt.name} auf Feld ${SLOTS[slot]}`, true);
             if (Object.keys(placed).length === 4) built(true);
@@ -274,24 +287,24 @@
         return card;
       }
       function splitCard(solvedBefore, next) {
-        return askCtx(mcq({ q: 'Wozu dient der **Strahlteiler**, der unter 45° in der Mitte steht?', task: T_SPLIT, done: solvedBefore,
+        return live(askCtx(mcq({ q: 'Wozu dient der **Strahlteiler**, der unter 45° in der Mitte steht?', task: T_SPLIT, done: solvedBefore,
           opts: [
             { t: 'Er lässt etwa die Hälfte des Lichts durch und spiegelt die andere Hälfte ab: zwei Teilstrahlen.', ok: true, why: 'Genau: ein **halbdurchlässiger Spiegel** unter 45°. Auf dem Rückweg führt er die beiden Teilstrahlen wieder zusammen.' },
             { t: 'Er verstärkt das Licht in beide Richtungen, damit die Streifen am Schirm heller und deutlicher werden.', why: 'Ein Strahlteiler verstärkt nichts. Er ist ein halbdurchlässiger Spiegel: Er teilt das Licht nur auf zwei Wege auf.' },
             { t: 'Er filtert eine Farbe heraus, damit nur Licht mit einer einzigen Wellenlänge in die Arme läuft.', why: 'Das wäre ein Farbfilter. Der Strahlteiler teilt das Licht nur auf zwei Wege auf, die Farbe bleibt gleich.' }
           ],
           hint: 'Ohne zwei Teilstrahlen gäbe es nichts, was sich überlagern könnte.',
-          onDone: (f, m) => { addMist(m); next(); } }), { lab: false }, false);
+          onDone: () => next() }), { lab: false }, false), solvedBefore);
       }
       function brightCard(solvedBefore, next) {
-        return askCtx(mcq({ q: 'Am Schirm überlagern sich die beiden Teilstrahlen. Ihr **Gangunterschied** (Unterschied der Lichtwege) sei $Δs$, die Wellenlänge $λ$ und $k = 0, 1, 2, …$ Wann ist eine Stelle am Schirm **hell**?', task: T_BRIGHT, done: solvedBefore,
+        return live(askCtx(mcq({ q: 'Am Schirm überlagern sich die beiden Teilstrahlen. Ihr **Gangunterschied** (Unterschied der Lichtwege) sei $Δs$, die Wellenlänge $λ$ und $k = 0, 1, 2, …$ Wann ist eine Stelle am Schirm **hell**?', task: T_BRIGHT, done: solvedBefore,
           opts: [
             { t: 'Wenn der Gangunterschied ein ganzzahliges Vielfaches von $λ$ ist: $Δs = k·λ$.', ok: true, why: 'Richtig: Dann trifft Wellenberg auf Wellenberg, die Wellen verstärken sich. Bei $Δs = (k + ½)·λ$ trifft Berg auf Tal: dunkel.' },
             { t: 'Wenn der Gangunterschied ein halbzahliges Vielfaches ist: $Δs = (k + ½)·λ$.', why: 'Dann trifft Wellenberg auf Wellental: Die Wellen löschen sich aus, die Stelle ist **dunkel**.' },
             { t: 'Wenn beide Arme gleich viel Licht bekommen, egal wie lang sie sind.', why: 'Die Lichtmenge in den Armen allein entscheidet nicht. Entscheidend ist, wie die Wellen zueinander stehen, also der **Gangunterschied**.' }
           ],
           hint: 'Hell heißt: Wellenberg trifft auf Wellenberg.',
-          onDone: (f, m) => { addMist(m); next(); } }), { lab: false }, false);
+          onDone: () => next() }), { lab: false }, false), solvedBefore);
       }
       const F = flow('a', 3, (i, done, next) => [placeCard, splitCard, brightCard][i](done, next), (last, fresh) => {
         last.add(nextBtn('Weiter zu b) Spiegel', 1));
@@ -357,7 +370,7 @@
         return card;
       }
       function rule(solvedBefore, next) {
-        return askCtx(mcq({ q: 'Für **einen** durchgewanderten Streifen musstest du Spiegel 1 um etwa $Δx ≈ 275$ nm verschieben ($λ = 550$ nm). Welche allgemeine Regel steckt dahinter?', task: T_RULE, done: solvedBefore,
+        return live(askCtx(mcq({ q: 'Für **einen** durchgewanderten Streifen musstest du Spiegel 1 um etwa $Δx ≈ 275$ nm verschieben ($λ = 550$ nm). Welche allgemeine Regel steckt dahinter?', task: T_RULE, done: solvedBefore,
           opts: [
             { t: '$Δx = λ/2$', ok: true, why: '$2Δx = λ$: Der Lichtweg ändert sich um eine ganze Wellenlänge, also wandert genau ein Streifen.' },
             { t: '$Δx = λ$', why: 'Dann würde sich der Weg um $2λ$ ändern, das wären 2 Streifen. Denk daran: hin **und** zurück.' },
@@ -365,10 +378,10 @@
             { t: '$Δx = 2λ$', why: 'Das wäre ein Weg-Unterschied von $4λ$, also 4 Streifen.' }
           ],
           hint: 'Der Weg ändert sich um $2·Δx$. Für einen Streifen muss das $λ$ sein.',
-          onDone: (f, m) => { addMist(m); next(); } }), { lab: false }, false);
+          onDone: () => next() }), { lab: false }, false), solvedBefore);
       }
       function laser(solvedBefore, next) {
-        return askCtx(numq({ q: 'Ein Helium-Neon-Laser hat $λ = 633$ nm. Um wie viele **nm** musst du einen Spiegel verschieben, damit **10 Streifen** an der Marke vorbeiwandern?', task: T_LASER, unit: 'nm', answer: 3165, tol: Math.max(6, 3165 * .02), done: solvedBefore,
+        return live(askCtx(numq({ q: 'Ein Helium-Neon-Laser hat $λ = 633$ nm. Um wie viele **nm** musst du einen Spiegel verschieben, damit **10 Streifen** an der Marke vorbeiwandern?', task: T_LASER, unit: 'nm', answer: 3165, tol: Math.max(6, 3165 * .02), done: solvedBefore,
           hint: 'Pro Streifen $λ/2$.',
           checks: [
             { test: v => Math.abs(v - 6330) < 10, msg: '6330 nm ist $10·λ$. Pro Streifen braucht es aber nur $λ/2$, weil der Weg doppelt zählt.' },
@@ -377,17 +390,17 @@
           ],
           solution: '$Δx = 10·\\frac{λ}{2} = 10·316{,}5\\,\\text{nm} = 3165\\,\\text{nm} ≈ 3{,}2\\,\\text{µm}$',
           explain: '$Δx = 10·\\frac{λ}{2} = 3165$ nm ≈ 3,2 µm. Eine winzige Bewegung, aber 10 deutlich zählbare Streifen.',
-          onDone: (f, m) => { addMist(m); next(); } }), { lab: false }, false);
+          onDone: () => next() }), { lab: false }, false), solvedBefore);
       }
       function dark(solvedBefore, next) {
-        return askCtx(mcq({ q: 'An einer Stelle des Schirms haben die beiden Teilstrahlen den Gangunterschied $Δs = 1{,}5\\,λ$. Ist die Stelle hell oder dunkel?', task: T_DARK, done: solvedBefore, mix: false,
+        return live(askCtx(mcq({ q: 'An einer Stelle des Schirms haben die beiden Teilstrahlen den Gangunterschied $Δs = 1{,}5\\,λ$. Ist die Stelle hell oder dunkel?', task: T_DARK, done: solvedBefore, mix: false,
           opts: [
             { t: '**hell** – Berg trifft auf Berg', why: 'Hell wäre es bei $Δs = k·λ$ (0, 1, 2, …). $1{,}5\\,λ$ ist aber ein „halbes“ Vielfaches.' },
             { t: '**dunkel** – Berg trifft auf Tal', ok: true, why: '$1{,}5\\,λ = (1 + ½)·λ$: Berg trifft Tal, also **dunkel**.' },
             { t: '**halb hell** – genau dazwischen', why: 'Bei genau $(k + ½)·λ$ löschen sich gleich starke Wellen vollständig aus.' }
           ],
           hint: 'Vergleiche mit $Δs = (k + ½)·λ$.',
-          onDone: (f, m) => { addMist(m); next(); } }), { lab: false }, false);
+          onDone: () => next() }), { lab: false }, false), solvedBefore);
       }
       const F = flow('b', 4, (i, done, next) => [slide, rule, laser, dark][i](done, next), (last, fresh) => {
         last.add(nextBtn('Weiter zu c) Drehen', 2));
@@ -448,13 +461,13 @@
       cleanups.push(stop, S.dispose, Fc.dispose);
 
       function etherQ(solvedBefore, next) {
-        return numq({ q: '**Welt mit Äther** ($d ≈ 11$ m, $v = 30$ km/s, $λ = 550$ nm): Dreh den Apparat mit dem Regler von 0° auf 90°. Um wie viele Streifen verschiebt sich das Muster an der Marke?', task: T_ETHER, unit: 'Streifen', answer: .4, tol: .03, done: solvedBefore,
+        return live(numq({ q: '**Welt mit Äther** ($d ≈ 11$ m, $v = 30$ km/s, $λ = 550$ nm): Dreh den Apparat mit dem Regler von 0° auf 90°. Um wie viele Streifen verschiebt sich das Muster an der Marke?', task: T_ETHER, unit: 'Streifen', answer: .4, tol: .03, done: solvedBefore,
           hint: 'Lies den Wert in der Tabelle bei 90° ab, oder rechne $N = \\frac{2d·v^2}{c^2·λ}$.',
           checks: [{ test: v => Math.abs(v - .2) < .03, msg: '0,2 ist der Gangunterschied **pro Stellung** (110 nm ≈ 0,2 λ). Beim Drehen tauschen die Arme ihre Rollen, dadurch verdoppelt sich der Effekt.' },
             { test: v => v > 1, msg: 'So viel ist es nicht: Es geht um einen **Bruchteil** eines Streifens.' }],
           solution: '$N = \\frac{2·11\\,\\text{m}·(3·10^4\\,\\text{m/s})^2}{(3·10^8\\,\\text{m/s})^2·550·10^{−9}\\,\\text{m}} = \\frac{2·11·10^{−8}}{5{,}5·10^{−7}} = 0{,}4$',
           explain: 'Erwartet: $N ≈ 0{,}4$ Streifen. Pro Stellung beträgt der Gangunterschied $d·v^2/c^2 ≈ 110$ nm, nach der Drehung $220$ nm $≈ 0{,}4\\,λ$.',
-          onDone: (f, m) => { addMist(m); next(); } });
+          onDone: () => next() }), solvedBefore);
       }
       /* Auftrag: auf die echte Messung umschalten und drehen (erkennt der Simulator selbst) */
       function realTask(solvedBefore, next) {
@@ -478,33 +491,33 @@
         return card;
       }
       function resultQ(solvedBefore, next) {
-        return askCtx(mcq({ q: 'Was zeigt die echte Messung beim Drehen um 90°?', task: T_RESULT, done: solvedBefore,
+        return live(askCtx(mcq({ q: 'Was zeigt die echte Messung beim Drehen um 90°?', task: T_RESULT, done: solvedBefore,
           opts: [
             { t: 'Praktisch nichts: höchstens etwa 0,02 Streifen, im Mittel unter 0,01. Ein Nullresultat.', ok: true, why: 'Genau: Weit unter den erwarteten 0,4. Es gibt keinen messbaren Ätherwind.' },
             { t: 'Wie erwartet 0,4 Streifen: Der Ätherwind von 30 km/s war damit nachgewiesen.', why: 'Das war die Erwartung mit Äther. Gemessen wurde nur ein Bruchteil davon (max. ca. 0,02).' },
             { t: 'Etwa 0,2 Streifen, also die Hälfte der Erwartung – der Äther wird von der Erde teilweise mitgeführt.', why: 'Auch das nicht: Die Verschiebung blieb unter 0,02, das ist im Rahmen der Messgenauigkeit null.' }
           ],
           hint: 'Schau auf die Streifen an der Marke, während du drehst.',
-          onDone: (f, m) => { addMist(m); next(); } }), { lab: false }, false);
+          onDone: () => next() }), { lab: false }, false), solvedBefore);
       }
       function turnQ(solvedBefore, next) {
-        return askCtx(mcq({ q: 'Warum haben Michelson und Morley den Apparat überhaupt gedreht?', task: T_TURN, done: solvedBefore,
+        return live(askCtx(mcq({ q: 'Warum haben Michelson und Morley den Apparat überhaupt gedreht?', task: T_TURN, done: solvedBefore,
           opts: [
             { t: 'Die Arme sind nie exakt gleich lang: Erst der Vergleich vor und nach der Drehung zählt.', ok: true, why: 'Richtig. Dazu kommt: Die Drehung tauscht die Rollen der Arme, ein Äther-Effekt würde sich dabei umkehren und so verdoppeln ($N = 2d·v^2/(c^2·λ)$).' },
             { t: 'Damit beide Arme gleich viel Licht bekommen und die Streifen am Schirm gleich hell sind.', why: 'Die Lichtverteilung macht der Strahlteiler. Beim Drehen geht es um den **Vergleich** zweier Stellungen.' },
             { t: 'Weil sich die Erde dreht und man den Apparat mitdrehen muss, damit er gleich ausgerichtet bleibt.', why: 'Mit der Erddrehung hat die Drehung der Platte nichts zu tun. Man dreht, um die Rollen der Arme zu tauschen und den Baufehler loszuwerden.' }
           ],
           hint: 'Probier den Schalter „Arme ungleich lang“: Wo liegen die Streifen bei 0°, und was ändert sich beim Drehen?',
-          onDone: (f, m) => { addMist(m); next(); } }), { lab: false }, false);
+          onDone: () => next() }), { lab: false }, false), solvedBefore);
       }
       function posQ(solvedBefore, next) {
-        return askCtx(numq({ q: 'Mit Äther erwartet man **in einer Stellung** des Apparats (also noch ohne Drehen) einen Gangunterschied $Δs ≈ d·\\frac{v^2}{c^2}$ zwischen den beiden Armen. Berechne $Δs$ für $d = 11$ m und $v/c = 10^{−4}$ in **nm**.', task: T_POS, unit: 'nm', answer: 110, tol: 2, done: solvedBefore,
+        return live(askCtx(numq({ q: 'Mit Äther erwartet man **in einer Stellung** des Apparats (also noch ohne Drehen) einen Gangunterschied $Δs ≈ d·\\frac{v^2}{c^2}$ zwischen den beiden Armen. Berechne $Δs$ für $d = 11$ m und $v/c = 10^{−4}$ in **nm**.', task: T_POS, unit: 'nm', answer: 110, tol: 2, done: solvedBefore,
           hint: '$v^2/c^2 = 10^{−8}$. Dann $11\\,\\text{m}·10^{−8}$ in nm umrechnen ($1\\,\\text{m} = 10^9$ nm).',
           checks: [{ test: v => Math.abs(v - 220) < 3, msg: '220 nm ist der Wert **nach** der Drehung (beide Stellungen zusammen). Gefragt ist eine Stellung.' },
             { test: v => Math.abs(v - 1100) < 15 || Math.abs(v - 11) < 1, msg: 'Prüf die Zehnerpotenz: $11·10^{−8}\\,\\text{m} = 1{,}1·10^{−7}\\,\\text{m}$.' }],
           solution: '$Δs ≈ 11\\,\\text{m}·10^{−8} = 1{,}1·10^{−7}\\,\\text{m} = 110\\,\\text{nm}$. Nach der Drehung 220 nm $≈ 0{,}4·550$ nm.',
           explain: '$Δs ≈ 110$ nm pro Stellung, nach der Drehung 220 nm $≈ 0{,}4\\,λ$. Das sind die erwarteten 0,4 Streifen.',
-          onDone: (f, m) => { addMist(m); next(); } }), { lab: false }, false);
+          onDone: () => next() }), { lab: false }, false), solvedBefore);
       }
       const F = flow('c', 5, (i, done, next) => [etherQ, realTask, resultQ, turnQ, posQ][i](done, next), (last, fresh) => {
         last.add(h('div', { class: 'note', html: rich('**Labor fertig!** Rettungsversuche und Einsteins Lösung findest du im Comic und im Postulate-Sortierer.') }));

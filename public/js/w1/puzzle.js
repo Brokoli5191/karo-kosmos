@@ -21,7 +21,7 @@
         { t: '$Δt_{längs} = \\frac{d}{c + v} + \\frac{d}{c − v}$', need: 'Die Zeiten kannst du erst aufschreiben, wenn du die beiden Geschwindigkeiten kennst.' },
         { t: '$= \\frac{d(c − v) + d(c + v)}{(c + v)(c − v)}$ (gemeinsamer Nenner)', need: 'Einen gemeinsamen Nenner bildest du aus den **zwei Brüchen**, die müssen zuerst dastehen.' },
         { t: '$= \\frac{2dc}{c^2 − v^2}$', need: 'Das entsteht erst durch Ausmultiplizieren nach dem gemeinsamen Nenner: $d(c − v) + d(c + v) = 2dc$ und $(c + v)(c − v) = c^2 − v^2$.' },
-        { t: '$= \\frac{2dc}{c^2·(1 − v^2/c^2)} = \\frac{2d}{c}·\\frac{1}{1 − v^2/c^2}$ ($c^2$ herausheben)', need: '$c^2$ herausheben geht erst, wenn $c^2 − v^2$ im Nenner steht.' },
+        { t: '$= \\frac{2dc}{c^2·(1 − v^2/c^2)}$ $= \\frac{2d}{c}·\\frac{1}{1 − v^2/c^2}$ ($c^2$ herausheben)', need: '$c^2$ herausheben geht erst, wenn $c^2 − v^2$ im Nenner steht.' },
         { t: '$Δt_{längs} = \\frac{2d}{c}·γ^2$', need: '$\\frac{1}{1 − v^2/c^2} = γ^2$ siehst du erst nach dem Herausheben.' }
       ] },
     { key: 'ratio', label: 'Verhältnis', title: 'Verhältnis $Δt_{quer} : Δt_{längs}$',
@@ -65,18 +65,23 @@
 
   registerMode('w1', 'puzzle', (root, ctx) => {
     const KEY = 'w1/puzzle';
-    const st = () => Store.data.parts[KEY] || {};
+    const ALL = ['quer', 'laengs', 'ratio', 'gaps'];
+    // Stand aus 1.4.0: eine fertige Wiederholung blieb gelöst stehen. Dann frisch beginnen.
+    if (ctx.done() && ALL.every(k => (Store.data.parts[KEY] || {})[k])) Progress.clearPart('w1', 'puzzle');
+    // Nach dem Abschluss nichts mehr speichern (beim nächsten Mal geht es frisch los);
+    // bis zum Verlassen zeigen die Tabs den gelösten Stand (kept).
+    let ended = false, kept = null;
+    const st = () => kept || Store.data.parts[KEY] || {};
     let mistakes = st().mistakes || 0;
-    let ended = false; // nach dem Abschluss nichts mehr speichern: beim nächsten Mal geht es frisch los
     const setP = o => { if (ended) return; Store.data.parts[KEY] = Object.assign({}, Store.data.parts[KEY], o); Store.save(); };
     const save = () => setP({ mistakes });
     const isDone = k => !!st()[k];
     function markDone(k, i) {
       setP({ [k]: true, mistakes });
       tabBar.markDone(i);
-      if (['quer', 'laengs', 'ratio', 'gaps'].every(isDone) && !ctx.done()) {
-        ended = true;
-        ctx.finish(starsFrom(mistakes, 1, 4), 'Herleitungen sitzen! Die drei Laufzeit-Formeln sind jetzt im Formelheft.');
+      if (ALL.every(isDone) && !ended) {
+        ended = true; kept = Object.assign({}, st());
+        ctx.finish(starsFrom(mistakes, 1, 4), 'Herleitungen sitzen! Die drei Laufzeit-Formeln stehen im Formelheft.');
         Progress.clearPart('w1', 'puzzle');
       }
     }
@@ -123,4 +128,7 @@
 
     show(tab0);
   });
+
+  // Für die Schularbeit (Teil C) und die Tests
+  (globalThis.W1Q = globalThis.W1Q || {}).puzzle = { ORDERS, ORDER_Q, ORDER_TASK, GAP_SENTENCES, GAP_SCENE };
 })();
