@@ -2,8 +2,8 @@
 /* =====================================================================
    Welt 4 · Modus 3: Garagen-Paradoxon (Standardbeispiel)
    Garage 4 m, Auto 5 m, v = 0,8 c. Animation mit Umschalter Garagen- /
-   Autosystem, Tore mit Uhren, E1/E2 mit Zeitstempeln. Oben die Bühne,
-   darunter eine Frage pro Screen: erst urteilen, dann löst das Spiel
+   Autosystem, Tore mit Uhren, E1/E2 mit Zeitstempeln. Neben der Bühne
+   (Handy: darunter) eine Frage pro Screen: erst urteilen, dann löst das Spiel
    über die Gleichzeitigkeit auf. Zum Schluss: v_min am Regler.
    ===================================================================== */
 (() => {
@@ -67,7 +67,7 @@
     root.append(
       h('div', { class: 'row' }, h('span', { class: 'std-badge' }, 'Standardbeispiel'), h('span', { class: 'muted' }, 'Im Schulbuch können die Zahlen anders sein.')),
       profSays('Eine Garage mit **4 m** Eigenlänge, Tor vorne (Einfahrt) und hinten (Ausfahrt). Ein Auto mit **5 m** Eigenlänge rast mit $v = 0,8\\,c$ hinein. **E1:** Das Heck passiert die Einfahrt – die Einfahrt schließt. **E2:** Die Front erreicht die Ausfahrt – die Ausfahrt öffnet. Passt das Auto hinein?', { scale: 2 }),
-      tabBar, stageWrap, controls, missionBox, freeBox, valBox,
+      labSplit([tabBar, stageWrap], [controls, missionBox, freeBox, valBox]),
       why('**Ereignis = Ort + Zeit.** E1 passiert an der Einfahrt, E2 an der Ausfahrt – 4 m auseinander. Die Tor-Uhren sind **im Garagensystem** synchronisiert. Für den Fahrer sind sie es nicht: Für ihn bewegt sich die Garage, und die Ausfahrt-Uhr (in Bewegungsrichtung der Garage hinten) geht vor („hintere Uhr geht vor“, Welt 3). **Bonus:** um $\\frac{v·L_0}{c^2} = \\frac{0,8·4\\,\\text{m}}{c} ≈ 10,7$ ns. Was eine Uhr **bei** einem Ereignis anzeigt, ist dagegen in beiden Systemen gleich – das ist ein Messwert.', 'Warum zeigen die Tor-Uhren so komische Zeiten?'),
       why('**Der Kern:** „Beide Tore sind gleichzeitig zu“ verknüpft zwei Ereignisse an verschiedenen Orten über das Wort **gleichzeitig**. Gleichzeitigkeit ist relativ (Welt 3). Darum ist „passt hinein“ eine Aussage, die nur im Garagensystem gilt. Messbar und in beiden Systemen gleich: Kein Tor trifft das Auto, das Auto fährt durch.', 'Fazit'));
 
@@ -425,7 +425,7 @@
           tabBar.markDone(0);
           Progress.clearPart('w4', 'garage');
         }
-        last.add(h('div', { class: 'note', html: rich('**Fall gelöst!** „Beide Tore gleichzeitig zu“ gilt **nur im Garagensystem**. Unter dem Bild stehen jetzt alle Werte, im freien Spiel kannst du weiter experimentieren.') }));
+        last.add(h('div', { class: 'note', html: rich('**Fall gelöst!** „Beide Tore gleichzeitig zu“ gilt **nur im Garagensystem**. Darunter stehen jetzt alle Werte, im freien Spiel kannst du weiter experimentieren.') }));
         renderValues();
       }
     });

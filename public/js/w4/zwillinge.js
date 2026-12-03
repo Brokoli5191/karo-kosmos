@@ -3,7 +3,7 @@
    Welt 4 · Modus 5: Zwillings-Reise
    Einstein bleibt, Zweistein reist. Zeitleiste mit beiden Altersanzeigen,
    Umkehr mit animiertem Gleichzeitigkeitssprung, Regler für Entfernung
-   und v. Darunter eine Frage pro Screen; manche Regler sind je Frage fest.
+   und v. Daneben (Handy: darunter) eine Frage pro Screen; manche Regler sind je Frage fest.
    Bonus (freiwillig): Geburtstagsgrüße-Zähler, Teaser für Welt 5.
    ===================================================================== */
 (() => {
@@ -61,7 +61,7 @@
 
     root.append(
       profSays('Einstein bleibt auf der Erde, Zweistein fliegt zum Stern und zurück. Beide starten mit **20 Jahren**. Die rote Marke zeigt, welcher Moment auf der Erde für Zweistein gerade „**jetzt**“ ist. Pass bei der Umkehr gut auf!', { scale: 2 }),
-      tabBar, ages, h('div', { class: 'row' }, phaseEl, cake), stageWrap, greetBox, controls, missionBox, freeBox, valBox,
+      labSplit([tabBar, ages, h('div', { class: 'row' }, phaseEl, cake), stageWrap, greetBox], [controls, missionBox, freeBox, valBox]),
       why('**Bilanz aus Zweisteins Sicht** (8 Lj, $0,8\\,c$): Hinflug 6 Jahre Bordzeit, die Erduhr läuft für ihn langsam ⇒ $+\\frac{6}{γ} = +3,6$ J. Bei der Umkehr wechselt er das Inertialsystem, seine Gleichzeitigkeit kippt: „jetzt auf der Erde“ springt um 12,8 J. Rückflug wieder $+3,6$ J. Summe: **20 J** ✓ – genau, was Einstein erlebt. **Bonus-Formel:** Sprung $= \\frac{2·v·L}{c^2}$.<br>Mitschrift: „Während Zweistein beschleunigt, altert für ihn Einstein schneller. Fliegt er mit konstanter Geschwindigkeit, vergeht die Zeit auf der Erde langsamer.“', 'Die Bilanz'),
       why('**Nicht die Beschleunigung bremst die Uhr.** Uhren hängen nur von $v$ ab. Myonen im CERN-Speicherring spüren rund $10^{18}\\,g$ und leben trotzdem genau um den Faktor $γ$ länger. Die Umkehr ist hier sogar unendlich kurz gerechnet – das Ergebnis ändert sich praktisch nicht, wenn sie ein paar Tage dauert. Die Beschleunigung zeigt nur, dass Zweistein das Inertialsystem **wechselt**.', 'Und die Beschleunigung?'));
 
@@ -332,7 +332,7 @@
     askCtx(bonusCard, { lab: false }, false);
     const bonusBox = h('div', { class: 'sheet stack-s w4-bonus-box', hidden: true }, W4.bonus('Bonus · Teaser Welt 5'),
       h('p', { class: 'muted' }, 'Freiwillig: zählt nicht für die Sterne und ist nicht nötig, um den Modus abzuschließen.'), bonusCard);
-    root.insertBefore(bonusBox, valBox.nextSibling);
+    valBox.after(bonusBox);
 
     F = qFlow({
       label: 'Frage', total: Q.length, solved: solvedN, at, make: (i, done, next) => Q[i](done, next),
@@ -344,7 +344,7 @@
           tabBar.markDone(0);
           Progress.clearPart('w4', 'zwillinge');
         }
-        last.add(h('div', { class: 'note', html: rich('**Alle Missionen geschafft!** Unter dem Bild stehen jetzt alle Werte. Freiwillig weiter: die Bonus-Frage zu den Geburtstagsgrüßen unten, oder das freie Spiel.') }));
+        last.add(h('div', { class: 'note', html: rich('**Alle Missionen geschafft!** Darunter stehen jetzt alle Werte. Freiwillig weiter: die Bonus-Frage zu den Geburtstagsgrüßen unten, oder das freie Spiel.') }));
         applyLock(); renderAll(false);
       }
     });

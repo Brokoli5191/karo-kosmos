@@ -2,7 +2,7 @@
 /* =====================================================================
    Welt 4 · Modus 4: Raumschiff-Reise (Standardbeispiel: Sternreise)
    Stern in 8 Lj, v = 0,8 c. Beide Sichten nebeneinander (Handy: unter-
-   einander), darunter eine Frage pro Screen: Bordzeit, Tabelle für beide
+   einander), daneben bzw. darunter eine Frage pro Screen: Bordzeit, Tabelle für beide
    Systeme, „Wie spät ist es auf der Erde, wenn ich ankomme?“ mit der
    Auflösung 3,6 + 6,4 = 10 (Vorlauf der hinteren Uhr, Formel als Bonus).
    ===================================================================== */
@@ -67,7 +67,7 @@
     root.append(
       h('div', { class: 'row' }, h('span', { class: 'std-badge' }, 'Standardbeispiel'), h('span', { class: 'muted' }, 'Im Schulbuch können die Zahlen anders sein.')),
       profSays('Ein Stern in **8 Lichtjahren** Entfernung: Im Erdsystem, in dem Erde und Stern ruhen, ist die Strecke $s = L_0 = 8$ Lj lang (Eigenlänge). Das Schiff fliegt mit $v = 0,8\\,c$, also $γ = \\frac{5}{3}$. Im Bild rechnet oben bzw. links die **Erde**, darunter bzw. rechts die **Besatzung**. Rechne mit Lichtjahren und Jahren, dann ist $c = 1$.', { scale: 2 }),
-      tabBar, stageWrap, controls, missionBox, freeBox, valBox,
+      labSplit([tabBar, stageWrap], [controls, missionBox, freeBox, valBox]),
       why('**Zwei Wege, ein Ergebnis.** Erdsicht: Die Borduhr ist bewegt und geht langsam – **Zeitdilatation**: $τ = 10\\,\\text{J}/γ = 6$ J. Schiffssicht: Die Strecke Erde–Stern ist bewegt und verkürzt – **Längenkontraktion**: $8\\,\\text{Lj}/γ = 4,8$ Lj, bei $0,8\\,c$ also 6 J. Das messbare Ergebnis (die Borduhr zeigt bei der Ankunft 6 J) ist dasselbe.', 'Warum liefern beide dasselbe?'),
       why('**Wie spät ist es auf der Erde?** Für die Besatzung laufen die Erduhren langsam: Bei der Ankunft zeigt die Erduhr „jetzt“ erst $6/γ = 3,6$ J. Die Sternuhr direkt neben dem Schiff zeigt aber 10 J. Erd- und Sternuhr sind nur **im Erdsystem** synchronisiert. Vom Schiff aus geht die hintere Uhr – die Sternuhr, hinten in Bewegungsrichtung von Erde und Stern – um 6,4 J vor (**Bonus-Formel:** $\\frac{v·L_0}{c^2} = 0,8·8 = 6,4$ J). $3,6 + 6,4 = 10$ ✓', 'Warum zeigt die Sternuhr 10 Jahre?'));
 
@@ -311,7 +311,7 @@
           tabBar.markDone(0);
           Progress.clearPart('w4', 'raumschiff');
         }
-        last.add(h('div', { class: 'note', html: rich('**Reise geschafft!** Zeitdilatation (Erdsicht) und Längenkontraktion (Schiffssicht) liefern dasselbe. Und „jetzt auf der Erde“ ist relativ: $3,6 + 6,4 = 10$. Unter dem Bild stehen jetzt alle Werte; im freien Spiel kannst du andere Reisen ausprobieren.') }));
+        last.add(h('div', { class: 'note', html: rich('**Reise geschafft!** Zeitdilatation (Erdsicht) und Längenkontraktion (Schiffssicht) liefern dasselbe. Und „jetzt auf der Erde“ ist relativ: $3,6 + 6,4 = 10$. Darunter stehen jetzt alle Werte; im freien Spiel kannst du andere Reisen ausprobieren.') }));
         renderValues();
       }
     });
