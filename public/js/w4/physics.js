@@ -72,7 +72,7 @@
     const half = L0 / beta;
     const tEarth = 2 * half;
     const tau = tEarth / g;
-    const legEarthSeen = (tau / 2) / g;       // Erdzeit, die Zweistein pro Strecke „sieht“
+    const legEarthSeen = (tau / 2) / g;       // Erdzeit, die laut Zweistein pro Strecke vergeht (er misst die Erduhr als bewegte Uhr)
     const jump = 2 * beta * L0;               // Gleichzeitigkeitssprung 2·v·L/c²
     return {
       gamma: g, beta, L0, tEarth, tau, diff: tEarth - tau, diffFormula: tEarth * (1 - 1 / g),

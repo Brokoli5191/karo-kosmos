@@ -7,31 +7,56 @@
 
 const APP = {
   name: 'Karo & Kosmos',
-  version: '1.4.0',
-  date: '02.12.2026'
+  version: '1.4.1',
+  date: '03.12.2026'
 };
 
 const CHANGELOG = [
   {
-    v: '1.4.0', date: '02.12.2026', items: [
+    v: '1.4.1', date: '03.12.2026', items: [
+      '**Welt 1, Schularbeit:** Neu ist **Teil C · Herleitung** (Laufzeit längs, 6 Punkte), insgesamt jetzt 34 Punkte. Falsche Versuche zählen auch nach dem Neuladen.',
+      '**Welt 1:** Labor und Herleitungs-Puzzle kannst du nach dem Abschluss wirklich nochmal spielen und deine Sterne verbessern. Falsche Antworten zählen sofort.',
+      '**Welt 1, Boot-Rennen:** Die Laufzeiten siehst du erst nach deiner Vorhersage. Wechselst du mitten im Rennen den Reiter, geht die Mission trotzdem weiter.',
+      '**Schularbeiten:** Teilpunkte stehen wieder in einem kleinen Kästchen. In Welt 1, 3 und 4 wird die Prozentangabe abgerundet, damit sie zu Note und Sternen passt (89,7 % statt 90 %).',
+      'Im Comic von Welt 1 blättern die Pfeiltasten nicht mehr hinter einem offenen Fenster (Frag Claude, Formelheft).'
+    ]
+  },
+  {
+    v: '1.4.0', date: '03.12.2026', items: [
       '**Welt 4 komplett:** Verknüpfung relativistischer Effekte – Garagen-Paradoxon, Sternreise und Zwillingsparadoxon. Einstein bleibt auf der Erde, Zweistein reist.',
       'Neun Modi: Comic „Zweistein reist, Einstein wartet“, Rezept-Trainer, Garagen-Paradoxon, Raumschiff-Reise, Zwillings-Reise, Paradox-Gericht, Fehlerjagd, Boss „Generalprobe Relativität“ (Welt 1–4) und Spickzettel.',
       'Das **Rezept** für Verknüpfungsaufgaben zieht sich durch alle Modi; der Rezept-Trainer prüft jeden Schritt einzeln, mit Zufallszahlen.',
       'Garage mit Umschalter Garagen- / Autosystem, Tor-Uhren, E1/E2 mit Zeitstempeln und Aufgabe $v_{min}$. Sternreise mit beiden Sichten nebeneinander und der Auflösung $3{,}6 + 6{,}4 = 10$.',
       'Zwillings-Reise mit Altersanzeigen, animiertem Gleichzeitigkeitssprung, Reglern für Entfernung und $v$ sowie Geburtstagsgrüße-Zähler (Teaser für Welt 5).',
-      'Garage und Raumschiff sind als **Standardbeispiel** gekennzeichnet (keine Buchseiten im Projekt).',
-      'Drei neue Formelheft-Einträge: Reise, Altersunterschied der Zwillinge, Gleichzeitigkeitssprung (Bonus).'
+      'Garage und Raumschiff sind als **Standardbeispiel** gekennzeichnet.',
+      'Drei neue Formelheft-Einträge: Reise, Altersunterschied der Zwillinge, Gleichzeitigkeitssprung (Bonus).',
+      '**Labore am Laptop:** Simulation links, Regler und Frage rechts daneben – auch mit aufgeklapptem Formelheft musst du nicht mehr zwischen Bild und Aufgabe scrollen. Am Handy bleibt alles untereinander.',
+      '**Rechenhinweise verraten nichts:** Der Hinweis nach einer falschen Rechnung zeigt den Ansatz, nie das Ergebnis.',
+      '**Frag Claude:** Formeln kommen als lesbarer Text an statt als Formel-Code, Ungleichungen bleiben vollständig, Punktestände bleiben draußen.',
+      '**Ziehen und Ordnen:** Zeilen lassen sich am Handy und mit der Maus über mehrere Plätze auf einmal ziehen.',
+      '**Kleinigkeiten:** „Jahre“ und „Tage“ statt „a“ und „d“ in Hinweisen, „Jahren“ und „Lichtjahren“ gelten als Einheit, der Pfad auf der Weltkarte läuft nicht mehr durch die Beschriftungen, die Seite wackelt am Handy nicht mehr seitwärts, eine wiederholte Schularbeit startet mit leeren Erklärfeldern, gesperrte Regler sehen gesperrt aus, der Tastatur-Fokus ist gut sichtbar.',
+      'Welt 2, Herleitungs-Puzzle: Lorentz-FitzGerald ist ein freiwilliger Bonus, der Modus ist auch ohne ihn fertig.'
     ]
   },
   {
-    v: '1.3.0', date: '02.12.2026', items: [
+    v: '1.3.0', date: '03.12.2026', items: [
       '**Welt 3 komplett:** Relativität der Gleichzeitigkeit – mit Einstein am Bahnsteig und Zweistein im Zug.',
       'Neun Modi: Comic „Zwei Blitze, ein Zug“, Lampen-Labor, Sehen oder Passieren?, Uhrenkette, Reihenfolge-Richter, Zuglänge: Die Auflösung, Fehlerjagd, Boss und Spickzettel.',
       'Lampen-Labor mit Regler $v$, Umschalter Zug/Bahnsteig, Zeitstempeln, Zuguhren an beiden Enden und Stempel GLEICHZEITIG / NICHT GLEICHZEITIG.',
       'Das Zuglängen-Rätsel aus Welt 2 ist aufgelöst: beide Markier-Versionen aus beiden Systemen (80/64 m und 100/125 m).',
-      'Beide Merksätze der Mitschrift (IMG_45846) werden in korrigierter Form gelehrt; die Originalform steckt in der Fehlerjagd.',
+      'Beide Merksätze der Mitschrift zur Gleichzeitigkeit werden in korrigierter Form gelehrt; die Originalform steckt in der Fehlerjagd.',
       'Drei neue Formelheft-Einträge: Gleichzeitigkeit, Vorsprung der hinteren Uhr (Bonus), Bedingung für kippende Reihenfolge.',
       'Abschluss-Dialog zeigt jetzt auch Formelheft-Einträge ohne Formel (z. B. Postulate, Gleichzeitigkeit).'
+    ]
+  },
+  {
+    v: '1.2.5', date: '02.12.2026', items: [
+      '**Eine Frage pro Screen:** In allen Modi von Welt 1 und 2 steht immer nur eine Frage am Bildschirm, mit „Zurück“ und „Weiter“ (der Knopf leuchtet, sobald die Frage gelöst ist). Das gilt für Labor-Aufträge, Missionen, Sortierkarten, Lückentexte (jetzt Satz für Satz), Detektiv-Fälle, Fehlerjagd und die Schularbeit („Aufgabe 3 von 16“, frei blätterbar). Simulationen bleiben über den Fragen sichtbar.',
+      '**Frag Claude kennt die Frage:** Jede Frage – auch Ziehen und Ordnen, Lückensätze, Sortierkarten und Erklär-Aufgaben – schickt ihre eigene, vollständige Aufgabe samt deinen Antworten mit. Der Knopf oben nimmt die Frage am Schirm, auch nach „Zurück“. Keine Spielangaben wie Welt oder Level im Text für Claude; bei Erklär-Aufgaben bekommt Claude deinen Text zum Rückmelden.',
+      'Im Frag-Claude-Fenster steht der ganze Kontext. „Nur kopieren“ nimmt ihn ungekürzt, der Link bekommt bei Bedarf eine gekürzte Fassung.',
+      '**Klarere Fragen:** Gegebene Werte, Größen und Beobachter stehen jetzt in jeder Frage selbst (z. B. was $u$, $u\'$ und $v$ bedeuten, wer welche Länge misst, in welcher Einheit die Antwort gefragt ist). Comic-Texte verraten die Antwort nicht mehr vorab, zu kurze Ablenker sind ausgeglichen.',
+      '**Nichts geht verloren:** Nach dem Neuladen (Android-Zurück) bist du wieder bei derselben Frage, gelöste Fragen bleiben gelöst – auch mitten im Labor, im Lückentext oder in der Schularbeit (samt abgehakter Kernpunkte).',
+      'Myon-Mission: Das Umschalten des Bezugssystems setzt die offene Frage nicht mehr zurück. Am Laptop lassen sich die Bauteile im Labor jetzt auch mit der Maus ziehen.'
     ]
   },
   {
@@ -178,14 +203,19 @@ const UNITS = {
 };
 /* Schreibweisen, die dieselbe Einheit meinen (klein geschrieben). „J“ steht im Spiel für Jahre. */
 const UNIT_ALIAS = {
-  a: ['jahre', 'jahr', 'j', 'a', 'y', 'yr'], d: ['tage', 'tag'], h: ['stunden', 'stunde', 'std'], min: ['minuten', 'minute'], s: ['sekunden', 'sekunde', 'sek'],
+  a: ['jahre', 'jahren', 'jahr', 'j', 'a', 'y', 'yr'], d: ['tage', 'tagen', 'tag'], h: ['stunden', 'stunde', 'std'], min: ['minuten', 'minute'], s: ['sekunden', 'sekunde', 'sek'],
   K: ['kelvin'], '°': ['grad', 'deg'], Hz: ['hertz'], MHz: ['mhz'],
-  AE: ['au'], Lj: ['ly', 'lichtjahre', 'lichtjahr'], '1/s': ['s^-1', 's⁻¹'], 'm/s²': ['m/s^2'],
+  AE: ['au'], Lj: ['ly', 'lichtjahre', 'lichtjahren', 'lichtjahr'], '1/s': ['s^-1', 's⁻¹'], 'm/s²': ['m/s^2'],
   streifen: ['streifen', 'str']
 };
 /* Einheiten mit Sonderzeichen, die am Ende einer Eingabe stehen dürfen (längere zuerst prüfen) */
 const UNIT_TAILS = ['m/s²', 'm/s^2', 'km/h', 'km/s', 'rad/s', 'm/s', '1/s', 's^-1', 's⁻¹', '°C', '°'];
 const DIM_NAME = { L: 'eine Länge', T: 'eine Zeit', F: 'eine Frequenz', 'Θ': 'eine Temperatur', 'Θc': 'eine Temperatur', V: 'eine Geschwindigkeit', Acc: 'eine Beschleunigung', W: 'eine Winkelgeschwindigkeit', A: 'einen Winkel', N: 'eine Kraft', M: 'eine Masse' };
+/* Anzeige-Namen für Rückmeldungen („Jahre“ statt „a“) und die Form nach „in“ („Antwort in Jahren“) */
+const UNIT_SHOW = { a: 'Jahre', d: 'Tage', streifen: 'Streifen' };
+const UNIT_DAT = { a: 'Jahren', d: 'Tagen', streifen: 'Streifen', Lj: 'Lichtjahren' };
+const unitName = u => { const c = canonUnit(u); return UNIT_SHOW[c] || c; };
+const unitDat = u => { const c = canonUnit(u); return UNIT_DAT[c] || c; };
 const normUnit = u => String(u || '').trim().replace(/μ/g, 'µ').replace(/^u(?=[ms]$)/, 'µ');
 /** Einheit in die Schreibweise der Tabelle bringen: „$c$“ → c, „\text{m/s}“ → m/s, „khz“ → kHz, „Jahre“ → a. */
 function canonUnit(u) {
@@ -238,7 +268,7 @@ function parseNum(str) { return parseQty(str).value; }
 
 /**
  * Eingabe in die Einheit der Frage umrechnen.
- * → { value } oder { error: 'Einheit passt nicht, gefragt ist nm. …' }
+ * → { value } oder { error: 'Einheit passt nicht, gefragt ist eine Angabe in nm. …' }
  */
 function toUnit(qty, want) {
   const w = canonUnit(want), u = canonUnit(qty.unit);
@@ -250,17 +280,17 @@ function toUnit(qty, want) {
   if (W && U && W[1] === U[1] && W[0] && U[0]) return { value: qty.value * U[0] / W[0] };
   if (u === w || u.toLowerCase() === w.toLowerCase()) return { value: qty.value };
   const what = U && W && DIM_NAME[U[1]] && DIM_NAME[W[1]] ? ` Du hast ${DIM_NAME[U[1]]} eingegeben, gefragt ist ${DIM_NAME[W[1]]}.` : '';
-  return { error: `Einheit passt nicht, gefragt ist ${w}.${what}` };
+  return { error: `Einheit passt nicht, gefragt ist eine Angabe in ${unitDat(w)}.${what}` };
 }
 
 /** Tipp, welche Einheiten zur gefragten passen (für die Rückmeldung). */
 function unitHint(want) {
   const w = canonUnit(want), W = UNITS[w];
   if (!w) return 'Lass die Einheit weg und gib nur die Zahl ein.';
-  if (!W || !W[0]) return `Lass die Einheit weg oder schreib ${w} dazu.`;
+  if (!W || !W[0]) return `Lass die Einheit weg oder schreib ${unitName(w)} dazu.`;
   const near = Object.keys(UNITS).filter(k => k !== w && UNITS[k][1] === W[1] && UNITS[k][0])
     .sort((a, b) => Math.abs(Math.log(UNITS[a][0] / W[0])) - Math.abs(Math.log(UNITS[b][0] / W[0]))).slice(0, 3);
-  return near.length ? `Lass die Einheit weg oder nimm eine passende (bei ${w} z. B. auch ${near.join(', ')}).` : `Lass die Einheit weg oder schreib ${w} dazu.`;
+  return near.length ? `Lass die Einheit weg oder nimm eine passende: ${unitName(w)} oder z. B. ${near.map(unitName).join(', ')}.` : `Lass die Einheit weg oder schreib ${unitName(w)} dazu.`;
 }
 
 /* ---------------- Zahlen ausgeben ----------------
@@ -282,10 +312,9 @@ function fmtSci(x, sig = 3) {
 function fmtSig(x, sig = 3) {
   if (!Number.isFinite(x)) return x === Infinity ? '∞' : x === -Infinity ? '−∞' : '–';
   if (x === 0) return '0';
-  const a = Math.abs(x);
+  const r = +x.toPrecision(sig), a = Math.abs(r);
   if (a >= 1e6 || a < 1e-3) return fmtSci(x, sig);
-  const r = +x.toPrecision(sig);
-  return fmt(r, Math.max(0, sig - 1 - Math.floor(Math.log10(Math.abs(r)))));
+  return fmt(r, Math.max(0, sig - 1 - Math.floor(Math.log10(a))));
 }
 /* Leitern für fmtQty (nach Dimension): aufsteigend, die größte Einheit mit Betrag ≥ 1 gewinnt */
 const QTY_LADDER = {
@@ -300,7 +329,7 @@ function fmtQty(x, unit, sig = 3, ladder = null) {
   const lad = ladder || (dl && dl.includes(u0) ? dl : [u0]);
   const f0 = UNITS[u0] ? UNITS[u0][0] : 1;
   if (!Number.isFinite(x) || lad.some(u => !UNITS[u] || !UNITS[u][0])) return `${fmtSig(x, sig)} ${u0}`;
-  const a = Math.abs(x) * f0;
+  const a = +(Math.abs(x) * f0).toPrecision(sig);
   let pick = lad[0];
   for (const u of lad) if (a >= UNITS[u][0] * (1 - 1e-9)) pick = u;
   return `${fmtSig(x * f0 / UNITS[pick][0], sig)} ${pick}`;
@@ -316,7 +345,9 @@ const Store = (() => {
   const fpOf = d => JSON.stringify([d.modes, d.parts, d.drafts, d.epoch]);
   let lastFp = '';
   /* Zwischenstände (parts) tragen einen Zeitstempel t: Beim Sync gewinnt der neuere.
-     t wird hier zentral gesetzt, sobald sich der Inhalt eines Eintrags ändert. */
+     t wird hier zentral gesetzt, sobald sich der Inhalt eines Eintrags ändert.
+     Falle: t gehört dem Store. Ein Modus darf in seinem Zwischenstand keinen eigenen Schlüssel t
+     verwenden (z. B. für eine Zeit oder einen Tab) – save() überschreibt ihn bei jeder Änderung. */
   const partSnap = {};
   const canon = v => (Array.isArray(v) ? v.map(canon) : isObj(v) ? Object.keys(v).sort().reduce((o, k) => (o[k] = canon(v[k]), o), {}) : v);
   const partKey = v => { if (!isObj(v)) return JSON.stringify(v); const o = Object.assign({}, v); delete o.t; return JSON.stringify(canon(o)); };
@@ -423,8 +454,15 @@ const Progress = {
   reveals(w, m) { return (Store.data.parts[this.revealKey(w, m)] || {}).n || 0; },
   /** Zwischenstand nach dem Abschluss leeren. { t } setzt sich beim Sync auf allen Geräten durch. */
   clearPart(w, m) {
-    Store.data.parts[this.key(w, m)] = { t: Date.now() };
-    if (Store.data.parts[this.revealKey(w, m)]) Store.data.parts[this.revealKey(w, m)] = { t: Date.now() };
+    const now = Date.now();
+    Store.data.parts[this.key(w, m)] = { t: now };
+    if (Store.data.parts[this.revealKey(w, m)]) Store.data.parts[this.revealKey(w, m)] = { t: now };
+    // Entwürfe der Erklär-Fragen dieses Modus (ids „w4-boss-…“) leeren: Eine Wiederholung beginnt mit leerem Blatt.
+    // Leer mit neuem t statt löschen, damit sich das Leeren beim Sync auf allen Geräten durchsetzt.
+    for (const id of Object.keys(Store.data.drafts)) {
+      const d = Store.data.drafts[id];
+      if (id.startsWith(`${w}-${m}-`) && (d && typeof d === 'object' ? d.v : d)) Store.data.drafts[id] = { v: '', t: now };
+    }
     Store.save();
   },
   setPart(w, m, p, val = true) {

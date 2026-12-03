@@ -19,7 +19,7 @@ registerWorld({
     { id: 'sorter', title: 'Postulate-Sortierer', icon: 'iSort', stars: true,
       desc: 'Aussagen zuordnen: Postulat 1, Postulat 2 oder „klassisch, aber falsch“?' },
     { id: 'boss', title: 'Boss: Schularbeit', icon: 'iBoss', stars: true,
-      desc: 'Gemischte Aufgaben wie bei der Schularbeit: Multiple Choice, Rechnen, Erklären. Mit Punkten und Note.' },
+      desc: 'Gemischte Aufgaben wie bei der Schularbeit: Multiple Choice, Rechnen, eine Herleitung, Erklären. Mit Punkten und Note.' },
     { id: 'spick', title: 'Spickzettel', icon: 'iSpick', stars: false, requires: 'boss',
       lockedText: 'Wird freigeschaltet, sobald du den Boss (Schularbeit) geschafft hast.',
       desc: 'Die ganze Welt auf einem Zettel.' }
@@ -68,3 +68,28 @@ registerWorld({
       note: 'Lorentz und FitzGerald nahmen das ad hoc für den Arm in Bewegungsrichtung an, um den Äther zu retten. Einstein liefert in Welt 2 die echte Begründung.' }
   ]
 });
+
+/**
+ * Labor-Layout der Welt 1: labSplit mit der bisherigen Handy-Reihenfolge.
+ * sim = Bühne und ihre Anzeigen (Laptop links), side = Regler und Fragen (Laptop rechts),
+ * phone = dieselben Teile in der Reihenfolge, in der sie am Handy untereinander stehen (wie bisher).
+ * gap18: Das Labor steht direkt im Modus-Rahmen, dort sind die Abstände 18 px (sonst 14 px wie in .stack).
+ */
+function w1Lab(sim, side, phone, { gap18 = false } = {}) {
+  phone.forEach((el, i) => { if (el) el.style.setProperty('--ph', i); });
+  const el = labSplit(sim, side);
+  el.classList.add('w1-split');
+  if (gap18) el.classList.add('w1-g18');
+  /**
+   * Später gebautes Teil in die rechte Spalte, ph = sein Platz in der Handy-Reihenfolge.
+   * first: ganz oben (Fragen-Stepper über den Reglern: Nach „Weiter“ springt die Seite dann nicht von der Bühne weg).
+   */
+  el.addQ = (x, ph, first = false) => { x.style.setProperty('--ph', ph); el.querySelector('.lab-q')[first ? 'prepend' : 'append'](x); };
+  /**
+   * Höchste Bühnenhöhe für makeCanvas: nebeneinander (Laptop) niedriger, damit Bühne und Anzeigen ganz auf den Schirm
+   * passen (die Spalte bleibt beim Scrollen stehen), untereinander wie bisher. makeCanvas rechnet bei jeder
+   * Größenänderung neu und liest dabei den Wert (Math.min ruft valueOf auf).
+   */
+  el.maxH = (side, single) => ({ valueOf: () => (getComputedStyle(el.firstElementChild).display === 'grid' ? side : single) });
+  return el;
+}

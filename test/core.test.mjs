@@ -40,9 +40,9 @@ test('Einheiten: umrechnen, gleiche Dimension, sonst gezielte Meldung', () => {
   near(toUnit(parseQty('5 Jahre'), 'Jahre').value, 5);
   near(toUnit(parseQty('0,4 Streifen'), 'Streifen').value, .4);
   near(toUnit(parseQty('0,866 c'), '').value, .866);
-  assert.equal(toUnit(parseQty('3 s'), 'nm').error, 'Einheit passt nicht, gefragt ist nm. Du hast eine Zeit eingegeben, gefragt ist eine Länge.');
-  assert.equal(toUnit(parseQty('3 kg'), 'm').error, 'Einheit passt nicht, gefragt ist m. Du hast eine Masse eingegeben, gefragt ist eine Länge.');
-  assert.equal(toUnit(parseQty('3 xyz'), 'm').error, 'Einheit passt nicht, gefragt ist m.');
+  assert.equal(toUnit(parseQty('3 s'), 'nm').error, 'Einheit passt nicht, gefragt ist eine Angabe in nm. Du hast eine Zeit eingegeben, gefragt ist eine Länge.');
+  assert.equal(toUnit(parseQty('3 kg'), 'm').error, 'Einheit passt nicht, gefragt ist eine Angabe in m. Du hast eine Masse eingegeben, gefragt ist eine Länge.');
+  assert.equal(toUnit(parseQty('3 xyz'), 'm').error, 'Einheit passt nicht, gefragt ist eine Angabe in m.');
   assert.ok(toUnit(parseQty('1,25 m'), '').error);
 });
 
