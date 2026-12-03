@@ -74,7 +74,8 @@
 
     root.append(
       profSays('Myonen entstehen in etwa **10 km Höhe**, ihre mittlere Lebensdauer ist $τ_0 = 2{,}2\\,\\text{µs}$ im eigenen System. Mit $v = 0{,}999\\,c$ schaffen sie klassisch nur etwa **659 m**. Gemessen werden aber viele am Boden. Wie geht das?', { scale: 2 }),
-      seg, stageWrap, valBox, taskBox,
+      // Laptop: Bühne mit den Live-Werten des gewählten Systems links, rechts Umschalter und Fragen
+      w2Lab([stageWrap, valBox], [seg, taskBox], [seg, stageWrap, valBox, taskBox]),
       why('**Der Trick:** Es gibt nicht „die“ Zeit und „die“ Länge. Das **Erdsystem** sagt: Die Myonen leben wegen der Zeitdilatation länger ($τ = γ·τ_0$). Das **Myonsystem** sagt: Die Atmosphäre ist wegen der Längenkontraktion kürzer ($L = L_0/γ$). Beide kommen auf dieselbe Anzahl am Boden. Für wen sich die Myonen bewegen, der misst die längere Zeit – das Myon selbst misst die Eigenzeit.', 'Beide Sichten'),
       h('div', { class: 'note', html: rich('**Bonus (über dem Schulstoff):** Die Lebensdauer ist nur ein Mittelwert. Mit $N = N_0·e^{−t/τ_0}$ (t = Eigenzeit) kommen bei $0{,}995\\,c$ aus 10 km relativistisch etwa **22 %** an, klassisch etwa $2·10^{−7}$ – also praktisch keins.') })
     );
@@ -258,7 +259,7 @@
         onDone: (first, m) => { mistakes += m; showTally(); next(); } }), { lab: false }, false),
       save: o => { solvedN = o.n; at = o.at; persist(); },
       onAll: (last, fresh) => {
-        if (ctx.done() && !fresh) { last.add(h('div', { class: 'note', html: rich('**Alle Fragen geschafft!** Du kannst die drei Systeme oben weiter vergleichen.') })); return; }
+        if (ctx.done() && !fresh) { last.add(h('div', { class: 'note', html: rich('**Alle Fragen geschafft!** Du kannst die drei Systeme in der Simulation weiter vergleichen.') })); return; }
         const fin = h('button', { class: 'btn primary', type: 'button' }, 'Mission abschließen');
         fin.addEventListener('click', () => {
           if (finished) return;
