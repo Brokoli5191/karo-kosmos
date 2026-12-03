@@ -196,6 +196,11 @@ const UNIT_ALIAS = {
 /* Einheiten mit Sonderzeichen, die am Ende einer Eingabe stehen dürfen (längere zuerst prüfen) */
 const UNIT_TAILS = ['m/s²', 'm/s^2', 'km/h', 'km/s', 'rad/s', 'm/s', '1/s', 's^-1', 's⁻¹', '°C', '°'];
 const DIM_NAME = { L: 'eine Länge', T: 'eine Zeit', F: 'eine Frequenz', 'Θ': 'eine Temperatur', 'Θc': 'eine Temperatur', V: 'eine Geschwindigkeit', Acc: 'eine Beschleunigung', W: 'eine Winkelgeschwindigkeit', A: 'einen Winkel', N: 'eine Kraft', M: 'eine Masse' };
+/* Anzeige-Namen für Rückmeldungen („Jahre“ statt „a“) und die Form nach „in“ („Antwort in Jahren“) */
+const UNIT_SHOW = { a: 'Jahre', d: 'Tage', streifen: 'Streifen' };
+const UNIT_DAT = { a: 'Jahren', d: 'Tagen', streifen: 'Streifen', Lj: 'Lichtjahren' };
+const unitName = u => { const c = canonUnit(u); return UNIT_SHOW[c] || c; };
+const unitDat = u => { const c = canonUnit(u); return UNIT_DAT[c] || c; };
 const normUnit = u => String(u || '').trim().replace(/μ/g, 'µ').replace(/^u(?=[ms]$)/, 'µ');
 /** Einheit in die Schreibweise der Tabelle bringen: „$c$“ → c, „\text{m/s}“ → m/s, „khz“ → kHz, „Jahre“ → a. */
 function canonUnit(u) {
@@ -248,7 +253,7 @@ function parseNum(str) { return parseQty(str).value; }
 
 /**
  * Eingabe in die Einheit der Frage umrechnen.
- * → { value } oder { error: 'Einheit passt nicht, gefragt ist nm. …' }
+ * → { value } oder { error: 'Einheit passt nicht, gefragt ist eine Angabe in nm. …' }
  */
 function toUnit(qty, want) {
   const w = canonUnit(want), u = canonUnit(qty.unit);
@@ -260,17 +265,17 @@ function toUnit(qty, want) {
   if (W && U && W[1] === U[1] && W[0] && U[0]) return { value: qty.value * U[0] / W[0] };
   if (u === w || u.toLowerCase() === w.toLowerCase()) return { value: qty.value };
   const what = U && W && DIM_NAME[U[1]] && DIM_NAME[W[1]] ? ` Du hast ${DIM_NAME[U[1]]} eingegeben, gefragt ist ${DIM_NAME[W[1]]}.` : '';
-  return { error: `Einheit passt nicht, gefragt ist ${w}.${what}` };
+  return { error: `Einheit passt nicht, gefragt ist eine Angabe in ${unitDat(w)}.${what}` };
 }
 
 /** Tipp, welche Einheiten zur gefragten passen (für die Rückmeldung). */
 function unitHint(want) {
   const w = canonUnit(want), W = UNITS[w];
   if (!w) return 'Lass die Einheit weg und gib nur die Zahl ein.';
-  if (!W || !W[0]) return `Lass die Einheit weg oder schreib ${w} dazu.`;
+  if (!W || !W[0]) return `Lass die Einheit weg oder schreib ${unitName(w)} dazu.`;
   const near = Object.keys(UNITS).filter(k => k !== w && UNITS[k][1] === W[1] && UNITS[k][0])
     .sort((a, b) => Math.abs(Math.log(UNITS[a][0] / W[0])) - Math.abs(Math.log(UNITS[b][0] / W[0]))).slice(0, 3);
-  return near.length ? `Lass die Einheit weg oder nimm eine passende (bei ${w} z. B. auch ${near.join(', ')}).` : `Lass die Einheit weg oder schreib ${w} dazu.`;
+  return near.length ? `Lass die Einheit weg oder nimm eine passende: ${unitName(w)} oder z. B. ${near.map(unitName).join(', ')}.` : `Lass die Einheit weg oder schreib ${unitName(w)} dazu.`;
 }
 
 /* ---------------- Zahlen ausgeben ----------------
@@ -326,7 +331,9 @@ const Store = (() => {
   const fpOf = d => JSON.stringify([d.modes, d.parts, d.drafts, d.epoch]);
   let lastFp = '';
   /* Zwischenstände (parts) tragen einen Zeitstempel t: Beim Sync gewinnt der neuere.
-     t wird hier zentral gesetzt, sobald sich der Inhalt eines Eintrags ändert. */
+     t wird hier zentral gesetzt, sobald sich der Inhalt eines Eintrags ändert.
+     Falle: t gehört dem Store. Ein Modus darf in seinem Zwischenstand keinen eigenen Schlüssel t
+     verwenden (z. B. für eine Zeit oder einen Tab) – save() überschreibt ihn bei jeder Änderung. */
   const partSnap = {};
   const canon = v => (Array.isArray(v) ? v.map(canon) : isObj(v) ? Object.keys(v).sort().reduce((o, k) => (o[k] = canon(v[k]), o), {}) : v);
   const partKey = v => { if (!isObj(v)) return JSON.stringify(v); const o = Object.assign({}, v); delete o.t; return JSON.stringify(canon(o)); };
@@ -433,8 +440,15 @@ const Progress = {
   reveals(w, m) { return (Store.data.parts[this.revealKey(w, m)] || {}).n || 0; },
   /** Zwischenstand nach dem Abschluss leeren. { t } setzt sich beim Sync auf allen Geräten durch. */
   clearPart(w, m) {
-    Store.data.parts[this.key(w, m)] = { t: Date.now() };
-    if (Store.data.parts[this.revealKey(w, m)]) Store.data.parts[this.revealKey(w, m)] = { t: Date.now() };
+    const now = Date.now();
+    Store.data.parts[this.key(w, m)] = { t: now };
+    if (Store.data.parts[this.revealKey(w, m)]) Store.data.parts[this.revealKey(w, m)] = { t: now };
+    // Entwürfe der Erklär-Fragen dieses Modus (ids „w4-boss-…“) leeren: Eine Wiederholung beginnt mit leerem Blatt.
+    // Leer mit neuem t statt löschen, damit sich das Leeren beim Sync auf allen Geräten durchsetzt.
+    for (const id of Object.keys(Store.data.drafts)) {
+      const d = Store.data.drafts[id];
+      if (id.startsWith(`${w}-${m}-`) && (d && typeof d === 'object' ? d.v : d)) Store.data.drafts[id] = { v: '', t: now };
+    }
     Store.save();
   },
   setPart(w, m, p, val = true) {
