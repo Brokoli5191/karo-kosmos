@@ -70,7 +70,7 @@
       opts: [
         { t: 'Immer noch auf der Hauptreihe.', ok: true, why: 'Rote Zwerge verbrennen ihren Wasserstoff extrem sparsam und leben weit über 100 Mrd. Jahre. Das Universum ist zu jung, als dass einer schon gestorben wäre.' },
         { t: 'Schon ein Weißer Zwerg.', why: 'Dafür müsste er seinen Wasserstoff aufgebraucht haben. Das dauert bei 0,3 Sonnenmassen viel länger als 13,8 Mrd. Jahre.' },
-        { t: 'Schon als Supernova explodiert.', why: 'Supernovae gibt es nur bei Sternen über etwa 8 Sonnenmassen – und die leben kurz, nicht lang.' }
+        { t: 'Schon als Supernova explodiert.', why: 'Ein einzelner Stern explodiert nur dann als Supernova, wenn er mehr als etwa 8 Sonnenmassen hat – und solche Sterne leben kurz, nicht lang.' }
       ], hint: 'Wähle 0,3 Sonnenmassen und schau, wie lange die Hauptreihe dauert.' }
   ];
 
@@ -135,24 +135,40 @@
         bar.append(h('span', { class: 'w7-tl-seg', title: S.STAGE[p.st], style: { width: Math.max(.6, w) + '%', background: PH_COL[p.st] || '#999' } }));
       });
       const ms = ph.find(p => p.st === 'ms');
-      timeline.append(h('div', { class: 'pixel w7-mini-h' }, `Zeitleiste (maßstäblich): ${W7.fmtYears(total)} bis zum Ende der Kernfusion`), h('div', { class: 'w7-tl-track' }, bar, h('div', { class: 'w7-tl-cur' })),
-        h('p', { class: 'muted w7-tl-note', html: rich(`Gelb: Hauptreihe, ${fmt(Math.round(100 * (ms.to - ms.from) / total), 0)} % der Zeit. Alles danach geht schnell.`) }));
+      // Roter Zwerg: Die Leiste endet nur willkürlich bei 100 Mrd. Jahren, das Ende der Fusion liegt noch viel weiter in der Zukunft
+      const open = tr.fate === 'none';
+      timeline.append(h('div', { class: 'pixel w7-mini-h' }, open ? `Zeitleiste (maßstäblich): die ersten ${W7.fmtYears(total)} – das Ende der Kernfusion liegt noch viel weiter in der Zukunft` : `Zeitleiste (maßstäblich): ${W7.fmtYears(total)} bis zum Ende der Kernfusion`), h('div', { class: 'w7-tl-track' }, bar, h('div', { class: 'w7-tl-cur' })),
+        h('p', { class: 'muted w7-tl-note', html: rich(open ? 'Gelb: Hauptreihe. Sie dauert noch weit über diese Zeitleiste hinaus.' : `Gelb: Hauptreihe, ${fmt(Math.round(100 * (ms.to - ms.from) / total), 0)} % der Zeit. Alles danach geht schnell.`) }));
+    }
+    /** Gebietsnamen (Riesen …) ausblenden, solange der Stern oder sein Schild darauf liegt */
+    function declutter() {
+      const labs = view.el.querySelectorAll('.w7-reg-lab');
+      if (!labs.length) return;
+      const mine = [...view.el.querySelectorAll('.w7-dyn circle, .w7-dyn .w7-stage-lab, .w7-dyn .w7-off')].map(n => n.getBoundingClientRect());
+      labs.forEach(l => {
+        const r = l.getBoundingClientRect(), m = 3;
+        l.style.opacity = mine.some(q => q.width && r.left < q.right + m && r.right > q.left - m && r.top < q.bottom + m && r.bottom > q.top - m) ? '0' : '';
+      });
     }
     function update() {
       const p = S.trackAt(tr, u);
       // beweglicher Teil: gelaufener Weg (abgeschnitten) und der Stern (frei, damit er am Rand sichtbar bleibt)
       const done = pts().slice(0, p.i + 1).concat([[W7.hx(p.T), W7.hy(p.L)]]);
-      let x = W7.hx(p.T), y = W7.hy(p.L), off = '';
-      if (p.T > S.HRD.tHot) { x = W7.G.x0 + 6; off = W7.txt(W7.G.x0 + 14, clamp(y, W7.G.y0 + 26, W7.G.y1 - 10) - 10, '← über 50 000 K', 'w7-off'); }
-      if (p.L > Math.pow(10, S.HRD.lMax)) { y = W7.G.y0 + 6; off = W7.txt(clamp(x, W7.G.x0 + 10, W7.G.x1 - 150), W7.G.y0 + 24, '↑ Supernova: weit über 10⁶ L☉', 'w7-off'); }
+      const remnant = !!(p.end && (tr.fate === 'ns' || tr.fate === 'bh'));
+      const stageName = remnant ? 'Supernova (vorbei)' : S.STAGE[p.st];
+      let x = W7.hx(p.T), y = W7.hy(p.L), off = '', edge = false;
+      // Randhinweise tragen den Abschnittsnamen selbst, damit er nicht zusätzlich neben dem Punkt steht
+      if (p.T > S.HRD.tHot) { x = W7.G.x0 + 6; edge = true; off = W7.txt(W7.G.x0 + 14, clamp(y, W7.G.y0 + 26, W7.G.y1 - 10) - 10, `${stageName} · über 50 000 K ←`, 'w7-off'); }
+      if (p.L > Math.pow(10, S.HRD.lMax)) { y = W7.G.y0 + 6; edge = true; off = W7.txt(clamp(x, W7.G.x0 + 10, W7.G.x1 - 150), W7.G.y0 + 24, remnant ? `${stageName} ↑` : `${stageName} ↑ weit über 10⁶ L☉`, 'w7-off'); }
       y = clamp(y, W7.G.y0 + 4, W7.G.y1 - 4);
       const svg = view.el.querySelector('svg');
       const clip = svg && svg.querySelector('clipPath') ? svg.querySelector('clipPath').id : '';
       const left = x < W7.G.x0 + 150;
       // bei offener Vorhersage nur der Stern, ohne gelaufenen Weg (auch der Weg des Protosterns würde in die Irre führen)
       view.dyn((lock ? '' : `<g clip-path="url(#${clip})"><path d="${poly(done)}" class="w7-track"/></g>`) +
-        `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${S.color(Math.min(p.T, 40000)).hex}" stroke="#ffffff" stroke-width="2"/>` +
-        W7.txt(left ? x + 11 : x - 11, y > W7.G.y0 + 20 ? y - 10 : y + 20, S.STAGE[p.st], 'w7-stage-lab', `text-anchor="${left ? 'start' : 'end'}"`) + off);
+        `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${remnant ? '#9aa3b5' : S.color(Math.min(p.T, 40000)).hex}" stroke="#ffffff" stroke-width="2"${remnant ? ' opacity=".45"' : ''}/>` +
+        (edge ? '' : W7.txt(left ? x + 11 : x - 11, y > W7.G.y0 + 20 ? y - 10 : y + 20, stageName, 'w7-stage-lab', `text-anchor="${left ? 'start' : 'end'}"`)) + off);
+      declutter();
       const ph = S.phases(tr), total = ph[ph.length - 1].to;
       const cur = timeline.querySelector('.w7-tl-cur');
       if (cur) cur.style.left = `${clamp(100 * p.age / total, 0, 100)}%`;
@@ -160,11 +176,11 @@
       readout.innerHTML = '';
       readout.append(h('div', { class: 'w7-life-card' },
         h('div', { class: 'row' }, h('span', { class: 'w7-dot', style: { background: S.color(Math.min(p.T, 40000)).hex }, 'aria-hidden': 'true' }), h('b', { class: 'pixel' }, fate ? (tr.fate === 'none' ? S.STAGE.ms : fate.name) : S.STAGE[p.st])),
-        h('div', { class: 'w7-life-vals', html: rich(`Masse **${tr.title}** · Alter **${W7.fmtYears(p.age)}** · $T ≈$\u00a0${W7.fmtK(+p.T.toPrecision(2))} · $L ≈$\u00a0${W7.fmtL(p.L)}`) }),
+        h('div', { class: 'w7-life-vals', html: rich(`Masse **${tr.title}** · Alter **${W7.fmtYears(p.age)}**${remnant ? ' · T und L: im HRD nicht dargestellt' : p.st === 'sn' ? ` · $L ≈$\u00a0${W7.fmtL(p.L)}` : ` · $T ≈$\u00a0${W7.fmtK(+p.T.toPrecision(2))} · $L ≈$\u00a0${W7.fmtL(p.L)}`}`) }),
         h('p', { html: rich(fate ? fate.text : DESC[p.st]) }),
         lock && lock.hideLife ? null : h('p', { class: 'muted', html: rich(`Lebensdauer: ${tr.life}.`) })));
       sl.set(u);
-      ctx.setHelp({ task: SIM, values: { Masse: tr.title, Abschnitt: fate ? fate.name : S.STAGE[p.st], Alter: W7.fmtYears(p.age), T: plain(W7.fmtK(+p.T.toPrecision(2))), L: plain(W7.fmtL(p.L)) } });
+      ctx.setHelp({ task: SIM, values: Object.assign({ Masse: tr.title, Abschnitt: fate ? fate.name : S.STAGE[p.st], Alter: W7.fmtYears(p.age) }, remnant ? {} : p.st === 'sn' ? { L: plain(W7.fmtL(p.L)) } : { T: plain(W7.fmtK(+p.T.toPrecision(2))), L: plain(W7.fmtL(p.L)) }) });
     }
     let acc = 0;
     const stop = loop(dt => {
@@ -236,6 +252,8 @@
         const Tk = TASKS[i];
         if (Tk.type === 'run') return makeRun(Tk, done, api);
         const card = mcq({ q: Tk.q, label: Tk.lock ? 'Vorhersage' : 'Auftrag', opts: Tk.opts, hint: Tk.hint, task: Tk.task, done, onDone: () => api.solved(card) });
+        // Auftrag 6 (Roter Zwerg) ist in sich geschlossen: keine Simulationswerte an Claude
+        if (!Tk.lock && Tk.task.indexOf(SIM) !== 0) askCtx(card, { lab: false }, false);
         return card;
       },
       onShow: () => syncLock()
