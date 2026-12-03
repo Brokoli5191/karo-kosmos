@@ -77,16 +77,23 @@
 
     /* ---------- Bühne ---------- */
     const stage = h('div', { class: 'w9-stage' });
-    const C = W9Draw.fitCanvas(stage, w => (w < 560 ? 1.62 : 0.6), 900);
-    const status = h('p', { class: 'w9-status', 'aria-live': 'polite' });
-    const log = h('p', { class: 'muted' });
+    const C = W9Draw.fitCanvas(stage, w => (w < 560 ? 1.62 : 0.6), () => Math.min(900, Math.round(innerHeight * (innerWidth >= 1000 ? 0.62 : 1.2))));
+    // Während die Zeit läuft, schweigt der Screenreader (sonst käme alle 0,2 s eine Ansage); bei Pause liest er den Stand vor
+    const status = h('p', { class: 'w9-status', 'aria-live': 'off' });
+    const log = h('p', { class: 'muted', 'aria-live': 'off' });
+    let lastS = '', lastL = '';
     const playBtn = h('button', { class: 'btn small primary', type: 'button' }, 'Pause');
     const back = h('button', { class: 'btn small', type: 'button', 'aria-label': '10 Tage zurück' }, '−10 Tage');
     const fwd = h('button', { class: 'btn small', type: 'button', 'aria-label': '10 Tage vor' }, '+10 Tage');
     const jump = h('button', { class: 'btn small', type: 'button' }, 'Zur nächsten Opposition');
     const spd = slider({ id: 'w9p-v', label: 'Tempo', min: 5, max: 60, step: 1, value: S.speed, show: v => `${fmt(v, 0)} Tage pro Sekunde`, oninput: v => { S.speed = v; } });
     spd.input.addEventListener('change', persist);
-    const setPlaying = on => { playing = on; playBtn.textContent = on ? 'Pause' : 'Weiter'; playBtn.classList.toggle('primary', on); };
+    const setPlaying = on => {
+      const was = playing;
+      playing = on; playBtn.textContent = on ? 'Pause' : 'Weiter'; playBtn.classList.toggle('primary', on);
+      status.setAttribute('aria-live', on ? 'off' : 'polite');
+      if (!on && was) { lastS = ''; ui(); }
+    };
     const setT = t => { S.t = t; trail = []; lamC = K.sky(t, OPTS).lam; };
     playBtn.addEventListener('click', () => { setPlaying(!playing); Sound.play('click'); persist(); });
     back.addEventListener('click', () => { setPlaying(false); S.t = Math.max(T0, S.t - 10 / K.YEAR_D); trail = trail.filter(p => p.t <= S.t); ui(); persist(); });
@@ -193,7 +200,8 @@
       L(R.w < 420 ? 'Himmel von der Erde aus' : 'Himmel von der Erde aus (Osten links, Westen rechts)', R.x + 8, R.y + 16);
       L('Osten', R.x + 8, R.y + R.h - 8); L('Westen', R.x + R.w - 8, R.y + R.h - 8, 'right');
       L('Ekliptik', R.x + R.w - 8, Y(0) - 5, 'right', 'rgba(200,210,255,.8)');
-      L('rückläufig', R.x + R.w / 2 - 6, R.y + R.h - 8, 'right', '#ff9b8e'); L('rechtläufig', R.x + R.w / 2 + 6, R.y + R.h - 8, 'left', '#b9c8ff');
+      // Schlüssel zur Spurfarbe, in Blickrichtung angeordnet: Osten (links) = rechtläufig, Westen (rechts) = rückläufig
+      L('← rechtläufig', R.x + R.w / 2 - 6, R.y + R.h - 8, 'right', '#b9c8ff'); L('rückläufig →', R.x + R.w / 2 + 6, R.y + R.h - 8, 'left', '#ff9b8e');
     }
     let uiAcc = 1;
     function draw() {
@@ -206,9 +214,11 @@
     function ui() {
       const q = K.sky(S.t, OPTS), rate = K.lamRate(S.t, OPTS);
       const dir = Math.abs(rate) < 0.02 ? 'steht fast still (Wendepunkt)' : rate < 0 ? 'läuft **rückwärts nach Westen** (rückläufig)' : 'läuft nach Osten (rechtläufig)';
-      status.innerHTML = rich(`**Tag ${fmt(dayOf(S.t), 0)}:** Mars ${dir}. Abstand Erde–Mars: ${fmt(q.dist, 2)} AE.`);
+      const sTxt = `**Tag ${fmt(dayOf(S.t), 0)}:** Mars ${dir}. Abstand Erde–Mars: ${fmt(q.dist, 2)} AE.`;
+      if (sTxt !== lastS) { lastS = sTxt; status.innerHTML = rich(sTxt); }
       const od = oppDays(S.t);
-      log.innerHTML = rich(od.length ? `**Protokoll – Oppositionen** bei: ${od.map(d => 'Tag ' + fmt(d, 0)).join(', ')}` : '**Protokoll – Oppositionen:** noch keine. Spiel die Zeit weiter.');
+      const lTxt = od.length ? `**Protokoll – Oppositionen** bei: ${od.map(d => 'Tag ' + fmt(d, 0)).join(', ')}` : '**Protokoll – Oppositionen:** noch keine. Spiel die Zeit weiter.';
+      if (lTxt !== lastL) { lastL = lTxt; log.innerHTML = rich(lTxt); }
       ctx.setHelp({ values: { Tag: fmt(dayOf(S.t), 0), 'Mars am Himmel': Math.abs(rate) < 0.02 ? 'steht fast still' : rate < 0 ? 'rückläufig' : 'rechtläufig', 'Abstand Erde–Mars': fmt(q.dist, 2) + ' AE' } });
     }
     const stop = loop(dt => {
