@@ -35,7 +35,7 @@
       '$Δλ = λ\' − λ$, $λ$ = Laborwellenlänge, z. B. Hα 656,3 nm. Rot ($z > 0$): entfernt sich. Blau ($z < 0$): kommt näher.',
       'Alle Linien um denselben **Faktor** $1 + z$, rote Linien wandern in nm weiter.',
       'Großes $v$: exakt $1 + z = k = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$, umgestellt $\\frac{v}{c} = \\frac{k^2 − 1}{k^2 + 1}$.',
-      'Doppelstern: Die Linie pendelt, die halbe Spannweite gibt die Bahngeschwindigkeit. Andromeda: Blauverschiebung, rund 300 km/s auf uns zu.'] },
+      'Doppelstern: Die Linie pendelt, die halbe Spannweite gibt die größte Geschwindigkeit in Blickrichtung (die Bahngeschwindigkeit nur, wenn wir genau auf die Bahnebene schauen). Andromeda: Blauverschiebung, rund 300 km/s auf uns zu.'] },
     { h: 'Geburtstagsgrüße', b: [
       'Ein Gruß pro eigenem Jahr ist eine Frequenz. Bei $0{,}8\\,c$: $k = 3$.',
       'Zweistein: Hinflug alle 3 J einer (2 in 6 J), Rückflug 3 pro Jahr (18 in 6 J) ⇒ **20** ✓',
