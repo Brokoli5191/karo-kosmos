@@ -149,7 +149,8 @@
 .slot.s-b { left: 50%; top: 87%; }
 .tray-wrap { display: flex; flex-direction: column; gap: 6px; }
 .tray { display: flex; flex-wrap: wrap; gap: 10px; }
-.part {
+/* nur die Bauteile im Labor: .part heißt auch das Punkte-Kästchen (Teilpunkte) der Schularbeiten */
+.tray .part {
   display: grid;
   place-items: center;
   gap: 2px;
@@ -165,8 +166,8 @@
   cursor: grab;
   touch-action: none;
 }
-.part.sel { outline: 3px solid var(--ink); background: var(--ink-wash); }
-.part.used { opacity: .25; cursor: default; }
+.tray .part.sel { outline: 3px solid var(--ink); background: var(--ink-wash); }
+.tray .part.used { opacity: .25; cursor: default; }
 .ifo-stage { position: relative; width: 100%; background: var(--sheet); border-radius: 4px; box-shadow: 3px 4px 0 var(--shade); overflow: hidden; }
 .fringe-wrap { position: relative; width: 100%; border-radius: 4px; overflow: hidden; box-shadow: 3px 4px 0 var(--shade); }
 .ifo-info table.vals td.v { white-space: normal; }
