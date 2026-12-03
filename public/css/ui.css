@@ -231,7 +231,7 @@
 @keyframes stampOut { to { opacity: 0; transform: scale(.96) rotate(var(--rot, -12deg)); } }
 
 /* ---------- Tabs ---------- */
-.tabs { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: thin; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px 6px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: thin; } /* umbrechen statt seitlich verstecken */
 .tab {
   flex: none;
   min-height: var(--tap);

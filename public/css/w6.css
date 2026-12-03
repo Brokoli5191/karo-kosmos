@@ -1,0 +1,129 @@
+/* =====================================================================
+   Welt 6 – Optische Verzerrung: Kamera, Fotos, Sternenhimmel durchs Bullauge
+   Akzent: Fotolabor-Violett für das GESEHENE Bild.
+   Kugelschreiber-Blau bleibt für das GEMESSENE, Rot für Korrekturen.
+   ===================================================================== */
+#app[data-world="w6"] { --w-accent: #6a3fc4; --w-wash: rgba(106, 63, 196, .09); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #app[data-world="w6"] { --w-accent: #c3a8ff; --w-wash: rgba(195, 168, 255, .13); }
+}
+:root[data-theme="dark"] #app[data-world="w6"] { --w-accent: #c3a8ff; --w-wash: rgba(195, 168, 255, .13); }
+
+/* SVG: gesehen = Akzent (ohne fill, damit Füllklassen wie fl-beam gewinnen) */
+.w6-st-see { stroke: var(--w-accent); stroke-width: 2.4; stroke-linecap: round; }
+.w6-fl-see { fill: var(--w-accent); }
+.w6-tx-see { fill: var(--w-accent); }
+
+/* Canvas-Bühnen wie in Welt 1–4 */
+.w6-stage {
+  position: relative;
+  width: 100%;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 3px 4px 0 var(--shade);
+  background: var(--paper);
+}
+.w6-stage canvas { display: block; width: 100%; height: auto; }
+
+/* Sofortbild-Rahmen (Motiv: Fotos) */
+.w6-polaroid {
+  position: relative;
+  padding: 8px 8px 30px;
+  background: var(--sheet);
+  border-radius: 2px;
+  box-shadow: 3px 5px 0 var(--shade);
+  transform: rotate(-.5deg);
+}
+.w6-polaroid .w6-stage { box-shadow: none; border-radius: 0; }
+.w6-polaroid .w6-caption {
+  position: absolute;
+  left: 12px; right: 12px; bottom: 5px;
+  font-size: .95rem;
+  color: var(--pencil);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Bullauge (Motiv: Sternenhimmel) */
+.w6-porthole {
+  position: relative;
+  width: min(100%, 420px);
+  margin: 0 auto;
+  padding: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #c9d1dc, #5d6577 70%);
+  box-shadow: 3px 5px 0 var(--shade), inset 0 0 0 3px #3b4057;
+}
+.w6-porthole .w6-stage { border-radius: 50%; box-shadow: inset 0 0 0 3px #1a1c33; background: #0b1024; }
+
+/* Live-Anzeige unter einer Bühne */
+.w6-readout {
+  padding: 8px 12px;
+  font-size: 1.02rem;
+  background: var(--w-wash);
+  border-left: 4px solid var(--w-accent);
+  border-radius: 0 8px 8px 0;
+}
+.w6-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .95rem; color: var(--pencil); }
+.w6-legend .k { display: inline-block; width: 22px; height: 0; margin-right: 6px; vertical-align: middle; border-top: 4px solid var(--ink); border-radius: 2px; }
+.w6-legend .k.see { border-top-color: var(--w-accent); }
+.w6-legend .k.beam { border-top-color: var(--beam); border-top-style: dashed; }
+
+/* Exakte Abbildungen (SVG) auf Papier */
+.w6-fig { background: var(--paper); border: 2px solid var(--grid); border-radius: 4px; padding: 4px; }
+.w6-fig > svg { display: block; width: 100%; height: auto; }
+.w6-fig + .muted { margin-top: -6px; }
+
+/* Steuerung */
+.w6-controls { display: flex; flex-direction: column; gap: 10px; }
+.w6-controls .seg { margin-top: 2px; }
+.w6-vals h3 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+table.vals.w6-tbl td { font-size: .98rem; }
+
+/* Bonus deutlich markiert */
+.w6-bonus {
+  display: inline-block;
+  padding: 1px 8px;
+  font-family: var(--font-pixel);
+  font-size: .72rem;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--w-accent);
+  border: 2px solid var(--w-accent);
+  border-radius: 4px;
+  transform: rotate(-2deg);
+}
+.w6-bonus-note { transform: none; }
+.w6-own { transform: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Abbildungen nicht riesig werden lassen (Laptop) */
+.w6-fig.w6-narrow, .w6-spick-fig { width: 100%; max-width: 540px; margin-left: auto; margin-right: auto; }
+.w6-polaroid { width: 100%; max-width: 640px; margin-left: auto; margin-right: auto; }
+
+/* Beschriftung vor dem Sternenhimmel: dunkler Rand, damit Sterne die Schrift nicht durchlöchern */
+.w6-comic .svt.halo { paint-order: stroke; stroke: #141a33; stroke-width: 3px; stroke-linejoin: round; }
+/* Zeitstrahl mit Abspiel-Zeile (Überlicht-Rätsel) */
+.w6-tl-fig { display: flex; flex-direction: column; gap: 8px; }
+
+/* Feintaster neben einem Regler: Ziele am Handy sicher treffen */
+.w6-fine { gap: 8px; margin-top: -4px; }
+.w6-fine .btn { min-width: 92px; font-variant-numeric: tabular-nums; }
+
+/* Comic: Bild links, Text rechts, Frage darunter (sobald Platz ist) */
+.w6-comic { container-type: inline-size; }
+.w6-comic .scene svg { max-height: 420px; }
+.w6-comic .scene .tbl-wrap { padding: 0 6px 6px; }
+@container (min-width: 620px) {
+  .w6-comic .panel { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; column-gap: 16px; }
+  .w6-comic .panel .scene { grid-column: 1; grid-row: 1 / span 2; }
+  .w6-comic .panel .cap { grid-column: 2; grid-row: 1; align-self: start; }
+  .w6-comic .panel .prof-slot { grid-column: 2; grid-row: 2; align-self: start; }
+  .w6-comic .panel .cq { grid-column: 1 / -1; }
+}
+
+@media (max-width: 380px) {
+  .w6-readout { font-size: .98rem; padding: 8px 10px; }
+  .w6-polaroid { padding: 6px 6px 28px; }
+}

@@ -21,7 +21,8 @@
         { t: '$c$', why: 'Das wäre ohne Ätherwind, oder nach Einstein. Im Äther-Bild muss man den Wind mitrechnen.' },
         { t: '$c + v$', why: 'Das gilt **längs**, wenn das Licht mit dem Ätherwind läuft.' },
         { t: '$\\sqrt{c^2 − v^2}$', ok: true, why: 'Pythagoras wie beim Quer-Boot: $c^2 = v^2 + c_{eff}^2$.' },
-        { t: '$c − v$', why: 'Das gilt **längs**, wenn das Licht gegen den Ätherwind läuft.' }
+        { t: '$c − v$', why: 'Das gilt **längs**, wenn das Licht gegen den Ätherwind läuft.' },
+        { t: '$\\sqrt{c^2 + v^2}$', why: 'Pythagoras andersherum: $c$ (relativ zum Äther) ist hier selbst die Hypotenuse. Die Geschwindigkeit quer ist eine Kathete und damit **kleiner** als $c$: $c_{eff} = \\sqrt{c^2 − v^2}$.' }
       ], hint: 'Denk an das Quer-Boot, das schräg gegen die Strömung halten muss.' },
     { mode: 'labor', q: 'Im Michelson-Interferometer verschiebst du einen der beiden Spiegel um $λ/2$ ($λ$: Wellenlänge des Lichts). Was passiert mit den Interferenzstreifen am Schirm?',
       opts: [

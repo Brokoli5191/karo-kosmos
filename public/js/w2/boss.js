@@ -111,6 +111,10 @@
     const sv = Store.data.parts['w2/boss'] || {};
     const saved = sv.pts || {};
     const ek = Object.assign({}, sv.ek || {});
+    // Fehlversuche je Aufgabe, sofort gespeichert: Nach dem Neuladen gibt es dafür nicht wieder volle Punkte
+    const miss = Object.assign({}, sv.miss || {});
+    const missOf = key => miss[key] || 0;
+    const addMiss = key => d => { miss[key] = missOf(key) + d; persist(); };
     let ready = false, submitted = false;
     ctx.setHelp({ task: 'Schularbeit-Simulation: Gamma-Faktor, Zeitdilatation und Längenkontraktion, dazu Michelson-Morley und die Postulate.', values: {} });
     const TASKS = [];
@@ -131,7 +135,7 @@
 
     function persist() {
       if (submitted) return; // nach der Abgabe ist der Zwischenstand leer (Wiederholung startet frisch)
-      Store.data.parts['w2/boss'] = { pts: Object.assign({}, pts), ek: Object.assign({}, ek), at: Math.max(0, st.index) };
+      Store.data.parts['w2/boss'] = { pts: Object.assign({}, pts), ek: Object.assign({}, ek), miss: Object.assign({}, miss), at: Math.max(0, st.index) };
       Store.save();
     }
     function update() {
@@ -167,25 +171,30 @@
 
     MC.forEach((m, i) => {
       let t;
-      const card = mcq({ q: m.q, opts: m.opts, hint: m.hint, done: was('mc' + i), onDone: (first, mis) => t.setPts(mis === 0 ? 1 : mis === 1 ? .5 : 0) });
+      const key = 'mc' + i;
+      const card = mcq({ q: m.q, opts: m.opts, hint: m.hint, done: was(key), onDone: () => t.setPts(missOf(key) === 0 ? 1 : missOf(key) === 1 ? .5 : 0) });
       askCtx(card, { lab: false }, false);
-      t = task('mc' + i, 1, 'Teil A · Multiple Choice', card, m.mode, m.world);
+      if (!was(key)) liveMiss(card, addMiss(key));
+      t = task(key, 1, 'Teil A · Multiple Choice', card, m.mode, m.world);
     });
     CALC.forEach((c, i) => {
       let t;
-      const card = numq(Object.assign({}, c, { countReveal: false, done: was('r' + i) ? (saved['r' + i] === 0 ? 'shown' : true) : false,
-        onDone: (first, mis, revealed) => t.setPts(revealed ? 0 : mis === 0 ? 2 : mis === 1 ? 1 : .5) }));
+      const key = 'r' + i;
+      const card = numq(Object.assign({}, c, { countReveal: false, done: was(key) ? (saved[key] === 0 ? 'shown' : true) : false,
+        onDone: (first, mis, revealed) => t.setPts(revealed ? 0 : missOf(key) === 0 ? 2 : missOf(key) === 1 ? 1 : .5) }));
       askCtx(card, { lab: false }, false);
-      t = task('r' + i, 2, 'Teil B · Rechnen', card, c.mode, c.world);
+      if (!was(key)) liveMiss(card, addMiss(key));
+      t = task(key, 2, 'Teil B · Rechnen', card, c.mode, c.world);
     });
     {
       let t;
       const card = orderq({
         q: 'Bring die **7 Schritte** der Herleitung der Zeitdilatation mit der Lichtuhr ($Δt\'\' = Δt\'·γ$) in die richtige Reihenfolge.',
         steps: DERIVATION.map(x => ({ t: x, need: '' })), free: [[0, 1]], task: DER_TASK, done: was('d0'),
-        okTitle: 'Herleitung vollständig!', okText: m => `Richtig geordnet. ${derPts(m)} von 6 Punkten.`,
+        okTitle: 'Herleitung vollständig!', okText: () => `Richtig geordnet. ${derPts(missOf('d0'))} von 6 Punkten.`,
         needDefault: 'Jeder Schritt darf nur verwenden, was vorher schon dasteht. Fang mit der ruhenden Uhr an und hör mit $γ$ auf.',
-        onSolved: m => t.setPts(derPts(m))
+        onMiss: () => addMiss('d0')(1),
+        onSolved: () => t.setPts(derPts(missOf('d0')))
       });
       askCtx(card, { lab: false }, false);
       t = task('d0', 6, 'Teil C · Herleitung', card, 'derive', 'w2');
@@ -214,7 +223,7 @@
       result.innerHTML = '';
       result.append(h('div', { class: 'sheet stack grade-card', style: { position: 'relative' } },
         h('h2', {}, 'Ergebnis'),
-        h('div', { class: 'big-num' }, `${fmt(got, 2)} / ${TOTAL} Punkte · ${fmt(pct, 0)} %`),
+        h('div', { class: 'big-num' }, `${fmt(got, 2)} / ${TOTAL} Punkte · ${fmt(Math.floor(pct * 10) / 10, 1)} %`),
         h('div', { class: 'grade pixel' }, grade),
         h('p', { class: 'muted' }, 'Notenschlüssel nur als Beispiel (87,5 / 75 / 62,5 / 50 %). Deine Lehrkraft legt ihren eigenen fest.'),
         Object.keys(weak).length ? h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Zum Wiederholen:'),
