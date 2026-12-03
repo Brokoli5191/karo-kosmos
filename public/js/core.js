@@ -7,11 +7,16 @@
 
 const APP = {
   name: 'Karo & Kosmos',
-  version: '1.4.2',
+  version: '1.4.3',
   date: '03.12.2026'
 };
 
 const CHANGELOG = [
+  {
+    v: '1.4.3', date: '03.12.2026', items: [
+      '**Am Handy:** Reiterleisten brechen in eine zweite Zeile um, statt Reiter seitlich zu verstecken, z. B. „Lückentext“ im Herleitungs-Puzzle von Welt 1 und 2 oder „Alltag (Bonus)“ bei Gamma.'
+    ]
+  },
   {
     v: '1.4.2', date: '03.12.2026', items: [
       '**Welt 2:** Falsche Antworten zählen sofort, auch wenn du zwischendurch neu lädst. In der Schularbeit gibt es nach dem Neuladen keine vollen Punkte mehr für eine schon falsch beantwortete Aufgabe, und die Prozentangabe wird abgerundet.',
