@@ -21,7 +21,7 @@
         { t: '$Δt_{längs} = \\frac{d}{c + v} + \\frac{d}{c − v}$', need: 'Die Zeiten kannst du erst aufschreiben, wenn du die beiden Geschwindigkeiten kennst.' },
         { t: '$= \\frac{d(c − v) + d(c + v)}{(c + v)(c − v)}$ (gemeinsamer Nenner)', need: 'Einen gemeinsamen Nenner bildest du aus den **zwei Brüchen**, die müssen zuerst dastehen.' },
         { t: '$= \\frac{2dc}{c^2 − v^2}$', need: 'Das entsteht erst durch Ausmultiplizieren nach dem gemeinsamen Nenner: $d(c − v) + d(c + v) = 2dc$ und $(c + v)(c − v) = c^2 − v^2$.' },
-        { t: '$= \\frac{2dc}{c^2·(1 − v^2/c^2)} = \\frac{2d}{c}·\\frac{1}{1 − v^2/c^2}$ ($c^2$ herausheben)', need: '$c^2$ herausheben geht erst, wenn $c^2 − v^2$ im Nenner steht.' },
+        { t: '$= \\frac{2dc}{c^2·(1 − v^2/c^2)}$ $= \\frac{2d}{c}·\\frac{1}{1 − v^2/c^2}$ ($c^2$ herausheben)', need: '$c^2$ herausheben geht erst, wenn $c^2 − v^2$ im Nenner steht.' },
         { t: '$Δt_{längs} = \\frac{2d}{c}·γ^2$', need: '$\\frac{1}{1 − v^2/c^2} = γ^2$ siehst du erst nach dem Herausheben.' }
       ] },
     { key: 'ratio', label: 'Verhältnis', title: 'Verhältnis $Δt_{quer} : Δt_{längs}$',
