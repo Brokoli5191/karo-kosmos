@@ -176,40 +176,6 @@ const W9Draw = (() => {
     return card;
   }
 
-  /**
-   * Tastatur für Reihenfolge-Fragen (orderq): Tab erreicht jeden Schritt, Eingabe/Leertaste wählt aus
-   * (und tauscht wie Antippen), Pfeiltasten hoch/runter verschieben den Schritt.
-   */
-  function kbdSort(card) {
-    const list = card.querySelector('.sort-list');
-    if (!list) return card;
-    const items = () => $$('.sort-item', list);
-    const locked = () => list.classList.contains('locked');
-    const sync = () => items().forEach((it, i) => {
-      if (locked()) it.removeAttribute('tabindex'); else it.tabIndex = 0;
-      const nb = it.querySelector('.num');
-      if (nb) nb.textContent = (i + 1) + '.';
-    });
-    sync();
-    if (locked()) return card;
-    list.addEventListener('keydown', e => {
-      const it = e.target.closest && e.target.closest('.sort-item');
-      if (!it || locked()) return;
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); it.click(); return; }
-      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
-      e.preventDefault();
-      const sib = e.key === 'ArrowUp' ? it.previousElementSibling : it.nextElementSibling;
-      if (!sib) return;
-      const pk = list.querySelector('.sort-item.picked');
-      if (pk) pk.click(); // Auswahl von sortable() aufheben
-      if (e.key === 'ArrowUp') sib.before(it); else sib.after(it);
-      items().forEach(x => x.classList.remove('ok', 'bad'));
-      sync(); it.focus(); Sound.play('click');
-    });
-    if (window.MutationObserver) new MutationObserver(sync).observe(list, { attributes: true, attributeFilter: ['class'] });
-    return card;
-  }
-
   /** Regler mit Feinknöpfen − / + (am Handy trifft man so jeden Wert, auch ohne ruhige Hand) */
   function fineSlider(o) {
     const s = slider(o);
@@ -285,5 +251,5 @@ const W9Draw = (() => {
   /** Fehlversuche als Satz für die Abschluss-Meldung */
   const missText = (m, none = 'Alles auf Anhieb richtig.') => (m ? `${m} Fehlversuch${m === 1 ? '' : 'e'}.` : none);
 
-  return { ZW, EIN, PROF, ERA, KEP, TYC, GAL, say, colors, palette, spr, txt, arrow, wrap, arcPath, sunSvg, n, fitCanvas, label, arrowCv, dot, mc, own, taskCard, checkCard, kbdSort, fineSlider, flow, missText, ERATO_DERIV };
+  return { ZW, EIN, PROF, ERA, KEP, TYC, GAL, say, colors, palette, spr, txt, arrow, wrap, arcPath, sunSvg, n, fitCanvas, label, arrowCv, dot, mc, own, taskCard, checkCard, fineSlider, flow, missText, ERATO_DERIV };
 })();

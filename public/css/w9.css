@@ -280,10 +280,6 @@ table.w9-tab tr.trap td { color: var(--red); }
   table.w9-tab th, table.w9-tab td { padding: 4px 3px; font-size: .92rem; }
 }
 
-/* ---------- Reiter: am Handy umbrechen statt seitlich verstecken ---------- */
-#app[data-world="w9"] .tabs { flex-wrap: wrap; overflow-x: visible; }
-#app[data-world="w9"] .tabs .tab { flex: 1 1 auto; }
-
 /* ---------- Karten-Platz (Zeitstrahl, Runde 3) ---------- */
 #app[data-world="w9"] .card-slot { position: relative; min-height: 150px; display: grid; }
 

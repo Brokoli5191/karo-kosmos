@@ -204,14 +204,14 @@
     });
     {
       let t;
-      const card = W9Draw.kbdSort(orderq({
+      const card = orderq({
         q: 'Leite den Erdumfang nach Eratosthenes her: Bring die Schritte in die richtige Reihenfolge. Die ersten drei Schritte sind unabhängige Voraussetzungen, ihre Reihenfolge untereinander ist egal.',
         steps: W9Draw.ERATO_DERIV, free: [[0, 1, 2]], task: DERIV_TASK, done: was('d0'),
         okTitle: 'Herleitung vollständig!', okText: () => `Richtig geordnet. ${derivPts(missOf('d0'))} von 6 Punkten.`,
         needDefault: 'Jeder Schritt darf nur verwenden, was vorher schon dasteht. Erst die drei Voraussetzungen, dann die Wechselwinkel, das Verhältnis und das Umformen.',
         onMiss: () => addMiss('d0')(1),
         onSolved: () => t.setPts(derivPts(missOf('d0')))
-      }));
+      });
       askCtx(card, { lab: false }, false);
       t = task('d0', 6, 'Teil C · Herleitung', card, 'eratos', 'w9');
     }

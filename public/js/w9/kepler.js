@@ -213,8 +213,8 @@
         <circle cx="${f(G.Fx + 2 * G.c)}" cy="${G.Fy}" r="2.5" class="fl-pencil"/>
         <line class="w9-fstrahl st-red" x1="${f(G.Fx)}" y1="${G.Fy}" x2="0" y2="0"/>
         <circle class="w9-planet w9-fl-earth st-text" r="6" stroke-width="1" cx="0" cy="0"/>
-        <text x="${f(170 - G.a - 4)}" y="${G.Fy + 26}" class="svt tiny">Perihel</text>
-        <text x="${f(170 + G.a - 40)}" y="${G.Fy + 26}" class="svt tiny">Aphel</text>`;
+        <text x="${f(170 - G.a - 5)}" y="${G.Fy + 4}" text-anchor="end" class="svt tiny">Perihel</text>
+        <text x="${f(170 + G.a + 5)}" y="${G.Fy + 4}" class="svt tiny">Aphel</text>`;
       cap.textContent = 'Jede der 12 Flächen gehört zu 1/12 der Umlaufzeit.';
       svg.setAttribute('aria-label', `Flächensatz mit Exzentrizität ${fmt(G.e, 2)}`);
       dyn = { live: svg.querySelector('.w9-fl-live'), line: svg.querySelector('.w9-fstrahl'), pl: svg.querySelector('.w9-planet') };

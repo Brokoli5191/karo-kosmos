@@ -55,7 +55,7 @@
       opts: [
         { t: 'Etwa 39 000 km bis 46 000 km', ok: true, why: 'Genau: $250\\,000·157{,}5\\,\\text{m} ≈ 39\\,400\\,\\text{km}$ und $250\\,000·185\\,\\text{m} ≈ 46\\,300\\,\\text{km}$. Der heutige Wert (rund 40 000 km) liegt in diesem Bereich: Die Methode war richtig, nur die Einheit ist unsicher.' },
         { t: 'Genau 40 000 km, egal wie lang ein Stadion war', why: 'Das Ergebnis in km hängt direkt von der Stadionlänge ab: längeres Stadion, größerer Umfang.' },
-        { t: 'Etwa 3 900 km bis 4 600 km', why: 'Hier ist eine Zehnerpotenz verloren gegangen: $250\\,000·157{,}5\\,\\text{m} ≈ 39\\,400\\,\\text{km}$.' }
+        { t: 'Etwa 3900 km bis 4600 km', why: 'Hier ist eine Zehnerpotenz verloren gegangen: $250\\,000·157{,}5\\,\\text{m} ≈ 39\\,400\\,\\text{km}$.' }
       ], hint: 'Rechne beide Grenzen aus: $250\\,000·157{,}5\\,\\text{m}$ und $250\\,000·185\\,\\text{m}$.' },
     { kind: 'mc', q: 'Welche Annahme steckt in Eratosthenes’ Rechnung?',
       task: 'Eratosthenes berechnete den Erdumfang aus dem Schattenwinkel in Alexandria (7,2°, während die Sonne in Syene im Zenit stand) und der Entfernung Syene–Alexandria. Welche Annahme steckt in seiner Rechnung?',
@@ -217,8 +217,8 @@
           task: T.task, done, doneValue: T.unit === '°' ? fmt(T.answer, 2) : fmt(T.answer, 0), onDone }));
       }
       if (T.kind === 'order') {
-        return W9Draw.kbdSort(W9Draw.own(orderq({ q: T.q, label: 'Herleitung', steps: DERIV, free: [[0, 1, 2]], task: T.task, done, onSolved: onDone,
-          okText: 'Erst die drei Zutaten (Zenit in Syene, parallele Strahlen, Winkel in Alexandria), dann die Wechselwinkel, das Verhältnis und das Umformen.' })));
+        return W9Draw.own(orderq({ q: T.q, label: 'Herleitung', steps: DERIV, free: [[0, 1, 2]], task: T.task, done, onSolved: onDone,
+          okText: 'Erst die drei Zutaten (Zenit in Syene, parallele Strahlen, Winkel in Alexandria), dann die Wechselwinkel, das Verhältnis und das Umformen.' }));
       }
       return W9Draw.own(gapq({ q: T.q, label: 'Lückentext', text: GAPS.text, gaps: GAPS.gaps, task: T.task, done, onSolved: onDone }));
     }

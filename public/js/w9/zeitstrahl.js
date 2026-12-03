@@ -96,10 +96,14 @@
       const tl = h('div', { class: 'stack-s', hidden: !done }, h('h3', { class: 'ink' }, 'Der Zeitstrahl'), timelineEl());
       const card = orderq({ q: 'Bring die Ereignisse in die zeitliche Reihenfolge: das älteste zuerst. (Waren zwei fast gleichzeitig, zählen beide Reihenfolgen.)', label: 'Runde 1: Wann?', steps, free: FREE,
         task: 'Ereignisse aus der Geschichte der Astronomie zeitlich ordnen, das älteste zuerst. Waren zwei fast gleichzeitig, zählen beide Reihenfolgen.',
-        okText: 'Der Zeitstrahl steht. Darunter findest du zu jedem Ereignis Jahr und Erklärung.',
+        okTitle: 'Richtig geordnet!', okText: 'Der Zeitstrahl steht. Darunter findest du zu jedem Ereignis Jahr und Erklärung.',
+        intro: 'So geht’s: am Griff ⋮⋮ ziehen, oder ein Ereignis antippen und dann die Stelle, an die es soll.',
+        listLabel: 'Ereignisse',
+        hintFirst: 'Welches Ereignis liegt am weitesten zurück? Beginne bei den Gelehrten im alten Griechenland, lange vor Christi Geburt.',
+        hintLater: 'Welches der übrigen Ereignisse kommt zeitlich als nächstes nach den grün markierten?',
         done, onSolved: () => { tl.hidden = false; onDone(); } });
       card.add(tl);
-      return W9Draw.kbdSort(card);
+      return card;
     }
 
     /* ---------- Runde 2: Wer – was? (Ziehen und Ablegen: Fehlversuche zählt die Runde selbst) ---------- */

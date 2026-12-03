@@ -435,5 +435,8 @@ test('index.html lädt alle Welt-9-Dateien in Reihenfolge und das Stylesheet', (
   const css = fs.readFileSync(new URL('../public/css/w9.css', import.meta.url), 'utf8');
   assert.ok(/#app\[data-world="w9"\] \{\s*--w-accent:/.test(css), 'Weltakzent fehlt');
   assert.ok(/prefers-color-scheme: dark/.test(css) && /:root\[data-theme="dark"\] #app\[data-world="w9"\]/.test(css), 'Akzent für Nachtpapier fehlt');
-  assert.ok(/#app\[data-world="w9"\] \.tabs \{[^}]*flex-wrap: wrap/.test(css), 'Reiter müssen am Handy umbrechen');
+  // Reiter brechen am Handy um (gemeinsame Regel in ui.css, Welt 9 überschreibt sie nicht)
+  const uiCss = fs.readFileSync(new URL('../public/css/ui.css', import.meta.url), 'utf8');
+  assert.ok(/\.tabs \{[^}]*flex-wrap: wrap/.test(uiCss), 'Reiter müssen am Handy umbrechen');
+  assert.ok(!/\.tabs[^{]*\{[^}]*(flex-wrap: nowrap|overflow-x)/.test(css), 'w9.css darf das Umbrechen der Reiter nicht aufheben');
 });
