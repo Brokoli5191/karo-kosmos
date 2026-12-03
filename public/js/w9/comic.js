@@ -102,7 +102,7 @@
       ${txt(80, 132, 'Jänner', 'svt tiny')}${txt(206, 132, 'Juli', 'svt tiny')}
       ${txt(6, 30, 'ferne Sterne', 'svt tiny')}
       ${txt(114, 164, 'Erdbahn', 'svt tiny ink')}
-      ${rv ? txt(6, 178, 'Parallaxe stark übertrieben – in echt winzig', 'svt tiny red') : ''}
+      ${rv ? txt(6, 177, 'Parallaxe stark übertrieben – in echt winzig', 'svt tiny red') : ''}
     `, '0 0 320 180', lab(rv, 'Fixsternparallaxe: Ein naher Stern verschiebt sich vor den fernen Sternen', 'Die Erde im Jänner und im Juli, ein naher Stern und viele ferne Sterne')),
 
     erato: () => {
@@ -241,9 +241,9 @@
         ${rv ? sunSvg(F1[0], F1[1], 9) : `<circle cx="${F1[0]}" cy="${F1[1]}" r="3.5" class="fl-ink"/>`}
         <circle cx="${F2[0]}" cy="${F2[1]}" r="3.5" class="fl-ink"/>
         <circle cx="${cx}" cy="${cy}" r="2" class="fl-pencil"/>
-        ${rv ? txt(F1[0] - 24, F1[1] + 30, 'Sonne im Brennpunkt', 'svt tiny ink') + txt(F2[0] - 8, F2[1] + 22, 'leerer Brennpunkt', 'svt tiny', 'text-anchor="middle"')
+        ${rv ? txt(F1[0] - 24, F1[1] + 34, 'Sonne im Brennpunkt', 'svt tiny ink') + txt(F2[0] - 10, F2[1] + 20, 'leerer Brennpunkt', 'svt tiny', 'text-anchor="middle"')
           : txt(F1[0], F1[1] + 20, 'Nadel', 'svt tiny', 'text-anchor="middle"') + txt(F2[0], F2[1] + 20, 'Nadel', 'svt tiny', 'text-anchor="middle"')}
-        ${txt(cx, cy + 12, 'Mitte', 'svt tiny', 'text-anchor="middle"')}
+        ${txt(cx, cy - 8, 'Mitte', 'svt tiny', 'text-anchor="middle"')}
         ${txt(f(Pp[0] + 8), f(Pp[1] - 6), 'r₁ + r₂ = 2a', 'svm red')}
         ${spr('w9kepler', 6, 120, 3)}
         ${txt(4, 16, 'Tycho: 8′ zu viel für Kreise', 'svt tiny red')}

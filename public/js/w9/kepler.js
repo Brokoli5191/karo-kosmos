@@ -260,7 +260,7 @@
       const q = '<td class="v">?</td>';
       const row = p => {
         const hide = !open && p.id === 'jupiter';
-        return `<tr class="${p.id === 'erde' ? 'hl' : ''}"><td>${p.name}</td><td class="v">${fmt(p.a, 3)}</td><td class="v">${fmtSig(p.T, 4)}</td>${hide ? q + q : `<td class="v">${fmtSig(p.T * p.T, 4)}</td><td class="v">${fmtSig(p.a ** 3, 4)}</td>`}${open ? `<td class="v">${fmtFix(K.keplerConst(p.T, p.a), 3)}</td>` : q}</tr>`;
+        return `<tr class="${p.id === 'erde' ? 'hl' : ''}"><td>${p.name}</td><td class="v">${fmt(p.a, 3)}</td><td class="v">${fmt(p.T, (String(p.T).split('.')[1] || '').length)}</td>${hide ? q + q : `<td class="v">${fmtSig(p.T * p.T, 4)}</td><td class="v">${fmtSig(p.a ** 3, 4)}</td>`}${open ? `<td class="v">${fmtFix(K.keplerConst(p.T, p.a), 3)}</td>` : q}</tr>`;
       };
       const head2 = '<tr><th></th><th>a in AE</th><th>T in a</th><th>T²</th><th>a³</th><th>T²/a³</th></tr>';
       const mo = K.MOONS.erde[0], io = K.MOONS.jupiter[0];
