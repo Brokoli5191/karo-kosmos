@@ -238,7 +238,7 @@
       onAll: () => {
         const m = K.mistakesOf(st);
         showTail();
-        ctx.finish(starsFrom(m, 1, 3), `Bonus geschafft! ${m ? m + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Aberration, Doppler-Farben und Terrell-Drehung kennst du jetzt auch. Die Sterne dieses Bonus zählen nicht zu den Sternen der Welt.`);
+        ctx.finish(starsFrom(m, 1, 3), `Bonus geschafft! ${m ? (m === 1 ? 'Ein Fehlversuch.' : m + ' Fehlversuche.') : 'Alles auf Anhieb.'} Aberration, Doppler-Farben und Terrell-Drehung kennst du jetzt auch.`);
         P.end();
       }
     }).el);
