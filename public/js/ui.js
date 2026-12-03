@@ -745,17 +745,18 @@ function qFlow({ label = 'Frage', total, solved = 0, at = null, make, onAll = nu
 
 /**
  * Reihenfolge-Frage (Herleitung ordnen): orderq({ q, label, steps:[{ t, need }], free:[[0, 1]], task, intro,
- * okTitle, okText (Text oder Funktion(Fehler)), needDefault, done, onSolved(fehler), onMiss(fehler) }) → Frage-Karte.
+ * okTitle, okText (Text oder Funktion(Fehler)), needDefault, listLabel, hintFirst, hintLater, done, onSolved(fehler), onMiss(fehler) }) → Frage-Karte.
  * Ziehen am Griff ⋮⋮ oder antippen + Ziel antippen. need = warum der Schritt an dieser Stelle noch nicht stehen kann.
+ * listLabel/hintFirst/hintLater: Listenname und Tipps, wenn die Kette keine Rechnung ist (z. B. eine Schlusskette).
  * Für Claude stehen die Schritte als A, B, C … (Anfangsreihenfolge) im Kontext, deine Reihenfolgen als Buchstabenfolge.
  */
-function orderq({ q, label = '', steps, free = [], task = '', intro = 'So geht’s: am Griff ⋮⋮ ziehen, oder einen Schritt antippen und dann die Stelle, an die er soll.', okTitle = 'Richtig hergeleitet!', okText = 'Jeder Schritt folgt aus dem vorherigen.', needDefault = 'Jeder Schritt darf nur verwenden, was vorher schon dasteht.', done = false, onSolved = null, onMiss = null }) {
+function orderq({ q, label = '', steps, free = [], task = '', intro = 'So geht’s: am Griff ⋮⋮ ziehen, oder einen Schritt antippen und dann die Stelle, an die er soll.', okTitle = 'Richtig hergeleitet!', okText = 'Jeder Schritt folgt aus dem vorherigen.', needDefault = 'Jeder Schritt darf nur verwenden, was vorher schon dasteht.', listLabel = 'Rechenschritte', hintFirst = 'Womit fängt alles an? Mit der Idee bzw. der Ausgangsgleichung, nicht mit einem Rechenschritt.', hintLater = 'Welcher Schritt braucht **nur** das, was in den grün markierten Schritten schon dasteht?', done = false, onSolved = null, onMiss = null }) {
   const order = shuffle(steps.map((_, k) => k));
   if (orderBad(order, free) === -1) order.reverse();
   const letter = {};
   order.forEach((si, k) => { letter[si] = 'ABCDEFGHIJKL'[k]; });
   const card = qcard({ q, label, ctx: { task: task || q, options: order.map(si => steps[si].t), optLabel: 'Schritte (ungeordnet)' } });
-  const list = h('ol', { class: 'sort-list', 'aria-label': 'Rechenschritte' });
+  const list = h('ol', { class: 'sort-list', 'aria-label': listLabel });
   order.forEach(si => list.append(h('li', { class: 'sort-item', 'data-i': si },
     h('span', { class: 'grip', 'aria-label': 'Ziehen zum Verschieben', title: 'ziehen' }, '⋮⋮'),
     h('span', { class: 'num' }), h('div', { class: 'body', html: rich(steps[si].t) }))));
@@ -809,7 +810,7 @@ function orderq({ q, label = '', steps, free = [], task = '', intro = 'So geht�
     fb.append(feedback(false, {
       title: bad === 0 ? 'Der Anfang stimmt noch nicht.' : `Bis Schritt ${bad} passt alles. Schritt ${bad + 1} noch nicht.`,
       body: 'Der rot markierte Schritt kann hier noch nicht kommen.', reason,
-      hint: bad === 0 ? 'Womit fängt alles an? Mit der Idee bzw. der Ausgangsgleichung, nicht mit einem Rechenschritt.' : 'Welcher Schritt braucht **nur** das, was in den grün markierten Schritten schon dasteht?'
+      hint: bad === 0 ? hintFirst : hintLater
     }));
     stamp(card, false); Sound.play('no');
     fb.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });

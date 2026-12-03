@@ -187,15 +187,15 @@ function shuffle(arr) {
   return a;
 }
 
-/** Zahl deutsch formatieren: 0,4 · 1 234,5 */
+/** Zahl deutsch formatieren: 0,4 · 2911 · 12 345,5 (Tausender-Abstand erst ab fünf Stellen, wie in den Texten: 2900 K, 10 000 K) */
 function fmt(x, digits = 2) {
   if (x === Infinity) return '∞';
   if (!Number.isFinite(x)) return '–';
-  return x.toLocaleString('de-AT', { maximumFractionDigits: digits, minimumFractionDigits: 0 });
+  return x.toLocaleString('de-AT', { maximumFractionDigits: digits, minimumFractionDigits: 0, useGrouping: 'min2' });
 }
 function fmtFix(x, digits = 2) {
   if (!Number.isFinite(x)) return x === Infinity ? '∞' : '–';
-  return x.toLocaleString('de-AT', { maximumFractionDigits: digits, minimumFractionDigits: digits });
+  return x.toLocaleString('de-AT', { maximumFractionDigits: digits, minimumFractionDigits: digits, useGrouping: 'min2' });
 }
 
 /* ---------------- Zahlen und Einheiten aus Eingaben lesen ----------------
