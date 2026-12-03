@@ -89,11 +89,11 @@
     return D.wrap(`
       <line x1="16" y1="100" x2="304" y2="100" class="st-text"/>
       ${D.arrow(294, 100, 310, 100, 'st-text')}
-      ${D.txt(310, 122, 'Bahnsteigzeit t', 'svt tiny', 'text-anchor="end"')}
+      ${D.txt(312, 122, 't in ns', 'svt tiny', 'text-anchor="end"')}
       ${[0, 250 / 3, 1000 / 3].map(t => `<line x1="${X(t)}" y1="92" x2="${X(t)}" y2="108" class="st-ink"/>`).join('')}
       ${D.txt(X(0), 124, '0', 'svm', 'text-anchor="middle"')}
       ${D.txt(X(250 / 3), 124, '83,3', 'svm', 'text-anchor="middle"')}
-      ${D.txt(X(1000 / 3), 124, '333,3 ns', 'svm', 'text-anchor="middle"')}
+      ${D.txt(X(1000 / 3), 124, '333,3', 'svm', 'text-anchor="middle"')}
       ${D.txt(X(0), 84, 'Blitz', 'svt tiny', 'text-anchor="middle"')}
       ${D.txt(X(250 / 3), 84, 'H gestellt', 'svt tiny red', 'text-anchor="middle"')}
       ${D.txt(X(1000 / 3), 84, 'V gestellt', 'svt tiny red', 'text-anchor="middle"')}
@@ -147,7 +147,7 @@
 
     /* ---------- Canvas ---------- */
     const S = makeCanvas(stageWrap, .8, 300);
-    const k = D.colors();
+    let k = D.palette();
     const lampImg = Sprites.canvas('lamp');
     function windowM() {
       if (view === 'train') return [-78, 78];
@@ -156,6 +156,7 @@
     }
     function draw() {
       const W = S.w, H = S.h, c = S.ctx, u = Math.max(1, H / 250);
+      k = D.palette();
       const [x0, x1] = windowM(), pad = 12;
       const toPx = m => pad + (m - x0) / (x1 - x0) * (W - 2 * pad);
       const l = lampOf();
@@ -199,7 +200,7 @@
       });
       // Kopf
       D.label(c, view === 'train' ? 'Zugsystem' : 'Bahnsteigsystem', 10, 18, { font: '600 14px "Pixelify Sans", monospace', color: k.ink });
-      D.label(c, view === 'train' ? `Zug ruht, Bahnsteig fährt mit ${fmt(beta, 2)} c nach links` : `Zug fährt mit ${fmt(beta, 2)} c nach rechts`, 10, 35, { color: k.pencil });
+      D.label(c, beta === 0 ? 'Zug und Bahnsteig ruhen zueinander' : view === 'train' ? `Zug ruht, Bahnsteig fährt mit ${fmt(beta, 2)} c nach links` : `Zug fährt mit ${fmt(beta, 2)} c nach rechts`, 10, 35, { color: k.pencil });
       D.label(c, `${view === 'train' ? 't′' : 't'} = ${D.ns(T)}`, W - 10, 18, { font: D.NUM, color: k.text, align: 'right' });
       if (beta > 0) {
         if (view === 'platform') { const ax = Math.min(toPx(pos.V) + 8, W - 40); D.arrowCv(c, ax, yTrain + hT * .4, ax + 28, yTrain + hT * .4, k.red, 2.5); }
@@ -226,13 +227,33 @@
     function done() {
       phase = 'done'; fireBtn.disabled = false;
       renderReadout();
-      const hh = hits(), sys = view === 'train' ? 'Zugsystem' : 'Bahnsteigsystem';
-      const said = `${sys}, v = ${fmt(beta, 2)}c: H gestellt nach ${D.ns(hh.H)}, V gestellt nach ${D.ns(hh.V)}; danach H ${D.ns(reading('H'))}, M ${D.ns(reading('M'))}, V ${D.ns(reading('V'))}`;
-      ctx.setHelp({ values: Object.assign(labValues(), { 'letzter Blitz': said }) });
+      const r = flashResult(view, beta);
+      ctx.setHelp({ values: Object.assign(labValues(), { 'letzter Blitz': r.said }) });
       if (pending && pending.need.view === view && (pending.need.beta == null || Math.abs(pending.need.beta - beta) < 1e-6)) {
         const p = pending; pending = null;
-        if (p.card.solve(said, `${sys}, $v = ${fmt(beta, 2)}\\,c$: H gestellt nach **${D.ns(hh.H)}**, V nach **${D.ns(hh.V)}**. ${Math.abs(hh.H - hh.V) < .05 ? 'Gleichzeitig gestellt.' : 'H zuerst gestellt.'}`)) p.next();
+        if (p.card.solve(r.said, r.body, true, r.values)) p.next();
       }
+    }
+    /**
+     * Ergebnis eines Lichtblitzes im System v bei b = v/c (b = null: im Zugsystem egal), am Ende der Animation:
+     * Antwort, Rückmeldung und Werte – auch für schon erledigte Aufträge.
+     */
+    function flashResult(v, b) {
+      const l = KKSim.lamp(L0, b == null ? .6 : b), r = v === 'train' ? 1 : 1 / l.gamma;
+      const hh = v === 'train' ? { H: l.trainBack * 1e9, V: l.trainFront * 1e9 } : { H: l.back * 1e9, V: l.front * 1e9 };
+      const end = hh.V * 1.15 + 20;
+      const shows = `H ${D.ns(T_SET + (end - hh.H) * r)}, M ${D.ns(end * r)}, V ${D.ns(T_SET + (end - hh.V) * r)}`;
+      const sys = v === 'train' ? 'Zugsystem' : 'Bahnsteigsystem';
+      const head = b == null ? sys : b === 0 ? 'v = 0 (Zug und Bahnsteig ruhen zueinander)' : `${sys}, v = ${fmt(b, 2)}c`;
+      const same = Math.abs(hh.H - hh.V) < .05;
+      const values = { System: v === 'train' ? 'Zugsystem (Zug ruht)' : 'Bahnsteigsystem (Zug fährt)' };
+      if (b != null) Object.assign(values, { v: fmt(b, 2) + 'c', γ: fmt(l.gamma, 3) });
+      Object.assign(values, { 'H gestellt nach': D.ns(hh.H), 'V gestellt nach': D.ns(hh.V), 'Zuguhren H, M, V danach': shows });
+      return {
+        said: `${head}: H gestellt nach ${D.ns(hh.H)}, V gestellt nach ${D.ns(hh.V)}; danach ${shows}`,
+        body: `${b == null ? sys : b === 0 ? '$v = 0$' : `${sys}, $v = ${fmt(b, 2)}\\,c$`}: H gestellt nach **${D.ns(hh.H)}**, V nach **${D.ns(hh.V)}**. ${same ? 'Gleichzeitig gestellt.' : 'H zuerst gestellt.'}`,
+        values
+      };
     }
     function labValues() {
       return { System: view === 'train' ? 'Zugsystem (Zug ruht)' : 'Bahnsteigsystem (Zug fährt)', v: fmt(beta, 2) + 'c', γ: fmt(lampOf().gamma, 3), 'Zuguhren H, M, V': `${D.ns(reading('H'))}, ${D.ns(reading('M'))}, ${D.ns(reading('V'))}` };
@@ -255,7 +276,6 @@
     }
 
     /* ---------- Aufträge ---------- */
-    const needText = n => `${n.view === 'train' ? 'Zugsystem' : 'Bahnsteigsystem'}${n.beta != null ? `, v = ${fmt(n.beta, 1)}c` : ''}, Lichtblitz ausgelöst`;
     const F = D.flow({
       ctx, mode: 'clocks', total: STEPS.length, label: 'Auftrag', stars: [1, 3],
       extra: () => ({ beta, view }),
@@ -263,13 +283,14 @@
       make: (j, done, next, F) => {
         const S = STEPS[j];
         if (S.kind === 'run') {
-          const card = D.taskCard({ q: S.q, task: S.task, done, doneTry: needText(S.need), doneFb: 'Lichtblitz ausgelöst: H und V wurden gestellt.' });
+          const r = done ? flashResult(S.need.view, S.need.beta) : {};
+          const card = D.taskCard({ q: S.q, task: S.task, done, doneTry: r.said, doneFb: r.body, doneValues: r.values });
           if (!done) pending = { card, need: S.need, next };
           return card;
         }
-        const onDone = (first, m) => { F.miss(m); next(); };
+        const onDone = () => next();
         const card = S.kind === 'num'
-          ? numq({ q: S.q, label: S.label, unit: S.unit, answer: S.answer, checks: S.checks, hint: S.hint, solution: S.solution, explain: S.explain, task: S.task, done, onDone })
+          ? numq({ q: S.q, label: S.label, unit: S.unit, answer: S.answer, checks: S.checks, hint: S.hint, solution: S.solution, explain: S.explain, task: S.task, done, doneValue: fmtSig(S.answer, 4), onDone })
           : mcq({ q: S.q, label: S.label, opts: S.opts, hint: S.hint, task: S.task, grid: !!S.grid, done, onDone });
         if (S.pro) D.scene(card, 'Im Bahnsteigsystem, v = 0,6 c', proSvg());
         return D.own(card);

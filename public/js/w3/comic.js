@@ -342,7 +342,7 @@
     const stage = h('div', { class: 'comic' });
     const nav = h('div', { class: 'comic-nav' });
     const prev = h('button', { class: 'btn', 'aria-label': 'Vorheriges Bild' }, '←');
-    const next = h('button', { class: 'btn primary', 'aria-label': 'Nächstes Bild' }, 'Weiter →');
+    const next = h('button', { class: 'btn primary' }, 'Weiter →');
     const count = h('div', { class: 'comic-count pixel' });
     nav.append(prev, count, next);
     root.append(h('div', { class: 'w3-rail', 'aria-hidden': 'true' }), stage, nav, h('p', { class: 'kbd-hint center' }, 'Tippen oder Pfeiltasten.'));
@@ -370,9 +370,10 @@
         const card = mcq({
           q: P.q.q, label: P.q.label || 'Vorhersage', opts: P.q.opts, hint: P.q.hint, compact: true,
           task: P.q.ctx || P.q.q, done: solved.has(idx), grid: !!P.q.grid,
-          onDone: (first, m) => { mistakes += m; solved.add(idx); persist(); updateNav(); }
+          onDone: () => { solved.add(idx); persist(); updateNav(); }
         });
         askCtx(card, { lab: false });
+        if (!solved.has(idx)) W3Draw.liveMiss(card, d => { mistakes += d; persist(); });
         panel.append(h('div', { class: 'cq' }, card));
       }
       stage.append(panel);
@@ -385,7 +386,7 @@
       prev.disabled = idx === 0;
       const blocked = P.q && !solved.has(idx);
       next.disabled = blocked;
-      next.textContent = idx === PANELS.length - 1 ? 'Comic abschließen' : (blocked ? 'Erst Frage lösen' : 'Weiter →');
+      next.textContent = blocked ? 'Erst Frage lösen' : (idx === PANELS.length - 1 ? 'Comic abschließen' : 'Weiter →');
     }
     function go(d) {
       if (d > 0) {
@@ -408,6 +409,7 @@
     prev.addEventListener('click', () => go(-1));
     next.addEventListener('click', () => go(1));
     const onKey = e => {
+      if (Overlay.stack.length) return; // Dialog offen (Frag Claude, Formelheft …): dahinter nicht blättern
       if (e.target.closest && e.target.closest('input, textarea')) return;
       if (e.key === 'ArrowRight') go(1);
       if (e.key === 'ArrowLeft') go(-1);

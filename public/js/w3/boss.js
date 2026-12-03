@@ -124,6 +124,10 @@
     const sv = Store.data.parts['w3/boss'] || {};
     const saved = sv.pts || {};
     const ek = Object.assign({}, sv.ek || {});
+    // Fehlversuche je Aufgabe, sofort gespeichert: Nach dem Neuladen gibt es dafür nicht wieder volle Punkte
+    const miss = Object.assign({}, sv.miss || {});
+    const missOf = key => miss[key] || 0;
+    const addMiss = key => d => { miss[key] = missOf(key) + d; persist(); };
     let ready = false, submitted = false;
     ctx.setHelp({ task: 'Übungsaufgaben zur Relativität der Gleichzeitigkeit (Lampe im Zug, Blitze, hintere Uhren gehen vor, Kausalität, Zuglänge), dazu Wiederholung von Postulaten, Eigenzeit und Längenkontraktion.', values: {} });
     const TASKS = [];
@@ -143,7 +147,7 @@
 
     function persist() {
       if (submitted) return; // nach der Abgabe ist der Zwischenstand leer (Wiederholung startet frisch)
-      Store.data.parts['w3/boss'] = { pts: Object.assign({}, pts), ek: Object.assign({}, ek), at: Math.max(0, st.index) };
+      Store.data.parts['w3/boss'] = { pts: Object.assign({}, pts), ek: Object.assign({}, ek), miss: Object.assign({}, miss), at: Math.max(0, st.index) };
       Store.save();
     }
     function update() {
@@ -179,15 +183,19 @@
 
     MC.forEach((m, i) => {
       let t;
-      const card = mcq({ q: m.q, opts: m.opts, hint: m.hint, done: was('mc' + i), onDone: (first, mis) => t.setPts(mis === 0 ? 1 : mis === 1 ? .5 : 0) });
+      const key = 'mc' + i;
+      const card = mcq({ q: m.q, opts: m.opts, hint: m.hint, done: was(key), onDone: () => t.setPts(missOf(key) === 0 ? 1 : missOf(key) === 1 ? .5 : 0) });
       askCtx(card, { lab: false }, false);
+      if (!was(key)) W3Draw.liveMiss(card, addMiss(key));
       t = task('mc' + i, 1, 'Teil A · Multiple Choice', card, m.mode, m.world);
     });
     CALC.forEach((c, i) => {
       let t;
-      const card = numq(Object.assign({}, c, { countReveal: false, done: was('r' + i) ? (saved['r' + i] === 0 ? 'shown' : true) : false,
-        onDone: (first, mis, revealed) => t.setPts(revealed ? 0 : mis === 0 ? 2 : mis === 1 ? 1 : .5) }));
+      const key = 'r' + i;
+      const card = numq(Object.assign({}, c, { countReveal: false, done: was(key) ? (saved[key] === 0 ? 'shown' : true) : false,
+        onDone: (first, mis, revealed) => t.setPts(revealed ? 0 : missOf(key) === 0 ? 2 : missOf(key) === 1 ? 1 : .5) }));
       askCtx(card, { lab: false }, false);
+      if (!was(key)) W3Draw.liveMiss(card, addMiss(key));
       t = task('r' + i, 2, 'Teil B · Rechnen', card, c.mode, c.world);
     });
     {
@@ -195,9 +203,10 @@
       const card = orderq({
         q: 'Lampe in der Zugmitte, $L_0 = 100\\,\\text{m}$, $v = 0{,}6\\,c$: Bring den **Profi-Check** in die richtige Reihenfolge. Warum passen „hinten früher“ (Bahnsteigsystem) und „gleichzeitig“ (Zugsystem) zusammen?',
         steps: PRO, task: PRO_TASK, done: was('p0'),
-        okTitle: 'Profi-Check vollständig!', okText: m => `Richtig geordnet. ${proPts(m)} von 6 Punkten.`,
+        okTitle: 'Profi-Check vollständig!', okText: () => `Richtig geordnet. ${proPts(missOf('p0'))} von 6 Punkten.`,
         needDefault: 'Jeder Schritt darf nur verwenden, was vorher schon dasteht. Beginn mit dem Uhrenvorsprung, dann die beiden Treffer in zeitlicher Reihenfolge.',
-        onSolved: m => t.setPts(proPts(m))
+        onMiss: () => addMiss('p0')(1),
+        onSolved: () => t.setPts(proPts(missOf('p0')))
       });
       askCtx(card, { lab: false }, false);
       t = task('p0', 6, 'Teil C · Profi-Check ordnen', card, 'clocks', 'w3');

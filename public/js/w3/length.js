@@ -119,10 +119,11 @@
     const asked = key => ASKED[key] != null && F.n <= ASKED[key];
 
     /* ---------- Canvas ---------- */
-    const S = makeCanvas(stageWrap, .62, 300);
-    const k = D.colors();
+    const S = makeCanvas(stageWrap, .74, 300);
+    let k = D.palette();
     function draw() {
       const W = S.w, H = S.h, c = S.ctx, u = Math.max(1, H / 240);
+      k = D.palette();
       const V = VERS[ver];
       c.fillStyle = k.paper; c.fillRect(0, 0, W, H);
       const x0 = -60, x1 = 170, pad = 10;
@@ -165,7 +166,7 @@
       if (marks.length === 2) {
         const [a, b] = marks.map(m => m.px).sort((p, q) => p - q);
         const dist = Math.abs(posAt(V.events[1].x, frame, tau) - posAt(V.events[0].x, frame, tau));
-        const y = yP + 68 * u;
+        const y = Math.min(yP + 68 * u, H - 24);
         c.save(); c.strokeStyle = k.red; c.lineWidth = 2;
         c.beginPath(); c.moveTo(a, y); c.lineTo(b, y); c.moveTo(a, y - 5); c.lineTo(a, y + 5); c.moveTo(b, y - 5); c.lineTo(b, y + 5); c.stroke(); c.restore();
         D.label(c, `Marken: ${asked(`${frame} ${ver} dist`) ? '?' : fmt(dist, 0)} m`, (a + b) / 2, y + 16, { font: D.NUM, color: k.red, align: 'center' });
@@ -217,7 +218,7 @@
       onShow: i => { if (i === shownAt) return; shownAt = i; if (i >= 0 && i < Q.length) setVer(Q[i].v, true, Q[i].f); },
       msg: m => `Zuglänge aufgelöst! ${m ? m + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Das Rätsel aus Welt 2 ist geknackt.`,
       make: (j, done, next, F) => {
-        const onDone = (first, m) => { F.miss(m); next(); };
+        const onDone = () => next();
         if (j < Q.length) {
           const S = Q[j];
           const card = S.opts

@@ -82,7 +82,7 @@
     const situation = (cs, [ta, tb]) => `Zwei Ereignisse A und B auf einer Geraden. A: ${ta} B: ${tb} Im Bahnsteigsystem sind sie Δx = ${fmt(cs.dx, 0)} m voneinander entfernt, und B passiert Δt = ${fmtUs(cs.dtUs)} µs nach A. Lichtgeschwindigkeit c = 300 m/µs.`;
     function make(j, done, next, F) {
       const { k, calc } = QS[j], cs = CASES[k], pr = pairs[k % pairs.length], reach = 300 * cs.dtUs;
-      const onDone = (first, m) => { F.miss(m); next(); };
+      const onDone = () => next();
       const sceneText = `**A:** ${pr[0]} **B:** ${pr[1]}<br>Im Bahnsteigsystem: $Δx = ${fmt(cs.dx, 0)}\\,\\text{m}$, B passiert $Δt = ${fmtUs(cs.dtUs)}\\,\\text{µs}$ nach A.`;
       let card;
       if (!calc) {

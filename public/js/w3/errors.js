@@ -126,7 +126,7 @@
   registerMode('w3', 'errors', (root, ctx) => {
     const intro = I => `Fehlersuche zum Thema „${I.title}“. ${I.scene}`;
 
-    /* Frage 1 je Karte: die falsche Zeile antippen (Zeilen gemischt) */
+    /* Frage 1 je Karte: die falsche Zeile antippen (Zeilen gemischt). Fehlversuche zählt D.flow (liveMiss). */
     function lineCard(k, done, next, F) {
       const I = ITEMS[k];
       const order = shuffle(I.lines.map((_, i) => i));
@@ -155,7 +155,6 @@
             fb.append(feedback(true, { title: 'Richtig markiert!', body: 'Jetzt begründen: Warum ist diese Zeile falsch? (Weiter)' }));
             next();
           } else {
-            F.miss(1);
             b.classList.add('bad'); b.disabled = true;
             Sound.play('no'); stamp(card, false);
             const okWhy = I.ok[i] || '';
@@ -178,7 +177,7 @@
       const I = ITEMS[k];
       const card = mcq({ q: I.reason.q, label: 'Begründung', opts: I.reason.opts, hint: I.reason.hint, done,
         task: `${intro(I)} Diese Aussage ist falsch: „${plain(I.lines[I.wrong])}“. ${plain(I.reason.q)}`,
-        onDone: (first, m) => { F.miss(m); next(); } });
+        onDone: () => next() });
       D.scene(card, `${I.title}: die falsche Zeile`, rich(I.lines[I.wrong]));
       return D.own(card);
     }

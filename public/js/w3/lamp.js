@@ -101,8 +101,20 @@
       h('div', { class: 'row' }, fireBtn, resetBtn),
       h('p', { class: 'muted', html: rich('Zug: $L_0 = 100\\,\\text{m}$, Lampe genau in der Mitte. Licht: $c = 0{,}3\\,\\text{m}$ pro Nanosekunde.') }));
 
+    /* Ergebnis eines Blitzes in System v bei b = v/c: Antwort, Rückmeldung und Werte (auch für schon erledigte Aufträge) */
+    function flashResult(v, b) {
+      const res = arrivals(b, v), same = Math.abs(res.front - res.back) < .05;
+      const cb = clockAt(-L0 / 2, res.back, b, v), cf = clockAt(L0 / 2, res.front, b, v);
+      const sys = v === 'train' ? 'Zugsystem' : 'Bahnsteigsystem';
+      const clocks = `hinten ${D.ns(cb)}, vorne ${D.ns(cf)}`;
+      return {
+        said: `${b ? `${sys}, v = ${fmt(b, 2)}c` : 'v = 0 (Zug und Bahnsteig ruhen zueinander)'}: Licht trifft hinten nach ${D.ns(res.back)}, vorne nach ${D.ns(res.front)} (${same ? 'gleichzeitig' : 'nicht gleichzeitig'}); Zuguhren beim Eintreffen: ${clocks}`,
+        body: `${b ? `Blitz im ${sys} bei $v = ${fmt(b, 2)}\\,c$` : 'Blitz bei $v = 0$'}: hinten nach **${D.ns(res.back)}**, vorne nach **${D.ns(res.front)}**. ${same ? 'Gleichzeitig.' : 'Nicht gleichzeitig.'}`,
+        values: Object.assign(labValues(v, b), { 'Zuguhren beim Eintreffen': clocks })
+      };
+    }
+
     /* Aufträge: Labor-Aufträge werden durch einen passenden Blitz erledigt */
-    const needText = n => `${n.view === 'train' ? 'Zugsystem' : n.view === 'platform' ? 'Bahnsteigsystem' : 'beliebiges System'}, v = ${fmt(n.beta, 1)}c, Blitz ausgelöst`;
     const F = D.flow({
       ctx, mode: 'lamp', total: STEPS.length, label: 'Auftrag', stars: [1, 3],
       extra: () => ({ beta, view }),
@@ -110,13 +122,14 @@
       make: (j, done, next, F) => {
         const S = STEPS[j];
         if (S.kind === 'run') {
-          const card = D.taskCard({ q: S.q, task: S.task, done, doneTry: needText(S.need), doneFb: 'Blitz ausgelöst.' });
+          const r = done ? flashResult(S.need.view === 'platform' ? 'platform' : 'train', S.need.beta) : {};
+          const card = D.taskCard({ q: S.q, task: S.task, done, doneTry: r.said, doneFb: r.body, doneValues: r.values });
           if (!done) pending = { card, need: S.need, next };
           return card;
         }
-        const onDone = (first, m) => { F.miss(m); next(); };
+        const onDone = () => next();
         const card = S.kind === 'num'
-          ? numq({ q: S.q, label: 'Ablesen und rechnen', unit: S.unit, answer: S.answer, checks: S.checks, hint: S.hint, solution: S.solution, explain: S.explain, task: S.task, done, onDone })
+          ? numq({ q: S.q, label: 'Ablesen und rechnen', unit: S.unit, answer: S.answer, checks: S.checks, hint: S.hint, solution: S.solution, explain: S.explain, task: S.task, done, doneValue: fmtSig(S.answer, 4), onDone })
           : mcq({ q: S.q, label: 'Beobachten', opts: S.opts, hint: S.hint, task: S.task, done, onDone });
         return D.own(card);
       }
@@ -133,7 +146,7 @@
 
     /* ---------- Canvas ---------- */
     const S = makeCanvas(stageWrap, .66, 300);
-    let k = D.colors();
+    let k = D.palette();
     let stampEl = null;
     const lampImg = Sprites.canvas('lamp');
 
@@ -146,6 +159,7 @@
 
     function draw() {
       const W = S.w, H = S.h, c = S.ctx, u = Math.max(1, H / 250);
+      k = D.palette();
       const res = arrivals(beta, view), g = res.l.gamma, L = L0 / g;
       const [x0, x1] = frameWindow(res);
       const pad = 12;
@@ -211,7 +225,7 @@
 
       // Kopf
       D.label(c, view === 'train' ? 'Zugsystem' : 'Bahnsteigsystem', 12, 20, { font: '600 14px "Pixelify Sans", monospace', color: k.ink });
-      D.label(c, view === 'train' ? `Zug ruht, Bahnsteig fährt mit ${fmt(beta, 2)} c nach hinten` : `Zug fährt mit ${fmt(beta, 2)} c nach rechts`, 12, 37, { color: k.pencil });
+      D.label(c, beta === 0 ? 'Zug und Bahnsteig ruhen zueinander' : view === 'train' ? `Zug ruht, Bahnsteig fährt mit ${fmt(beta, 2)} c nach links` : `Zug fährt mit ${fmt(beta, 2)} c nach rechts`, 12, 37, { color: k.pencil });
       D.label(c, `${view === 'train' ? 'Zugzeit t′' : 'Bahnsteigzeit t'} = ${D.ns(T)}`, W - 12, 20, { font: D.NUM, color: k.text, align: 'right' });
       if (beta > 0) {
         if (view === 'platform') { const ax = Math.min(toPx(xf) + 8, W - 40); D.arrowCv(c, ax, yTrain + hTrain * .45, ax + 30, yTrain + hTrain * .45, k.red, 2.5); }
@@ -258,13 +272,12 @@
       hitBar.append(stampEl);
       Sound.play('stamp');
       renderValues();
-      const sys = view === 'train' ? 'Zugsystem' : 'Bahnsteigsystem';
-      const said = `${sys}, v = ${fmt(beta, 2)}c: Licht trifft hinten nach ${D.ns(res.back)}, vorne nach ${D.ns(res.front)} (${same ? 'gleichzeitig' : 'nicht gleichzeitig'}); Zuguhren beim Eintreffen: hinten ${D.ns(hit.back.clock)}, vorne ${D.ns(hit.front.clock)}`;
-      ctx.setHelp({ values: Object.assign(labValues(), { 'letzter Blitz': said }) });
-      // Labor-Auftrag erledigt?
+      const r = flashResult(view, beta);
+      ctx.setHelp({ values: Object.assign(labValues(), { 'letzter Blitz': r.said }) });
+      // Labor-Auftrag erledigt? Dann gehören die Werte dieses Blitzes zur Karte.
       if (pending && (pending.need.view === 'any' || pending.need.view === view) && Math.abs(pending.need.beta - beta) < 1e-6) {
         const p = pending; pending = null;
-        if (p.card.solve(said, `Blitz im ${sys} bei $v = ${fmt(beta, 2)}\\,c$: hinten nach **${D.ns(res.back)}**, vorne nach **${D.ns(res.front)}**. ${same ? 'Gleichzeitig.' : 'Nicht gleichzeitig.'}`)) p.next();
+        if (p.card.solve(r.said, r.body, true, r.values)) p.next();
       }
     }
 
@@ -281,9 +294,9 @@
     }
 
     /* ---------- Werte ---------- */
-    function labValues() {
-      const res = arrivals(beta, view), l = res.l;
-      return { System: view === 'train' ? 'Zugsystem (Zug ruht)' : 'Bahnsteigsystem (Zug fährt)', 'v': fmt(beta, 2) + 'c', γ: fmt(l.gamma, 3), 'L0': '100 m', 'Eintreffen hinten': D.ns(res.back), 'Eintreffen vorne': D.ns(res.front) };
+    function labValues(v = view, b = beta) {
+      const res = arrivals(b, v), l = res.l;
+      return { System: b === 0 ? 'Zug und Bahnsteig ruhen zueinander' : v === 'train' ? 'Zugsystem (Zug ruht)' : 'Bahnsteigsystem (Zug fährt)', 'v': fmt(b, 2) + 'c', γ: fmt(l.gamma, 3), 'L0': '100 m', 'Eintreffen hinten': D.ns(res.back), 'Eintreffen vorne': D.ns(res.front) };
     }
     function renderValues() {
       const res = arrivals(beta, view), l = res.l;
