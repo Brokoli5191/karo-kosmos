@@ -378,6 +378,16 @@ function sortable(list, { onChange } = {}) {
     changed();
   });
 
+  // Tastatur: Tab zur Zeile, Enter oder Leertaste wirkt wie Antippen (nehmen, dann an der Zielzeile absetzen)
+  items().forEach(it => { if (!it.hasAttribute('tabindex')) it.tabIndex = 0; });
+  list.addEventListener('keydown', e => {
+    if (e.defaultPrevented || (e.key !== 'Enter' && e.key !== ' ')) return;
+    const it = e.target.closest('.sort-item');
+    if (!it || e.target !== it) return;
+    e.preventDefault();
+    it.click();
+  });
+
   list.addEventListener('pointerdown', e => {
     const grip = e.target.closest('.grip');
     if (!grip || list.classList.contains('locked')) return;
@@ -462,25 +472,26 @@ function confetti() {
 
 /* ---------------- Abschluss eines Modus ---------------- */
 function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
-  // Jede gezeigte Lösung kostet einen Stern (bis 0). Die Schularbeit wertet das selbst über Punkte.
+  const w = WORLDS[worldId];
+  const m = w.modes.find(x => x.id === modeId);
+  // Modi ohne Sterne (Bonus) zeigen keine. Sonst kostet jede gezeigte Lösung einen Stern (bis 0). Die Schularbeit wertet das selbst über Punkte.
+  const starless = m.stars === false;
   const shown = Progress.reveals(worldId, modeId);
   if (shown) {
     stars = Math.max(0, stars - shown);
-    msg = (msg ? msg + ' ' : '') + `(${shown === 1 ? 'Eine Lösung' : shown + ' Lösungen'} angezeigt: ${shown === 1 ? 'ein Stern' : shown + ' Sterne'} weniger.)`;
+    if (!starless) msg = (msg ? msg + ' ' : '') + `(${shown === 1 ? 'Eine Lösung' : shown + ' Lösungen'} angezeigt: ${shown === 1 ? 'ein Stern' : shown + ' Sterne'} weniger.)`;
     Store.data.parts[Progress.revealKey(worldId, modeId)] = { t: Date.now() };
   }
   const res = Progress.complete(worldId, modeId, stars);
   if (typeof FbDock !== 'undefined') FbDock.refresh();
-  const w = WORLDS[worldId];
-  const m = w.modes.find(x => x.id === modeId);
   Sound.play('win');
   confetti();
   const formulas = allFormulas().filter(f => res.newFormulas.includes(f.id));
   const box = h('div', { class: 'modal tape stack center' },
     h('h2', { class: 'ink' }, 'Geschafft!'),
-    h('div', { html: starsHTML(stars, 3, true) }),
+    starless ? null : h('div', { html: starsHTML(stars, 3, true) }),
     h('p', { html: rich(msg || `Du hast **${esc(m.title)}** abgeschlossen.`) }),
-    res.improved && !res.firstTime ? h('p', { class: 'muted' }, 'Neuer Bestwert!') : null,
+    res.improved && !res.firstTime && !starless ? h('p', { class: 'muted' }, 'Neuer Bestwert!') : null,
     formulas.length ? h('div', { class: 'note stack-s', style: { textAlign: 'left' } },
       h('div', { class: 'pixel ink' }, formulas.length === 1 ? 'Neu im Formelheft:' : 'Neu im Formelheft:'),
       ...formulas.map(f => h('div', { html: `<b>${esc(f.title)}</b>${f.tex ? TeX.block(f.tex) : f.text ? `<div class="ftext">${rich(f.text)}</div>` : ''}` }))
