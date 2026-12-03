@@ -50,7 +50,7 @@
       ],
       reason: { q: 'Was ist an der Aussage über Kopernikus falsch?',
         opts: [
-          { t: 'Er blieb bei Kreisbahnen (mit kleinen Hilfskreisen).', ok: true, why: 'Genau. Kopernikus hielt an gleichförmigen Kreisbewegungen fest. Erst Kepler ersetzte die Kreise 1609 durch Ellipsen.' },
+          { t: 'Er blieb bei Kreisbahnen, ergänzt durch kleine Hilfskreise.', ok: true, why: 'Genau. Kopernikus hielt an gleichförmigen Kreisbewegungen fest. Erst Kepler ersetzte die Kreise 1609 durch Ellipsen.' },
           { t: 'Er beschrieb gar keine Bahnen, nur die Positionen am Himmel.', why: 'Kopernikus beschrieb sehr wohl Bahnen, aber als Kreise.' },
           { t: 'Die Ellipsen stammen von Galilei, nicht von Kopernikus.', why: 'Galilei blieb selbst bei Kreisbahnen. Die Ellipsen fand Kepler 1609, Kopernikus hatte Kreise.' }
         ], hint: 'Wer hat die Ellipse gefunden, und wann?' } },

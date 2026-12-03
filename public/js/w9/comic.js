@@ -338,7 +338,7 @@
     { s: 'eclipse', date: 'um 350 v. Chr.', cap: '**Aristoteles** beobachtet Mondfinsternisse. Dabei steht die Erde zwischen Sonne und Mond, und ihr Schatten wandert über den Mond.',
       q: { q: 'Bei jeder Mondfinsternis ist der Rand des Erdschattens auf dem Mond ein Kreisbogen, egal ob der Mond gerade tief im Osten, hoch im Süden oder tief im Westen steht. Welche Form der Erde erklärt das?',
         opts: [
-          { t: 'Eine Kugel: Ihr Umriss ist aus jeder Richtung ein Kreis.', ok: true, why: 'Genau, das ist das Argument von Aristoteles (in „Über den Himmel“). Nur eine Kugel hat aus jeder Richtung einen kreisförmigen Umriss.' },
+          { t: 'Eine Kugel: Ihr Umriss ist aus jeder Richtung betrachtet ein Kreis.', ok: true, why: 'Genau, das ist das Argument von Aristoteles (in „Über den Himmel“). Nur eine Kugel hat aus jeder Richtung einen kreisförmigen Umriss.' },
           { t: 'Eine runde Scheibe: Ihr Rand ist ein Kreis, also auch ihr Schatten.', why: 'Eine Scheibe wirft nur dann einen runden Schatten, wenn das Licht genau von vorne kommt. Schräg beleuchtet wird ihr Schatten zur Ellipse, von der Seite zum Strich. Bei Finsternissen zu verschiedenen Uhrzeiten müsste man das sehen.' },
           { t: 'Jede Form: Der runde Mond macht jeden Schatten auf ihm rund.', why: 'Ein Schatten hat den Umriss des Körpers, der ihn wirft. Ein Würfel würde einen Schatten mit geraden Kanten auf den Mond werfen.' }
         ],
@@ -415,7 +415,7 @@
     { s: 'kepler2', date: '1609', cap: 'Im selben Buch steht das **2. Kepler’sche Gesetz (Flächensatz):** Die Verbindungslinie Sonne–Planet, der **Fahrstrahl**, überstreicht in gleichen Zeiten gleiche Flächen.',
       q: { q: 'Der Fahrstrahl eines Planeten überstreicht in jedem Monat die gleiche Fläche. Wo auf seiner Ellipsenbahn läuft der Planet am schnellsten?',
         opts: [
-          { t: 'In Sonnennähe, wo der Fahrstrahl am kürzesten ist.', ok: true, why: 'Genau, im Perihel. Mit kurzem Fahrstrahl wird die Fläche nur gleich groß, wenn der Planet einen längeren Bogen zurücklegt. Die Erde ist Anfang Jänner am schnellsten.' },
+          { t: 'In Sonnennähe (Perihel), wo der Fahrstrahl am kürzesten ist.', ok: true, why: 'Genau, im Perihel. Mit kurzem Fahrstrahl wird die Fläche nur gleich groß, wenn der Planet einen längeren Bogen zurücklegt. Die Erde ist Anfang Jänner am schnellsten.' },
           { t: 'In Sonnenferne, wo er den längsten Anlauf genommen hat.', why: 'Umgekehrt: Im Aphel ist der Fahrstrahl lang, schon ein kurzer Bogen ergibt die gleiche Fläche. Der Planet ist dort am langsamsten.' },
           { t: 'Überall gleich schnell, weil die Flächen ja gleich groß sind.', why: 'Gleich schnell wäre er nur auf einem Kreis mit der Sonne in der Mitte. Auf der Ellipse ändert sich der Abstand, also auch das Tempo.' }
         ],

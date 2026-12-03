@@ -35,7 +35,7 @@
     { kind: 'mc', q: 'Läuft Mars während seiner Schleife wirklich rückwärts um die Sonne?',
       task: `${MODEL} Von der Erde aus gesehen beschreibt Mars vor den Sternen eine Schleife und wandert dabei einige Wochen lang nach Westen. Läuft Mars dabei wirklich rückwärts um die Sonne?`,
       opts: [
-        { t: 'Nein: Nur die Blickrichtung von der Erde aus schwenkt zurück.', ok: true, why: 'Genau. Um die Sonne läuft Mars die ganze Zeit im selben Drehsinn. Nur die Blickrichtung von der Erde aus schwenkt zurück, weil die schnellere Erde ihn überholt: wie ein langsameres Auto, das beim Überholen vor den fernen Bergen scheinbar zurückfällt.' },
+        { t: 'Nein: Nur die Blickrichtung von der Erde aus schwenkt etwas zurück.', ok: true, why: 'Genau. Um die Sonne läuft Mars die ganze Zeit im selben Drehsinn. Nur die Blickrichtung von der Erde aus schwenkt zurück, weil die schnellere Erde ihn überholt: wie ein langsameres Auto, das beim Überholen vor den fernen Bergen scheinbar zurückfällt.' },
         { t: 'Ja: Mars kehrt kurz um und läuft ein Stück seiner Bahn zurück.', why: 'Mars läuft auf seiner Bahn immer im selben Drehsinn weiter. Nur die Richtung, in der wir ihn von der Erde aus sehen, schwenkt zurück.' },
         { t: 'Ja, aber das zeigt sich nur im Modell mit der Sonne in der Mitte.', why: 'Mit der Sonne in der Mitte läuft Mars gerade **nie** rückwärts. Die Schleife ist eine scheinbare Bewegung, von der bewegten Erde aus gesehen.' }
       ], hint: 'Verfolge Mars auf seiner Bahn um die Sonne, während er am Himmel rückläufig ist.' },
@@ -58,7 +58,7 @@
     { kind: 'mc', q: 'Wenn die Mars-Schleife zu beiden Weltbildern passt: Was sprach am Ende für die Sonne in der Mitte?',
       task: 'Die Schleifenbewegung des Mars lässt sich mit der Erde in der Mitte (Deferent und Epizykel) genauso beschreiben wie mit der Sonne in der Mitte. Was sprach am Ende für das heliozentrische Weltbild?',
       opts: [
-        { t: 'Einfachheit und neue Belege: Venusphasen, Keplers Gesetze, Parallaxe.', ok: true, why: 'Genau. Die Schleifen ergeben sich ganz von selbst aus der Erdbewegung. Galileis Venusphasen (1610) widerlegten das ptolemäische Modell, Keplers Ellipsen sagten die Planetenorte viel genauer voraus, und 1838 wurde endlich die Fixsternparallaxe gemessen.' },
+        { t: 'Einfachheit und neue Belege: Venusphasen, Keplers Gesetze, später die Parallaxe.', ok: true, why: 'Genau. Die Schleifen ergeben sich ganz von selbst aus der Erdbewegung. Galileis Venusphasen (1610) widerlegten das ptolemäische Modell, Keplers Ellipsen sagten die Planetenorte viel genauer voraus, und 1838 wurde endlich die Fixsternparallaxe gemessen.' },
         { t: 'Allein die Mars-Schleife, denn nur die Heliozentrik kann sie erklären.', why: 'Beide Modelle erklären die Schleife gleich gut. Entschieden haben andere Beobachtungen.' },
         { t: 'Kopernikus konnte durch sein Fernrohr die Erde um die Sonne laufen sehen.', why: 'Kopernikus (1473–1543) hatte noch kein Fernrohr, und die Bewegung der Erde kann man von der Erde aus nicht direkt sehen. Er hatte vor allem ein neues Modell. Die Belege kamen später, mit Fernrohr und genauen Messungen.' }
       ], hint: 'Denk an Galilei (1610), an Kepler und an die Fixsternparallaxe.' }

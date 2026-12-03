@@ -18,7 +18,7 @@
       opts: [
         { t: 'Man sah keine Fixsternparallaxe – die Sterne sind dafür zu weit weg.', ok: true, why: 'Genau. Die Parallaxe ist winzig (61 Cygni: 0,3″) und wurde erst 1838 gemessen.' },
         { t: 'Man sah Planetenschleifen – die passen nicht zu einer bewegten Erde.', why: 'Im Gegenteil: Die bewegte Erde erklärt die Schleifen ganz einfach durch das Überholen.' },
-        { t: 'Man sah keine Venusphasen – die müsste es bei bewegter Erde geben.', why: 'Venusphasen sah erst Galilei 1610 mit dem Fernrohr. Sie widerlegen Ptolemäus, nicht die bewegte Erde.' }
+        { t: 'Man sah Sterne hin- und herrücken – das passt nur zu einer ruhenden Erde.', why: 'Genau das sah man nicht: Eine Verschiebung der Sterne wäre ein Zeichen der bewegten Erde. Gemessen wurde sie erst 1838.' }
       ], hint: 'Was müsste man bei den Sternen sehen, wenn die Erde um die Sonne läuft?' },
     { world: 'w9', mode: 'kepler', q: 'Wo steht die Sonne in der Ellipsenbahn eines Planeten?',
       opts: [
@@ -40,7 +40,7 @@
       ], hint: 'Im geozentrischen Bild kreist alles um die Erde. Passt das zu Jupiters Monden?' },
     { world: 'w1', mode: 'comic', q: 'Michelson und Morley wollten 1887 einen „Ätherwind“ messen. Welche Bewegung der Erde sollte diesen Wind verursachen?',
       opts: [
-        { t: 'Ihr Lauf um die Sonne mit etwa 30 km/s.', ok: true, why: 'Genau. Die Bahnbewegung der Erde sollte durch den ruhenden Äther führen. Gemessen wurde: nichts.' },
+        { t: 'Ihr Lauf um die Sonne mit etwa 30 km/s, über 100 000 km/h.', ok: true, why: 'Genau. Die Bahnbewegung der Erde sollte durch den ruhenden Äther führen. Gemessen wurde: nichts.' },
         { t: 'Ihre Drehung um die eigene Achse mit etwa 0,46 km/s.', why: 'Die Drehung bringt am Äquator nur etwa 0,46 km/s. Gerechnet wurde mit den 30 km/s der Bahnbewegung.' },
         { t: 'Ihr Weg um den Schwerpunkt von Erde und Mond, einmal im Monat.', why: 'Diese Bewegung gibt es, sie ist aber winzig (rund 12 m/s). Gerechnet wurde mit den 30 km/s der Bahnbewegung.' }
       ], hint: 'Welche Bewegung der Erde ist mit Abstand die schnellste?' },
@@ -91,13 +91,13 @@
         { test: v => Math.abs(v - 2 * Math.PI * 1.496e8 / 365.25) < 5e4, msg: 'Das sind km pro Tag. Gefragt ist km pro Sekunde: 1 Tag = 86 400 s.' }
       ], hint: 'Weg pro Umlauf durch die Zeit pro Umlauf, die Zeit in Sekunden.',
       solution: '$v = \\frac{2π·r}{T} = \\frac{2π·1{,}496·10^8\\,\\text{km}}{365{,}25·86\\,400\\,\\text{s}} ≈ \\frac{9{,}40·10^8\\,\\text{km}}{3{,}156·10^7\\,\\text{s}} ≈ 29{,}8\\,\\text{km/s}$, also rund 30 km/s.' },
-    { world: 'w1', mode: 'labor', q: 'Michelson-Morley mit Äther-Theorie: Berechne die erwartete Streifenverschiebung beim Drehen um 90°, $N = \\frac{2d·v^2}{c^2·λ}$, mit $d = 11$ m, $v = 3·10^4$ m/s, $c = 3·10^8$ m/s und $λ = 500$ nm.', unit: 'Streifen', answer: 2 * 11 * 1e-8 / 5e-7,
+    { world: 'w1', mode: 'labor', q: 'Michelson-Morley mit Äther-Theorie: Berechne die erwartete Streifenverschiebung beim Drehen um 90°, $N = \\frac{2d·v^2}{c^2·λ}$, mit $d = 11$ m, $v = 3·10^4$ m/s, $c = 3·10^8$ m/s und $λ = 550$ nm.', unit: 'Streifen', answer: 2 * 11 * 1e-8 / 5.5e-7,
       checks: [
-        { test: v => Math.abs(v - .22) < .01, msg: 'Der Faktor 2 fehlt: Die Drehung um 90° vertauscht die Arme.' },
-        { test: v => v > 0 && v < 1e-6, msg: 'Einheiten: $λ$ muss in Metern stehen, $500\\,\\text{nm} = 5·10^{−7}$ m.' },
+        { test: v => Math.abs(v - .2) < .01, msg: 'Der Faktor 2 fehlt: Die Drehung um 90° vertauscht die Arme.' },
+        { test: v => v > 0 && v < 1e-6, msg: 'Einheiten: $λ$ muss in Metern stehen, $550\\,\\text{nm} = 5{,}5·10^{−7}$ m.' },
         { test: v => v > 1000, msg: 'Hast du $v$ und $c$ quadriert? $(v/c)^2 = 10^{−8}$.' }
-      ], hint: '$(v/c)^2 = 10^{−8}$ und $λ = 5·10^{−7}$ m.',
-      solution: '$N = \\frac{2d·v^2}{c^2·λ} = \\frac{2·11\\,\\text{m}·10^{−8}}{5·10^{−7}\\,\\text{m}} = 0{,}44$' },
+      ], hint: '$(v/c)^2 = 10^{−8}$ und $λ = 5{,}5·10^{−7}$ m.',
+      solution: '$N = \\frac{2d·v^2}{c^2·λ} = \\frac{2·11\\,\\text{m}·10^{−8}}{5{,}5·10^{−7}\\,\\text{m}} = 0{,}4$' },
     { world: 'w2', mode: 'gamma', q: 'Berechne den Gamma-Faktor $γ$ für $v = 0{,}8\\,c$.', unit: '', answer: 5 / 3,
       checks: [
         { test: v => Math.abs(v - .6) < .01, msg: '0,6 ist $\\sqrt{1 − v^2/c^2} = 1/γ$. Kehrwert nehmen.' },
@@ -111,9 +111,9 @@
   const EXPLAIN = [
     { world: 'w9', mode: 'eratos', id: 'e1', q: 'Erkläre, wie Eratosthenes den Erdumfang bestimmt hat. Nenne auch seine Annahmen.',
       keys: ['Syene: Am Mittag der Sommersonnenwende steht die Sonne im Zenit, der Stab wirft keinen Schatten.', 'Alexandria (weiter nördlich), zur selben Zeit: Schattenwinkel $α = 7{,}2° = 360° : 50$.', 'Sonnenstrahlen parallel (Sonne sehr weit weg) ⇒ Schattenwinkel = Mittelpunktswinkel (Wechselwinkel).', '$s : U = α : 360°$ ⇒ $U = \\frac{360°}{α}·s = 50·5000$ Stadien $= 250\\,000$ Stadien, rund 40 000 km.', 'Annahmen und Unsicherheiten: Orte auf einem Längengrad, Entfernung geschätzt, Länge eines Stadions unsicher (etwa 39 000 bis 46 000 km).'] },
-    { world: 'w9', mode: 'planetarium', id: 'e2', q: 'Erkläre die Schleifenbewegung des Mars im geozentrischen und im heliozentrischen Weltbild. Läuft Mars wirklich rückwärts?',
+    { world: 'w9', mode: 'planetarium', id: 'e2', q: 'Erkläre die Schleifenbewegung des Mars im geozentrischen und im heliozentrischen Weltbild. Läuft Mars wirklich rückwärts? Was hat am Ende zwischen den beiden Modellen entschieden?',
       keys: ['Beobachtung: Mars wandert meist nach Osten, etwa alle 26 Monate rund um die Opposition einige Wochen zurück nach Westen.', 'Geozentrisch (Ptolemäus): Mars läuft auf einem Epizykel, dessen Mittelpunkt auf dem Deferenten um die Erde zieht.', 'Heliozentrisch (Kopernikus): Die schnellere Erde überholt Mars auf der Innenbahn, die Blickrichtung schwenkt zurück.', 'Mars läuft nie wirklich rückwärts um die Sonne – die Schleife ist scheinbar.', 'Beide Modelle beschreiben die Richtung gleich gut. Entschieden haben Einfachheit, Venusphasen, Keplers genaue Gesetze und später die Parallaxe.'] },
-    { world: 'w9', mode: 'kepler', id: 'e3', q: 'Formuliere die drei Kepler’schen Gesetze und erkläre, was jedes bedeutet.',
+    { world: 'w9', mode: 'kepler', id: 'e3', q: 'Formuliere die drei Kepler’schen Gesetze und erkläre, was jedes bedeutet. Woher hatte Kepler die Daten, und was war neu gegenüber Kopernikus?',
       keys: ['1. Gesetz: Die Planeten laufen auf Ellipsen, die Sonne steht in einem Brennpunkt (nicht in der Mitte).', '2. Gesetz: Der Fahrstrahl überstreicht in gleichen Zeiten gleiche Flächen ⇒ in Sonnennähe ist der Planet schneller.', '3. Gesetz: $\\frac{T_1^2}{T_2^2} = \\frac{a_1^3}{a_2^3}$, also ist $T^2/a^3$ für alle Planeten gleich (in Jahren und AE etwa 1).', 'Kepler 3 gilt nur für Körper um denselben Zentralkörper (der Mond oder die Jupitermonde haben eine andere Konstante).', 'Kepler fand die Gesetze aus Tychos genauen Messdaten (1609 und 1619). Kopernikus hatte noch Kreise.'] }
   ];
 

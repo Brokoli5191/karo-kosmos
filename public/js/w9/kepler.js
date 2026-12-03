@@ -38,7 +38,7 @@
     { st: 'faden', kind: 'mc', q: 'Du zeichnest eine Ellipse mit einem Faden, der an zwei Nadeln befestigt ist. Was ist für jeden Punkt der Ellipse gleich?',
       task: 'Gärtnerkonstruktion: Ein Faden der Länge 2a ist an zwei Nadeln befestigt. Ein Stift spannt den Faden und zeichnet beim Herumführen eine Ellipse. Was ist für jeden Punkt der Ellipse gleich?',
       opts: [
-        { t: 'Die Summe der Abstände zu den beiden Nadeln.', ok: true, why: 'Genau. Der Faden hat immer dieselbe Länge $2a$, also ist $r_1 + r_2 = 2a$ für jeden Punkt gleich. Das ist die Definition der Ellipse.' },
+        { t: 'Die Summe der Abstände zu den beiden Nadeln, die Fadenlänge.', ok: true, why: 'Genau. Der Faden hat immer dieselbe Länge $2a$, also ist $r_1 + r_2 = 2a$ für jeden Punkt gleich. Das ist die Definition der Ellipse.' },
         { t: 'Der Abstand zum Mittelpunkt, also zur Mitte zwischen den Nadeln.', why: 'Das wäre ein Kreis. Bei der Ellipse ändert sich der Abstand zur Mitte, gleich bleibt die Fadenlänge $r_1 + r_2$.' },
         { t: 'Der Unterschied der Abstände zu den beiden Nadeln.', why: 'Der Unterschied $r_1 − r_2$ ändert sich beim Zeichnen ständig (gleich bliebe er bei einer Hyperbel). Gleich bleibt die Summe $r_1 + r_2 = 2a$, die Fadenlänge.' }
       ], hint: 'Denk an den Faden: Welche Länge ändert sich beim Herumführen nie?' },

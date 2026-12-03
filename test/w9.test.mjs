@@ -204,6 +204,19 @@ test('Multiple Choice: die richtige Antwort ist (fast) nie die längste', () => 
   assert.ok(long.length / all.length <= .1, `richtige Option strikt die längste in: ${long.join(', ')}`);
 });
 
+test('Multiple Choice: die richtige Antwort ist höchstens bei 35 % strikt die kürzeste und manchmal die längste', () => {
+  const all = allMcq();
+  const short = [], long = [];
+  for (const m of all) {
+    const len = m.opts.map(o => plainOf(o.t).length);
+    const k = m.opts.findIndex(o => o.ok);
+    if (len.every((l, i) => i === k || len[k] < l)) short.push(m.where);
+    if (len.every((l, i) => i === k || len[k] > l)) long.push(m.where);
+  }
+  assert.ok(short.length / all.length <= .35, `richtige Option strikt die kürzeste in ${short.length} von ${all.length}: ${short.join(', ')}`);
+  assert.ok(long.length >= 2, 'die richtige Option ist nie die längste');
+});
+
 /* Zahlenfragen: Antwort passt zur Physik, gerundete Eingaben werden akzeptiert */
 const accepts = (q, v) => (q.tol != null ? Math.abs(v - q.answer) <= q.tol : Math.abs(v - q.answer) <= Math.abs(q.answer) * (q.rel || .02));
 function roundedOk(q, where) {
@@ -251,7 +264,7 @@ test('Boss: Teil A–D, 37 Punkte, rund 20 % Wiederholung, Rechnungen stimmen, F
   near(B.CALC[2].answer, K.axisFrom(3.551, 421700, 1.769), 1e-6);
   near(B.CALC[3].answer, 26.5 * 206.6 / 249.2, 1e-12);
   near(B.CALC[4].answer, 2 * Math.PI * 1.496e8 / (365.25 * 86400), 1e-12);
-  near(B.CALC[5].answer, 2 * 11 * (3e4 / 3e8) ** 2 / 500e-9, 1e-12);
+  near(B.CALC[5].answer, 2 * 11 * (3e4 / 3e8) ** 2 / 550e-9, 1e-12);
   near(B.CALC[6].answer, 1 / Math.sqrt(1 - .64), 1e-12);
   B.CALC.forEach((q, i) => roundedOk(q, 'Boss ' + i));
   assert.equal(DERIV.length, 6);

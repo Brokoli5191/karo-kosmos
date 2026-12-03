@@ -60,7 +60,7 @@
     { kind: 'mc', q: 'Welche Annahme steckt in Eratosthenes’ Rechnung?',
       task: 'Eratosthenes berechnete den Erdumfang aus dem Schattenwinkel in Alexandria (7,2°, während die Sonne in Syene im Zenit stand) und der Entfernung Syene–Alexandria. Welche Annahme steckt in seiner Rechnung?',
       opts: [
-        { t: 'Die Sonne ist so weit weg, dass ihre Strahlen parallel einfallen.', ok: true, why: 'Genau. Nur dann sind Schattenwinkel und Mittelpunktswinkel gleich. Dazu kommt: Die beiden Orte liegen ungefähr nord-südlich, auf demselben Längengrad.' },
+        { t: 'Die Sonne ist so weit weg, dass ihre Strahlen an beiden Orten parallel einfallen.', ok: true, why: 'Genau. Nur dann sind Schattenwinkel und Mittelpunktswinkel gleich. Dazu kommt: Die beiden Orte liegen ungefähr nord-südlich, auf demselben Längengrad.' },
         { t: 'Die Sonne ist nah, ihre Strahlen fächern zu den Orten auseinander.', why: 'Dann wären Schattenwinkel und Mittelpunktswinkel verschieden, und die Rechnung ginge nicht. Die Sonne ist rund 150 Millionen km weit weg.' },
         { t: 'Alexandria liegt genau östlich von Syene, auf demselben Breitengrad.', why: 'Für die Rechnung müssen die Orte nord-südlich liegen. Alexandria liegt ungefähr nördlich von Syene (nur etwa 3 Längengrade weiter westlich).' }
       ], hint: 'Wann sind Wechselwinkel gleich groß?' },

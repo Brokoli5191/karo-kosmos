@@ -111,7 +111,7 @@
     { id: 'sunrise', short: 'Sonnenauf- und -untergang', yes: false,
       text: 'Die Sonne geht jeden Morgen im Osten auf und am Abend im Westen unter.',
       opts: [
-        { t: 'Kein Beleg: Das zeigt eine Drehung, aber nichts über die Form.', ok: true, why: 'Genau. Auf- und Untergang zeigen eine Drehung, aber über die Krümmung der Oberfläche sagen sie allein nichts.' },
+        { t: 'Kein Beleg: Das zeigt eine Drehung, aber nichts über die Form selbst.', ok: true, why: 'Genau. Auf- und Untergang zeigen eine Drehung, aber über die Krümmung der Oberfläche sagen sie allein nichts.' },
         { t: 'Beleg: Die Sonne läuft um die Kugel herum und taucht dabei auf und ab.', why: 'Das setzt die Kugel schon voraus. Die Beobachtung allein zeigt nur eine Drehung, egal welche Form die Erde hat.' },
         { t: 'Beleg: Nur auf einer Kugel gibt es die Richtungen Osten und Westen.', why: 'Himmelsrichtungen gibt es auf jeder Oberfläche, auch auf einer flachen Landkarte.' }
       ], hint: 'Würde das Gleiche nicht auch bei anderer Erdform passieren, solange sich etwas dreht?' },
