@@ -7,11 +7,21 @@
 
 const APP = {
   name: 'Karo & Kosmos',
-  version: '1.4.1',
+  version: '1.4.2',
   date: '03.12.2026'
 };
 
 const CHANGELOG = [
+  {
+    v: '1.4.2', date: '03.12.2026', items: [
+      '**Welt 2:** Falsche Antworten zählen sofort, auch wenn du zwischendurch neu lädst. In der Schularbeit gibt es nach dem Neuladen keine vollen Punkte mehr für eine schon falsch beantwortete Aufgabe, und die Prozentangabe wird abgerundet.',
+      '**Welt 2:** Fertige Modi kannst du mit „Nochmal von vorne“ wiederholen und dabei mehr Sterne holen, auch das Zuglängen-Rätsel und das Herleitungs-Puzzle.',
+      '**Welt 2, Lichtuhr:** Der Tipp kommt erst nach einem Versuch, der Regler startet bei keinem Zielwert, und mit ±0,001 c triffst du das Ziel auch am Handy.',
+      '**Welt 2:** Ausgewogenere Antwortmöglichkeiten in Comic, Myon-Mission, Eigenzeit-Detektiv und Fehlerjagd. Der Zug ist am Handy lesbar beschriftet, und die Bilder wechseln mit dem hellen oder dunklen Design mit.',
+      '**Welt 1, Schularbeit:** Die Frage zum Licht quer zum Ätherwind hat eine Antwortmöglichkeit mehr, die richtige erkennt man nicht mehr an der Länge.',
+      '**Mehrere Geräte:** Ein Zwischenstand, der unverändert neu gespeichert wird (z. B. beim Reiterwechsel), behält sein Datum und verliert beim Abgleich nicht mehr gegen einen älteren Stand.'
+    ]
+  },
   {
     v: '1.4.1', date: '03.12.2026', items: [
       '**Welt 1, Schularbeit:** Neu ist **Teil C · Herleitung** (Laufzeit längs, 6 Punkte), insgesamt jetzt 34 Punkte. Falsche Versuche zählen auch nach dem Neuladen.',
