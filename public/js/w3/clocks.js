@@ -17,7 +17,7 @@
   const SETUP = 'Im Zug (Eigenlänge L0 = 100 m) hängen drei Uhren: H hinten, M in der Mitte, V vorne, je 50 m auseinander. Von M geht ein Lichtblitz aus, M zeigt dabei 0. Wenn das Licht bei H und bei V eintrifft, wird jede auf 0 + 50 m/c ≈ 166,7 ns gestellt (Licht: 0,3 m pro ns).';
   const STEPS = [
     { kind: 'run', need: { view: 'train', beta: null },
-      q: 'Stell oben das **Zugsystem** ein und drück **Lichtblitz aus der Mitte**. Beobachte, wann H und V gestellt werden.',
+      q: 'Stell bei den Reglern das **Zugsystem** ein und drück **Lichtblitz aus der Mitte**. Beobachte, wann H und V gestellt werden.',
       task: SETUP + ' Im Simulator soll das Zugsystem (der Zug ruht) gewählt und der Lichtblitz ausgelöst werden.' },
     { kind: 'mcq', label: 'Warum?', q: 'Warum dürfen H und V beim Eintreffen des Lichts auf **denselben Wert** gestellt werden?',
       task: SETUP + ' Betrachtet im Zugsystem (der Zug ruht): Warum dürfen H und V beim Eintreffen des Lichts auf denselben Wert gestellt werden?',
@@ -146,7 +146,7 @@
     }
 
     /* ---------- Canvas ---------- */
-    const S = makeCanvas(stageWrap, .8, 300);
+    const S = makeCanvas(stageWrap, .8, 270); // höchstens 270 px: flacher in der breiten Laptop-Spalte, am Handy (360 px) unverändert
     let k = D.palette();
     const lampImg = Sprites.canvas('lamp');
     function windowM() {
@@ -305,8 +305,8 @@
     root.append(
       h('div', { class: 'w3-rail', 'aria-hidden': 'true' }),
       profSays('Im Zug hängen drei Uhren: **H** (hinten), **M** (Mitte) und **V** (vorne). Ein Lichtblitz aus der Mitte stellt sie nach Einstein. Schau dir das im **Zugsystem** und im **Bahnsteigsystem** an. Mitschrift: „**Hintere Uhren gehen vor, vordere gehen nach.**“', { scale: 2 }),
-      stageWrap, readout, controls,
-      F.tally, F.el,
+      // Laptop: Bühne und Uhren-Anzeige links, Steuerung und Aufträge rechts (Handy: untereinander wie bisher)
+      labSplit([stageWrap, readout], [controls, F.tally, F.el]),
       bonus,
       why('**Warum gehen hintere Uhren vor?** Im Bahnsteigsystem fährt H dem Synchronisier-Licht entgegen und wird früher gestellt als V. In der Zwischenzeit läuft H schon weiter. Liest man im selben Bahnsteig-Moment ab (alle Bahnsteig-Uhren zeigen dieselbe Zeit), zeigt H mehr an.<br>**Falsch gestellt?** Nein. Im Zugsystem sind alle Zuguhren korrekt synchron. Für den Zug gehen umgekehrt die Bahnsteig-Uhren auseinander – schalte im Labor auf „Zugsystem“ und schau auf die Bahnsteig-Uhren.', 'Hintere Uhren gehen vor'));
 

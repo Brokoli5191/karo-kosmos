@@ -24,7 +24,7 @@
   /* Aufträge: Labor-Aufträge (erledigt durch Ausprobieren) und Fragen dazu, eine pro Screen */
   const STEPS = [
     { kind: 'run', need: { view: 'train', beta: .6 },
-      q: 'Stell oben das **Zugsystem** und $v = 0{,}6\\,c$ ein und drück **Blitz!**',
+      q: 'Stell bei den Reglern das **Zugsystem** und $v = 0{,}6\\,c$ ein und drück **Blitz!**',
       task: SETUP + ' Im Simulator soll das Zugsystem (der Zug ruht) mit v = 0,6c eingestellt und der Blitz ausgelöst werden; abzulesen ist, wann das Licht die beiden Zugwände trifft.' },
     { kind: 'num', q: 'Wie viele Nanosekunden nach dem Blitz trifft das Licht **im Zugsystem** die **vordere** Wand? (Licht legt $0{,}3\\,\\text{m}$ pro ns zurück.)',
       task: 'Ein Zug hat die Eigenlänge L0 = 100 m; genau in seiner Mitte blitzt eine Lampe einmal. Betrachtet im Zugsystem (der Zug ruht; Licht legt 0,3 m pro Nanosekunde zurück): Wie viele Nanosekunden nach dem Blitz trifft das Licht die vordere Zugwand?',
@@ -137,15 +137,15 @@
 
     root.append(
       h('div', { class: 'w3-rail', 'aria-hidden': 'true' }),
-      profSays('Die **Lampe in der Zugmitte** blitzt. Schalte zwischen **Zugsystem** und **Bahnsteigsystem** um und vergleiche: Wann trifft das Licht die hintere, wann die vordere Wand? Die Aufträge unten führen dich durch.', { scale: 2 }),
-      stageWrap, hitBar, controls,
-      F.tally, F.el,
+      profSays('Die **Lampe in der Zugmitte** blitzt. Schalte zwischen **Zugsystem** und **Bahnsteigsystem** um und vergleiche: Wann trifft das Licht die hintere, wann die vordere Wand? Die Aufträge führen dich durch.', { scale: 2 }),
+      // Laptop: Bühne und Zeitstempel links, Steuerung und Aufträge rechts (Handy: untereinander wie bisher)
+      labSplit([stageWrap, hitBar], [controls, F.tally, F.el]),
       h('details', { class: 'sheet w3-more', open: window.matchMedia && window.matchMedia('(min-width: 760px)').matches }, h('summary', { class: 'pixel' }, 'Alle Werte zum Blitz'), valBox),
       why('**Zugsystem:** Der Zug ruht. Das Licht läuft nach vorne und hinten je $50\\,\\text{m}$ mit $c$ ⇒ es trifft beide Enden gleichzeitig.<br>**Bahnsteigsystem:** Auch hier hat das Licht in beide Richtungen $c$ (Postulat 2). Aber die hintere Wand läuft ihm entgegen, die vordere flieht ⇒ hinten trifft es früher. Bei $0{,}6\\,c$ sind das $250\\,\\text{ns}$ (Bonus-Formel: $Δt = γ·\\frac{v·L_0}{c^2}$).<br>**Kein Laufzeit-Effekt:** Die Zeitstempel stammen von Uhren direkt an den Wänden. Es gibt nichts mehr herauszurechnen.', 'Warum? (Lampe)'),
       why('Die Zuguhren sind **im Zugsystem** synchronisiert. Im Bahnsteigsystem geht die hintere vor, bei $0{,}6\\,c$ um $200\\,\\text{ns}$ (Bonus-Formel: $v·L_0/c^2$). In den $250\\,\\text{ns}$ Bahnsteigzeit zwischen den beiden Treffern läuft die bewegte vordere Uhr nur $250/1{,}25 = 200\\,\\text{ns}$ weiter – sie holt den Rückstand genau auf. Darum zeigen beide Zuguhren beim Eintreffen denselben Wert.', 'Warum zeigen die Zuguhren dasselbe?'));
 
     /* ---------- Canvas ---------- */
-    const S = makeCanvas(stageWrap, .66, 300);
+    const S = makeCanvas(stageWrap, .66, 250); // höchstens 250 px: flacher in der breiten Laptop-Spalte, am Handy (360 px) unverändert
     let k = D.palette();
     let stampEl = null;
     const lampImg = Sprites.canvas('lamp');

@@ -119,7 +119,7 @@
     const asked = key => ASKED[key] != null && F.n <= ASKED[key];
 
     /* ---------- Canvas ---------- */
-    const S = makeCanvas(stageWrap, .74, 300);
+    const S = makeCanvas(stageWrap, .74, 260); // höchstens 260 px: flacher in der breiten Laptop-Spalte, am Handy (360 px) unverändert
     let k = D.palette();
     function draw() {
       const W = S.w, H = S.h, c = S.ctx, u = Math.max(1, H / 240);
@@ -235,8 +235,9 @@
 
     root.append(
       h('div', { class: 'w3-rail', 'aria-hidden': 'true' }),
-      tabBar, intro, stageWrap, controls,
-      F.tally, F.el,
+      tabBar, intro,
+      // Laptop: Bühne links, Steuerung und Fragen rechts (Handy: untereinander wie bisher)
+      labSplit([stageWrap], [controls, F.tally, F.el]),
       why('**Warum zwei verschiedene Längen?** Eine bewegte Länge misst man, indem man Anfang und Ende **gleichzeitig** markiert. „Gleichzeitig“ hängt aber vom IS ab.<br>**Version 1:** Der Bahnhof markiert gleichzeitig ⇒ $80\\,\\text{m}$. Für den Zug wurde vorne $200\\,\\text{ns}$ früher markiert; in der Zeit wandert die vordere Marke $36\\,\\text{m}$ zurück ⇒ $64\\,\\text{m} = 80\\,\\text{m}/γ$.<br>**Version 2:** Der Zug spritzt gleichzeitig ⇒ $100\\,\\text{m}$. Für den Bahnhof wurde vorne $250\\,\\text{ns}$ später gespritzt; in der Zeit fährt der Zug $45\\,\\text{m}$ ⇒ $125\\,\\text{m} = γ·L_0$.', 'Die Auflösung in Kurzform'));
     if (!intro.childElementCount) renderIntro();
     return () => { stop(); S.dispose(); };

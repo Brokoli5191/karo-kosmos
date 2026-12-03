@@ -33,12 +33,11 @@
 }
 .w3-stage canvas { display: block; width: 100%; height: auto; }
 
-/* Labor: Steuerung und Werte am Laptop nebeneinander */
-.w3-lab { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
-@media (min-width: 760px) {
-  .w3-lab.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+/* Labor (labSplit): am Handy dieselben Abstände wie vorher im Modus-Rahmen (18 px), am Laptop 22 px zwischen den Spalten */
+#app[data-world="w3"] .lab-grid, #app[data-world="w3"] .lab-sim, #app[data-world="w3"] .lab-q { gap: 18px; }
+@container (min-width: 820px) {
+  #app[data-world="w3"] .lab-grid { gap: 22px; }
 }
-.w3-lab > * { min-width: 0; }
 
 /* Zeitstempel-Leiste unter einer Bühne */
 .w3-hits { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
