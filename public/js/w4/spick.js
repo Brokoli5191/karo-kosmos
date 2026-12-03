@@ -32,7 +32,7 @@
       'Zweisteins Bilanz: Hinflug $+3,6$ J, Umkehr: „jetzt auf der Erde“ springt um $12,8$ J, Rückflug $+3,6$ J ⇒ **20 J** ✓',
       'Mitschrift: „Während Zweistein beschleunigt, altert für ihn Einstein schneller. Fliegt er mit konstanter Geschwindigkeit, vergeht die Zeit auf der Erde langsamer.“'] },
     { h: 'Formeln', b: [
-      'Reise: $$t_{Erde} = \\frac{s}{v} \\;\\; τ = \\frac{t_{Erde}}{γ} \\;\\; s_{Schiff} = \\frac{s}{γ}$$',
+      'Reise (Strecke Erde–Stern im Erdsystem: $s = L_0$): $$t_{Erde} = \\frac{s}{v} \\;\\; τ = \\frac{t_{Erde}}{γ} \\;\\; s_{Schiff} = \\frac{s}{γ}$$',
       'Zwillinge: $$t_{Erde} − τ = t_{Erde}·(1 − \\frac{1}{γ})$$',
       'Bonus – Gleichzeitigkeitssprung: $$Δt_{Sprung} = \\frac{2·v·L}{c^2}$$',
       'Bonus – Vorlauf der hinteren Uhr: $\\frac{v·L_0}{c^2}$. Mit Lj und Jahren ist $c = 1$.'] },

@@ -69,7 +69,7 @@
     { world: 'w4', mode: 'raumschiff', q: 'Ein Stern ist im Erdsystem 12 Lj entfernt, ein Raumschiff fliegt mit $0,6\\,c$ ($γ = 1,25$) hin. Wie lange dauert der Flug für die **Besatzung**, gemessen mit der Borduhr?', unit: 'Jahre', answer: 16, tol: .2,
       checks: [{ test: v => Math.abs(v - 20) < .2, msg: 'Das ist die Erdzeit. Die Bordzeit ist um den Faktor $γ = 1,25$ kürzer.' }, { test: v => Math.abs(v - 25) < .2, msg: 'Mal $γ$ ist die falsche Richtung.' }, { test: v => Math.abs(v - 9.6) < .1, msg: 'Das ist die Strecke für die Besatzung in Lj, nicht die Zeit.' }],
       hint: '$t_{Erde} = 12/0,6$, dann durch $γ$.', solution: '$t_{Erde} = 20$ J, $τ = 20/1,25 = 16$ J' },
-    { world: 'w4', mode: 'raumschiff', q: 'Gleiche Reise (12 Lj im Erdsystem, $0,6\\,c$, $γ = 1,25$): Wie lang ist die Strecke Erde–Stern für die **Besatzung**?', unit: 'Lj', answer: 9.6, tol: .1,
+    { world: 'w4', mode: 'raumschiff', q: 'Gleiche Reise (Strecke $s = 12$ Lj im Erdsystem, $0,6\\,c$, $γ = 1,25$): Wie lang ist die Strecke Erde–Stern für die **Besatzung**?', unit: 'Lj', answer: 9.6, tol: .1,
       checks: [{ test: v => Math.abs(v - 12) < .1, msg: 'Strecke für die Besatzung nicht kontrahiert! Für sie bewegen sich Erde und Stern.' }, { test: v => Math.abs(v - 15) < .1, msg: 'Durch $γ$, nicht mal $γ$.' }],
       hint: '$s_{Schiff} = s/γ$', solution: '$s_{Schiff} = \\frac{12}{1,25} = 9,6$ Lj; Gegenprobe $\\frac{9,6}{0,6} = 16$ J ✓' },
     { world: 'w4', mode: 'zwillinge', q: 'Zweistein fliegt mit $0,8\\,c$ ($γ = \\frac{5}{3}$) zu einem Stern, der im Erdsystem 6 Lj entfernt ist, und sofort zurück. Um wie viele Jahre ist er beim Wiedersehen jünger als sein Zwilling auf der Erde?', unit: 'Jahre', answer: 6, tol: .1,
@@ -81,7 +81,7 @@
   ];
 
   /* Teil C: Verknüpfungsaufgabe nach Rezept, 8 Punkte auf fünf Schritte */
-  const RECIPE_SCENE = 'Ein Raumschiff fliegt mit $v = 0,6\\,c$ ($γ = 1,25$) zu einem Stern, der im Erdsystem 6 Lj entfernt ist. Erd- und Sternuhr sind im Erdsystem synchronisiert und zeigen beim Start 0, die Borduhr auch. Rechne in Lj und Jahren ($c = 1$ Lj pro Jahr).';
+  const RECIPE_SCENE = 'Ein Raumschiff fliegt mit $v = 0,6\\,c$ ($γ = 1,25$) von der Erde zu einem Stern; im Erdsystem ist die Strecke Erde–Stern $s = L_0 = 6$ Lj lang. Erd- und Sternuhr sind im Erdsystem synchronisiert und zeigen beim Start 0, die Borduhr auch. Rechne in Lj und Jahren ($c = 1$ Lj pro Jahr).';
   const RECIPE = [
     { type: 'mc', pts: 1, q: '**Rezept, Schritt 1 und 2:** Welche Uhr misst die Eigenzeit der Reise, und wo hat die Strecke Erde–Stern ihre Eigenlänge?',
       opts: [
@@ -202,7 +202,8 @@
     RECIPE.forEach((r, i) => {
       let t;
       const key = 'c' + i;
-      const taskText = `${plain(RECIPE_SCENE)} ${plain(r.q)}`;
+      // Für Claude ohne die Spiel-Etiketten „Rezept, Schritt …“ (die sechs Schritte kennt Claude nicht); Systemwörter wie „Erdsystem“ bleiben
+      const taskText = `${plain(RECIPE_SCENE)} ${plain(r.q).replace(/^(?:Rezept, )?Schritte? \d+(?: und \d+)?(?:, |: )/, '')}`;
       const onDone = (first, mis, revealed) => t.setPts(revealed ? 0 : r.pts * (mis === 0 ? 1 : mis === 1 ? .5 : r.type === 'mc' ? 0 : .25));
       const card = r.type === 'mc'
         ? mcq({ q: r.q, opts: r.opts, hint: r.hint, task: taskText, done: was(key), onDone })

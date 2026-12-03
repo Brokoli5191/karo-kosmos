@@ -116,7 +116,7 @@ registerWorld({
   formulas: [
     { id: 'w4-reise', unlock: 'raumschiff', title: 'Reise: Erdzeit, Bordzeit, Schiffsstrecke',
       tex: 't_{Erde} = \\frac{s}{v} \\;\\; τ = \\frac{t_{Erde}}{γ} \\;\\; s_{Schiff} = \\frac{s}{γ}',
-      note: '$s$ = Strecke im Erdsystem (Eigenlänge, Erde und Stern ruhen dort). $τ$ = Bordzeit = **Eigenzeit** (die Schiffsuhr ist bei Start und Ankunft dabei). Gegenprobe: $\\frac{s_{Schiff}}{v} = τ$. Beispiel: 8 Lj, $0,8\\,c$ ⇒ 10 J, 6 J, 4,8 Lj.' },
+      note: '$s$ = Strecke Erde–Stern im Erdsystem, ihre Eigenlänge $L_0$ (Erde und Stern ruhen dort). $τ$ = Bordzeit = **Eigenzeit** (die Schiffsuhr ist bei Start und Ankunft dabei). Gegenprobe: $\\frac{s_{Schiff}}{v} = τ$. Beispiel: 8 Lj, $0,8\\,c$ ⇒ 10 J, 6 J, 4,8 Lj.' },
     { id: 'w4-zwillinge', unlock: 'zwillinge', title: 'Zwillinge: Altersunterschied',
       tex: 't_{Erde} − τ = t_{Erde}·(1 − \\frac{1}{γ})',
       note: 'Der Reisende ist jünger – er wechselt bei der Umkehr das Inertialsystem, der Daheimgebliebene nicht. Beispiel: 20 J − 12 J = 20 J·(1 − 3/5) = 8 J.' },

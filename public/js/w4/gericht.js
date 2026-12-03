@@ -41,6 +41,7 @@
         { t: 'Auf jedem geraden Teilstück gehen Einsteins Uhren für Zweistein langsamer.', why: 'Das stimmt sogar, auf jedem geraden Teilstück. Das Problem ist der Wechsel des Systems bei der Umkehr.' },
         { t: 'Der Stern ist im Erdsystem 8 Lichtjahre von der Erde entfernt.', why: 'Das stimmt, im Erdsystem. Daran liegt es nicht.' }
       ],
+      assumeHint: 'Zwei der drei Aussagen stimmen. Wer wechselt bei der Umkehr das Inertialsystem?',
       verdict: 'Klage abgewiesen. Einstein bleibt in einem Inertialsystem, Zweistein wechselt es bei der Umkehr („Beschleunigung ist absolut“). Mit dem Gleichzeitigkeitssprung kommt auch Zweistein auf 20 Erdjahre. Zweistein ist 8 Jahre jünger.' },
 
     { who: 'Frau Schnellrechner', title: 'Die Besatzung muss lügen',
@@ -105,7 +106,7 @@
       effect: 'sim', effectOk: 'Richtig: Erd- und Sternuhr sind nur im Erdsystem synchron.',
       effectWhy: {
         td: 'Die 3,6 J kommen aus der Zeitdilatation – aber warum die Sternuhr trotzdem 10 J zeigt, erklärt erst die Gleichzeitigkeit.',
-        lc: 'Die Strecke ist für die Frage, was die Sternuhr anzeigt, nicht entscheidend.' },
+        lc: 'Die Längenkontraktion liefert nur die kürzere Strecke für die Besatzung (4,8 Lj, also 6 J Bordzeit). Warum die Sternuhr bei der Ankunft 10 J zeigt, obwohl laut Besatzung auf der Erde „jetzt“ erst 3,6 J vergangen sind, erklärt erst die Gleichzeitigkeit.' },
       assume: [
         { t: 'Erd- und Sternuhr sind auch für die Besatzung synchron.', ok: true, why: 'Genau. Synchron sind sie nur im Erdsystem. Vom Schiff aus geht die hintere Uhr – die Sternuhr – um 6,4 J vor (Bonus-Formel $v·L_0/c^2$): $3,6 + 6,4 = 10$ ✓.' },
         { t: 'Die Sternuhr zeigt bei der Ankunft 10 Jahre an.', why: 'Das stimmt – das kann man direkt ablesen, in jedem System.' },
@@ -125,6 +126,7 @@
         { t: 'Zweistein wird bei der Umkehr stark beschleunigt.', why: 'Das stimmt – und darum wechselt er das Inertialsystem.' },
         { t: 'Zweistein ist beim Wiedersehen der Jüngere.', why: 'Das stimmt: 8 Jahre jünger.' }
       ],
+      assumeHint: 'Zwei der drei Aussagen stimmen. Wovon hängt der Gang einer Uhr ab?',
       verdict: 'Klage abgewiesen. Der Altersunterschied entsteht in den langen Flugphasen durch die Zeitdilatation. Die Beschleunigung zeigt nur an, wer das Inertialsystem wechselt – sie bremst keine Uhr.' },
 
     { who: 'Herr Schaffner', title: 'Einer misst falsch',
@@ -177,7 +179,7 @@
     /* Frage 1 je Fall: Welcher Effekt? */
     function effectCard(k, done, next) {
       const K = CASES[k];
-      const card = mcq({ q: K.effQ, label: 'Frage 1: Welcher Effekt?', opts: effOpts(K), hint: 'Geht es um eine Dauer, eine Länge oder um „gleichzeitig an verschiedenen Orten“?',
+      const card = mcq({ q: K.effQ, label: 'Welcher Effekt?', opts: effOpts(K), hint: 'Geht es um eine Dauer, eine Länge oder um „gleichzeitig an verschiedenen Orten“?',
         task: `${claimTask(K)} ${plain(K.effQ)} Zur Wahl stehen: Zeitdilatation, Längenkontraktion, Relativität der Gleichzeitigkeit.`, done,
         onDone: (f, m) => { mistakes += m; showTally(); next(); } });
       return askCtx(scene(card, k), { lab: false, about: `${K.title}: ${plain(K.effQ)}` }, false);
@@ -186,7 +188,7 @@
     function assumeCard(k, done, next) {
       const K = CASES[k];
       const q = 'Welche Annahme des Klägers ist falsch?';
-      const card = mcq({ q, label: 'Frage 2: Welche Annahme ist falsch?', opts: K.assume, hint: 'Zwei der drei Aussagen stimmen. Welche schmuggelt etwas Absolutes ein?',
+      const card = mcq({ q, label: 'Welche Annahme ist falsch?', opts: K.assume, hint: K.assumeHint || 'Zwei der drei Aussagen stimmen. Welche schmuggelt etwas Absolutes ein?',
         task: `${claimTask(K)} ${q} (Genau eine der Aussagen ist falsch.)`, done,
         onDone: (f, m) => { mistakes += m; showTally(); card.add(verdictBox(K)); askCtx(card, { feedback: plain(K.assume.find(o => o.ok).why) + ' Urteil: ' + plain(K.verdict) }); next(); } });
       if (done) card.add(verdictBox(K));

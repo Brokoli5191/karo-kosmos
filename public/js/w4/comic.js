@@ -278,7 +278,7 @@
           { t: 'Die Erde ist viel schwerer als Zweisteins Raumschiff.', why: 'Die Masse spielt in der speziellen Relativitätstheorie hier keine Rolle. Es geht darum, wer in einem Inertialsystem bleibt.' }
         ], hint: 'Wer bleibt die ganze Zeit in einem Inertialsystem, wer nicht?' } },
     { s: 'jump', cap: '**Schritt 6: Widerspruch? ⇒ nach der Gleichzeitigkeit suchen** (Welt 3). Zweistein rechnet in seinen Systemen: Auf dem Hinflug geht für ihn die Erduhr langsam. In seinen 6 Jahren vergehen „jetzt auf der Erde“ nur $\\frac{6}{γ} = 3,6$ Jahre, auf dem Rückflug wieder $3,6$. Zusammen $7,2$ Jahre – Einstein ist aber um 20 Jahre älter geworden.',
-      say: { who: 'Einstein', sprite: 'einstein', html: 'Mitschrift: „Während Zweistein beschleunigt, altert für ihn Einstein schneller. Fliegt er mit konstanter Geschwindigkeit, vergeht die Zeit auf der Erde langsamer.“' },
+      say: { who: 'Einstein', sprite: 'einstein', html: 'Mitschrift: „Während Zweistein beschleunigt, altert für ihn Einstein schneller. Fliegt er mit konstanter Geschwindigkeit, vergeht die Zeit auf der Erde langsamer.“' }, sayAfter: true,
       q: { q: 'Wo stecken die fehlenden $12,8$ Jahre in Zweisteins Rechnung?',
         ctx: TRIP + ' Zweisteins Borduhr zählt 6 Jahre pro Strecke, im Erdsystem vergehen insgesamt 20 Jahre. Zweistein rechnet in seinem jeweiligen Inertialsystem: Auf Hin- und Rückflug geht für ihn die Erduhr langsam, in seinen 6 Jahren vergehen auf der Erde jeweils nur 6/γ = 3,6 Jahre, zusammen 7,2 Jahre. Wo stecken die fehlenden 12,8 Jahre?',
         opts: [
@@ -353,11 +353,13 @@
       ctx.setHelp({ task: plain(P.cap), answer: '', feedback: '', values: {} });
       stage.innerHTML = '';
       const sceneEl = h('div', { class: 'scene', html: SCENES[P.s](solved.has(idx)) });
+      // sayAfter: Die Sprechblase verrät die Antwort der Vorhersage – sie erscheint erst, wenn die Frage gelöst ist
+      let sayLater = !!P.sayAfter && !!P.q && !solved.has(idx);
       const panel = h('article', { class: 'panel' + (dir ? (dir > 0 ? ' in-r' : ' in-l') : '') },
         P.bonus ? W4.bonus(P.bonus) : null,
         h('div', { class: 'cap', html: rich(P.cap) }),
         sceneEl,
-        sayEl(P.say));
+        sayLater ? null : sayEl(P.say));
       if (P.q) {
         // Gelöste Fragen bleiben als gelöste Karte stehen (auch nach dem Neuladen), mit eigenem Kontext
         const card = mcq({
@@ -367,6 +369,7 @@
             if (!P.bonus) mistakes += m; // Bonus zählt nicht für die Sterne
             solved.add(idx);
             sceneEl.innerHTML = SCENES[P.s](true);
+            if (sayLater) { sayLater = false; const b = sayEl(P.say); if (b) sceneEl.after(b); }
             persist(); updateNav();
           }
         });
@@ -387,7 +390,7 @@
     }
     function go(d) {
       if (d > 0) {
-        if (next.disabled || ended) return;
+        if (next.disabled) return;
         if (idx === PANELS.length - 1) {
           ended = true;
           ctx.finish(starsFrom(mistakes, 1, 3), `Comic geschafft! ${mistakes === 0 ? 'Alle Vorhersagen auf Anhieb richtig.' : `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'} bei den Vorhersagen.`} Zweistein ist 8 Jahre jünger – und niemand hat sich verrechnet.`);

@@ -12,7 +12,8 @@
   const G0 = KKLink.garage({ Lg: LG, Lc: LC, beta: B0 });
 
   /* Situation für „Frag Claude“ (ohne Spielangaben) */
-  const SETUP = 'Garagen-Paradoxon: Eine Garage hat die Eigenlänge 4 m, mit einem Tor vorne (Einfahrt) und einem hinten (Ausfahrt). Ein Auto mit der Eigenlänge 5 m fährt mit v = 0,8 c hinein (γ = 5/3, c = 3·10^8 m/s). Ereignis E1: Das Heck passiert die Einfahrt, die Einfahrt schließt. Ereignis E2: Die Front erreicht die Ausfahrt, die Ausfahrt öffnet. Im Garagensystem ruht die Garage, im Autosystem ruht das Auto.';
+  const setupText = (vTxt, gTxt) => `Garagen-Paradoxon: Eine Garage hat die Eigenlänge 4 m, mit einem Tor vorne (Einfahrt) und einem hinten (Ausfahrt). Ein Auto mit der Eigenlänge 5 m fährt mit v = ${vTxt} c hinein (γ = ${gTxt}, c = 3·10^8 m/s). Ereignis E1: Das Heck passiert die Einfahrt, die Einfahrt schließt. Ereignis E2: Die Front erreicht die Ausfahrt, die Ausfahrt öffnet. Im Garagensystem ruht die Garage, im Autosystem ruht das Auto.`;
+  const SETUP = setupText('0,8', '5/3');
   const STAMPS_G = ` Zeitstempel im Garagensystem (t = 0, wenn die Front die Einfahrt passiert): E1 bei ${W4.ns(G0.garageFrame.E1.t)}, E2 bei ${W4.ns(G0.garageFrame.E2.t)}.`;
   const STAMPS_C = ` Zeitstempel im Autosystem (t′ = 0, wenn die Front die Einfahrt passiert): E1 bei ${W4.ns(G0.carFrame.E1.t)}, E2 bei ${W4.ns(G0.carFrame.E2.t)}.`;
   const VERDICTS = { ja: 'Ja, es passt hinein.', nein: 'Nein, es passt nie hinein.', system: 'Das hängt vom System ab.' };
@@ -63,7 +64,7 @@
       vSlider, lockNote);
 
     root.append(
-      h('div', { class: 'row' }, h('span', { class: 'std-badge' }, 'Standardbeispiel'), h('span', { class: 'muted' }, 'Kein Buchfoto im Projekt – Zahlen nach dem bekannten Garagen-Paradoxon.')),
+      h('div', { class: 'row' }, h('span', { class: 'std-badge' }, 'Standardbeispiel'), h('span', { class: 'muted' }, 'Im Schulbuch können die Zahlen anders sein.')),
       profSays('Eine Garage mit **4 m** Eigenlänge, Tor vorne (Einfahrt) und hinten (Ausfahrt). Ein Auto mit **5 m** Eigenlänge rast mit $v = 0,8\\,c$ hinein. **E1:** Das Heck passiert die Einfahrt – die Einfahrt schließt. **E2:** Die Front erreicht die Ausfahrt – die Ausfahrt öffnet. Passt das Auto hinein?', { scale: 2 }),
       tabBar, stageWrap, controls, missionBox, freeBox, valBox,
       why('**Ereignis = Ort + Zeit.** E1 passiert an der Einfahrt, E2 an der Ausfahrt – 4 m auseinander. Die Tor-Uhren sind **im Garagensystem** synchronisiert. Für den Fahrer sind sie es nicht: Für ihn bewegt sich die Garage, und die Ausfahrt-Uhr (in Bewegungsrichtung der Garage hinten) geht vor („hintere Uhr geht vor“, Welt 3). **Bonus:** um $\\frac{v·L_0}{c^2} = \\frac{0,8·4\\,\\text{m}}{c} ≈ 10,7$ ns. Was eine Uhr **bei** einem Ereignis anzeigt, ist dagegen in beiden Systemen gleich – das ist ein Messwert.', 'Warum zeigen die Tor-Uhren so komische Zeiten?'),
@@ -235,8 +236,10 @@
     }
 
     /* ---------- Werte (erst nach dem Lösen oder im freien Spiel) ---------- */
+    /** Aufgabe für Claude: im freien Spiel mit dem eingestellten v, sonst der Fall mit 0,8 c */
+    const helpTask = () => (mode === 1 ? setupText(fmt(beta, 2), fmt(g.gamma, 3)) + ' Simulation mit einem Regler für v: Garagen- und Autosystem vergleichen, E1 und E2 beobachten.' : SETUP);
     function renderValues() {
-      ctx.setHelp({ values: { System: view === 'garage' ? 'Garagensystem' : 'Autosystem', 'v/c': fmt(beta, 2) } });
+      ctx.setHelp({ task: helpTask(), values: { System: view === 'garage' ? 'Garagensystem' : 'Autosystem', 'v/c': fmt(beta, 2) } });
       if (mode === 0 && !finished && solvedN < 10) { valBox.hidden = true; return; }
       const rows = [
         ['$γ$', fmt(g.gamma, 3)],
@@ -308,7 +311,7 @@
         task: SETUP + ' Im Garagensystem liegen E1 und E2 Δx = 4 m auseinander und Δt ≈ 4,2 ns; Licht schafft in dieser Zeit c·Δt = 1,25 m. Im Autosystem kommt E2 vor E1. Warum darf die Reihenfolge von E1 und E2 je nach System verschieden sein?',
         opts: [
           { t: 'Weil $Δx > c·Δt$: Kein Signal verbindet E1 und E2.', ok: true, why: 'Genau. Nicht einmal Licht kommt von E1 rechtzeitig zu E2, also kann keines das andere verursachen. Dann hängt die zeitliche Reihenfolge vom System ab (Welt 3). Ursache und Wirkung behalten ihre Reihenfolge trotzdem überall – hier gibt es keine.' },
-          { t: 'Weil das Auto im Autosystem schneller als Licht ist.', why: '$0,8\\,c < c$ in jedem System. Entscheidend ist der Abstand der **Ereignisse** in Raum und Zeit.' },
+          { t: 'Weil das Licht von E1 länger zum Fahrer braucht.', why: 'Die Zeitstempel im Autosystem sind gemessen, nicht gesehen – die Lichtlaufzeit ist darin schon herausgerechnet. Entscheidend ist $Δx > c·Δt$.' },
           { t: 'Weil die Tor-Uhren im Garagensystem falsch gehen.', why: 'Die Tor-Uhren sind im Garagensystem korrekt synchronisiert. Nur im Autosystem sind sie nicht synchron – das ist kein Fehler, sondern Relativität der Gleichzeitigkeit.' }
         ], hint: 'Vergleiche $Δx$ mit der Strecke, die Licht in $Δt$ schafft.', done, onDone: (f, m) => { after(f, m); next(); } })),
       (done, next) => judgeCard(done, next),
@@ -333,7 +336,7 @@
         b.addEventListener('click', () => {
           if (card._ask.solved) return;
           verdict = k; mark(); Sound.play('stamp');
-          askCtx(card, { solved: true, feedback: `Meine Vorhersage: „${t}“ Hier gibt es noch kein Richtig oder Falsch; die Auflösung kommt in den nächsten Schritten.` });
+          askTry(card, t, null, { solved: true, feedback: 'Hier gibt es noch kein Richtig oder Falsch; die Auflösung kommt danach.' });
           fb.append(feedback(true, { title: 'Notiert!', body: 'Hier gibt es noch kein Richtig oder Falsch. Am Ende vergleichst du dein Urteil mit der Auflösung.' }));
           next();
         });
@@ -343,7 +346,7 @@
       card.add(opts, fb);
       if (done) {
         mark();
-        askCtx(card, { solved: true, feedback: verdict ? `Meine Vorhersage: „${VERDICTS[verdict]}“ Hier gibt es noch kein Richtig oder Falsch.` : 'Vorhersage notiert.' }, false);
+        askCtx(card, verdict ? { solved: true, tries: [{ t: VERDICTS[verdict], ok: null }], feedback: 'Hier gibt es noch kein Richtig oder Falsch; die Auflösung kommt danach.' } : { solved: true, feedback: 'Vorhersage notiert.' }, false);
         fb.append(feedback(true, { title: verdict ? 'Dein Urteil: ' + VERDICTS[verdict] : 'Schon beantwortet.' }));
       }
       return card;
@@ -415,8 +418,8 @@
       missionBox.hidden = mode === 1;
       freeBox.hidden = mode !== 1;
       lockSlider(sliderLocked());
-      ctx.setHelp({ task: SETUP + (mode === 1 ? ' Freies Spiel mit einem Regler für v: Garagen- und Autosystem vergleichen, E1 und E2 beobachten.' : ''), answer: '', feedback: '' });
-      renderValues();
+      ctx.setHelp({ answer: '', feedback: '' });
+      renderValues(); // setzt auch die Aufgabe für Claude
     }
 
     const onTheme = () => readCols();

@@ -9,7 +9,9 @@
 (() => {
   const L0 = 8, B0 = .8;
   const jT = x => W4.yr(x, 2);
-  const SETUP = 'Sternreise: Ein Stern ist von der Erde 8 Lichtjahre entfernt (gemessen im Erdsystem, in dem Erde und Stern ruhen). Ein Raumschiff fliegt mit v = 0,8 c (γ = 5/3) von der Erde zum Stern. Erd- und Sternuhr sind im Erdsystem synchronisiert und zeigen beim Start 0, die Borduhr auch. Gerechnet wird in Lichtjahren und Jahren (c = 1 Lj pro Jahr).';
+  /* Situation für „Frag Claude“ (ohne Spielangaben), mit der Brücke s = L₀ zum Formelheft */
+  const tripText = (l, b, gTxt) => `Sternreise: Ein Stern ist von der Erde ${fmt(l, 1)} Lichtjahre entfernt. Im Erdsystem, in dem Erde und Stern ruhen, ist die Strecke Erde–Stern s = L₀ = ${fmt(l, 1)} Lj lang (Eigenlänge). Ein Raumschiff fliegt mit v = ${fmt(b, 2)} c (γ = ${gTxt}) von der Erde zum Stern. Erd- und Sternuhr sind im Erdsystem synchronisiert und zeigen beim Start 0, die Borduhr auch. Gerechnet wird in Lichtjahren und Jahren (c = 1 Lj pro Jahr).`;
+  const SETUP = tripText(L0, B0, '5/3');
 
   /* Tabelle: Zeile, Einheit, Erdsystem, Schiffssystem, typische Fehler je Spalte */
   const ROWS = [
@@ -63,8 +65,8 @@
       h('p', { class: 'muted', html: rich('Beide Bilder zeigen denselben Stand der **Borduhr**. Im Erdsystem ruhen Erde und Stern, im Schiffssystem ruht das Schiff.') }));
 
     root.append(
-      h('div', { class: 'row' }, h('span', { class: 'std-badge' }, 'Standardbeispiel'), h('span', { class: 'muted' }, 'Kein Buchfoto im Projekt – die bekannte Sternreise.')),
-      profSays('Ein Stern in **8 Lichtjahren** Entfernung (Erdsystem), das Schiff fliegt mit $v = 0,8\\,c$, also $γ = \\frac{5}{3}$. Oben bzw. links rechnet die **Erde**, daneben bzw. darunter die **Besatzung**. Rechne mit Lichtjahren und Jahren, dann ist $c = 1$.', { scale: 2 }),
+      h('div', { class: 'row' }, h('span', { class: 'std-badge' }, 'Standardbeispiel'), h('span', { class: 'muted' }, 'Im Schulbuch können die Zahlen anders sein.')),
+      profSays('Ein Stern in **8 Lichtjahren** Entfernung: Im Erdsystem, in dem Erde und Stern ruhen, ist die Strecke $s = L_0 = 8$ Lj lang (Eigenlänge). Das Schiff fliegt mit $v = 0,8\\,c$, also $γ = \\frac{5}{3}$. Im Bild rechnet oben bzw. links die **Erde**, darunter bzw. rechts die **Besatzung**. Rechne mit Lichtjahren und Jahren, dann ist $c = 1$.', { scale: 2 }),
       tabBar, stageWrap, controls, missionBox, freeBox, valBox,
       why('**Zwei Wege, ein Ergebnis.** Erdsicht: Die Borduhr ist bewegt und geht langsam – **Zeitdilatation**: $τ = 10\\,\\text{J}/γ = 6$ J. Schiffssicht: Die Strecke Erde–Stern ist bewegt und verkürzt – **Längenkontraktion**: $8\\,\\text{Lj}/γ = 4,8$ Lj, bei $0,8\\,c$ also 6 J. Das messbare Ergebnis (die Borduhr zeigt bei der Ankunft 6 J) ist dasselbe.', 'Warum liefern beide dasselbe?'),
       why('**Wie spät ist es auf der Erde?** Für die Besatzung laufen die Erduhren langsam: Bei der Ankunft zeigt die Erduhr „jetzt“ erst $6/γ = 3,6$ J. Die Sternuhr direkt neben dem Schiff zeigt aber 10 J. Erd- und Sternuhr sind nur **im Erdsystem** synchronisiert. Vom Schiff aus geht die hintere Uhr – die Sternuhr, hinten in Bewegungsrichtung von Erde und Stern – um 6,4 J vor (**Bonus-Formel:** $\\frac{v·L_0}{c^2} = 0,8·8 = 6,4$ J). $3,6 + 6,4 = 10$ ✓', 'Warum zeigt die Sternuhr 10 Jahre?'));
@@ -151,8 +153,10 @@
       }
     }
 
+    /** Aufgabe für Claude: im freien Spiel mit den eingestellten Werten, sonst die Sternreise mit 8 Lj und 0,8 c */
+    const helpTask = () => (mode === 1 ? tripText(L, beta, fmt(T.gamma, 3)) + ' Simulation mit Reglern für Entfernung und Geschwindigkeit: beide Sichten vergleichen.' : SETUP);
     function renderValues() {
-      ctx.setHelp({ values: { 'L₀': fmt(L, 1) + ' Lj', 'v/c': fmt(beta, 2) } });
+      ctx.setHelp({ task: helpTask(), values: { 'L₀': fmt(L, 1) + ' Lj', 'v/c': fmt(beta, 2) } });
       if (mode === 0 && !finished && solvedN < 5) { valBox.hidden = true; return; }
       const rows = [
         ['$γ$', fmt(T.gamma, 3)],
@@ -261,7 +265,7 @@
         task: SETUP + ' Wie lange dauert der Flug für die Besatzung (Anzeige der Borduhr), und wie erklärt die Besatzung das in ihrem eigenen System?',
         opts: [
           { t: '6 Jahre: Für die Besatzung ist die Strecke auf 4,8 Lj kontrahiert.', ok: true, why: 'Genau. Die Erde sagt: Die Borduhr ist bewegt und geht langsam (Zeitdilatation). Die Besatzung sagt: Die Strecke Erde–Stern ist bewegt und kürzer (Längenkontraktion). Beides ergibt 6 Jahre.' },
-          { t: '6 Jahre: Für die Besatzung gehen die eigenen Uhren an Bord langsam.', why: 'Die eigenen Uhren gehen für niemanden langsam: Im Schiffssystem ruht die Borduhr. Die Besatzung erklärt die 6 Jahre mit der kürzeren Strecke.' },
+          { t: '6 Jahre: Für die Besatzung gehen die eigenen Uhren an Bord langsam.', why: 'Für die Besatzung selbst geht ihre Borduhr nicht langsam – im Schiffssystem ruht sie. (Im Erdsystem dagegen ist sie die bewegte Uhr und geht langsam.) Die Besatzung erklärt die 6 Jahre mit der kürzeren Strecke.' },
           { t: '10 Jahre: 8 Lj bei 0,8 c, die Strecke ist ja für alle gleich lang.', why: '10 Jahre dauert der Flug im Erdsystem. Für die Besatzung ist die Strecke kontrahiert, und ihre Borduhr zeigt 6 Jahre.' }
         ], hint: 'Im Schiffssystem ruht die Borduhr. Was bewegt sich dort?', done, onDone: (f, m) => { after(m); next(); } })),
       (done, next) => tableCard(done, next),
@@ -308,8 +312,8 @@
       freeCtl.hidden = mode === 0;
       if (mode === 0 && (L !== L0 || beta !== B0)) { L = L0; beta = B0; lSlider.set(L0); vSlider.set(B0); T = trip(); }
       p = 0; playing = !reduceMotion(); syncPlay();
-      ctx.setHelp({ task: SETUP + (mode === 1 ? ' Freies Spiel mit Reglern für Entfernung und Geschwindigkeit: beide Sichten vergleichen.' : ''), answer: '', feedback: '' });
-      renderValues();
+      ctx.setHelp({ answer: '', feedback: '' });
+      renderValues(); // setzt auch die Aufgabe für Claude
     }
 
     const themeObs = new MutationObserver(readCols);
