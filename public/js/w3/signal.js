@@ -209,7 +209,7 @@
       const tbl = `<div class="tbl-wrap"><table class="vals w3-vals"><thead><tr><th></th><th>hinten</th><th>vorne</th><th>Urteil</th></tr></thead><tbody>
         <tr><td>Einstein (Bahnsteig)</td><td class="v">${nsT(EIN_ROWS[0].emit)}</td><td class="v">${nsT(EIN_ROWS[1].emit)}</td><td>gleichzeitig</td></tr>
         <tr><td>Zweistein (Zug)</td><td class="v">${nsT(ZW_ROWS[0].emit)}</td><td class="v">${nsT(ZW_ROWS[1].emit)}</td><td>vorne ${nsT(ZW_ROWS[0].emit - ZW_ROWS[1].emit)} früher</td></tr></tbody></table></div>`;
-      D.scene(card, 'Beide Rechnungen nebeneinander', tbl + `<p class="muted">${rich('Der Zug-Unterschied $200\\,\\text{ns} = v·L_0/c^2$ – derselbe Wert wie der Vorsprung der hinteren Zuguhr.')}</p>`);
+      D.scene(card, 'Beide Rechnungen nebeneinander', tbl + `<p class="muted">${rich('Der Zug-Unterschied von $200\\,\\text{ns}$ ist derselbe Wert wie der Vorsprung der hinteren Zuguhr.')}</p>`);
       return D.own(card);
     }
 

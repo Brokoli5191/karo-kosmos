@@ -35,7 +35,7 @@
         { test: v => Math.abs(v) < 1, msg: 'Licht braucht Zeit: $c = 0{,}3\\,\\text{m}$ pro Nanosekunde, und bis zur Wand sind es $50\\,\\text{m}$.' }
       ],
       hint: '$50\\,\\text{m} / (0{,}3\\,\\text{m/ns})$',
-      solution: 'Im Zugsystem ruht der Zug. Weg $50\\,\\text{m}$ in beide Richtungen: $Δt = \\frac{50\\,\\text{m}}{0{,}3\\,\\text{m/ns}} ≈ 166{,}7\\,\\text{ns}$ – vorne und hinten gleich.',
+      solution: '$Δt = \\frac{L_0/2}{c} = \\frac{50\\,\\text{m}}{0{,}3\\,\\text{m/ns}} ≈ 166{,}7\\,\\text{ns}$. Im Zugsystem ruht der Zug: Das Licht läuft nach vorne und nach hinten je $50\\,\\text{m}$, vorne und hinten braucht es gleich lang.',
       explain: 'Im Zugsystem: $50\\,\\text{m}/c ≈ 166{,}7\\,\\text{ns}$ für **beide** Wände. Gleiche Anzeige der Zuguhren ⇒ im Zug **gleichzeitig**.' },
     { kind: 'run', need: { view: 'platform', beta: .6 },
       q: 'Wechsle ins **Bahnsteigsystem** (weiter $v = 0{,}6\\,c$) und drück **Blitz!** Schau auf die Zeitstempel und auf die Zuguhren.',
@@ -44,33 +44,33 @@
       task: 'Ein Zug (Eigenlänge 100 m) fährt mit v = 0,6c (γ = 1,25) an einem Bahnsteig vorbei; in der Zugmitte blitzt eine Lampe. Im Bahnsteigsystem ist der Zug 80 m lang. Bahnsteig-Uhren direkt an den Treffpunkten notieren: Das Licht trifft die hintere Wand 83,3 ns nach dem Blitz, die vordere 333,3 ns nach dem Blitz. Um wie viele Nanosekunden trifft das Licht die vordere Wand später als die hintere?',
       unit: 'ns', answer: 250,
       checks: [
-        { test: v => Math.abs(v - 200) < 3, msg: '$200\\,\\text{ns} = v·L_0/c^2$ ist der Vorsprung der hinteren Zuguhr. Gefragt ist der Unterschied der Bahnsteig-Zeitstempel: vorne minus hinten.' },
+        { test: v => Math.abs(v - 200) < 3, msg: '$200\\,\\text{ns}$ ist der Vorsprung der hinteren Zuguhr. Gefragt ist der Unterschied der Bahnsteig-Zeitstempel: vorne minus hinten.' },
         { test: v => Math.abs(v) < 1, msg: 'Das gilt im Zugsystem. Im Bahnsteigsystem kommt die hintere Wand dem Licht entgegen.' },
         { test: v => Math.abs(v - 1000 / 3) < 4 || Math.abs(v - 250 / 3) < 2, msg: 'Das ist nur **ein** Zeitstempel. Gefragt ist die Differenz: vorne minus hinten.' },
         { test: v => Math.abs(v - 1250 / 3) < 5, msg: 'Das ist die Summe der beiden Zeitstempel. Gefragt ist die Differenz.' }
       ],
       hint: 'Zeitstempel vorne minus Zeitstempel hinten.',
-      solution: '$333{,}3\\,\\text{ns} − 83{,}3\\,\\text{ns} = 250\\,\\text{ns}$. Allgemein $Δt = γ·\\frac{v·L_0}{c^2} = 1{,}25·200\\,\\text{ns} = 250\\,\\text{ns}$.',
-      explain: '$333{,}3 − 83{,}3 = 250\\,\\text{ns} = γ·v·L_0/c^2$. Im Bahnsteigsystem **nicht gleichzeitig** – und das ist kein Laufzeit-Effekt: Die Zeitstempel stammen von Uhren direkt an den Wänden.' },
+      solution: '$Δt = t_{vorne} − t_{hinten} = 333{,}3\\,\\text{ns} − 83{,}3\\,\\text{ns} = 250\\,\\text{ns}$. Allgemein (Bonus-Formel): $Δt = γ·\\frac{v·L_0}{c^2} = 1{,}25·200\\,\\text{ns} = 250\\,\\text{ns}$.',
+      explain: '$333{,}3\\,\\text{ns} − 83{,}3\\,\\text{ns} = 250\\,\\text{ns}$. Im Bahnsteigsystem **nicht gleichzeitig** – und das ist kein Laufzeit-Effekt: Die Zeitstempel stammen von Uhren direkt an den Wänden.' },
     { kind: 'mcq', q: 'Im **Bahnsteigsystem** ($v = 0{,}6\\,c$): Was zeigen die beiden **Zuguhren** jeweils in dem Moment, in dem das Licht bei ihnen eintrifft?',
       task: 'Ein Zug (Eigenlänge 100 m) fährt mit v = 0,6c (γ = 1,25) an einem Bahnsteig vorbei. An beiden Zugenden hängt je eine Uhr, im Zugsystem synchronisiert; im Bahnsteigsystem zeigt beim Blitz die hintere +100 ns, die vordere −100 ns. In der Zugmitte blitzt eine Lampe; im Bahnsteigsystem trifft das Licht die hintere Wand nach 83,3 ns und die vordere nach 333,3 ns. Was zeigen die beiden Zuguhren jeweils in dem Moment, in dem das Licht bei ihnen eintrifft?',
       opts: [
         { t: 'Beide denselben Wert, $166{,}7\\,\\text{ns}$ – für den Zug trifft das Licht also gleichzeitig ein.', ok: true, why: 'Im Bahnsteigsystem geht die hintere Uhr vor (beim Blitz $+100\\,\\text{ns}$), die vordere nach ($−100\\,\\text{ns}$). In den $250\\,\\text{ns}$ Bahnsteigzeit zwischen den Treffern läuft die bewegte vordere Uhr $250/1{,}25 = 200\\,\\text{ns}$ weiter und holt genau auf. Beide Beschreibungen passen zusammen.' },
-        { t: 'Die hintere $83{,}3\\,\\text{ns}$ und die vordere $333{,}3\\,\\text{ns}$, genau wie die Bahnsteig-Zeitstempel.', why: 'Das sind die **Bahnsteig**-Zeitstempel. Die Zuguhren gehen im Bahnsteigsystem langsamer und sind gegeneinander versetzt – schau auf die Kästchen über den Wänden.' },
+        { t: 'Die hintere $83{,}3\\,\\text{ns}$ und die vordere $333{,}3\\,\\text{ns}$, genau wie die Bahnsteig-Zeitstempel.', why: 'Das sind die **Bahnsteig**-Zeitstempel. Die Zuguhren gehen im Bahnsteigsystem langsamer und sind gegeneinander versetzt.' },
         { t: 'Die vordere zeigt $250\\,\\text{ns}$ mehr als die hintere, weil das Licht vorne später eintrifft.', why: 'Die vordere Uhr startete im Bahnsteigsystem $200\\,\\text{ns}$ im Rückstand und läuft bis zum Eintreffen genau $200\\,\\text{ns}$ weiter. Beim Eintreffen zeigen beide gleich viel.' }
       ],
-      hint: 'Achte unter der Bühne auf „Zuguhr dort“.' },
+      hint: 'Vergleiche, was die Zuguhr am jeweiligen Treffpunkt zeigt.' },
     { kind: 'run', need: { view: 'any', beta: 0 },
       q: 'Stell jetzt $v = 0$ ein (System egal) und drück **Blitz!**',
       task: SETUP + ' Im Simulator soll v = 0 eingestellt werden (der Zug steht still) und der Blitz ausgelöst werden.' },
     { kind: 'mcq', q: 'Bei $v = 0$: Trifft das Licht die beiden Wände gleichzeitig – und in welchem System?',
       task: 'Ein Zug (Länge 100 m) steht still am Bahnsteig (v = 0). Genau in der Zugmitte blitzt eine Lampe. Trifft das Licht die beiden Zugwände gleichzeitig, und gilt das im Zugsystem, im Bahnsteigsystem oder in beiden?',
       opts: [
-        { t: 'Ja, in beiden Systemen: Ohne Relativbewegung sind Zug und Bahnsteig dasselbe IS.', ok: true, why: 'Ohne Relativbewegung gibt es nur ein IS. Der Unterschied $γ·v·L_0/c^2$ ist bei $v = 0$ null – Gleichzeitigkeit wird erst durch die Bewegung relativ.' },
-        { t: 'Nur im Zug: Im Bahnsteigsystem trifft es hinten immer noch etwas früher als vorne.', why: 'Bei $v = 0$ läuft keine Wand dem Licht entgegen. Beide Wege sind $50\\,\\text{m}$, der Unterschied $γ·v·L_0/c^2$ ist null.' },
+        { t: 'Ja, in beiden Systemen: Ohne Relativbewegung sind Zug und Bahnsteig dasselbe IS.', ok: true, why: 'Ohne Relativbewegung gibt es nur ein IS, und keine Wand läuft dem Licht entgegen oder davon. Gleichzeitigkeit wird erst durch die Bewegung relativ.' },
+        { t: 'Nur im Zug: Im Bahnsteigsystem trifft es hinten immer noch etwas früher als vorne.', why: 'Bei $v = 0$ läuft keine Wand dem Licht entgegen. Beide Wege sind $50\\,\\text{m}$ lang, also braucht das Licht nach hinten und vorne gleich lang.' },
         { t: 'Nein, vorne früher, weil das Licht nach vorne einen kürzeren Weg hat.', why: 'Die Lampe hängt genau in der Mitte, beide Wege sind gleich lang. Bei ruhendem Zug gibt es keinen Grund für einen Unterschied.' }
       ],
-      hint: 'Was ist $γ·v·L_0/c^2$ für $v = 0$?' }
+      hint: 'Läuft bei $v = 0$ eine der beiden Wände dem Licht entgegen?' }
   ];
   (globalThis.W3Q = globalThis.W3Q || {}).lamp = STEPS;
 
@@ -110,7 +110,7 @@
       make: (j, done, next, F) => {
         const S = STEPS[j];
         if (S.kind === 'run') {
-          const card = D.taskCard({ q: S.q, task: S.task, done, doneTry: needText(S.need), doneFb: 'Blitz ausgelöst, die Zeitstempel stehen unter der Bühne.' });
+          const card = D.taskCard({ q: S.q, task: S.task, done, doneTry: needText(S.need), doneFb: 'Blitz ausgelöst.' });
           if (!done) pending = { card, need: S.need, next };
           return card;
         }
@@ -128,8 +128,8 @@
       stageWrap, hitBar, controls,
       F.tally, F.el,
       h('details', { class: 'sheet w3-more', open: window.matchMedia && window.matchMedia('(min-width: 760px)').matches }, h('summary', { class: 'pixel' }, 'Alle Werte zum Blitz'), valBox),
-      why('**Zugsystem:** Der Zug ruht. Das Licht läuft nach vorne und hinten je $50\\,\\text{m}$ mit $c$ ⇒ es trifft beide Enden gleichzeitig.<br>**Bahnsteigsystem:** Auch hier hat das Licht in beide Richtungen $c$ (Postulat 2). Aber die hintere Wand läuft ihm entgegen, die vordere flieht ⇒ hinten trifft es früher. Unterschied: $Δt = γ·\\frac{v·L_0}{c^2}$.<br>**Kein Laufzeit-Effekt:** Die Zeitstempel stammen von Uhren direkt an den Wänden. Es gibt nichts mehr herauszurechnen.', 'Warum? (Lampe)'),
-      why('Die Zuguhren sind **im Zugsystem** synchronisiert. Im Bahnsteigsystem geht die hintere um $v·L_0/c^2$ vor (bei $0{,}6\\,c$: $200\\,\\text{ns}$). In den $250\\,\\text{ns}$ Bahnsteigzeit zwischen den beiden Treffern läuft die bewegte vordere Uhr nur $250/1{,}25 = 200\\,\\text{ns}$ weiter – sie holt den Rückstand genau auf. Darum zeigen beide Zuguhren beim Eintreffen denselben Wert.', 'Warum zeigen die Zuguhren dasselbe?'));
+      why('**Zugsystem:** Der Zug ruht. Das Licht läuft nach vorne und hinten je $50\\,\\text{m}$ mit $c$ ⇒ es trifft beide Enden gleichzeitig.<br>**Bahnsteigsystem:** Auch hier hat das Licht in beide Richtungen $c$ (Postulat 2). Aber die hintere Wand läuft ihm entgegen, die vordere flieht ⇒ hinten trifft es früher. Bei $0{,}6\\,c$ sind das $250\\,\\text{ns}$ (Bonus-Formel: $Δt = γ·\\frac{v·L_0}{c^2}$).<br>**Kein Laufzeit-Effekt:** Die Zeitstempel stammen von Uhren direkt an den Wänden. Es gibt nichts mehr herauszurechnen.', 'Warum? (Lampe)'),
+      why('Die Zuguhren sind **im Zugsystem** synchronisiert. Im Bahnsteigsystem geht die hintere vor, bei $0{,}6\\,c$ um $200\\,\\text{ns}$ (Bonus-Formel: $v·L_0/c^2$). In den $250\\,\\text{ns}$ Bahnsteigzeit zwischen den beiden Treffern läuft die bewegte vordere Uhr nur $250/1{,}25 = 200\\,\\text{ns}$ weiter – sie holt den Rückstand genau auf. Darum zeigen beide Zuguhren beim Eintreffen denselben Wert.', 'Warum zeigen die Zuguhren dasselbe?'));
 
     /* ---------- Canvas ---------- */
     const S = makeCanvas(stageWrap, .66, 300);
@@ -292,7 +292,7 @@
         ['Zuglänge im gewählten System', view === 'train' ? '100 m' : `${fmt(l.L, 1)} m`, view === 'train' ? 'Eigenlänge $L_0$' : '$L = L_0/γ$'],
         ['Eintreffen hinten', D.ns(res.back), view === 'train' ? '$50\\,\\text{m}/c$' : '$\\frac{L/2}{c + v}$'],
         ['Eintreffen vorne', D.ns(res.front), view === 'train' ? '$50\\,\\text{m}/c$' : '$\\frac{L/2}{c − v}$'],
-        ['Unterschied vorne − hinten', D.ns(res.front - res.back), view === 'train' ? 'gleichzeitig' : '$= γ·v·L_0/c^2$'],
+        ['Unterschied vorne − hinten', D.ns(res.front - res.back), view === 'train' ? 'gleichzeitig' : '$= γ·v·L_0/c^2$ (Bonus)'],
         ['Vorsprung hintere Zuguhr (Bahnsteigsystem)', D.ns(KKSim.clockLead(L0, beta) * 1e9), '$v·L_0/c^2$ (Bonus)'],
         ['Zuguhren beim Eintreffen', D.ns(l.clockBackAtArrival * 1e9) + ' / ' + D.ns(l.clockFrontAtArrival * 1e9), 'hinten / vorne']
       ];

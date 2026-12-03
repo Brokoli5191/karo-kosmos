@@ -29,13 +29,15 @@
     { v: 1, q: '**Bahnhofssystem:** Wie weit liegen die beiden Farbmarken auseinander?', task: V1 + ' Wie weit liegen die beiden Farbmarken im Bahnhofssystem auseinander?', unit: 'm', answer: V1L.station,
       checks: [{ test: v => Math.abs(v - 100) < 1, msg: '$100\\,\\text{m}$ ist die Eigenlänge im Zug. Der Bahnhof markiert den Zug, der sich relativ zu ihm bewegt: $L = L_0/γ$.' }, { test: v => Math.abs(v - 125) < 1, msg: 'Mal $γ$ ist die falsche Richtung. Für den Bahnhof ist der fahrende Zug kürzer.' }],
       hint: '$L = L_0/γ = 100\\,\\text{m}/1{,}25$', solution: '$L = \\frac{100\\,\\text{m}}{1{,}25} = 80\\,\\text{m}$', explain: '$80\\,\\text{m} = L_0/γ$: So lang misst der Bahnhof den Zug.' },
-    { v: 1, q: '**Zugsystem:** Die Zuguhren vorne und hinten sind im Zug synchronisiert; im Bahnhofssystem geht die hintere um $200\\,\\text{ns}$ vor (wie in der Uhrenkette). Der Bahnhof markiert vorne und hinten zur selben Bahnhofszeit. Um wie viele Nanosekunden **früher** (Zugzeit) wird vorne markiert?',
-      task: V1 + ' Die Zuguhren an Zuganfang und Zugende sind im Zugsystem synchronisiert; im Bahnhofssystem geht die hintere Zuguhr um 200 ns vor (hintere Uhren gehen vor). Der Bahnhof markiert vorne und hinten zur selben Bahnhofszeit. Um wie viele Nanosekunden früher (in Zugzeit) wird vorne markiert als hinten?', unit: 'ns', answer: V1L.dtTrain * 1e9,
-      checks: [
-        { test: v => Math.abs(v - 250) < 4, msg: '$250\\,\\text{ns}$ gehört zu Version 2 (dort feuert der Zug gleichzeitig). Hier liest der Bahnhof beide Zuguhren im selben Bahnhofs-Moment ab: Sie unterscheiden sich um den Uhrenvorsprung.' },
-        { test: v => Math.abs(v - 160) < 3, msg: 'Nicht mit $80\\,\\text{m}$ neu rechnen: Der Vorsprung der hinteren Zuguhr beträgt $200\\,\\text{ns}$, und genau so viel früher ist es vorne in Zugzeit.' }
+    { v: 1, q: '**Zugsystem:** Die Zuguhren vorne und hinten sind im Zug synchronisiert; im Bahnhofssystem geht die hintere um $200\\,\\text{ns}$ vor (wie in der Uhrenkette). Der Bahnhof markiert vorne und hinten zur selben Bahnhofszeit. Wie viel **früher** wird vorne markiert, gemessen mit den Zuguhren?',
+      task: V1 + ' Die Zuguhren an Zuganfang und Zugende sind im Zugsystem synchronisiert; im Bahnhofssystem geht die hintere Zuguhr um 200 ns vor (hintere Uhren gehen vor). Der Bahnhof markiert vorne und hinten zur selben Bahnhofszeit. Wie viel früher wird vorne markiert als hinten, gemessen mit den Zuguhren (Zugzeit)?',
+      grid: true, opts: [
+        { t: '$200\\,\\text{ns}$', ok: true, why: 'Genau. Im selben Bahnhofs-Moment zeigt die vordere Zuguhr $200\\,\\text{ns}$ weniger als die hintere (hintere Uhren gehen vor). Die Markierung vorne passiert also in Zugzeit $200\\,\\text{ns}$ **früher** als hinten.' },
+        { t: '$250\\,\\text{ns}$', why: '$250\\,\\text{ns} = γ·200\\,\\text{ns}$ gehört zu Version 2 (dort feuert der Zug gleichzeitig). Hier liest der Bahnhof beide Zuguhren im selben Bahnhofs-Moment ab: Sie unterscheiden sich genau um den Vorsprung.' },
+        { t: '$160\\,\\text{ns}$', why: 'Nicht durch $γ$ teilen: Der Vorsprung von $200\\,\\text{ns}$ ist schon der Unterschied der beiden Zuguhr-Anzeigen im selben Bahnhofs-Moment.' },
+        { t: 'Gar nicht, gleichzeitig', why: 'Gleichzeitig ist es nur im Bahnhofssystem. Im selben Bahnhofs-Moment zeigen die Zuguhren verschiedene Werte – in Zugzeit wird vorne früher markiert.' }
       ],
-      hint: 'Beim Markieren zeigt die vordere Zuguhr $200\\,\\text{ns}$ weniger als die hintere.', solution: 'Im selben Bahnhofs-Moment zeigt die vordere Zuguhr $200\\,\\text{ns}$ weniger als die hintere (hintere Uhren gehen vor). Also passiert die Markierung vorne in Zugzeit $200\\,\\text{ns}$ **früher** als hinten.', explain: 'Vorne $200\\,\\text{ns}$ früher in Zugzeit – genau der Vorsprung der hinteren Uhr.' },
+      hint: 'Was zeigen die beiden Zuguhren im selben Bahnhofs-Moment?' },
     { v: 1, q: 'Für den Zug fährt der Bahnsteig mit $0{,}6\\,c$ nach hinten. In den $200\\,\\text{ns}$ zwischen den beiden Markierungen (Zugzeit) wandert die **vordere** Marke mit dem Bahnsteig nach hinten. Wie weit?',
       task: V1 + ' Im Zugsystem wird vorne 200 ns früher markiert als hinten. Für den Zug fährt der Bahnsteig mit 0,6c = 0,18 m/ns nach hinten. Wie weit wandert die vordere Farbmarke mit dem Bahnsteig in diesen 200 ns nach hinten?', unit: 'm', answer: V1L.drift,
       checks: [{ test: v => Math.abs(v - 60) < 1, msg: 'Mit $c$ gerechnet. Der Bahnsteig fährt aber nur mit $0{,}6\\,c = 0{,}18\\,\\text{m/ns}$.' }, { test: v => Math.abs(v - 45) < 1, msg: '$45\\,\\text{m}$ gehört zu Version 2 ($250\\,\\text{ns}$). Hier sind es $200\\,\\text{ns}$.' }],
@@ -43,7 +45,7 @@
     { v: 1, q: 'Wie weit liegen die beiden Farbmarken **im Zugsystem** auseinander?',
       task: V1 + ' Im Zugsystem wird vorne 200 ns früher markiert als hinten; in dieser Zeit wandert die vordere Marke mit dem Bahnsteig 36 m nach hinten, während hinten noch am Zugende markiert wird. Wie weit liegen die beiden Farbmarken im Zugsystem auseinander?', unit: 'm', answer: V1L.sepTrain,
       checks: [{ test: v => Math.abs(v - 136) < 1, msg: 'Die vordere Marke wandert nach **hinten**, also auf die hintere Marke zu: abziehen.' }, { test: v => Math.abs(v - 80) < 1, msg: '$80\\,\\text{m}$ ist der Abstand im Bahnhofssystem. Im Zugsystem: $100\\,\\text{m} − 36\\,\\text{m}$.' }],
-      hint: '$100\\,\\text{m} − 36\\,\\text{m}$', solution: '$100\\,\\text{m} − 36\\,\\text{m} = 64\\,\\text{m} = \\frac{80\\,\\text{m}}{γ}$', explain: '$64\\,\\text{m} = 80\\,\\text{m}/γ$: Für den Zug ist die Bahnsteig-Strecke zwischen den Marken verkürzt.' },
+      hint: '$100\\,\\text{m} − 36\\,\\text{m}$', solution: 'Abstand der Marken im Zugsystem: $d = L_0 − s = 100\\,\\text{m} − 36\\,\\text{m} = 64\\,\\text{m} = \\frac{80\\,\\text{m}}{γ}$', explain: '$64\\,\\text{m} = 80\\,\\text{m}/γ$: Für den Zug ist die Bahnsteig-Strecke zwischen den Marken verkürzt.' },
     { v: 2, q: '**Bahnhofssystem:** Beide Schützen feuern, wenn ihre Zuguhr denselben Wert zeigt. Im Bahnhofssystem geht die vordere Zuguhr $200\\,\\text{ns}$ nach und läuft als bewegte Uhr langsamer ($γ = 1{,}25$). Um wie viele Nanosekunden **später** (Bahnhofszeit) feuert vorne?',
       task: V2T + ' Beide Schützen feuern, wenn ihre Zuguhr denselben Wert zeigt. Im Bahnhofssystem geht die vordere Zuguhr 200 ns nach (hintere Uhren gehen vor), und Zuguhren gehen im Bahnhofssystem um den Faktor γ = 1,25 langsamer. Um wie viele Nanosekunden später (in Bahnhofszeit) wird vorne gefeuert als hinten?', unit: 'ns', answer: V2L.dtStation * 1e9,
       checks: [{ test: v => Math.abs(v - 200) < 3, msg: '$200\\,\\text{ns}$ ist die Zugzeit, die die vordere Uhr noch laufen muss. Als bewegte Uhr braucht sie dafür im Bahnhofssystem länger: mal $γ$.' }, { test: v => Math.abs(v - 160) < 3, msg: 'Durch $γ$ geteilt? Die bewegte Uhr geht im Bahnhofssystem **langsamer**: Für $200\\,\\text{ns}$ Zugzeit vergehen $γ·200\\,\\text{ns}$ Bahnhofszeit.' }],
@@ -59,13 +61,13 @@
         { test: v => Math.abs(v - 35) < 1, msg: 'Der Zug fährt nach **vorne**: Der vordere Fleck landet $45\\,\\text{m}$ weiter vorne – addieren.' },
         { test: v => Math.abs(v - 100) < 1, msg: '$100\\,\\text{m}$ ist der Abstand im **Zugsystem**. Im Bahnhofssystem: $80\\,\\text{m} + 45\\,\\text{m}$.' }
       ],
-      hint: '$80\\,\\text{m} + 45\\,\\text{m}$', solution: '$80\\,\\text{m} + 45\\,\\text{m} = 125\\,\\text{m} = γ·L_0$', explain: '$125\\,\\text{m} = γ·L_0$. Im Zugsystem liegen die Flecken $100\\,\\text{m}$ auseinander – für den Zug ist die Bahnsteig-Strecke von $125\\,\\text{m}$ auf $100\\,\\text{m}$ verkürzt.' }
+      hint: '$80\\,\\text{m} + 45\\,\\text{m}$', solution: 'Abstand der Flecken im Bahnhofssystem: $d = L + s = 80\\,\\text{m} + 45\\,\\text{m} = 125\\,\\text{m} = γ·L_0$', explain: '$125\\,\\text{m} = γ·L_0$. Im Zugsystem liegen die Flecken $100\\,\\text{m}$ auseinander – für den Zug ist die Bahnsteig-Strecke von $125\\,\\text{m}$ auf $100\\,\\text{m}$ verkürzt.' }
   ];
   const FINAL = {
     q: 'Fazit: Bahnhof und Zug messen jeweils die Länge des **anderen** kürzer. Wer hat recht?',
     task: BASE + ' Version 1: Der Bahnhof markiert Zuganfang und Zugende gleichzeitig im Bahnhofssystem: Marken 80 m auseinander, im Zugsystem liegen sie 64 m auseinander. Version 2: Der Zug markiert gleichzeitig im Zugsystem: Flecken 100 m auseinander, im Bahnhofssystem 125 m. Bahnhof und Zug messen jeweils die Länge des anderen kürzer. Wer hat recht?',
     opts: [
-      { t: 'Beide, ohne Widerspruch: Sie verstehen „gleichzeitig markiert“ verschieden.', ok: true, why: 'Genau. Version 1: Der Bahnhof markiert gleichzeitig ⇒ Zug $80\\,\\text{m}$; für den Zug liegen die Marken nur $64\\,\\text{m}$ auseinander. Version 2: Der Zug markiert gleichzeitig ⇒ $100\\,\\text{m}$; für den Bahnhof liegen die Flecken $125\\,\\text{m}$ auseinander. Jeder hält die Markierungen des anderen für nicht gleichzeitig. **Rätsel aus Welt 2 gelöst.**' },
+      { t: 'Beide, ohne Widerspruch: Sie verstehen „gleichzeitig markiert“ verschieden.', ok: true, why: 'Genau. Version 1: Der Bahnhof markiert gleichzeitig ⇒ Zug $80\\,\\text{m}$; für den Zug liegen die Marken nur $64\\,\\text{m}$ auseinander. Version 2: Der Zug markiert gleichzeitig ⇒ $100\\,\\text{m}$; für den Bahnhof liegen die Flecken $125\\,\\text{m}$ auseinander. Jeder hält die Markierungen des anderen für nicht gleichzeitig.' },
       { t: 'Nur der Bahnhof, weil er ruht und der Zug sich in Wahrheit an ihm vorbeibewegt.', why: '„Ruhen“ ist relativ. Postulat 1: Kein IS ist ausgezeichnet.' },
       { t: 'Keiner: Die Längen ändern sich in Wahrheit nicht, alles ist Täuschung.', why: 'Die Messungen sind echt und reproduzierbar – keine optische Täuschung. Es gibt nur keine „wahre“ Gleichzeitigkeit, also auch keine absolute Länge eines bewegten Objekts.' }
     ],
@@ -197,6 +199,7 @@
       const note = h('div', { class: 'note tape w3-solved-note stack-s' },
         h('div', { class: 'pixel ink' }, 'Rätsel aus Welt 2 gelöst'),
         h('p', { html: rich('In Welt 2 hielt der Zug die Farbmarkierungen des Bahnhofs nicht für gleichzeitig. Jetzt ist klar, warum: **Gleichzeitigkeit ist relativ.** Beide messen die Länge des anderen kürzer, ohne Widerspruch.') }),
+        h('p', { html: rich('**Ausblick:** Mit genau diesem Werkzeug – „gleichzeitig“ hängt vom IS ab – lösen wir in Welt 4 das Garagen-Paradoxon und das Zwillingsparadoxon.') }),
         h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', onclick: () => Router.go('w2-train') }, 'Zurück zum Rätsel in Welt 2')));
       note.append(h('div', { class: 'stamp stay' }, 'GELÖST'));
       return note;
@@ -209,7 +212,9 @@
         const onDone = (first, m) => { F.miss(m); next(); };
         if (j < Q.length) {
           const S = Q[j];
-          const card = numq({ q: S.q, label: `Version ${S.v}`, unit: S.unit, answer: S.answer, checks: S.checks, hint: S.hint, solution: S.solution, explain: S.explain, task: S.task, done, onDone });
+          const card = S.opts
+            ? mcq({ q: S.q, label: `Version ${S.v}`, opts: S.opts, hint: S.hint, task: S.task, grid: !!S.grid, done, onDone })
+            : numq({ q: S.q, label: `Version ${S.v}`, unit: S.unit, answer: S.answer, checks: S.checks, hint: S.hint, solution: S.solution, explain: S.explain, task: S.task, done, onDone });
           return D.own(card);
         }
         const card = mcq({ q: FINAL.q, label: 'Fazit', opts: FINAL.opts, hint: FINAL.hint, task: FINAL.task, done,

@@ -28,7 +28,7 @@
       ], hint: 'Im Zugsystem ruht der Zug; welches Licht kommt in der Mitte zuerst an?' },
     { world: 'w3', mode: 'clocks', q: 'Uhren in einem fahrenden Zug sind im Zugsystem synchronisiert. Welche zeigt **im Bahnsteigsystem** (im selben Bahnsteig-Moment abgelesen) mehr an?',
       opts: [
-        { t: 'Die hintere Uhr: Hintere Uhren gehen vor, vordere gehen nach.', ok: true, why: 'Mitschrift: „Hintere Uhren gehen vor, vordere gehen nach.“ Der Vorsprung beträgt $v·L_0/c^2$.' },
+        { t: 'Die hintere Uhr: Hintere Uhren gehen vor, vordere gehen nach.', ok: true, why: 'Mitschrift: „Hintere Uhren gehen vor, vordere gehen nach.“ Der Vorsprung beträgt $v·L_0/c^2$ (Bonus-Formel).' },
         { t: 'Die vordere Uhr, weil sie in Fahrtrichtung ganz vorne im Zug mitfährt.', why: 'Umgekehrt: Die vordere fährt dem Synchronisier-Licht davon und geht nach.' },
         { t: 'Keine, denn im Zug sind sie ja korrekt synchronisiert.', why: 'Synchron **im Zugsystem**. Im Bahnsteigsystem nicht – und trotzdem ist keine falsch gestellt.' }
       ], hint: 'Mitschrift: hintere Uhren …' },
@@ -38,12 +38,12 @@
         { t: 'Bei allen Paaren, wenn das IS nur schnell genug unterwegs ist.', why: 'Ursache und Wirkung können nie tauschen. Dafür bräuchte man ein IS mit $v ≥ c$.' },
         { t: 'Nur wenn $Δx < c·Δt$, also ein Signal rechtzeitig ankommt.', why: 'Das ist der Fall, in dem Ursache-Wirkung möglich ist – die Reihenfolge ist fix.' }
       ], hint: 'Kann ein Signal mit höchstens $c$ von A nach B?' },
-    { world: 'w1', mode: 'sorter', q: 'Welches Postulat garantiert, dass **jedes** IS seine Uhren mit einem Lichtblitz aus der Mitte korrekt synchronisieren kann?',
+    { world: 'w1', mode: 'sorter', q: 'Welche Aussage sorgt dafür, dass der Lichtblitz aus der Mitte in **jedem** IS beide Uhren gleichzeitig erreicht?',
       opts: [
-        { t: 'Postulat 2: Licht hat im Vakuum in jedem IS dieselbe Geschwindigkeit $c$.', ok: true, why: 'Genau. Nur weil Licht in jedem IS in jede Richtung $c$ hat, funktioniert die Einstein-Synchronisation überall.' },
-        { t: 'Postulat 1: Die Naturgesetze gelten in allen Inertialsystemen genau gleich.', why: 'Wichtig, aber für die Lichtgeschwindigkeit in jede Richtung ist Postulat 2 zuständig.' },
-        { t: 'Das Äther-Postulat: Licht breitet sich im ruhenden Äther aus.', why: 'Einen Äther gibt es nicht (Michelson-Morley, Welt 1).' }
-      ], hint: 'Es geht um $c$.' },
+        { t: 'Licht hat in jedem IS in jede Richtung dieselbe Geschwindigkeit $c$ (Postulat 2).', ok: true, why: 'Genau. Gleich lange Wege und in jede Richtung dieselbe Geschwindigkeit $c$ ⇒ gleiche Laufzeit. Darum funktioniert die Einstein-Synchronisation in jedem IS.' },
+        { t: 'Die Naturgesetze gelten in allen Inertialsystemen genau gleich (Postulat 1).', why: 'Das stimmt, sagt aber allein nichts darüber, wie schnell Licht in jede Richtung läuft. Das legt erst Postulat 2 fest.' },
+        { t: 'Licht breitet sich in einem ruhenden Äther aus, der alle Inertialsysteme durchdringt.', why: 'Einen Äther gibt es nicht, das zeigt der Michelson-Morley-Versuch (Welt 1). Gäbe es ihn, wäre Licht nur in seinem Ruhesystem in jede Richtung gleich schnell.' }
+      ], hint: 'Was muss für die Lichtgeschwindigkeit gelten, damit gleich lange Wege gleich lange dauern?' },
     { world: 'w2', mode: 'eigenzeit', q: 'Eine Uhr fliegt an einer Beobachterin vorbei. Wer misst die **Eigenzeit** dieser Uhr?',
       opts: [
         { t: 'Die Uhr selbst in ihrem Ruhesystem – beide Ticks am selben Ort.', ok: true, why: 'Eigenzeit ist immer die kleinste gemessene Zeit.' },
@@ -61,12 +61,12 @@
   const CALC = [
     { world: 'w3', mode: 'lamp', q: 'Ein Zug mit der Eigenlänge $L_0 = 150\\,\\text{m}$ fährt mit $v = 0{,}6\\,c$ ($γ = 1{,}25$) an einem Bahnsteig vorbei. In der Zugmitte blitzt eine Lampe. Um wie viele Nanosekunden trifft das Licht **im Bahnsteigsystem** die vordere Wand später als die hintere? ($c = 0{,}3\\,\\text{m/ns}$)', unit: 'ns', answer: 375, tol: 3,
       checks: [
-        { test: v => Math.abs(v - 300) < 3, msg: '$300\\,\\text{ns} = v·L_0/c^2$ ist der Uhrenvorsprung. Rechne die beiden Treffer im Bahnsteigsystem aus: Dort ist der Zug $L_0/γ$ lang.' },
+        { test: v => Math.abs(v - 300) < 3, msg: '$300\\,\\text{ns}$ wäre der Vorsprung der hinteren Zuguhr, nicht der Unterschied der Treffer. Rechne die beiden Treffer im Bahnsteigsystem aus: Dort ist der Zug $L_0/γ$ lang.' },
         { test: v => Math.abs(v) < 1, msg: 'Null gilt im Zugsystem. Im Bahnsteigsystem fährt die hintere Wand dem Licht entgegen.' },
         { test: v => Math.abs(v - 500) < 3 || Math.abs(v - 125) < 2, msg: 'Das ist nur **ein** Zeitpunkt. Gefragt ist der Unterschied: vorne minus hinten.' },
         { test: v => Math.abs(v - 625) < 4, msg: 'Das ist die Summe. Gefragt ist der Unterschied.' }
       ], hint: 'Im Bahnsteigsystem ist der Zug $L = L_0/γ$ lang. Hinten: $\\frac{L/2}{c + v}$, vorne: $\\frac{L/2}{c − v}$.',
-      solution: '$L = \\frac{150\\,\\text{m}}{1{,}25} = 120\\,\\text{m}$. Hinten: $\\frac{60\\,\\text{m}}{1{,}6·0{,}3\\,\\text{m/ns}} = 125\\,\\text{ns}$, vorne: $\\frac{60\\,\\text{m}}{0{,}4·0{,}3\\,\\text{m/ns}} = 500\\,\\text{ns}$. Unterschied: $500 − 125 = 375\\,\\text{ns}$ ($= γ·v·L_0/c^2$).' },
+      solution: '$L = \\frac{150\\,\\text{m}}{1{,}25} = 120\\,\\text{m}$. Hinten: $\\frac{60\\,\\text{m}}{1{,}6·0{,}3\\,\\text{m/ns}} = 125\\,\\text{ns}$, vorne: $\\frac{60\\,\\text{m}}{0{,}4·0{,}3\\,\\text{m/ns}} = 500\\,\\text{ns}$. Unterschied: $500 − 125 = 375\\,\\text{ns}$ (Bonus-Formel: $γ·v·L_0/c^2$).' },
     { world: 'w3', mode: 'signal', q: 'Du stehst still am Bahnsteig. Ein Blitz schlägt $240\\,\\text{m}$ von dir entfernt ein. Deine Uhr zeigt $1000\\,\\text{ns}$, als du ihn siehst. Wann (Zeit auf deiner Uhr) schlug er ein? ($c = 0{,}3\\,\\text{m/ns}$)', unit: 'ns', answer: 200, tol: 2,
       checks: [
         { test: v => Math.abs(v - 1000) < 2, msg: 'Das ist die Zeit, zu der du den Blitz **siehst**. Zieh die Laufzeit des Lichts ab.' },
@@ -89,14 +89,14 @@
         { test: v => Math.abs(v - 100) < .5, msg: 'Mal $γ$ ist die falsche Richtung: $L = L_0/γ$.' },
         { test: v => Math.abs(v - 60) < .3, msg: 'Das ist die Eigenlänge. Im Erdsystem bewegt sich das Schiff.' }
       ], hint: '$L = L_0/γ = 60·\\frac{3}{5}$', solution: '$L = 60\\,\\text{m}·\\frac{3}{5} = 36\\,\\text{m}$' },
-    { world: 'w1', mode: 'comic', q: 'Klassisch (Galilei): In einem Zug, der mit $30\\,\\text{m/s}$ fährt, wird ein Ball mit $10\\,\\text{m/s}$ (relativ zum Zug) nach vorne geworfen. Wie schnell ist der Ball im Bahnsteigsystem?', unit: 'm/s', answer: 40, tol: .1,
+    { world: 'w1', mode: 'comic', q: 'Klassisch (Galilei): Ein Zug fährt mit $v = 30\\,\\text{m/s}$, ein Ball wird mit $u\' = 10\\,\\text{m/s}$ relativ zum Zug nach vorne geworfen. Wie groß ist $u$, die Geschwindigkeit des Balls im Bahnsteigsystem?', unit: 'm/s', answer: 40, tol: .1,
       checks: [
         { test: v => Math.abs(v - 20) < .1, msg: 'Nach vorne geworfen: Die Geschwindigkeiten addieren sich, $u = u\' + v$.' }
       ], hint: '$u = u\' + v$', solution: '$u = 10\\,\\text{m/s} + 30\\,\\text{m/s} = 40\\,\\text{m/s}$. Für Licht gilt das **nicht** (Postulat 2).' }
   ];
 
   const PRO = [
-    { t: '**Start:** Die Zuguhren sind im Zugsystem synchronisiert. Im Bahnsteigsystem geht die hintere um $v·L_0/c^2 = 200\\,\\text{ns}$ vor.', need: '' },
+    { t: '**Start:** Die Zuguhren sind im Zugsystem synchronisiert. Im Bahnsteigsystem geht die hintere um $200\\,\\text{ns}$ vor.', need: '' },
     { t: 'Bahnsteigsystem: Das Licht der Lampe trifft zuerst die hintere Wand, nach $83{,}3\\,\\text{ns}$.', need: 'Erst den Ausgangszustand der Uhren festhalten, dann die Treffer in zeitlicher Reihenfolge.' },
     { t: 'Danach trifft es die vordere Wand, nach $333{,}3\\,\\text{ns}$ – also $250\\,\\text{ns}$ später.', need: 'Der zweite Treffer kommt nach dem ersten.' },
     { t: 'In diesen $250\\,\\text{ns}$ läuft die bewegte vordere Uhr nur $250/1{,}25 = 200\\,\\text{ns}$ weiter.', need: 'Das Weiterlaufen der vorderen Uhr braucht die $250\\,\\text{ns}$ zwischen den beiden Treffern.' },
@@ -125,7 +125,7 @@
     const saved = sv.pts || {};
     const ek = Object.assign({}, sv.ek || {});
     let ready = false, submitted = false;
-    ctx.setHelp({ task: 'Schularbeit-Simulation: Relativität der Gleichzeitigkeit (Lampe im Zug, Blitze, hintere Uhren gehen vor, Kausalität, Zuglänge), dazu Wiederholung von Postulaten, Eigenzeit und Längenkontraktion.', values: {} });
+    ctx.setHelp({ task: 'Übungsaufgaben zur Relativität der Gleichzeitigkeit (Lampe im Zug, Blitze, hintere Uhren gehen vor, Kausalität, Zuglänge), dazu Wiederholung von Postulaten, Eigenzeit und Längenkontraktion.', values: {} });
     const TASKS = [];
     const st = qSteps({ label: 'Aufgabe', total: MC.length + CALC.length + 1 + EXPLAIN.length, onShow: () => { if (ready) persist(); update(); } });
     const paper = h('div', { class: 'test-paper sheet' });
@@ -134,7 +134,7 @@
         h('div', { class: 'pixel red' }, 'Schularbeit · Physik'),
         h('h2', {}, 'Relativität der Gleichzeitigkeit'),
         h('div', { class: 'test-meta' }, h('span', {}, 'Name: ', h('span', { class: 'hand-line' }, 'ich')), h('span', {}, 'Punkte: ', h('b', { class: 'pts-total' }, '0'), ' / ' + TOTAL))),
-      h('p', { class: 'muted', html: rich('Eine Aufgabe pro Seite, blättern mit „Zurück“ und „Weiter“. Falsche Antworten werden erklärt, du darfst nochmal: Beim 1. Versuch gibt es volle Punkte, danach weniger. Am Ende abgeben. Faustregeln: **Gleichzeitig nur „in einem IS“.** **Hintere Uhren gehen vor.** **Reihenfolge kippt nur bei $Δx > c·Δt$.**') }),
+      h('p', { class: 'muted', html: rich('Eine Aufgabe pro Seite, blättern mit „Zurück“ und „Weiter“. Falsche Antworten werden erklärt, du darfst nochmal: Beim 1. Versuch gibt es volle Punkte, danach weniger. Am Ende abgeben.') }),
       st.el);
     const submit = h('button', { class: 'btn primary block', disabled: true }, 'Schularbeit abgeben');
     const status = h('p', { class: 'muted center' });

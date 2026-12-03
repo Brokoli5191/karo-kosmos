@@ -11,19 +11,19 @@
       'Wegen Postulat 2 synchronisiert **jedes** IS mit seinem eigenen Licht korrekt – trotzdem kommen verschiedene IS zu verschiedenen Ergebnissen. **Keines hat falsch synchronisiert.**'] },
     { h: 'Sehen ≠ Stattfinden', b: [
       'Mitschrift IMG_45843: „Alles, was man sieht, ist in der Vergangenheit passiert.“',
-      '**Erst die Laufzeit abziehen, dann urteilen:** $t_{aus} = t_{an} − \\frac{d}{c}$. Licht: $0{,}3\\,\\text{m/ns}$, also $30\\,\\text{m}$ in $100\\,\\text{ns}$.',
+      '**Erst die Laufzeit abziehen, dann urteilen:** $t_{Ereignis} = t_{an} − \\frac{d}{c}$. Licht: $0{,}3\\,\\text{m/ns}$, also $30\\,\\text{m}$ in $100\\,\\text{ns}$.',
       'Nach dem Herausrechnen **bleibt** der Unterschied zwischen den Systemen – die Relativität der Gleichzeitigkeit ist **kein** Laufzeit-Effekt.'] },
     { h: 'Lampe in der Zugmitte', b: [
       '**Zugsystem:** Licht läuft nach vorne und hinten gleich weit mit $c$ ⇒ trifft beide Enden **gleichzeitig**.',
       '**Bahnsteigsystem:** Die hintere Wand läuft dem Licht entgegen, die vordere flieht ⇒ hinten trifft es **früher**.',
       'Zahlen: $L_0 = 100\\,\\text{m}$, $v = 0{,}6\\,c$, $γ = 1{,}25$ ⇒ am Bahnsteig $80\\,\\text{m}$.',
       'Hinten: $40\\,\\text{m}/(1{,}6\\,c) ≈ 83{,}3\\,\\text{ns}$. Vorne: $40\\,\\text{m}/(0{,}4\\,c) ≈ 333{,}3\\,\\text{ns}$.',
-      'Unterschied: $$Δt = 250\\,\\text{ns} = γ·\\frac{v·L_0}{c^2}$$',
+      'Unterschied: $333{,}3\\,\\text{ns} − 83{,}3\\,\\text{ns} = 250\\,\\text{ns}$. Allgemein (Bonus-Formel): $$Δt = γ·\\frac{v·L_0}{c^2}$$',
       '$1{,}6\\,c$ und $0{,}4\\,c$ sind Annäherungsraten im selben System, keine Geschwindigkeiten. Licht hat immer $c$.'] },
     { h: 'Blitz-Variante (Einstein)', b: [
       'Zwei Blitze schlagen vorne und hinten ein. **Einstein** steht am Bahnsteig in der Mitte und empfängt beide gleichzeitig ⇒ **für den Bahnsteig gleichzeitig**.',
       '**Zweistein** sitzt in der Zugmitte. Im Bahnsteigsystem fährt er dem vorderen Licht entgegen und empfängt es zuerst – das passiert an **einem** Ort, darüber sind sich alle IS einig.',
-      'In seinem System ruht er in der Mitte, $c$ ist in beide Richtungen gleich ⇒ **der vordere Blitz war früher** (um $v·L_0/c^2 = 200\\,\\text{ns}$).',
+      'In seinem System ruht er in der Mitte, $c$ ist in beide Richtungen gleich ⇒ **der vordere Blitz war früher** (um $200\\,\\text{ns}$).',
       'Beide haben recht. Einig sind sich alle nur über Ereignisse **am selben Ort**.'] },
     { h: 'Hintere Uhren gehen vor', b: [
       'Zuguhren sind im **Zugsystem** synchronisiert. Liest man sie im Bahnsteigsystem im selben Moment ab, zeigt die hintere mehr an als die vordere (Mitschrift: „hintere Uhren gehen vor, vordere gehen nach“).',
@@ -38,7 +38,7 @@
       '**Ursache kommt immer vor Wirkung.** Zum Kippen bräuchte man ein IS mit $v ≥ c$.'] },
     { h: 'Merksätze (korrigiert)', b: [
       '**Mitschrift 1:** „Wenn 2 Ereignisse in einem IS gleichzeitig sind, dann sind sie in keinem anderen IS gleichzeitig.“ – **zu absolut.**',
-      '**Richtig:** Gilt nur für Ereignisse an **verschiedenen Orten** und ein IS, das sich **entlang ihrer Verbindungslinie** bewegt. Selber Ort ⇒ dasselbe Ereignis, gleichzeitig in jedem IS. Bewegung **quer** zur Verbindungslinie ⇒ bleibt gleichzeitig.',
+      '**Richtig:** Gilt nur für Ereignisse an **verschiedenen Orten** und ein IS, dessen Bewegung einen Anteil **entlang ihrer Verbindungslinie** hat (auch schräg). Selber Ort ⇒ dasselbe Ereignis, gleichzeitig in jedem IS. Bewegung **genau quer** zur Verbindungslinie ⇒ bleibt gleichzeitig.',
       '**Mitschrift 2:** „Sind 2 Ereignisse in einem IS nicht gleichzeitig, dann sind sie in mind. einem IS gleichzeitig.“ – **nur wenn $Δx > c·Δt$.**',
       '**Richtig:** Das passende IS bewegt sich mit $v = c^2·Δt/Δx$ entlang der Verbindungslinie. Ist $Δx ≤ c·Δt$, ist die Reihenfolge in allen IS gleich.'] },
     { h: 'Zuglänge aufgelöst (IMG_45848/49)', b: [
@@ -51,8 +51,8 @@
       '„Was am selben Ort gleichzeitig passiert, kann in einem anderen IS ungleichzeitig sein“ ✗ → dasselbe Ereignis, gleichzeitig in jedem IS ✓',
       '„Die Zuguhren sind falsch gestellt“ ✗ → im Zugsystem korrekt synchronisiert ✓',
       '„Die vordere Uhr geht vor“ ✗ → die **hintere** geht vor ✓',
-      '„Quer zur Bewegung wird Gleichzeitigkeit auch relativ“ ✗ → nur entlang der Bewegung ✓',
-      'Bahnsteig-Differenz $= v·L_0/c^2$ ✗ → $γ·v·L_0/c^2$ ✓ ($v·L_0/c^2$ ist der Uhrenvorsprung)'] },
+      '„Quer zur Bewegung wird Gleichzeitigkeit auch relativ“ ✗ → nur ein Abstand entlang der Bewegung zählt ✓',
+      'Lampe, Unterschied am Bahnsteig $200\\,\\text{ns}$ ✗ → $250\\,\\text{ns}$ ✓ ($200\\,\\text{ns}$ ist der Vorsprung der hinteren Zuguhr)'] },
     { h: 'Formelheft', b: [
       'Gleichzeitigkeit: Licht aus der Mitte kommt gleichzeitig an $⇔$ gleichzeitig (in diesem IS).',
       'Hintere Uhr geht vor um (Bonus): $$Δt = \\frac{v·L_0}{c^2}$$',
@@ -60,7 +60,7 @@
   ];
 
   registerMode('w3', 'spick', (root, ctx) => {
-    ctx.setHelp({ task: 'Spickzettel zu Welt 3: Relativität der Gleichzeitigkeit – Definition, Lampe, Blitze, hintere Uhren, Kausalität, korrigierte Merksätze, Zuglänge.' });
+    ctx.setHelp({ task: 'Zusammenfassung zur Relativität der Gleichzeitigkeit: Definition, Lampe, Blitze, hintere Uhren, Kausalität, korrigierte Merksätze, Zuglänge.' });
     root.append(
       h('div', { class: 'w3-rail', 'aria-hidden': 'true' }),
       profSays('Dein Spickzettel für Welt 3. Alles auf einen Blick – mit den korrigierten Merksätzen aus der Mitschrift. (Nur zum Lernen, nicht für die echte Schularbeit!)', { scale: 2 }),

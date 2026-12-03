@@ -163,27 +163,27 @@
       ${txt(176, 174, 'vorne zuerst empfangen', 'svt tiny red')}
     `),
     clocksAhead: () => wrap(`
-      ${trackSvg(124)}
-      ${trainSvg(34, 76, 252, 44)}
-      ${clockSvg(56, 54, '+100 ns', { red: true, w: 70 })}
-      ${clockSvg(160, 54, '0 ns', { w: 56 })}
-      ${clockSvg(264, 54, '−100 ns', { w: 70 })}
-      ${txt(30, 34, 'hinten', 'svt red')}
-      ${txt(146, 34, 'Mitte', 'svt')}
-      ${txt(248, 34, 'vorne', 'svt')}
-      ${arrow(260, 136, 300, 136, 'st-red')}
-      ${platform(146)}
-      ${txt(12, 166, 'Ein Bahnsteig-Moment: alle Bahnsteig-Uhren zeigen 0', 'svt tiny')}
-      ${txt(12, 178, '„Hintere Uhren gehen vor, vordere gehen nach.“', 'svt tiny ink')}
+      ${trackSvg(114)}
+      ${trainSvg(34, 66, 252, 44)}
+      ${clockSvg(56, 44, '+100 ns', { red: true, w: 70 })}
+      ${clockSvg(160, 44, '0 ns', { w: 56 })}
+      ${clockSvg(264, 44, '−100 ns', { w: 70 })}
+      ${txt(30, 24, 'hinten', 'svt red')}
+      ${txt(146, 24, 'Mitte', 'svt')}
+      ${txt(248, 24, 'vorne', 'svt')}
+      ${arrow(260, 126, 300, 126, 'st-red')}
+      ${platform(136)}
+      ${txt(12, 156, 'Ein Bahnsteig-Moment: alle Bahnsteig-Uhren zeigen 0', 'svt tiny')}
+      ${txt(12, 170, '„Hintere Uhren gehen vor, vordere gehen nach.“', 'svt tiny ink')}
     `),
     merksatz: () => wrap(`
       <g filter="url(#wobble2)"><rect x="10" y="8" width="300" height="164" class="fl-sheet st-text" stroke-width="2" rx="3"/></g>
       ${txt(22, 30, 'Mitschrift (IMG_45846):', 'svt tiny')}
       ${txt(22, 52, '„…gleichzeitig, dann in keinem', 'svt')}
       ${txt(22, 70, 'anderen IS gleichzeitig.“', 'svt')}
-      ${txt(22, 100, 'Immer? Prüf zwei Sonderfälle:', 'svt red')}
-      ${txt(22, 126, '1) beide Ereignisse am selben Ort ?', 'svt tiny ink')}
-      ${txt(22, 146, '2) Bewegung quer zur Verbindungslinie ?', 'svt tiny ink')}
+      ${txt(22, 102, 'Stimmt das immer?', 'svt red')}
+      ${txt(22, 128, 'Zwei Ereignisse A und B –', 'svt tiny ink')}
+      ${txt(22, 146, 'und ein zweites IS', 'svt tiny ink')}
       ${stampSvg(262, 156, '?', { red: true, rot: 8, size: 30 })}
     `),
     causality: () => wrap(`
@@ -230,7 +230,7 @@
         opts: [
           { t: 'Gleichzeitig: Beide Wege sind $50\\,\\text{m}$ lang, und Licht hat in beide Richtungen $c$.', ok: true, why: 'Im Zugsystem ruht der Zug. Das Licht läuft nach vorne und nach hinten je $50\\,\\text{m}$ mit $c$ ⇒ es trifft beide Enden gleichzeitig (nach $166{,}7\\,\\text{ns}$).' },
           { t: 'Vorne später, weil der Zug fährt und die vordere Wand dem Licht davonläuft.', why: 'Im **Zugsystem** fährt der Zug nicht – er ruht. Dort läuft keine Wand irgendwohin.' },
-          { t: 'Hinten später, weil das Licht nach hinten gegen den Fahrtwind des Zuges anlaufen muss.', why: 'Für Licht gibt es keinen „Fahrtwind“ (kein Äther, Welt 1). In jedem IS läuft Licht in jede Richtung mit $c$.' }
+          { t: 'Hinten später, weil das Licht nach hinten gegen den Fahrtwind des Zuges anlaufen muss.', why: 'Für Licht gibt es keinen „Fahrtwind“, denn es gibt keinen Äther (Welt 1). In jedem IS läuft Licht in jede Richtung mit $c$.' }
         ],
         hint: 'Im Zugsystem ruht der Zug. Gleiche Wege, gleiche Geschwindigkeit.' } },
     { s: 'lampPlatform', cap: 'Jetzt dasselbe vom **Bahnsteig** aus: Der Zug fährt mit $v = 0{,}6\\,c$ nach rechts. Auch hier hat das Licht nach vorne und nach hinten die Geschwindigkeit $c$ (Postulat 2).',
@@ -246,9 +246,9 @@
       q: { grid: true, q: 'Um wie viel später trifft das Licht im Bahnsteigsystem die vordere Wand als die hintere?',
         ctx: TRAIN + ' In der Zugmitte blitzt eine Lampe. Im Bahnsteigsystem ist der Zug 80 m lang; das Licht trifft die hintere Wand nach 40 m/(1,6c) ≈ 83,3 ns und die vordere Wand nach 40 m/(0,4c) ≈ 333,3 ns (1,6c und 0,4c sind die Annäherungsraten von Licht und Wand). Um wie viel später trifft es die vordere Wand als die hintere?',
         opts: [
-          { t: '$250\\,\\text{ns}$', ok: true, why: '$333{,}3 − 83{,}3 = 250\\,\\text{ns}$. Allgemein: $Δt = γ·\\frac{v·L_0}{c^2} = 1{,}25·\\frac{0{,}6·100\\,\\text{m}}{3·10^8\\,\\text{m/s}} = 250\\,\\text{ns}$.' },
+          { t: '$250\\,\\text{ns}$', ok: true, why: '$333{,}3 − 83{,}3 = 250\\,\\text{ns}$. Allgemein (Bonus-Formel): $Δt = γ·\\frac{v·L_0}{c^2} = 1{,}25·\\frac{0{,}6·100\\,\\text{m}}{3·10^8\\,\\text{m/s}} = 250\\,\\text{ns}$.' },
           { t: '$0\\,\\text{ns}$', why: 'Das gilt im **Zugsystem**. Am Bahnsteig kommt das Licht hinten deutlich früher an.' },
-          { t: '$200\\,\\text{ns}$', why: '$200\\,\\text{ns} = v·L_0/c^2$ gehört zu den Zuguhren (kommt später). Hier zählt nur der Unterschied der Zeitstempel: $333{,}3 − 83{,}3$.' },
+          { t: '$200\\,\\text{ns}$', why: '$200\\,\\text{ns}$ ist ein anderer Wert: der Vorsprung der hinteren Zuguhr (dazu später mehr). Hier zählt nur der Unterschied der Zeitstempel: $333{,}3 − 83{,}3$.' },
           { t: '$416{,}7\\,\\text{ns}$', why: 'Das ist die Summe $333{,}3 + 83{,}3$. Gefragt ist der Unterschied.' }
         ],
         hint: 'Zeitstempel vorne minus Zeitstempel hinten.' } },
@@ -268,7 +268,7 @@
         opts: [
           { t: 'Keiner: Jedes IS verwendet sein eigenes Licht mit $c$ – beide Synchronisationen sind korrekt.', ok: true, why: 'Genau. Es gibt kein „richtiges“ IS. Gleichzeitigkeit an verschiedenen Orten ist **relativ**: Ohne Angabe des IS ist „gleichzeitig“ unvollständig.' },
           { t: 'Der Zug, denn er bewegt sich, und bewegte Uhren kann man gar nicht korrekt synchronisieren.', why: '„Bewegt“ ist relativ: Für den Zug bewegt sich der Bahnsteig. Postulat 1: Kein IS ist ausgezeichnet.' },
-          { t: 'Der Bahnsteig, denn die Lampe hängt im Zug und nicht in der Mitte des Bahnsteigs.', why: 'Im Moment des Blitzes ist die Lampe in der Zugmitte, und Licht hat auch am Bahnsteig $c$. Dass sich die Wände bewegen, ist kein Fehler, sondern Physik.' }
+          { t: 'Der Bahnsteig, denn die Lampe hängt im Zug und nicht in der Mitte des Bahnsteigs.', why: 'Der Bahnsteig synchronisiert mit einem Blitz aus der Mitte seiner eigenen Uhren, nicht mit der Lampe im Zug. Wo die Zuglampe hängt, spielt für die Bahnsteig-Uhren keine Rolle.' }
         ],
         hint: 'Postulat 1 und 2 gelten in jedem IS.' } },
     { s: 'bolts', cap: 'Einsteins eigene Version: **Zwei Blitze** schlagen vorne und hinten am Zug ein und hinterlassen Brandspuren am Zug und am Bahnsteig. Einstein steht am Bahnsteig **genau in der Mitte** zwischen den Einschlagstellen (je $40\\,\\text{m}$) und empfängt beide Lichtsignale im selben Moment.',
@@ -312,9 +312,9 @@
       q: { q: 'Für welche Ereignisse und welche anderen IS stimmt dieser Merksatz?',
         ctx: 'Merksatz aus einer Physik-Mitschrift: „Wenn 2 Ereignisse in einem Inertialsystem (IS) gleichzeitig sind, dann sind sie in keinem anderen IS gleichzeitig.“ Für welche Ereignisse und für welche anderen IS stimmt dieser Merksatz?',
         opts: [
-          { t: 'Für Ereignisse an verschiedenen Orten, wenn sich das andere IS entlang ihrer Verbindungslinie bewegt.', ok: true, why: 'Genau. Ausnahmen: **Selber Ort** (dann ist es dasselbe Ereignis, gleichzeitig in jedem IS) und Bewegung **quer** zur Verbindungslinie (bleibt gleichzeitig). Schon ein Anteil der Bewegung entlang der Linie reicht, damit es kippt.' },
-          { t: 'Für alle Ereignisse und für jedes andere IS – der Merksatz gilt ganz ohne Ausnahme, auch am selben Ort.', why: 'Zwei Züge stoßen zusammen: Zwei Ereignisse am selben Ort zur selben Zeit sind ein Ereignis – gleichzeitig in jedem IS. Und bei Bewegung quer zur Verbindungslinie bleibt es auch gleichzeitig.' },
-          { t: 'Für gar keine Ereignisse, denn Gleichzeitigkeit ist in Wahrheit für alle IS gleich.', why: 'Die Lampe im Zug zeigt das Gegenteil: im Zug gleichzeitig, am Bahnsteig nicht.' }
+          { t: 'Für Ereignisse an verschiedenen Orten, wenn die Bewegung des anderen IS einen Anteil entlang ihrer Verbindungslinie hat.', ok: true, why: 'Genau. Ausnahmen: **Selber Ort** (dann ist es dasselbe Ereignis, gleichzeitig in jedem IS) und Bewegung **genau quer** zur Verbindungslinie (bleibt gleichzeitig). Schon ein Anteil der Bewegung entlang der Linie reicht, damit es kippt – auch bei schräger Bewegung.' },
+          { t: 'Für alle Ereignisse und für jedes andere IS – der Merksatz gilt ganz ohne Ausnahme, auch für Ereignisse am selben Ort.', why: 'Zwei Züge stoßen zusammen: Zwei Ereignisse am selben Ort zur selben Zeit sind ein Ereignis – gleichzeitig in jedem IS. Und bei Bewegung quer zur Verbindungslinie bleibt es auch gleichzeitig.' },
+          { t: 'Für gar keine Ereignisse, denn was in einem IS gleichzeitig ist, ist in Wahrheit in allen IS gleichzeitig.', why: 'Die Lampe im Zug zeigt das Gegenteil: im Zug gleichzeitig, am Bahnsteig nicht.' }
         ],
         hint: 'Denk an den Fall „selber Ort“ und an Bewegung quer zur Verbindungslinie.' } },
     { s: 'causality', cap: 'Wenn Gleichzeitigkeit relativ ist – kann dann auch die **Reihenfolge** zweier Ereignisse kippen? Zweistein denkt an einen Schuss (A) und den Treffer der Kugel (B) ein Stück weiter vorne.',

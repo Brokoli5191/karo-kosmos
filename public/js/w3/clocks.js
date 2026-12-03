@@ -51,19 +51,19 @@
         { test: v => Math.abs(v - 200) < 3, msg: '$200\\,\\text{ns}$ ist der spätere Vorsprung von H. Gefragt ist die Bahnsteigzeit zwischen den beiden Ereignissen: $333{,}3 − 83{,}3$.' },
         { test: v => Math.abs(v - 1250 / 3) < 5, msg: 'Das ist die Summe. Gefragt ist der Abstand der beiden Zeitpunkte: $333{,}3 − 83{,}3$.' }
       ],
-      hint: '$333{,}3\\,\\text{ns} − 83{,}3\\,\\text{ns}$', solution: '$333{,}3\\,\\text{ns} − 83{,}3\\,\\text{ns} = 250\\,\\text{ns}$', explain: '$250\\,\\text{ns}$ Bahnsteigzeit zwischen „H gestellt“ und „V gestellt“.' },
+      hint: '$333{,}3\\,\\text{ns} − 83{,}3\\,\\text{ns}$', solution: '$Δt = t_{vorne} − t_{hinten} = 333{,}3\\,\\text{ns} − 83{,}3\\,\\text{ns} = 250\\,\\text{ns}$', explain: '$250\\,\\text{ns}$ Bahnsteigzeit zwischen „H gestellt“ und „V gestellt“.' },
     { kind: 'num', pro: 2, q: 'Schritt 2: H ist schon gestellt und fährt mit dem Zug ($γ = 1{,}25$). Wie viele Nanosekunden läuft H während dieser $250\\,\\text{ns}$ Bahnsteigzeit weiter?',
       task: 'Ein Zug fährt mit v = 0,6c (γ = 1,25) an einem Bahnsteig vorbei. Die Zuguhr H ist gestellt und fährt mit dem Zug. Im Bahnsteigsystem vergehen 250 ns. Wie viele Nanosekunden läuft die Uhr H in dieser Zeit weiter?',
       unit: 'ns', answer: 200,
       checks: [
         { test: v => Math.abs(v - 312.5) < 4, msg: 'Mal $γ$ wäre die falsche Richtung. Eine Uhr, die sich relativ zum Bahnsteig bewegt, geht im Bahnsteigsystem **langsamer**: $250/1{,}25$.' },
-        { test: v => Math.abs(v - 250) < 3, msg: 'H fährt mit dem Zug – im Bahnsteigsystem geht sie langsamer (Zeitdilatation, Welt 2): durch $γ$ teilen.' }
+        { test: v => Math.abs(v - 250) < 3, msg: 'H fährt mit dem Zug – im Bahnsteigsystem geht sie langsamer (Zeitdilatation): durch $γ$ teilen.' }
       ],
-      hint: 'Bewegte Uhren gehen langsamer: durch $γ$ teilen.', solution: '$\\frac{250\\,\\text{ns}}{1{,}25} = 200\\,\\text{ns}$', explain: '$250/1{,}25 = 200\\,\\text{ns}$: Zeitdilatation aus Welt 2.' },
+      hint: 'Bewegte Uhren gehen langsamer: durch $γ$ teilen.', solution: 'H läuft weiter: $Δt_H = \\frac{Δt}{γ} = \\frac{250\\,\\text{ns}}{1{,}25} = 200\\,\\text{ns}$', explain: '$250\\,\\text{ns}/1{,}25 = 200\\,\\text{ns}$: H bewegt sich relativ zum Bahnsteig und geht im Bahnsteigsystem um den Faktor $γ$ langsamer (Zeitdilatation).' },
     { kind: 'mcq', pro: 3, q: 'Schritt 3: V wird auf $166{,}7\\,\\text{ns}$ gestellt. Was zeigt H in genau diesem Moment des Bahnsteigsystems – und was folgt daraus?',
       task: 'Ein Zug (Eigenlänge 100 m) fährt mit v = 0,6c (γ = 1,25). Die Zuguhren H (hinten) und V (vorne), 100 m auseinander, werden mit Licht aus der Zugmitte synchronisiert und beim Eintreffen jeweils auf 166,7 ns gestellt. Im Bahnsteigsystem wird H 83,3 ns nach dem Blitz gestellt, V 333,3 ns nach dem Blitz; in den 250 ns Bahnsteigzeit dazwischen läuft H um 200 ns weiter. Was zeigt H in dem Moment des Bahnsteigsystems, in dem V gestellt wird, und was folgt daraus?',
       opts: [
-        { t: 'H zeigt $366{,}7\\,\\text{ns}$, V $166{,}7\\,\\text{ns}$: Im Bahnsteigsystem geht H um $200\\,\\text{ns}$ vor.', ok: true, why: 'Genau. $166{,}7 + 200 = 366{,}7\\,\\text{ns}$. Der Vorsprung $200\\,\\text{ns} = v·L_0/c^2$ ist „hintere Uhren gehen vor“. Im Zugsystem zeigen trotzdem alle Uhren gleichzeitig dasselbe – keine ist falsch gestellt.' },
+        { t: 'H zeigt $366{,}7\\,\\text{ns}$, V $166{,}7\\,\\text{ns}$: Im Bahnsteigsystem geht H um $200\\,\\text{ns}$ vor.', ok: true, why: 'Genau. $166{,}7 + 200 = 366{,}7\\,\\text{ns}$. Der Vorsprung von $200\\,\\text{ns}$ ist „hintere Uhren gehen vor“ (Bonus-Formel: $v·L_0/c^2$). Im Zugsystem zeigen trotzdem alle Uhren gleichzeitig dasselbe – keine ist falsch gestellt.' },
         { t: 'H zeigt $416{,}7\\,\\text{ns}$: H läuft die vollen $250\\,\\text{ns}$ weiter und geht um $250\\,\\text{ns}$ vor.', why: 'H fährt mit dem Zug: In $250\\,\\text{ns}$ Bahnsteigzeit läuft sie nur $250/1{,}25 = 200\\,\\text{ns}$ weiter.' },
         { t: 'Beide zeigen $166{,}7\\,\\text{ns}$, denn beide wurden auf genau diesen Wert gestellt.', why: 'Auf denselben Wert ja – aber im Bahnsteigsystem zu verschiedenen Zeiten. H lief in der Zwischenzeit schon $200\\,\\text{ns}$ weiter.' }
       ], hint: 'Startwert von H plus das, was H inzwischen weitergelaufen ist.' }
@@ -79,7 +79,7 @@
     ],
     hint: '$Δt = \\frac{0{,}8·c·300\\,\\text{m}}{c^2} = \\frac{0{,}8·300\\,\\text{m}}{3·10^8\\,\\text{m/s}}$',
     solution: '$Δt = \\frac{v·L_0}{c^2} = \\frac{0{,}8·300\\,\\text{m}}{3·10^8\\,\\text{m/s}} = 8·10^{−7}\\,\\text{s} = 800\\,\\text{ns}$',
-    explain: '$Δt = \\frac{v·L_0}{c^2} = \\frac{0{,}8·300\\,\\text{m}}{3·10^8\\,\\text{m/s}} = 800\\,\\text{ns}$. Kontrolle mit dem Labor: $100\\,\\text{m}$ bei $0{,}6\\,c$ ⇒ $200\\,\\text{ns}$.'
+    explain: '$Δt = \\frac{v·L_0}{c^2} = \\frac{0{,}8·300\\,\\text{m}}{3·10^8\\,\\text{m/s}} = 800\\,\\text{ns}$. Zum Vergleich: $100\\,\\text{m}$ bei $0{,}6\\,c$ ⇒ $200\\,\\text{ns}$.'
   };
   (globalThis.W3Q = globalThis.W3Q || {}).clocks = { STEPS, BONUS };
 

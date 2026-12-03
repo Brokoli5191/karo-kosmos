@@ -11,7 +11,7 @@
   /* Neutrale Ereignis-Paare: Die Geschichte verrät nicht, ob A die Ursache von B sein kann – das entscheiden die Zahlen. */
   const PAIRS = [
     ['An Mast A blitzt ein Lämpchen auf.', 'An Mast B piept ein Sensor.'],
-    ['Bei Station A wird ein Knopf gedrückt.', 'Bei Station B springt eine Anzeige um.'],
+    ['Bei Station A wird ein Schalter umgelegt.', 'Bei Station B springt eine Anzeige um.'],
     ['Rakete A zündet ihr Triebwerk.', 'Rakete B zündet ihr Triebwerk.'],
     ['Bei A schlägt eine Uhr.', 'Bei B läutet eine Glocke.'],
     ['Bei A explodiert ein Feuerwerk.', 'Bei B explodiert ein Feuerwerk.'],
@@ -58,7 +58,15 @@
           : `Prüf: ${cmp} ist ${is.light ? 'genau gleich' : 'größer als'} ${dx}. ${is.light ? 'Licht' : 'Ein Signal'} schafft es von A nach B – dann ist die Reihenfolge in allen IS gleich, kein IS mit $v < c$ kippt sie.` }
     ];
   }
-  (globalThis.W3Q = globalThis.W3Q || {}).order = { PAIRS, judgeOpts };
+  /** Lösungsweg und Erklärung zur v-Rechnung eines Falls mit Δx > c·Δt */
+  function calcText(cs) {
+    const reach = 300 * cs.dtUs;
+    return {
+      solution: `$\\frac{v}{c} = \\frac{c·Δt}{Δx} = \\frac{${fmt(reach, 0)}\\,\\text{m}}{${fmt(cs.dx, 0)}\\,\\text{m}} = ${fmt(cs.beta, 3)}$, also $v = ${fmt(cs.beta, 3)}\\,c$.`,
+      explain: `$\\frac{v}{c} = \\frac{c·Δt}{Δx} = \\frac{${fmt(reach, 0)}}{${fmt(cs.dx, 0)}} = ${fmt(cs.beta, 3)}$. In diesem IS passieren A und B gleichzeitig; in einem noch schnelleren IS kommt **B** zuerst.`
+    };
+  }
+  (globalThis.W3Q = globalThis.W3Q || {}).order = { PAIRS, judgeOpts, calcText };
 
   registerMode('w3', 'order', (root, ctx) => {
     const sv = Store.data.parts['w3/order'] || {};
@@ -91,8 +99,7 @@
             { test: v => Math.abs(v - cs.dtUs) < .01, msg: 'Das ist $Δt$ in µs. Rechne erst $c·Δt$ in Metern, dann durch $Δx$.' }
           ],
           hint: '$v = \\frac{c^2·Δt}{Δx}$, also $\\frac{v}{c} = \\frac{c·Δt}{Δx}$.',
-          solution: `$\\frac{v}{c} = \\frac{c·Δt}{Δx} = \\frac{${fmt(reach, 0)}\\,\\text{m}}{${fmt(cs.dx, 0)}\\,\\text{m}} = ${fmt(cs.beta, 3)}$, also $v = ${fmt(cs.beta, 3)}\\,c$.`,
-          explain: `$\\frac{v}{c} = \\frac{c·Δt}{Δx} = \\frac{${fmt(reach, 0)}}{${fmt(cs.dx, 0)}} = ${fmt(cs.beta, 3)}$. In diesem IS passieren A und B gleichzeitig; in einem noch schnelleren IS kommt **B** zuerst.`,
+          ...calcText(cs),
           task: situation(cs, pr) + ` Hier ist Δx > c·Δt (c·Δt = ${fmt(reach, 0)} m), die Reihenfolge hängt also vom Inertialsystem ab. Mit welcher Geschwindigkeit v (als Bruchteil von c) muss sich ein Inertialsystem entlang der Verbindungslinie von A nach B bewegen, damit A und B darin gleichzeitig passieren?` });
         D.scene(card, `Fall ${k + 1}: Die Reihenfolge hängt vom IS ab`, `<p>${rich(sceneText)}</p>` + caseSvg(cs, true));
       }
