@@ -243,7 +243,7 @@
       result.innerHTML = '';
       result.append(h('div', { class: 'sheet stack grade-card', style: { position: 'relative' } },
         h('h2', {}, 'Ergebnis'),
-        h('div', { class: 'big-num' }, `${fmt(got, 2)} / ${TOTAL} Punkte · ${fmt(pct, 0)} %`),
+        h('div', { class: 'big-num' }, `${fmt(got, 2)} / ${TOTAL} Punkte · ${fmt(Math.floor(pct * 10) / 10, 1)} %`),
         h('div', { class: 'grade pixel' }, grade),
         h('p', { class: 'muted' }, 'Notenschlüssel nur als Beispiel (87,5 / 75 / 62,5 / 50 %). Deine Lehrkraft legt ihren eigenen fest.'),
         Object.keys(weak).length ? h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Zum Wiederholen:'),
