@@ -180,7 +180,9 @@
   const FAST_KMH = [216, 234, 252, 270, 288, 306, 324];
   const msOf = kmh => Math.round(kmh / 3.6);
 
-  function genSoundSource(rng) {
+  /** Neu ziehen, wenn die Lösung nahe an c = 343 liegt (sonst könnte man die Konstante aus dem Text eintippen). */
+  const notC = gen => rng => { for (;;) { const t = gen(rng); if (Math.abs(t.answer - C_SOUND) > 0.03 * t.answer) return t; } };
+  function genSoundSource1(rng) {
     const kind = rng() < .5 ? 'srcA' : 'srcR';
     const f = stepIn(rng, 300, 700, 20);
     const kmh = pick(rng, FAST_KMH);
@@ -197,7 +199,8 @@
       ]
     };
   }
-  function genSoundObserver(rng) {
+  const genSoundSource = notC(genSoundSource1);
+  function genSoundObserver1(rng) {
     const kind = rng() < .5 ? 'obsA' : 'obsR';
     const f = stepIn(rng, 300, 700, 50);
     const kmh = pick(rng, FAST_KMH);
@@ -213,6 +216,7 @@
       ]
     };
   }
+  const genSoundObserver = notC(genSoundObserver1);
   function genSoundInverse(rng) {
     const f = stepIn(rng, 400, 600, 20);
     const vTrue = stepIn(rng, 20, 40, .5); // Beobachterformel gäbe hier ≥ 6 % mehr

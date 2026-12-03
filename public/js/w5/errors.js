@@ -59,7 +59,7 @@
         { t: 'Für Licht gilt $λ\' = λ·\\sqrt{\\frac{1 + v/c}{1 − v/c}}$, hier also $2·λ$.', ok: 'Stimmt: $\\sqrt{\\frac{1{,}6}{0{,}4}} = \\sqrt{4} = 2$.' }
       ],
       reason: { opts: [
-        { t: 'Licht braucht die Wurzelformel mit Zeitdilatation.', ok: true, why: 'Die Schallformel kennt keine Zeitdilatation und unterscheidet Quelle und Beobachter. Für Licht: $λ\' = λ·\\sqrt{\\frac{1{,}6}{0{,}4}} = 2·λ$.' },
+        { t: 'Licht braucht die Wurzelformel mit der Zeitdilatation.', ok: true, why: 'Die Schallformel kennt keine Zeitdilatation und unterscheidet Quelle und Beobachter. Für Licht: $λ\' = λ·\\sqrt{\\frac{1{,}6}{0{,}4}} = 2·λ$.' },
         { t: '$c$ müsste hier die Schallgeschwindigkeit 343 m/s sein.', why: 'Es geht um Licht: $c = 3·10^8$ m/s. Der Fehler ist die Schallformel.' },
         { t: 'Beim Entfernen wird $λ$ kürzer, nicht länger als im Labor.', why: 'Entfernen heißt Rotverschiebung: $λ$ wird länger. Der Fehler ist die falsche Formel.' }
       ], hint: 'Welche Formel gilt für Licht?' } },
@@ -70,7 +70,7 @@
         { t: 'Die Lichtformel ist symmetrisch, nur die Relativgeschwindigkeit zählt.', ok: 'Stimmt: Quell- und Beobachterformel mit Zeitdilatation geben dasselbe.' }
       ],
       reason: { opts: [
-        { t: 'Ohne Äther zählt nur die Relativgeschwindigkeit.', ok: true, why: 'Ohne Medium gibt es kein „gegenüber dem Medium“. Kein Experiment kann eine absolute Bewegung messen (Postulat 1).' },
+        { t: 'Ohne Äther zählt nur die Relativgeschwindigkeit der beiden.', ok: true, why: 'Ohne Medium gibt es kein „gegenüber dem Medium“. Kein Experiment kann eine absolute Bewegung messen (Postulat 1).' },
         { t: 'Beim Licht zählt nur die Geschwindigkeit des Beobachters.', why: 'Quelle und Beobachter sind gleichberechtigt. Es zählt nur ihre Relativgeschwindigkeit.' },
         { t: 'Den Äther gibt es, er ist nur zu dünn, um ihn zu messen.', why: 'Das war einer der Rettungsversuche. Mit Einsteins Postulaten braucht es keinen Äther.' }
       ], hint: 'Erinnere dich an Michelson-Morley.' } },
@@ -81,7 +81,7 @@
         { t: 'Ein Raumschiff zeigt $z = 2$, also entfernt es sich mit $v = z·c = 2·c$.', wrong: true }
       ],
       reason: { opts: [
-        { t: '$z ≈ v/c$ gilt nur für $v ≪ c$, exakt ist $v = 0{,}8·c$.', ok: true, why: '$1 + z = 3 = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$ ⇒ $9·(1 − β) = 1 + β$ ⇒ $β = 0{,}8$. Schneller als das Licht geht es nicht.' },
+        { t: '$z ≈ v/c$ gilt nur für $v ≪ c$, exakt ist hier $v = 0{,}8·c$.', ok: true, why: '$1 + z = 3 = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$ ⇒ $9·(1 − β) = 1 + β$ ⇒ $β = 0{,}8$. Schneller als das Licht geht es nicht.' },
         { t: 'Die Formel $z = \\frac{Δλ}{λ}$ gilt nur für Schall, nicht für Licht.', why: '$z = Δλ/λ$ ist gerade die Definition der Rotverschiebung beim Licht.' },
         { t: 'Bei $z = 2$ kommt das Raumschiff mit $2·c$ auf uns zu.', why: '$z > 0$ heißt Rotverschiebung, es entfernt sich. Und $2·c$ ist ohnehin unmöglich.' }
       ], hint: 'Wofür steht das „≈“?' } },
@@ -103,7 +103,7 @@
         { t: 'Bei $z = 0{,}01$ wandert Hα (656,3 nm) um 6,56 nm, Hγ (434,0 nm) um 4,34 nm.', ok: 'Stimmt: $Δλ = z·λ$, also $0{,}01·656{,}3 ≈ 6{,}56$ nm und $0{,}01·434{,}0 = 4{,}34$ nm.' }
       ],
       reason: { opts: [
-        { t: '$Δλ = z·λ$: Rote Linien wandern in nm weiter.', ok: true, why: 'Gleiches $z$, aber verschiedenes $λ$: Hα wandert weiter als Hγ.' },
+        { t: 'Gleiches $z$: $Δλ = z·λ$, rote Linien wandern in nm weiter.', ok: true, why: 'Gleiches $z$, aber verschiedenes $λ$: Hα wandert weiter als Hγ.' },
         { t: 'Nur die Hα-Linie wird verschoben, die anderen nicht.', why: 'Alle Linien desselben Sterns werden verschoben, alle um den Faktor $1 + z$.' },
         { t: 'Blaue Linien verschieben sich in nm stärker als rote.', why: 'Umgekehrt: $Δλ = z·λ$, rote (lange) Wellenlängen wandern in nm weiter.' }
       ], hint: '$λ\' = λ·(1 + z)$ ⇒ $Δλ = ?$' } },
@@ -114,16 +114,18 @@
         { t: 'Darum gilt für die Frequenzänderung $Δf ≈ \\frac{v}{c}·f$.', wrong: true }
       ],
       reason: { opts: [
-        { t: 'Es sind zwei Verschiebungen: $Δf ≈ 2·\\frac{v}{c}·f$.', ok: true, why: 'Beim Empfangen und beim Zurückwerfen je etwa $\\frac{v}{c}·f$, zusammen das Doppelte.' },
+        { t: 'Es sind zwei Verschiebungen hintereinander: $Δf ≈ 2·\\frac{v}{c}·f$.', ok: true, why: 'Beim Empfangen und beim Zurückwerfen je etwa $\\frac{v}{c}·f$, zusammen das Doppelte.' },
         { t: 'Radar arbeitet mit Schall, also mit $c = 343$ m/s.', why: 'Radar sendet Mikrowellen (elektromagnetische Wellen), $c = 3·10^8$ m/s.' },
         { t: 'Die zwei Verschiebungen heben sich gegenseitig auf.', why: 'Beide erhöhen die Frequenz, weil sich das Auto nähert. Sie addieren sich.' }
       ], hint: 'Wie oft wird die Welle am Auto verschoben?' } }
   ];
   W5Data.errors = ITEMS;
 
+  const lead = I => /[?!]$/.test(I.title) ? I.title : I.title + ':';
+
   /** Karte „Welche Zeile ist falsch?“: Zeilen gemischt, jede falsche Wahl erklärt. done = schon gelöst. */
   function lineCard(I, done, onSolved) {
-    const q = `**${I.title}:** Genau eine dieser Zeilen ist falsch. Tippe sie an.`;
+    const q = `**${lead(I)}** Genau eine dieser Zeilen ist falsch. Tippe sie an.`;
     const card = qcard({ q, label: 'Fehler finden', ctx: {
       task: `Genau eine dieser Aussagen zum Dopplereffekt ist falsch. Welche? ${I.lines.map((l, k) => `(${k + 1}) ${plain(l.t)}`).join(' ')}`,
       options: I.lines.map(l => plain(l.t)), optLabel: 'Aussagen'
@@ -172,7 +174,7 @@
     const wrong = I.lines.find(l => l.wrong);
     return [
       { kind: 'custom', make: (done, solved) => lineCard(I, done, solved) },
-      { kind: 'mcq', label: 'Begründung', q: `**${I.title}:** Diese Zeile ist falsch: „${wrong.t}“ Warum?`,
+      { kind: 'mcq', label: 'Begründung', q: `**${lead(I)}** Diese Zeile ist falsch: „${wrong.t}“ Warum?`,
         task: `Diese Aussage zum Dopplereffekt ist falsch: „${plain(wrong.t)}“ Warum ist sie falsch?`,
         opts: I.reason.opts, hint: I.reason.hint }
     ];
