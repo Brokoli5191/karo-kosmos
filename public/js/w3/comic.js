@@ -390,7 +390,7 @@
     }
     function go(d) {
       if (d > 0) {
-        if (next.disabled || ended) return;
+        if (next.disabled) return; // auch nach dem Abschluss („Hier bleiben“) weiter blättern bzw. erneut abschließen
         if (idx === PANELS.length - 1) {
           ended = true;
           ctx.finish(starsFrom(mistakes, 1, 3), `Comic geschafft! ${mistakes === 0 ? 'Alle Fragen auf Anhieb richtig.' : `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'} bei den Fragen.`} Im Lampen-Labor kannst du alles selbst auslösen.`);
