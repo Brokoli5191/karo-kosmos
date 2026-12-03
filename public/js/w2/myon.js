@@ -19,25 +19,25 @@
       opts: [
         { t: 'Weil die Lebensdauer der bewegten Myonen im Erdsystem um den Faktor $γ$ verlängert ist.', ok: true, why: 'Zeitdilatation: $τ = γ·τ_0 ≈ 22{,}4·2{,}2\\,\\text{µs} ≈ 49\\,\\text{µs}$. Die Myonen „leben“ länger und schaffen die 10 km.' },
         { t: 'Weil die Myonen im Erdsystem schneller als $c$ fliegen und so die 10 km rechtzeitig schaffen.', why: 'Nein, $v = 0{,}999\\,c < c$. Die Geschwindigkeit ist fast $c$, aber nicht größer.' },
-        { t: 'Weil die Atmosphäre im Erdsystem kürzer ist.', why: 'Die Atmosphäre ist im **Myonsystem** kürzer. Im Erdsystem ist sie 10 km dick; dort erklärt die Zeitdilatation das Ankommen.' }
+        { t: 'Weil die Atmosphäre im Erdsystem wegen der Längenkontraktion nur etwa 447 m dick ist.', why: 'Verkürzt ist die Atmosphäre nur im **Myonsystem**. Im Erdsystem ruht sie und ist 10 km dick; dort erklärt die Zeitdilatation das Ankommen.' }
       ], hint: 'Relativ zu wem bewegen sich die Myonen? Zur Erde – also misst das Erdsystem ihre Uhr als langsamer.' },
     { q: 'Wie erklärt man dasselbe Ergebnis **im Ruhesystem des Myons**?',
       opts: [
         { t: 'In seinem System ist die Atmosphäre nur $10\\,\\text{km}/γ ≈ 447\\,\\text{m}$ dick.', ok: true, why: 'Längenkontraktion: $L = L_0/γ$. 447 m sind weniger als die klassische Reichweite 659 m, also kommen viele an.' },
         { t: 'Seine Lebensdauer ist in seinem eigenen System verlängert.', why: 'Im eigenen Ruhesystem misst das Myon die **Eigenzeit** $τ_0 = 2{,}2\\,\\text{µs}$ – nicht verlängert. Die Verkürzung der Atmosphäre erklärt es.' },
-        { t: 'Es fliegt mit Überlichtgeschwindigkeit.', why: 'Nein. $v = 0{,}999\\,c$ bleibt unter $c$.' }
+        { t: 'In seinem System steht seine Uhr still, darum zerfällt es unterwegs nicht.', why: 'Im eigenen Ruhesystem tickt die Uhr des Myons ganz normal: Es zerfällt dort im Mittel nach $τ_0 = 2{,}2\\,\\text{µs}$. Kürzer ist die Strecke, nicht langsamer die Uhr.' }
       ], hint: 'Das Myon ruht in seinem eigenen System. Was bewegt sich dann? Die Atmosphäre.' },
     { q: 'Wer misst die **Eigenzeit** des Myons, also seine mittlere Lebensdauer $τ_0 = 2{,}2\\,\\text{µs}$?',
       opts: [
-        { t: 'Das Myon selbst – in seinem Ruhesystem.', ok: true, why: 'Eigenzeit = Zeit der Uhr in ihrem eigenen Ruhesystem. Für das Myon ist das seine Lebensdauer $τ_0 = 2{,}2\\,\\text{µs}$.' },
-        { t: 'Der Beobachter auf der Erde.', why: 'Relativ zu ihm bewegt sich das Myon, er misst die **längere** Zeit $τ = γ·τ_0$.' },
-        { t: 'Beide messen dieselbe Zeit.', why: 'Nein: $τ = γ·τ_0$. Die Eigenzeit ist immer die kleinste gemessene Zeit.' }
+        { t: 'Das Myon selbst, also eine Uhr, die mit ihm mitfliegt.', ok: true, why: 'Eigenzeit = Zeit der Uhr in ihrem eigenen Ruhesystem. Für das Myon ist das seine Lebensdauer $τ_0 = 2{,}2\\,\\text{µs}$.' },
+        { t: 'Ein Beobachter auf der Erde, an dem das Myon vorbeifliegt.', why: 'Relativ zu ihm bewegt sich das Myon, er misst die **längere** Zeit $τ = γ·τ_0$.' },
+        { t: 'Beide messen dieselbe Lebensdauer, denn Zeit ist absolut.', why: 'Nein: $τ = γ·τ_0$. Zeit ist nicht absolut, und die Eigenzeit ist immer die kleinste gemessene Zeit.' }
       ], hint: 'Eigenzeit = die Uhr, die mit dem Objekt mitfliegt.' },
     { q: 'Das Erdsystem erklärt die vielen Myonen am Boden mit Zeitdilatation, das Ruhesystem des Myons mit Längenkontraktion. Was folgt daraus?',
       opts: [
         { t: 'Beide sagen dasselbe Messergebnis voraus – nur die Erklärung ist anders.', ok: true, why: 'Genau: Zeitdilatation im Erdsystem, Längenkontraktion im Myonsystem. Zeiten und Längen hängen vom Bezugssystem ab, ob ein Myon den Boden erreicht, aber nicht.' },
-        { t: 'Nur das Erdsystem hat recht, weil die Erde wirklich ruht.', why: 'Es gibt kein ausgezeichnetes Ruhesystem. Das Myonsystem ist genauso gültig.' },
-        { t: 'Im Myonsystem kommen mehr Myonen unten an als im Erdsystem.', why: 'Das wäre ein Widerspruch. Beide Systeme müssen dieselbe Anzahl am Boden zählen.' }
+        { t: 'Nur das Erdsystem hat recht, weil die Erde wirklich ruht und das Myon fliegt.', why: 'Es gibt kein ausgezeichnetes Ruhesystem. Das Myonsystem ist genauso gültig.' },
+        { t: 'Im Myonsystem kommen mehr Myonen unten an, weil die Strecke dort kürzer ist.', why: 'Die kürzere Strecke im Myonsystem gleicht genau die längere Lebensdauer im Erdsystem aus. Ob ein Myon den Boden erreicht, ist ein Ereignis – beide Systeme zählen dieselbe Anzahl.' }
       ], hint: 'Relativitätsprinzip: Kein Inertialsystem ist besonders.' }
   ];
 
@@ -55,9 +55,11 @@
   registerMode('w2', 'myon', (root, ctx) => {
     let frame = 'earth', mistakes = 0, animT = 0, finished = false;
     const saved = Store.data.parts['w2/myon'] || {};
-    // Zwischenstand: q = Anzahl gelöster Fragen. Nach dem Abschluss leer: dann alle gelöst zum Nachlesen.
+    // Zwischenstand: q = Anzahl gelöster Fragen. Nach dem Abschluss leer: dann alle gelöst zum Nachlesen (readOnly,
+    // dabei wird nichts gespeichert); „Nochmal von vorne“ startet eine echte Wiederholung.
     const hasSaved = Number.isInteger(saved.q);
-    let solvedN = hasSaved ? clamp(saved.q, 0, QUESTIONS.length) : (ctx.done() ? QUESTIONS.length : 0), at = saved.at;
+    const readOnly = !hasSaved && ctx.done();
+    let solvedN = hasSaved ? clamp(saved.q, 0, QUESTIONS.length) : (readOnly ? QUESTIONS.length : 0), at = saved.at;
     if (hasSaved) mistakes = saved.mistakes || 0;
 
     const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Bezugssystem' });
@@ -82,9 +84,8 @@
 
     /* ---------- Canvas ---------- */
     const S = makeCanvas(stageWrap, .58, 470);
-    let cols = {};
-    const readCols = () => { cols = { text: cssVar('--text'), ink: cssVar('--ink'), red: cssVar('--red'), pencil: cssVar('--pencil'), sheet: cssVar('--sheet'), paper: cssVar('--paper'), grid: cssVar('--grid'), ok: cssVar('--ok'), beam: cssVar('--beam'), water: cssVar('--water') }; };
-    readCols();
+    const pal = w2Palette();
+    let cols = pal();
 
     const g = KKRel.gammaBeta(BETA);
     const earth = KKRel.muonFraction({ h: H, beta: BETA, frame: 'earth', tau0: TAU0 });
@@ -123,6 +124,7 @@
       animT += dt;
       if (animT > 8.5) animT = 0;
       const W = S.w, Hh = S.h, c = S.ctx;
+      cols = pal(); // neu, sobald hell/dunkel wechselt
       c.clearRect(0, 0, W, Hh);
       c.fillStyle = cols.paper; c.fillRect(0, 0, W, Hh);
 
@@ -248,24 +250,34 @@
 
     /* ---------- Fragen: eine pro Screen, unabhängig vom gewählten System ---------- */
     function persist() {
-      if (finished || (!hasSaved && !solvedN)) return;
+      if (finished || readOnly) return; // nach dem Abschluss und beim Nachlesen nichts speichern
       Store.data.parts['w2/myon'] = { q: solvedN, mistakes, at: Number.isInteger(at) ? at : 0 };
       Store.save();
     }
-    const showTally = () => { tally.textContent = mistakes ? `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'}` : 'Noch kein Fehler.'; };
+    const showTally = () => { tally.textContent = readOnly ? 'Schon geschafft: alle Fragen gelöst.' : mistakes ? `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'}` : 'Noch kein Fehler.'; };
+    // Fehlversuche zählen sofort (auch nach dem Neuladen), nicht erst beim Lösen
+    const miss = d => { mistakes += d; showTally(); persist(); };
     const F = qFlow({
       label: 'Frage', total: QUESTIONS.length, solved: solvedN, at,
-      make: (i, done, next) => askCtx(mcq({ q: QUESTIONS[i].q, opts: QUESTIONS[i].opts, hint: QUESTIONS[i].hint, task: MYON_SCENE + ' ' + QUESTIONS[i].q, done,
-        onDone: (first, m) => { mistakes += m; showTally(); next(); } }), { lab: false }, false),
+      make: (i, done, next) => {
+        const card = askCtx(mcq({ q: QUESTIONS[i].q, opts: QUESTIONS[i].opts, hint: QUESTIONS[i].hint, task: MYON_SCENE + ' ' + QUESTIONS[i].q, done,
+          onDone: () => next() }), { lab: false }, false);
+        if (!done) liveMiss(card, miss);
+        return card;
+      },
       save: o => { solvedN = o.n; at = o.at; persist(); },
       onAll: (last, fresh) => {
-        if (ctx.done() && !fresh) { last.add(h('div', { class: 'note', html: rich('**Alle Fragen geschafft!** Du kannst die drei Systeme in der Simulation weiter vergleichen.') })); return; }
+        if (readOnly && !fresh) {
+          last.add(h('div', { class: 'note stack-s' }, h('div', { html: rich('**Alle Fragen geschafft!** Du kannst die drei Systeme in der Simulation weiter vergleichen.') }),
+            h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', onclick: () => { Sound.play('click'); Store.data.parts['w2/myon'] = { q: 0, mistakes: 0, at: 0 }; Store.save(); Router.render(); } }, 'Nochmal von vorne'))));
+          return;
+        }
         const fin = h('button', { class: 'btn primary', type: 'button' }, 'Mission abschließen');
         fin.addEventListener('click', () => {
           if (finished) return;
           finished = true;
           fin.disabled = true;
-          if (!ctx.done()) ctx.finish(starsFrom(mistakes, 0, 2), `Myon-Mission geschafft! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alle Fragen auf Anhieb richtig.'} Beide Sichten liefern dasselbe Ergebnis.`);
+          ctx.finish(starsFrom(mistakes, 0, 2), `Myon-Mission geschafft! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alle Fragen auf Anhieb richtig.'} Beide Sichten liefern dasselbe Ergebnis.`);
           Progress.clearPart('w2', 'myon');
         });
         last.add(h('div', { class: 'row' }, fin));
@@ -273,7 +285,7 @@
     });
     taskBox.append(tally, F.el, h('p', { class: 'muted', html: rich('Kontrollfrage: **Relativ zu wem bewegt sich die Uhr? Der misst die längere Zeit.**') }));
     showTally();
-    ctx.setHelp({ task: MYON_SCENE + ' Im Simulator schalte ich zwischen klassischer Rechnung, Erdsystem und Ruhesystem des Myons um.' });
+    ctx.setHelp({ task: MYON_SCENE + ' Verglichen werden drei Beschreibungen: die klassische Rechnung, das Erdsystem und das Ruhesystem des Myons.' });
 
     const stopLoop = loop(dt => { draw(dt); });
     renderAll();
