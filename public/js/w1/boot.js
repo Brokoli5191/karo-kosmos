@@ -130,7 +130,7 @@
     });
     const startBtn = h('button', { class: 'btn primary', type: 'button' }, 'Rennen starten');
     const fastBtn = h('button', { class: 'btn small', type: 'button', disabled: true }, 'Vorspulen ×4');
-    startBtn.addEventListener('click', () => startRace());
+    startBtn.addEventListener('click', () => { if (!pickOpen()) startRace(); });
     fastBtn.addEventListener('click', () => { if (race) { race.speed = race.speed === 1 ? 4 : 1; fastBtn.textContent = race.speed === 1 ? 'Vorspulen ×4' : 'Normal'; } });
     ctrl.append(h('h3', {}, 'Regler'), sc, sv, h('div', { class: 'stack-s' }, h('span', { class: 'muted' }, 'Schnell einstellen:'), presets), h('div', { class: 'row' }, startBtn, fastBtn));
 
@@ -138,12 +138,25 @@
       [sc.input, sv.input].forEach(i => i.disabled = lock);
       $$('button', presets).forEach(b => b.disabled = lock);
     }
+    /**
+     * Missionen: Ist die Vorhersage der gezeigten Mission noch offen? Dann bleiben Laufzeiten, Ergebnis und
+     * „Rennen starten“ gesperrt, sonst ließe sich die Antwort ablesen. Die richtige Vorhersage startet das Rennen selbst.
+     */
+    const pickOpen = () => mode === 'mission' && st.index >= solvedN && !!STEPS[st.index] && STEPS[st.index].kind === 'pick';
+    function syncStart() {
+      const wait = pickOpen();
+      startBtn.disabled = !!race || wait;
+      startBtn.textContent = wait ? 'Erst vorhersagen' : 'Rennen starten';
+    }
 
     /* ---------- Werte-Tabelle ---------- */
     function renderValues() {
       const p = physics(c, v);
       const ok = v < c;
-      ctx.setHelp({ values: { d: '100 m', c: fmt(c, 1) + ' m/s', v: fmtFix(v, 2) + ' m/s', 'v/c': fmt(p.b, 3), 'γ': ok ? fmt(p.gamma, 3) : 'nicht definiert', 'Δt_quer': ok ? fmt(p.tq, 1) + ' s' : (v === c ? '∞' : 'nicht reell'), 'Δt_längs': ok ? fmt(p.tl, 1) + ' s' : (v === c ? '∞' : 'kommt nie zurück') } });
+      const hide = pickOpen();
+      const vals = { d: '100 m', c: fmt(c, 1) + ' m/s', v: fmtFix(v, 2) + ' m/s', 'v/c': fmt(p.b, 3), 'γ': ok ? fmt(p.gamma, 3) : 'nicht definiert' };
+      if (!hide) Object.assign(vals, { 'Δt_quer': ok ? fmt(p.tq, 1) + ' s' : (v === c ? '∞' : 'nicht reell'), 'Δt_längs': ok ? fmt(p.tl, 1) + ' s' : (v === c ? '∞' : 'kommt nie zurück') });
+      ctx.setHelp({ values: vals });
       const row = (k, val, note = '') => `<tr><td>${rich(k)}${note ? `<br><small class="muted">${note}</small>` : ''}</td><td class="v">${val}</td></tr>`;
       valBox.innerHTML = `<h3>Live-Werte <small class="muted">(d = 100 m)</small></h3>
         <div class="tbl-wrap"><table class="vals"><tbody>
@@ -152,12 +165,14 @@
         ${row('$γ^2$', ok ? fmt(p.g2, 3) : (v === c ? '∞' : 'negativ, ohne Sinn'))}
         ${row('quer: $c_{eff} = \\sqrt{c^2 − v^2}$', ok ? fmt(p.ceff, 2) + ' m/s' : (v === c ? '0 m/s' : 'nicht reell'))}
         ${row('längs: $c + v$ / $c − v$', `${fmt(c + v, 2)} / ${fmt(c - v, 2)} m/s`)}
-        ${row('$Δt_{quer} = \\frac{2d}{c}·γ$', ok ? fmt(p.tq, 1) + ' s' : (v === c ? '∞' : 'nicht reell'))}
-        ${row('$Δt_{längs} = \\frac{2d}{c}·γ^2$', ok ? fmt(p.tl, 1) + ' s' : (v === c ? '∞' : 'kommt nie zurück'))}
-        ${row('$\\frac{Δt_{quer}}{Δt_{längs}} = \\sqrt{1 − v^2/c^2}$', ok ? fmt(p.ratio, 3) : '–')}
+        ${row('$Δt_{quer} = \\frac{2d}{c}·γ$', hide ? '?' : ok ? fmt(p.tq, 1) + ' s' : (v === c ? '∞' : 'nicht reell'))}
+        ${row('$Δt_{längs} = \\frac{2d}{c}·γ^2$', hide ? '?' : ok ? fmt(p.tl, 1) + ' s' : (v === c ? '∞' : 'kommt nie zurück'))}
+        ${row('$\\frac{Δt_{quer}}{Δt_{längs}} = \\sqrt{1 − v^2/c^2}$', hide ? '?' : ok ? fmt(p.ratio, 3) : '–')}
         </tbody></table></div>
-        ${v > c ? `<div class="fb bad"><div class="fb-h">v > c</div><div>${rich('$c^2 − v^2 < 0$: Unter der Wurzel steht eine negative Zahl. Das Quer-Boot kann nicht mehr gerade hinüber, das Längs-Boot wird flussabwärts abgetrieben.')}</div></div>` : ''}
-        ${v === c ? `<div class="fb bad"><div class="fb-h">v = c</div><div>${rich('$c − v = 0$: Division durch 0. Das Längs-Boot kommt nie zurück, das Quer-Boot kommt nicht hinüber.')}</div></div>` : ''}`;
+        ${hide ? '<p class="muted">Die Laufzeiten erscheinen, sobald du vorhergesagt hast.</p>' : ''}
+        ${!hide && v > c ? `<div class="fb bad"><div class="fb-h">v > c</div><div>${rich('$c^2 − v^2 < 0$: Unter der Wurzel steht eine negative Zahl. Das Quer-Boot kann nicht mehr gerade hinüber, das Längs-Boot wird flussabwärts abgetrieben.')}</div></div>` : ''}
+        ${!hide && v === c ? `<div class="fb bad"><div class="fb-h">v = c</div><div>${rich('$c − v = 0$: Division durch 0. Das Längs-Boot kommt nie zurück, das Quer-Boot kommt nicht hinüber.')}</div></div>` : ''}`;
+      syncStart();
     }
 
     /* ---------- Missionen: eine Frage pro Screen ---------- */
@@ -193,6 +208,7 @@
             stamp(card, true); Sound.play('ok');
             askTry(card, pk.t, true, { solved: true, feedback: M.after });
             solvedN++; persist();
+            renderValues(); // Vorhersage steht: Laufzeiten jetzt zeigen
             fb.append(feedback(true, { title: 'Richtig vorhergesagt! Schau zu …' }));
             stageWrap.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
             startRace(() => {
@@ -222,8 +238,11 @@
     }
     function followCard(k, solvedBefore) {
       const F = MISSIONS[k].follow;
-      return mcq({ q: F.q, label: `Mission ${k + 1}: Zusatzfrage`, opts: F.opts, hint: F.hint, task: F.ctx, done: solvedBefore,
-        onDone: (first, m) => { mistakes += m; solvedN++; persist(); nextStep(); } });
+      const card = mcq({ q: F.q, label: `Mission ${k + 1}: Zusatzfrage`, opts: F.opts, hint: F.hint, task: F.ctx, done: solvedBefore,
+        onDone: () => { solvedN++; persist(); nextStep(); } });
+      // Fehlversuche sofort zählen und speichern (Neuladen vor dem Lösen löscht sie nicht)
+      if (!solvedBefore) liveMiss(card, d => { mistakes += d; persist(); });
+      return card;
     }
     const makeStep = j => (STEPS[j].kind === 'pick' ? pickCard(STEPS[j].k, j < solvedN) : followCard(STEPS[j].k, j < solvedN));
     /** Nach einer gelösten Frage: nächste Frage anhängen (Weiter leuchtet) oder Abschluss anbieten */
@@ -255,7 +274,7 @@
       if (mode === 'mission') applyStep(st.index);
       else {
         lockSliders(false);
-        ctx.setHelp({ task: SCENE + ' Freies Spiel: Ich stelle c und v selbst ein und beobachte, welches Boot zuerst zurück ist, auch für v → c und v > c.', answer: '', feedback: '' });
+        ctx.setHelp({ task: SCENE + ' Ich stelle c und v selbst ein und beobachte, welches Boot zuerst zurück ist, auch für v → c und v > c.', answer: '', feedback: '' });
       }
       resultBox.innerHTML = ''; lastResult = null;
       changed(true);
@@ -281,27 +300,42 @@
       const p = physics(c, v);
       let k; // reale Sekunden pro simulierter Sekunde
       if (v < c) k = 3.6 / p.tq; else k = 1.6 / p.t1;
-      race = { p, k, t: 0, speed: 1, onEnd, ended: false, tEnd: v < c ? Math.max(p.tq, p.tl) : p.t1 + 3 / k };
+      // mission: zu welcher Mission das Rennen gehört (bestimmt, was das Ergebnis verraten darf)
+      const mission = mode === 'mission' && STEPS[st.index] ? STEPS[st.index].k : null;
+      race = { p, k, t: 0, speed: 1, onEnd, mission, tEnd: v < c ? Math.max(p.tq, p.tl) : p.t1 + 3 / k };
       lastResult = null;
       resultBox.innerHTML = '';
-      startBtn.disabled = true; fastBtn.disabled = false; fastBtn.textContent = 'Vorspulen ×4';
+      fastBtn.disabled = false; fastBtn.textContent = 'Vorspulen ×4';
+      syncStart();
       lockSliders(true);
     }
-    function stopRace() { race = null; startBtn.disabled = false; fastBtn.disabled = true; }
+    /**
+     * Rennen abbrechen (Reiterwechsel, neues Rennen). Ein abgebrochenes Missionsrennen holt seinen Abschluss nach:
+     * Auswertung und nächste Frage gehen sonst verloren, und die Mission hinge bis zum Neuladen.
+     */
+    function stopRace() {
+      const r = race; race = null;
+      fastBtn.disabled = true;
+      syncStart();
+      if (r && r.onEnd) r.onEnd();
+    }
     function endRace() {
       const r = race; race = null;
-      startBtn.disabled = false; fastBtn.disabled = true;
+      fastBtn.disabled = true;
+      syncStart();
       lockSliders(mode === 'mission');
       lastResult = r.p;
-      showResult(r.p);
+      showResult(r.p, r.mission);
       if (r.onEnd) r.onEnd();
     }
-    function showResult(p) {
+    function showResult(p, mission = null) {
       resultBox.innerHTML = '';
+      // Den Faktor γ nicht verraten, solange die Zusatzfrage dieser Mission (um welchen Faktor?) offen ist
+      const followOpen = mission != null && STEPS.some((s, j) => s.k === mission && s.kind === 'follow' && j >= solvedN);
       let body;
       if (p.winner === 'none') body = v === c ? 'Bei $v = c$ kommt **keines** zurück: Längs steht auf dem Rückweg still, quer kommt nicht hinüber.' : 'Bei $v > c$ kommt **keines** zurück: Beide werden flussabwärts abgetrieben.';
       else if (p.winner === 'tie') body = `Gleichstand: beide ${fmt(p.tq, 1)} s.`;
-      else body = `Quer: **${fmt(p.tq, 1)} s** · Längs: **${fmt(p.tl, 1)} s**. Quer gewinnt mit dem Faktor $γ = ${fmt(p.gamma, 3)}$.`;
+      else body = `Quer: **${fmt(p.tq, 1)} s** · Längs: **${fmt(p.tl, 1)} s**. ` + (followOpen ? 'Quer gewinnt.' : `Quer gewinnt mit dem Faktor $γ = ${fmt(p.gamma, 3)}$.`);
       resultBox.append(h('div', { class: 'note result-note', html: `<span class="pixel ink">Ergebnis</span><br>${rich(body)}` }));
     }
     function changed(silent) {
