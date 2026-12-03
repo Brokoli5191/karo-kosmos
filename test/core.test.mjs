@@ -77,6 +77,12 @@ test('Einheiten mit Schrägstrich, Grad, Kelvin, Hertz, Jahren und $c$', () => {
   near(toUnit(parseQty('3,6 Jahre'), 'Jahre').value, 3.6);
   near(toUnit(parseQty('0,6 c'), '$c$').value, 0.6);
   near(toUnit(parseQty('0,6c'), 'c').value, 0.6);
+  near(toUnit(parseQty('0,385·c'), 'c').value, 0.385);
+  near(toUnit(parseQty('0,385 · c'), '$c$').value, 0.385);
+  near(toUnit(parseQty('5/13·c'), 'c').value, 5 / 13);
+  near(toUnit(parseQty('2*c'), 'c').value, 2);
+  near(toUnit(parseQty('2·m/s'), 'm/s').value, 2);
+  near(parseNum('3·10^8'), 3e8);
   near(toUnit(parseQty('8 Lj'), 'Lj').value, 8);
   near(toUnit(parseQty('12 N'), 'N').value, 12);
   near(toUnit(parseQty('0,012 kN'), 'N').value, 12);

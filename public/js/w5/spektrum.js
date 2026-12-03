@@ -20,11 +20,11 @@
     let y = 22, out = '';
     const X = nm => x0 + (nm - lo) / (hi - lo) * w;
     for (const R of rows) {
-      out += `<text x="${x0}" y="${y - 5}" class="cap">${esc(R.title)}</text>`;
+      out += `<text x="${x0}" y="${y - 5}" class="cap" style="paint-order:stroke;stroke:var(--paper);stroke-width:3px;stroke-linejoin:round">${esc(R.title)}</text>`;
       const id = 'w5s' + (++gid);
       const strip = W5Kit.specStrip({ x: x0, y, w, hgt: hS, lo, hi, id, lines: R.lines, labels: !!R.labels });
       out += strip.svg;
-      y += hS + gap;
+      y += hS + gap + (R.labels ? 8 : 0);
     }
     // Skala
     const yT = y - gap + 4;
@@ -34,7 +34,7 @@
       out += `<line x1="${xx.toFixed(1)}" y1="${yT}" x2="${xx.toFixed(1)}" y2="${yT + 5}" class="st-text" stroke-width="1"/><text x="${xx.toFixed(1)}" y="${yT + 16}" class="svt tiny" text-anchor="middle">${fmt(t, ticks < 1 ? 1 : 0)}</text>`;
     }
     out += `<text x="${x0 + w}" y="${yT + 28}" class="svt tiny" text-anchor="end">Wellenlänge in ${unit}</text>`;
-    if (band) out += `<rect x="${X(band[0]).toFixed(1)}" y="12" width="${(X(band[1]) - X(band[0])).toFixed(1)}" height="${yT - 12}" fill="none" class="st-acc" stroke-dasharray="4 3"/><text x="${((X(band[0]) + X(band[1])) / 2).toFixed(1)}" y="${yT + 28}" class="svt tiny acc" text-anchor="middle">sichtbar</text>`;
+    if (band) out = `<rect x="${X(band[0]).toFixed(1)}" y="22" width="${(X(band[1]) - X(band[0])).toFixed(1)}" height="${yT - 22}" fill="none" class="st-acc" stroke-dasharray="4 3"/>` + out + `<text x="${((X(band[0]) + X(band[1])) / 2).toFixed(1)}" y="${yT + 28}" class="svt tiny acc" text-anchor="middle">sichtbar</text>`;
     for (const A of arrows) out += W5Kit.arrow(X(A.from), A.y, X(A.to), A.y, 'st-red');
     if (note) out += `<text x="${x0}" y="${yT + 28}" class="svt tiny">${note}</text>`;
     const H = yT + 36;
@@ -113,7 +113,7 @@
           { t: 'Er wird abwechselnd heißer und kühler, das verschiebt die Linie.', why: 'Die Temperatur verschiebt keine Spektrallinien. Die Linie pendelt, weil sich die Geschwindigkeit in Blickrichtung periodisch ändert.' },
           { t: 'Er fliegt immer schneller von uns weg, die Linie wandert davon.', why: 'Dann würde die Linie immer weiter nach Rot wandern, nicht hin und her pendeln.' }
         ], hint: 'Mal ist $λ\' > λ$, mal $λ\' < λ$. Was heißt das für die Bewegung?' });
-      steps.push({ kind: 'num', label: 'Fall 3 · Bahngeschwindigkeit', q: `${t3} Die Mitte des Pendelns liegt genau bei $656{,}3$ nm. Wie groß ist die größte Geschwindigkeit des Sterns in Blickrichtung? Gib sie in km/s an ($c = 3·10^5$ km/s).`, pre, unit: 'km/s', answer: S3.answer, rel: .02,
+      steps.push({ kind: 'num', label: 'Fall 3 · Geschwindigkeit in Blickrichtung', q: `${t3} Die Mitte des Pendelns liegt genau bei $656{,}3$ nm. Wie groß ist die größte Geschwindigkeit des Sterns in Blickrichtung? Gib sie in km/s an ($c = 3·10^5$ km/s).`, pre, unit: 'km/s', answer: S3.answer, rel: .02,
         checks: [
           { test: x => Math.abs(x - S3.full) <= S3.full * .02, msg: 'Das ist der Unterschied zwischen „ganz weg“ und „ganz her“, also $2·v$. Die größte Verschiebung von der Mitte ist nur die Hälfte.' },
           { test: x => Math.abs(x - S3.answer * 1000) <= S3.answer * 20, msg: 'Das ist m/s. Gefragt ist km/s.' }
@@ -138,7 +138,8 @@
     {
       const k = S5.k, lam = S5.lam0, lamO = S5.lamObs;
       const t5 = `Zweistein entfernt sich mit seinem Raumschiff (Gedankenexperiment) von der Erde und sendet Laserlicht, das im Raumschiff $λ = ${lam}$ nm hat. Einstein misst auf der Erde $λ' = ${fmt(lamO, 1)}$ nm.`;
-      const pre = () => fig(specSvg({ lo: 300, hi: 1700, ticks: 200, band: [380, 750], rows: [{ title: 'Laserlinie im Raumschiff', lines: [{ nm: lam }] }, { title: 'bei Einstein gemessen', lines: [{ nm: lamO }] }], arrows: [{ from: lam, to: lamO, y: 48 }] }));
+      const hi5 = Math.max(1700, Math.ceil((lamO + 150) / 200) * 200);
+      const pre = () => fig(specSvg({ lo: 300, hi: hi5, ticks: 200, band: [380, 750], rows: [{ title: 'Laserlinie im Raumschiff', lines: [{ nm: lam }] }, { title: 'bei Einstein gemessen', lines: [{ nm: lamO }] }], arrows: [{ from: lam, to: lamO, y: 48 }] }));
       steps.push({ kind: 'num', label: 'Fall 5 · Rotverschiebung', q: `${t5} Wie groß ist die Rotverschiebung $z = \\frac{Δλ}{λ}$?`, pre, unit: '', answer: S5.z, rel: .01,
         checks: [
           { test: x => Math.abs(x - k) <= k * .01, msg: 'Das ist $\\frac{λ\'}{λ} = 1 + z$. Gefragt ist $z = \\frac{λ\' − λ}{λ}$.' },
@@ -146,12 +147,12 @@
         ], hint: '$z = \\frac{λ\' − λ}{λ}$.', solution: `$z = \\frac{λ' − λ}{λ} = \\frac{${fmt(lamO, 1)} − ${lam}}{${lam}} = ${fmt(S5.z, 2)}$` });
       steps.push({ kind: 'mcq', label: 'Fall 5 · Näherung?', q: `${t5} Die Rotverschiebung ist $z = ${fmt(S5.z, 2)}$. Darf man hier die Geschwindigkeit mit $v ≈ z·c$ ausrechnen?`, pre,
         opts: [
-          { t: 'Nein, $z ≈ v/c$ gilt nur, solange $v ≪ c$ ist.', ok: true, why: `Die Näherung $z ≈ v/c$ stammt aus kleinen Geschwindigkeiten. Hier gäbe sie $v ≈ ${fmt(S5.z, 2)}·c$${S5.z >= 1 ? ', schneller als Licht' : ''}. Exakt gilt $1 + z = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$.` },
+          { t: 'Nein, $z ≈ v/c$ gilt nur, solange $v ≪ c$ ist.', ok: true, why: `Die Näherung $z ≈ v/c$ stammt aus kleinen Geschwindigkeiten. Hier gäbe sie $v ≈ ${fmt(S5.z, 2)}·c$${S5.z > 1 ? ', schneller als Licht' : S5.z === 1 ? ', also genau Lichtgeschwindigkeit, für ein Raumschiff unmöglich' : ''}. Exakt gilt $1 + z = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$.` },
           { t: 'Ja, $z ≈ v/c$ gilt bei jeder Geschwindigkeit.', why: 'Schon bei $v = 0{,}5·c$ ist exakt $z ≈ 0{,}73$, nicht $0{,}5$. Für große $v$ braucht man die exakte Formel.' },
           { t: 'Ja, aber nur, wenn sich die Quelle entfernt.', why: 'Die Richtung ist nicht das Problem: Die Näherung gilt beim Nähern und beim Entfernen, aber nur für $v ≪ c$.' }
         ], hint: 'Wofür steht das „≈“ in $z ≈ v/c$?',
         after: 'Exakt gilt $1 + z = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$. Für $v ≪ c$ ist das ungefähr $1 + \\frac{v}{c}$. Bei Sternen (einige 10 bis 100 km/s) ist der Unterschied winzig.' });
-      steps.push({ kind: 'num', label: 'Fall 5 · Geschwindigkeit', q: `${t5} Umgestellt gilt für Licht exakt: $\\frac{v}{c} = \\frac{k^2 − 1}{k^2 + 1}$ mit $k = \\frac{λ'}{λ}$. Wie schnell entfernt sich Zweistein? Gib $v$ als Vielfaches von $c$ an.`, pre, unit: '$c$', answer: S5.beta, rel: .01,
+      steps.push({ kind: 'num', label: 'Fall 5 · Geschwindigkeit', q: `${t5} Umgestellt gilt für Licht exakt: $\\frac{v}{c} = \\frac{k^2 − 1}{k^2 + 1}$ mit $k = \\frac{λ'}{λ}$. Wie schnell entfernt sich Zweistein? Gib $v$ als Vielfaches von $c$ an.`, pre, unit: '$c$', answer: S5.beta, rel: .02,
         checks: [
           { test: x => Math.abs(x - S5.z) <= .01, msg: 'Das ist $z$, die Näherung $v ≈ z·c$ gilt hier nicht. Nimm die exakte Formel.' },
           { test: x => Math.abs(x - k) <= .01, msg: 'Das ist $k = \\frac{λ\'}{λ}$. Setz es in $\\frac{k^2 − 1}{k^2 + 1}$ ein.' },

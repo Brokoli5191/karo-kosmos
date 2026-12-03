@@ -204,7 +204,7 @@
       q: { q: 'Toni sitzt in der fahrenden Rettung, die Sirene ist auf dem Dach desselben Autos. Welchen Ton hört Toni während der Fahrt?',
         ctx: 'Ein Rettungsauto fährt mit eingeschaltetem Folgetonhorn (Sirene) eine Straße entlang. Sanitäter Toni sitzt vorne im Fahrerhaus, die Sirene ist auf dem Dach desselben Autos montiert. Welchen Ton hört Toni während der Fahrt, verglichen mit dem Ton im Stand?',
         opts: [
-          { t: 'Immer denselben Ton wie im Stand.', ok: true, why: 'Genau. Sirene und Ohr fahren gemeinsam, ihr Abstand ändert sich nicht. Jeder Wellenberg braucht gleich lang zu Toni, also kommen sie im selben Takt an, in dem sie starten.' },
+          { t: 'Immer denselben Ton wie im Stand: Abstand bleibt gleich.', ok: true, why: 'Genau. Sirene und Ohr fahren gemeinsam, ihr Abstand ändert sich nicht. Jeder Wellenberg braucht gleich lang zu Toni, also kommen sie im selben Takt an, in dem sie starten.' },
           { t: 'Einen höheren Ton, weil die Rettung schnell fährt.', why: 'Höher wird der Ton nur, wenn sich der Abstand zwischen Quelle und Ohr verkleinert. Toni fährt mit der Sirene mit, ihr Abstand bleibt gleich.' },
           { t: 'Vorher einen höheren, nach dem Vorbeifahren einen tieferen.', why: 'Das hören die Leute am Gehsteig. Toni fährt nie an der Sirene vorbei, er fährt mit ihr.' }
         ], hint: 'Ändert sich der Abstand zwischen Sirene und Tonis Ohr?' } },
@@ -221,7 +221,7 @@
       q: { q: 'Die Rettung fährt nach rechts und sendet dabei ständig Wellenberge aus. Wo liegen die Wellenberge enger beisammen?',
         ctx: 'Ein Rettungsauto fährt mit der Geschwindigkeit v (kleiner als die Schallgeschwindigkeit c) nach rechts und sendet mit seiner Sirene ständig Wellenberge aus. Die Luft ruht. Wo liegen die Wellenberge enger beisammen: vor dem Auto, hinter dem Auto oder überall gleich?',
         opts: [
-          { t: 'Vor der Rettung, also in Fahrtrichtung.', ok: true, why: 'Richtig: Vorne startet jeder Wellenberg um $v·T$ näher am vorigen, der Abstand ist $λ\' = (c − v)·T$. Hinten ist er $λ\' = (c + v)·T$.' },
+          { t: 'Vor der Rettung, also in Fahrtrichtung, enger.', ok: true, why: 'Richtig: Vorne startet jeder Wellenberg um $v·T$ näher am vorigen, der Abstand ist $λ\' = (c − v)·T$. Hinten ist er $λ\' = (c + v)·T$.' },
           { t: 'Hinter der Rettung, also gegen die Fahrtrichtung.', why: 'Hinten fährt die Rettung von jedem Wellenberg weg, bevor sie den nächsten aussendet. Dort ist der Abstand größer: $λ\' = (c + v)·T$.' },
           { t: 'Nirgends, weil der Schall überall mit $c$ läuft.', why: 'Die Geschwindigkeit ist überall $c$, aber die Startpunkte wandern mit der Rettung mit. Darum ändern sich die Abstände.' }
         ], hint: 'Wo startet der nächste Wellenberg, wenn die Rettung inzwischen weitergefahren ist?' } },
@@ -230,7 +230,7 @@
       q: { q: 'Die Rettung fährt mit konstanter Geschwindigkeit geradlinig genau auf Einstein zu (er steht direkt am Straßenrand). Wie verändert sich der Ton, den er hört, während sie näher kommt?',
         ctx: 'Ein Rettungsauto mit Sirene (f = 440 Hz) fährt mit konstanter Geschwindigkeit v = 20 m/s geradlinig genau auf Einstein zu, der direkt am Straßenrand steht. Die Luft ruht, c = 343 m/s. Wie verändert sich die Tonhöhe, die Einstein hört, während das Auto näher kommt?',
         opts: [
-          { t: 'Er bleibt konstant, höher als das Original.', ok: true, why: 'Die Tonhöhe hängt nur davon ab, wie schnell die Quelle auf ihn zukommt. Das bleibt gleich, also bleibt auch $f\'$ gleich: bei 440 Hz und 20 m/s konstant 467 Hz.' },
+          { t: 'Er bleibt konstant und liegt höher als das Original.', ok: true, why: 'Die Tonhöhe hängt nur davon ab, wie schnell die Quelle auf ihn zukommt. Das bleibt gleich, also bleibt auch $f\'$ gleich: bei 440 Hz und 20 m/s konstant 467 Hz.' },
           { t: 'Er wird immer höher, je näher die Rettung kommt.', why: 'Der Abstand bestimmt nicht die Tonhöhe. Bei konstanter Geschwindigkeit bleibt $λ\'$ gleich und damit auch $f\'$. Was mit der Nähe zunimmt, ist die **Lautstärke**.' },
           { t: 'Weit weg klingt er normal, erst in der Nähe höher.', why: 'Auch weit weg liegen die Wellenberge vor der Rettung zusammengedrängt: $λ\' = (c − v)·T$ hängt nicht vom Abstand ab. Der Ton ist von Anfang an höher.' }
         ], hint: 'Hängt $λ\' = (c − v)·T$ vom Abstand ab?' } },
@@ -258,7 +258,7 @@
       q: { q: 'Zweistein radelt mit $v = 10$ m/s auf die stehende Rettung zu, deren Sirene läuft. Ändert sich dadurch der Abstand der Wellenberge in der Luft?',
         ctx: 'Ein Rettungsauto steht, seine Sirene läuft. Zweistein radelt mit v = 10 m/s auf das Auto zu, die Luft ruht. Ändert sich dadurch der Abstand der Wellenberge (die Wellenlänge) in der Luft?',
         opts: [
-          { t: 'Nein, $λ$ bleibt gleich, er trifft sie nur öfter.', ok: true, why: 'Die Wellenberge starten alle am selben Punkt, ihr Abstand in der Luft hängt nur von der Quelle ab. Zweistein fährt schneller durch sie durch: $f\' = f·\\frac{c + v}{c}$.' },
+          { t: 'Nein, $λ$ bleibt gleich, er trifft die Wellen nur öfter.', ok: true, why: 'Die Wellenberge starten alle am selben Punkt, ihr Abstand in der Luft hängt nur von der Quelle ab. Zweistein fährt schneller durch sie durch: $f\' = f·\\frac{c + v}{c}$.' },
           { t: 'Ja, $λ$ wird kürzer, weil er sich der Sirene nähert.', why: 'Der Abstand der Wellenberge in der Luft entsteht bei der Quelle, und die steht. Zweisteins Fahrt ändert nur, wie oft er auf einen Wellenberg trifft.' },
           { t: 'Ja, $λ$ wird kürzer, weil der Schall jetzt mit $c + v$ läuft.', why: '$c + v$ ist die Geschwindigkeit der Wellenberge **relativ zu Zweistein**, nicht relativ zur Luft. In der Luft bleiben Geschwindigkeit $c$ und Abstand $λ$ gleich.' }
         ], hint: 'Wo entsteht der Abstand zwischen zwei Wellenbergen?' } },

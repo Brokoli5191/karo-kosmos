@@ -23,7 +23,7 @@
       ], hint: 'Hängt $f\' = f·\\frac{c}{c − v}$ vom Abstand ab?' },
     { world: 'w5', mode: 'labor', q: 'In der Formel $f\' = f·\\frac{c}{c − v}$ für eine Schallquelle, die sich nähert: Wofür steht $c$?',
       opts: [
-        { t: 'Für die Schallgeschwindigkeit, rund 343 m/s.', ok: true, why: 'Schall breitet sich in Luft mit etwa 343 m/s aus. Das ist das $c$ in allen vier Schallformeln.' },
+        { t: 'Für die Schallgeschwindigkeit in Luft, rund 343 m/s.', ok: true, why: 'Schall breitet sich in Luft mit etwa 343 m/s aus. Das ist das $c$ in allen vier Schallformeln.' },
         { t: 'Für die Lichtgeschwindigkeit im Vakuum, $3·10^8$ m/s.', why: 'Es geht um Schall. Mit der Lichtgeschwindigkeit wäre der Effekt unhörbar klein.' },
         { t: 'Für die Geschwindigkeit, mit der die Quelle fährt.', why: 'Die Geschwindigkeit der Quelle ist $v$. $c$ ist die Ausbreitungsgeschwindigkeit des Schalls.' }
       ], hint: 'Welche Welle ist unterwegs?' },
@@ -53,13 +53,13 @@
       ], hint: 'Das Experiment ist berühmt für sein Nullresultat.' },
     { world: 'w3', mode: 'lamp', q: 'Genau in der Mitte eines fahrenden Zuges blitzt eine Lampe auf. Im Zug kommt das Licht gleichzeitig an der vorderen und an der hinteren Wand an. Was misst jemand am Bahnsteig?',
       opts: [
-        { t: 'Das Licht erreicht zuerst die hintere Wand.', ok: true, why: 'Auch am Bahnsteig läuft das Licht in beide Richtungen mit $c$. Die hintere Wand fährt dem Licht entgegen, die vordere fährt davon. Gleichzeitigkeit hängt vom Bezugssystem ab.' },
+        { t: 'Das Licht erreicht zuerst die hintere Wand, sie fährt ihm entgegen.', ok: true, why: 'Auch am Bahnsteig läuft das Licht in beide Richtungen mit $c$. Die hintere Wand fährt dem Licht entgegen, die vordere fährt davon. Gleichzeitigkeit hängt vom Bezugssystem ab.' },
         { t: 'Das Licht erreicht beide Wände gleichzeitig, genau wie im Zug.', why: 'Im Zug ja. Am Bahnsteig bewegen sich die Wände, während das Licht unterwegs ist: Die hintere kommt ihm entgegen, die vordere fährt davon.' },
         { t: 'Das Licht erreicht zuerst die vordere Wand, weil es vom Zug Schwung mitbekommt.', why: 'Licht bekommt keinen Schwung mit: Es läuft in jedem Inertialsystem mit $c$. Weil die vordere Wand davonfährt, kommt es dort später an.' }
       ], hint: 'Am Bahnsteig läuft das Licht in beide Richtungen mit $c$. Was machen die beiden Wände, während das Licht unterwegs ist?' },
     { world: 'w4', mode: 'zwillinge', q: 'Zweistein fliegt mit $0{,}8·c$ zu einem Stern in 8 Lichtjahren Entfernung und zurück, Einstein bleibt auf der Erde. Was gilt beim Wiedersehen?',
       opts: [
-        { t: 'Zweistein ist um 8 Jahre jünger als Einstein.', ok: true, why: 'Erde: $\\frac{16\\,\\text{Lj}}{0{,}8\\,c} = 20$ J, Zweistein $\\frac{20}{γ} = 12$ J. Seine Grüße zählt Einstein nach: 12.' },
+        { t: 'Zweistein ist nach der Reise 8 Jahre jünger als Einstein.', ok: true, why: 'Erde: $\\frac{16\\,\\text{Lj}}{0{,}8\\,c} = 20$ J, Zweistein $\\frac{20}{γ} = 12$ J. Seine Grüße zählt Einstein nach: 12.' },
         { t: 'Beide sind gleich alt, die Situation ist ja symmetrisch.', why: 'Nicht symmetrisch: Zweistein wechselt bei der Umkehr das Inertialsystem.' },
         { t: 'Zweistein ist 8 Jahre älter, wegen der Beschleunigung.', why: 'Der Reisende ist jünger, und die Beschleunigung ist nicht die Ursache.' }
       ], hint: 'Wer wechselt das Inertialsystem?' }
@@ -245,7 +245,7 @@
     {
       let t;
       const card = orderq({
-        q: DERIV_Q, steps: DERIVATION, task: DERIV_TASK, done: was('d0'),
+        q: DERIV_Q, steps: DERIVATION, task: DERIV_TASK, free: [[3, 4]], done: was('d0'),
         okTitle: 'Herleitung vollständig!', okText: () => `Richtig geordnet: $f\' = f·\\frac{c}{c − v}$. ${derivPts(missOf('d0'))} von 6 Punkten.`,
         onMiss: () => addMiss('d0')(1),
         onSolved: () => t.setPts(derivPts(missOf('d0')))

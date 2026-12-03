@@ -33,7 +33,7 @@
     { kind: 'num', hide: ['light'], need: { dir: 'a' },
       q: 'Licht: Ein Raumschiff fliegt mit $v = 0{,}5·c$ (halbe Lichtgeschwindigkeit) auf dich zu und sendet Licht der Frequenz $f$. Für Licht gilt beim Nähern $\\frac{f\'}{f} = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$. Um welchen Faktor ist die Frequenz bei dir erhöht?',
       task: 'Ein Raumschiff fliegt mit v = 0,5·c (halbe Lichtgeschwindigkeit) auf einen Beobachter zu und sendet Licht der Frequenz f. Für Licht gilt beim Nähern f′/f = √((1 + v/c)/(1 − v/c)). Um welchen Faktor f′/f ist die Frequenz beim Beobachter erhöht?',
-      unit: '', answer: Math.sqrt(3), rel: .01,
+      unit: '', answer: Math.sqrt(3), rel: .02,
       checks: [
         { test: x => Math.abs(x - 2) < .02, msg: '2 wäre die Schallformel für eine Quelle, die sich nähert. Beim Licht steckt die Zeitdilatation mit drin.' },
         { test: x => Math.abs(x - 1.5) < .02, msg: '1,5 wäre die Schallformel für einen Beobachter, der sich nähert.' },
@@ -45,7 +45,7 @@
       q: 'Gleiche Relativgeschwindigkeit, andere Sicht: Im System des Raumschiffs ruht das Raumschiff, und du fliegst mit $0{,}5·c$ auf es zu. Es sendet Licht der Frequenz $f$. Um welchen Faktor ist die Frequenz bei dir erhöht?',
       task: 'Ein Raumschiff und ein Beobachter nähern sich mit der Relativgeschwindigkeit 0,5·c. Im Bezugssystem des Raumschiffs ruht das Raumschiff, und der Beobachter fliegt mit 0,5·c darauf zu. Das Raumschiff sendet Licht der Frequenz f. Um welchen Faktor ist die Frequenz beim Beobachter erhöht?',
       opts: [
-        { t: 'Wieder um den Faktor $\\sqrt{3} ≈ 1{,}73$.', ok: true, why: 'Beim Licht gibt es kein Medium, also kein „wer bewegt sich wirklich?“. Es zählt nur die Relativgeschwindigkeit $0{,}5·c$: dasselbe Ergebnis.' },
+        { t: 'Wieder um den Faktor $\\sqrt{3} ≈ 1{,}73$, auch aus ihrer Sicht.', ok: true, why: 'Beim Licht gibt es kein Medium, also kein „wer bewegt sich wirklich?“. Es zählt nur die Relativgeschwindigkeit $0{,}5·c$: dasselbe Ergebnis.' },
         { t: 'Um den Faktor $1{,}5$ wie beim Schall-Beobachter.', why: 'Das stimmte, wenn Licht ein Medium hätte, gegenüber dem du dich bewegst. Michelson und Morley haben keins gefunden.' },
         { t: 'Um den Faktor $2$ wie bei der Schall-Quelle.', why: 'Die Schallformel gilt für Licht nicht. Für Licht kommt bei derselben Relativgeschwindigkeit immer $\\sqrt{3}$ heraus.' }
       ], hint: 'Gibt es beim Licht ein Medium, gegenüber dem man sich bewegt?' },
@@ -108,7 +108,7 @@
     let medium = P0.medium === 'licht' ? 'licht' : 'schall';
     let bonus = !!P0.bonus;
     let hide = [], F = null, ready = false, curAt = 0;
-    /** hide: [{ k, dir }] – Kurve k fehlt in Richtung dir (ohne dir in beiden) */
+    /** hide: [{ k, dir }] – Kurve k fehlt in Richtung dir (ohne dir in beiden; die Lichtkurve immer in beiden: k und 1/k gehören zusammen) */
     const isHidden = k => hide.some(x => x.k === k && (!x.dir || x.dir === dir));
     const save = () => { if (F) F.persist(); };
 
@@ -150,7 +150,7 @@
       const open = F.open(curAt);
       // Verborgen bleibt jede Kurve, nach der eine noch offene Frage fragt, auch eine spätere
       hide = [];
-      STEPS.forEach((s, j) => { if (j >= curAt && F.open(j)) (s.hide || []).forEach(k => hide.push({ k, dir: s.need && s.need.dir })); });
+      STEPS.forEach((s, j) => { if (j >= curAt && F.open(j)) (s.hide || []).forEach(k => hide.push({ k, dir: k === 'light' ? undefined : s.need && s.need.dir })); });
       if (open && S.need && S.need.dir && dir !== S.need.dir) { dir = S.need.dir; dirSeg.sync(); }
       whySym.hidden = !(F.readOnly || F.n >= 6);
       render();
