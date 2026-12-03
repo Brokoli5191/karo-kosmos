@@ -47,7 +47,7 @@
     { type: 'mcq', label: 'Beobachten', setup: { low: true, phi: 0 }, todo: 'Tipp auf **Karte einstellen** (Tief, 0° Äquator).',
       q: 'Ein Tief liegt genau am Äquator (φ = 0°). Was passiert mit der Luft, die darauf zuströmt?',
       opts: [
-        { t: 'Sie strömt fast geradewegs hinein, es entsteht kein Wirbel.', ok: true, why: 'Genau. Für waagrechte Bewegung ist die Coriolis-Ablenkung am Äquator null (genauer: Der waagrechte Anteil ist $2·m·v·ω·\\sin φ$). Darum bilden sich in einem Streifen von etwa 5° um den Äquator kaum Wirbelstürme.' },
+        { t: 'Sie strömt fast geradewegs hinein, es entsteht kein Wirbel.', ok: true, why: 'Genau. Für waagrechte Bewegung ist die Coriolis-Ablenkung am Äquator null (Bonus: Der waagrechte Anteil ist $2·m·v·ω·\\sin φ$). Darum bilden sich in einem Streifen von etwa 5° um den Äquator kaum Wirbelstürme.' },
         { t: 'Sie wirbelt besonders stark, weil die Erde sich dort am schnellsten bewegt.', why: 'Die Bahngeschwindigkeit ist dort zwar am größten, für die Ablenkung zählt aber die Drehung um die senkrechte Achse – und die ist am Äquator null.' },
         { t: 'Sie dreht abwechselnd links und rechts herum.', why: 'Am Äquator gibt es keine waagrechte Ablenkung, also gar keinen Drehsinn.' }
       ], hint: 'Am Äquator liegt die Erdachse parallel zum Boden. Dreht sich der Boden dort um die senkrechte Achse?' },
@@ -68,16 +68,16 @@
       ],
       hint: '$ω = \\frac{2π}{T}$ mit $T$ in Sekunden.',
       solution: '$T = 24·3600\\,\\text{s} = 86\\,400\\,\\text{s}$, $ω = \\frac{2π}{T} = \\frac{2π}{86\\,400\\,\\text{s}} ≈ 7{,}27·10^{−5}\\,\\text{1/s}$',
-      explain: 'Genauer: Gegenüber den Sternen braucht die Erde für eine Drehung nur 23 h 56 min (Sterntag), damit ist $ω ≈ 7{,}29·10^{−5}\\,\\text{1/s}$.' },
+      explain: 'Bonus: Gegenüber den Sternen braucht die Erde für eine Drehung nur 23 h 56 min (Sterntag), damit ist $ω ≈ 7{,}29·10^{−5}\\,\\text{1/s}$.' },
     { type: 'num', label: 'Rechnen',
       q: 'In einer Badewanne strömt Wasser mit $v = 0{,}1\\,\\text{m/s}$ zum Abfluss. Schätze die Coriolisbeschleunigung ab: $a = 2·v·ω$ mit $ω_{Erde} = 7{,}27·10^{−5}\\,\\text{1/s}$. Gib $a$ in m/s² an.',
-      unit: 'm/s²', answer: 2 * .1 * 7.27e-5,
+      unit: 'm/s²', answer: 2 * .1 * 7.27e-5, rel: .035,
       checks: [
         { value: .1 * 7.27e-5, msg: 'Der Faktor 2 fehlt: $a = 2·v·ω$.' },
         { value: 2 * .1 * 7.27e-5 * 9.81, msg: 'Nicht mit $g$ multiplizieren: $a = 2·v·ω$ ist schon die Beschleunigung.' }
       ],
       hint: 'Setz $v = 0{,}1\\,\\text{m/s}$ und $ω_{Erde}$ in $a = 2·v·ω$ ein.',
-      solution: '$a = 2·v·ω = 2·0{,}1\\,\\text{m/s}·7{,}27·10^{−5}\\,\\text{1/s} ≈ 1{,}45·10^{−5}\\,\\text{m/s}^2$',
+      solution: '$a = 2·v·ω = 2·0{,}1\\,\\text{m/s}·7{,}27·10^{−5}\\,\\text{1/s} ≈ 1{,}45·10^{−5} ≈ 1{,}5·10^{−5}\\,\\text{m/s}^2$',
       explain: 'Das ist rund ein Millionstel von $g = 9{,}81\\,\\text{m/s}^2$ – viel zu wenig gegen Restströmungen und die Form der Wanne. Den Drehsinn eines Badewannen-Wirbels bestimmt Coriolis nicht: ein **Mythos**.' }
   ];
   const FTASKS = [
@@ -103,8 +103,8 @@
         { value: 1, msg: 'So schnell geht es nicht: Am Pol dreht sich die Erde unter dem Pendel einmal pro Tag.' }
       ],
       hint: 'Am Pol dreht sich die Erde unter dem Pendel genau einmal pro Erddrehung.',
-      solution: 'Am Pol dreht sich der Boden einmal pro Erddrehung unter dem Pendel weg: $≈ 24\\,\\text{h}$ (genau ein Sterntag, 23 h 56 min).',
-      explain: 'Genau ein Sterntag, 23 h 56 min – auf ganze Stunden gerundet 24 h.' },
+      solution: 'Am Pol dreht sich der Boden einmal pro Erddrehung unter dem Pendel weg: $≈ 24\\,\\text{h}$ (Bonus: genau ein Sterntag, 23 h 56 min).',
+      explain: 'Bonus: Genau ein Sterntag, 23 h 56 min – auf ganze Stunden gerundet 24 h.' },
     { type: 'mcq', label: 'Beobachten', setup: { phi: 0 }, todo: 'Tipp auf **Pendel einstellen** (Äquator).',
       q: 'Am Äquator schwingt ein Foucault-Pendel. Was passiert mit seiner Schwingungsebene gegenüber dem Boden?',
       opts: [
@@ -185,7 +185,7 @@
         const nx = shown => { if (shown === true) rev[key].add(j); next(); };
         const card = T.type === 'mcq'
           ? mcq({ q: T.q, label: T.label, opts: T.opts, hint: T.hint, done, onDone: () => nx() })
-          : numq({ q: T.q, label: T.label, unit: T.unit, answer: T.answer, checks: W8.checksOf(T.checks), hint: T.hint, solution: T.solution, explain: T.explain || '',
+          : numq({ q: T.q, label: T.label, unit: T.unit, answer: T.answer, rel: T.rel, checks: W8.checksOf(T.checks), hint: T.hint, solution: T.solution, explain: T.explain || '',
             done: done && rev[key].has(j) ? 'shown' : done, onDone: (first, m, shown) => nx(shown) });
         if (T.setup && !done) {
           card.insertBefore(h('div', { class: 'stack-s' }, T.todo ? h('p', { class: 'muted', html: rich(T.todo) }) : null,
@@ -210,7 +210,11 @@
       cleanup = st.tab === 0 ? weather() : foucault();
     }
     // Bühnen mit Platz für Legende und Kopfzeile (nebeneinander am Laptop: ganz auf dem Schirm)
-    const stageH = () => Math.max(280, Math.min(520, (window.innerHeight || 800) - 230));
+    const hemiOf = phi => phi > .5 ? 'Nordhalbkugel' : phi < -.5 ? 'Südhalbkugel' : '';
+    const stageH = () => {
+      const sp = body.querySelector('.lab-split'), ih = window.innerHeight || 800;
+      return sp && sp.clientWidth < 820 ? Math.min(360, Math.max(280, ih * .45)) : Math.max(280, Math.min(520, ih - 230));
+    };
 
     /* ================= Wetterkarte ================= */
     function weather() {
@@ -258,10 +262,10 @@
       runBtn.addEventListener('click', () => { running = !running; runBtn.textContent = running ? 'Pause' : 'Start'; Sound.play('click'); });
       resetBtn.addEventListener('click', () => { reset(); Sound.play('click'); });
       function update() {
-        const f = KKRot.coriolisParam(st.phi), s = Math.sin(st.phi * Math.PI / 180);
+        const f = KKRot.coriolisParam(st.phi), s = Math.sin(st.phi * Math.PI / 180), hemi = hemiOf(st.phi);
         // f enthält ω_Erde: erst nach dem Auftrag „ω der Erde“ als Zahl (sonst stünde bei 30° die Antwort da)
-        const fTex = readOnly || wn > 6 ? (Math.abs(f) < 1e-12 ? '0' : KKRot.sciTex(f, 3)) + '\\,\\text{1/s}' : '2·ω_{Erde}·' + (Math.abs(s) < 1e-9 ? '0' : fmt(s, 2));
-        liveP.innerHTML = rich(`Breite: **${W8.lat(st.phi)}** (${st.phi > .5 ? 'Nordhalbkugel' : st.phi < -.5 ? 'Südhalbkugel' : 'Äquator'})<br><span class="muted">Bonus: $f = 2·ω·\\sin φ = ${fTex}$</span>`);
+        const fTex = readOnly || wn > 6 ? (Math.abs(f) < 1e-12 ? '0' : KKRot.sciTex(f, 3)) + '\\,\\text{1/s}' : '2·ω_{Erde}·' + (Math.abs(s) < 1e-9 ? '0' : s < 0 ? '(−' + fmt(-s, 2) + ')' : fmt(s, 2));
+        liveP.innerHTML = rich(`Breite: **${W8.lat(st.phi)}**${hemi ? ` (${hemi})` : ''}<br><span class="muted">Bonus: Coriolis-Parameter $f = 2·ω_{Erde}·\\sin φ$, hier $f = ${fTex}$</span>`);
         ctx.setHelp({ task: 'Luft strömt in ein Tiefdruckgebiet hinein bzw. aus einem Hochdruckgebiet heraus und wird dabei von der Corioliskraft abgelenkt (Draufsicht wie auf einer Wetterkarte).', values: { Druckgebiet: st.low ? 'Tief' : 'Hoch', 'geografische Breite': W8.lat(st.phi) } });
       }
       refresh = update;
@@ -321,7 +325,7 @@
         draw1(pr, k.ink, null);
         draw1(cor, k.red, [5, 4]);
         // Beschriftung
-        W8.labelCv(c, `${st.phi > .5 ? 'Nordhalbkugel' : st.phi < -.5 ? 'Südhalbkugel' : 'Äquator'} · ${W8.lat(st.phi)}`, 8, 14, { col: k.ink, bg: k.paper, font: '600 13px "Pixelify Sans", monospace' });
+        W8.labelCv(c, hemiOf(st.phi) ? `${hemiOf(st.phi)} · ${W8.lat(st.phi)}` : W8.lat(st.phi), 8, 14, { col: k.ink, bg: k.paper, font: '600 13px "Pixelify Sans", monospace' });
         W8.labelCv(c, `t = ${W8.hours(simT / 3600)}`, W - 8, 14, { col: k.text, bg: k.paper, font: W8.NUM, align: 'right' });
         W8.labelCv(c, '1000 km', 14, H - 14, { col: k.pencil, bg: k.paper, font: '12px "Patrick Hand", cursive' });
         c.save(); c.strokeStyle = k.pencil; c.lineWidth = 2; c.beginPath(); c.moveTo(70, H - 14); c.lineTo(70 + 1e6 * sc, H - 14); c.stroke(); c.restore();
@@ -364,7 +368,7 @@
       body.append(
         W8.say(W8.FOU, 'Paris, 1851: Mein Pendel im Panthéon ist 67 m lang, die Kugel wiegt 28 kg. Schaut genau hin, was mit der Schwingungsebene passiert, während die Stunden vergehen!'),
         labSplit([stage], [controls, tally, F.el, bonusSlot]),
-        why('**Foucault-Pendel:** Ein langes, frei aufgehängtes Pendel hält seine Schwingungsebene (gegenüber den Sternen). Am Pol dreht sich der Boden einmal pro Sterntag (23 h 56 min) darunter weg. Auf der Nordhalbkugel dreht sich die Ebene relativ zum Boden im Uhrzeigersinn, auf der Südhalbkugel gegen den Uhrzeigersinn, am Äquator gar nicht.<br>**Bonus:** Bei der Breite $φ$ dauert eine volle Drehung $T ≈ \\frac{24\\,\\text{h}}{\\sin φ}$ (genauer: Sterntag/$\\sin φ$).<br>Wie lange über die Erddrehung gestritten wurde, kommt in **Welt 9**.', 'Warum? (Foucault)'));
+        why('**Foucault-Pendel:** Ein langes, frei aufgehängtes Pendel hält seine Schwingungsebene (gegenüber den Sternen). Am Pol dreht sich der Boden einmal pro Sterntag (Bonus: 23 h 56 min) darunter weg. Auf der Nordhalbkugel dreht sich die Ebene relativ zum Boden im Uhrzeigersinn, auf der Südhalbkugel gegen den Uhrzeigersinn, am Äquator gar nicht.<br>**Bonus:** Bei der Breite $φ$ dauert eine volle Drehung $T ≈ \\frac{24\\,\\text{h}}{\\sin φ}$ (genauer: Sterntag/$\\sin φ$).<br>Wie lange über die Erddrehung gestritten wurde, kommt in **Welt 9**.', 'Warum? (Foucault)'));
       addBonus();
 
       const S = makeCanvas(stage, .86, stageH);

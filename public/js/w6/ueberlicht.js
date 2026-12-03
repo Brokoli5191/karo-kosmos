@@ -187,7 +187,7 @@
       freeVals.append(h('div', { class: away ? 'note' : 'fb', html: rich(away
         ? `**Bonus: Wegflug.** Das Schiff fliegt von 2 Lj auf 10 Lj hinaus. Jeder Blitz hat einen **längeren** Weg als der vorige: $Δt_{sehen} = Δt·(1 + v/c)$ und $v_{schein} = \\frac{v}{1 + v/c} = ${tex2(RR.vSeen)}\\,c$. Das ist nie mehr als $\\frac{c}{2}$.`
         : `**Anflug** von 10 Lj auf 2 Lj: $Δt_{sehen} = Δt·(1 − v/c)$ und $v_{schein} = \\frac{v}{1 − v/c} = ${tex2(RR.vSeen)}\\,c$. Ab $v > 0{,}5\\,c$ scheinbar schneller als Licht.`) }));
-      if (tab === 1) ctx.setHelp({ task: FREE_TASK, values: { v: fmtFix(fbeta, 2) + ' c', Richtung: away ? 'Wegflug' : 'Anflug', 'Δt gemessen': f2(RR.dt) + ' J', 'Δt gesehen': f2(RR.dtSeen) + ' J', 'v_schein': f2(RR.vSeen) + ' c' } });
+      if (tab === 1 && allDone()) ctx.setHelp({ task: FREE_TASK, values: { v: fmtFix(fbeta, 2) + ' c', Richtung: away ? 'Wegflug' : 'Anflug', 'Δt gemessen': f2(RR.dt) + ' J', 'Δt gesehen': f2(RR.dtSeen) + ' J', 'v_schein': f2(RR.vSeen) + ' c' } });
     }
     const helpA = () => ctx.setHelp({ task: SCENE_R + ' Gesucht: Wann kommen die Blitze bei Einstein an, und wie schnell scheint das Schiff näher zu kommen?', values: { v: f2(R.beta) + ' c', 'Boje 1': f2(R.d1) + ' Lj', 'Boje 2': f2(R.d2) + ' Lj' } });
 
@@ -195,7 +195,7 @@
     const allDone = () => st.i >= defs.length;
     const tabBar = tabs([{ label: 'Aufträge', done: allDone() }, { label: 'Freies Spiel' }], i => {
       tab = i; paneA.hidden = i !== 0; paneB.hidden = i !== 1; T1.stop(); T2.stop(); T1.render(); renderFree(); P.save();
-      if (i === 0) helpA();
+      if (i === 0 || !allDone()) helpA();
     }, tab);
     const series = K.series({
       label: 'Frage', defs, P, again: 'Neue Aufgaben mit anderen Zahlen',
@@ -203,6 +203,7 @@
       onAll: () => {
         const m = K.mistakesOf(st);
         tabBar.markDone(0);
+        refreshLock(); renderFree();
         ctx.finish(starsFrom(m, 1, 4), `Überlicht-Rätsel geschafft! ${m ? m + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} $v_{schein} = \\frac{v}{1 − v/c}$ ist jetzt im Formelheft.`);
         P.end();
       }
@@ -211,14 +212,18 @@
       labSplit([T1.figEl, T1.tbl], [series.el]),
       why('**So rechnest du:** Für jeden Blitz $t_{an} = t_{aus} + \\frac{d}{c}$. Fliegt das Schiff in $Δt$ die Strecke $s = v·Δt$ näher, startet der zweite Blitz um $Δt$ später, braucht aber $\\frac{v·Δt}{c}$ weniger: $Δt_{sehen} = Δt·(1 − \\frac{v}{c})$. Daraus $v_{schein} = \\frac{s}{Δt_{sehen}} = \\frac{v}{1 − v/c}$.<br>**Kein Widerspruch:** Gemessen ist das Schiff langsamer als Licht. Nur die Ankünfte sind gestaucht. Derselbe Faktor $(1 − v/c)$ steckt im Dopplereffekt (Welt 5).', 'Warum? (Zeitstrahl)'),
       why('**Bonus: echte Astronomie.** Seit 1971 sieht man mit Radioteleskopen in Quasaren (z. B. 3C 279 und 3C 273) Materie-Klumpen, die sich scheinbar mit mehreren $c$ bewegen, bei 3C 273 etwa $10\\,c$. Im Jet der Galaxie M87 hat das Hubble-Teleskop scheinbar $4\\,c$ bis $6\\,c$ gemessen. Diese Jets fliegen fast, aber nicht genau auf uns zu und bewegen sich dabei **quer** am Himmel. Dann gilt $v_{schein} = \\frac{v·\\sin θ}{1 − \\frac{v}{c}·\\cos θ}$ ($θ$ = Winkel zur Sichtlinie), höchstens $γ·v$.', 'Bonus: Überlicht im Weltall'));
-    const paneB = h('div', { class: 'stack', hidden: true },
-      labSplit([T2.figEl, T2.tbl], [h('div', { class: 'sheet w6-controls' }, h('h3', {}, 'Freies Spiel'), slB, dirSeg, freeVals)]));
+    // Das freie Spiel zeigt v_schein für jedes v und würde die Aufträge verraten: erst nach allen Aufträgen offen.
+    const lockEl = h('div', { class: 'note', html: rich('**Das freie Spiel öffnet sich, sobald alle Aufträge gelöst sind.** Dort probierst du jedes $v$ selbst aus, ohne dass vorher Lösungen zu sehen sind.') });
+    const freeBody = labSplit([T2.figEl, T2.tbl], [h('div', { class: 'sheet w6-controls' }, h('h3', {}, 'Freies Spiel'), slB, dirSeg, freeVals)]);
+    const paneB = h('div', { class: 'stack', hidden: true }, lockEl, freeBody);
+    function refreshLock() { lockEl.hidden = allDone(); freeBody.hidden = !allDone(); }
+    refreshLock();
     root.append(
       profSays('Ein Raumschiff fliegt **direkt auf Einstein zu** und blitzt bei zwei Bojen. Für jeden Blitz gilt: **Ankunft = Aussendezeit + Laufzeit.** Rechne mit $c = 1$ Lichtjahr pro Jahr – dann ist eine Geschwindigkeit von $0{,}8\\,c$ einfach $0{,}8$ Lj pro Jahr.', { scale: 2, who: 'Einstein', sprite: 'einstein' }),
       tabBar, paneA, paneB);
     paneA.hidden = tab !== 0; paneB.hidden = tab !== 1;
     T1.render(); renderFree();
-    if (tab === 0) helpA();
+    if (tab === 0 || !allDone()) helpA();
     P.save();
     return () => { T1.stop(); T2.stop(); };
   });

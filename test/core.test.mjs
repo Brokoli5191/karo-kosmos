@@ -86,6 +86,8 @@ test('Einheiten mit Schrägstrich, Grad, Kelvin, Hertz, Jahren und $c$', () => {
   assert.equal(canonUnit('MHZ'), 'MHz');
   assert.equal(canonUnit('Jahre'), 'a');
   assert.match(toUnit(parseQty('5 Hz'), 'nm').error, /Frequenz eingegeben, gefragt ist eine Länge/);
+  assert.match(toUnit(parseQty('3 m'), '°').error, /Du hast eine Länge eingegeben, gefragt ist ein Winkel\./);
+  assert.match(toUnit(parseQty('3°'), 'm').error, /Du hast einen Winkel eingegeben, gefragt ist eine Länge\./);
   assert.match(unitHint('nm'), /µm|pm/);
   assert.match(unitHint('K'), /K/);
   assert.match(unitHint(''), /nur die Zahl/);

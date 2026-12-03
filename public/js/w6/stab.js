@@ -30,7 +30,7 @@
     const readout = h('p', { class: 'w6-readout', 'aria-live': 'polite' });
 
     /* ---------- Regler ---------- */
-    const stopPlay = () => { playing = false; playBtn.textContent = 'Anflug abspielen'; };
+    const stopPlay = () => { const was = playing; playing = false; playBtn.textContent = 'Anflug abspielen'; if (was) { readout.setAttribute('aria-live', 'polite'); renderVals(); } };
     const slV = slider({ id: 'w6s-v', label: 'Geschwindigkeit $v$', min: 0, max: .95, step: .01, value: beta, show: b => `${fmtFix(b, 2)} c`, oninput: b => { beta = b; changed(); } });
     const fineV = K.fine(() => beta, b => { beta = b; slV.set(b); changed(); }, .01, { min: 0, max: .95, fmtStep: '0,01 c' });
     const slX = slider({ id: 'w6s-x', label: 'gemessene Entfernung $x$ der Stabmitte', min: XMIN_ROD, max: XSTART, step: .05, value: x, show: v => `${fmtFix(v, 2)} Ls`, oninput: v => { x = v; stopPlay(); changed(); } });
@@ -41,7 +41,7 @@
       if (playing) { stopPlay(); P.save(); return; }
       if (beta === 0) { toast('Bei v = 0 bewegt sich der Stab nicht.'); return; }
       if (x <= XMIN_ROD + 1e-9) { x = XSTART; slX.set(x); }
-      playing = true; playBtn.textContent = 'Pause'; STG.redraw();
+      playing = true; readout.setAttribute('aria-live', 'off'); playBtn.textContent = 'Pause'; STG.redraw();
     });
     resetBtn.addEventListener('click', () => { stopPlay(); x = XSTART; slX.set(x); Sound.play('click'); changed(); });
     const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Anzeige' });
@@ -174,7 +174,7 @@
       { type: 'custom', q: Q2,
         done: rec => {
           const card = qcard({ q: Q2, label: 'Auftrag', ctx: { task: T2, tries: rec.tries || [], solved: true, feedback: 'Bei v = 0,5 c erscheint die Mitte bei x/(1 − v/c) = 2·x.' } });
-          card.add(feedback(true, { title: 'Schon gelöst: $v = 0{,}5\\,c$', body: 'Gesehene Mitte: $\\frac{x}{1 − v/c} = \\frac{x}{0{,}5} = 2·x$.' }));
+          card.add(feedback(true, { title: 'Schon gelöst: v = 0,5 c', body: 'Gesehene Mitte: $\\frac{x}{1 − v/c} = \\frac{x}{0{,}5} = 2·x$.' }));
           return card;
         },
         make: finish => {
@@ -191,7 +191,7 @@
               btn.disabled = true;
               askTry(card, tryTxt, true);
               askCtx(card, { solved: true, feedback: 'Bei v = 0,5 c erscheint die Mitte bei x/(1 − v/c) = 2·x.' });
-              fb.append(feedback(true, { title: `Richtig eingestellt: $v = ${fmtFix(beta, 2)}\\,c$`, body: 'Die gesehene Mitte liegt bei $\\frac{x}{1 − v/c}$. Doppelt so weit heißt $1 − v/c = \\frac{1}{2}$, also $v = 0{,}5\\,c$, egal wie weit der Stab gerade weg ist.' }));
+              fb.append(feedback(true, { title: `Richtig eingestellt: v = ${fmtFix(beta, 2)} c`, body: 'Die gesehene Mitte liegt bei $\\frac{x}{1 − v/c}$. Doppelt so weit heißt $1 − v/c = \\frac{1}{2}$, also $v = 0{,}5\\,c$, egal wie weit der Stab gerade weg ist.' }));
               stamp(card, true); Sound.play('ok');
               finish(m);
               return;
@@ -227,7 +227,7 @@
       { type: 'mcq', label: 'Auftrag', q: 'Spiel den Anflug ab: Bei gleichbleibendem $v$ wird das gesehene Bild immer stärker gebogen, je näher der Stab kommt. Woran liegt das?',
         task: SETUP + ' Bei gleichbleibendem v wird das gesehene Bild immer stärker gebogen, je näher der Stab der Kamera kommt. Woran liegt das?',
         opts: [
-          { t: 'Der Weg zu den Enden wird im Vergleich zum Weg zur Mitte immer länger, ihr Licht flog immer früher los.', ok: true, why: 'Genau. Bei 6 Ls Entfernung ist das Licht der Enden kaum länger unterwegs als das der Mitte (15,3 s gegen 15 s), bei 0,5 Ls mehr als doppelt so lang (3,1 s gegen 1,25 s). Je früher das Licht losflog, desto weiter weg war der Stab da.' },
+          { t: 'Der Weg zu den Enden wird im Vergleich zum Weg zur Mitte immer länger, ihr Licht flog immer früher los.', ok: true, why: 'Genau. Zum Beispiel bei $v = 0{,}6\\,c$ (Enden $y = 2$ Ls neben der Mitte): Bei 6 Ls Entfernung ist das Licht der Enden kaum länger unterwegs als das der Mitte (15,3 s gegen 15 s), bei 0,5 Ls mehr als doppelt so lang (3,1 s gegen 1,25 s). Bei anderem $v$ ändern sich die Zahlen, der Trend bleibt. Je früher das Licht losflog, desto weiter weg war der Stab da.' },
           { t: 'Je näher der Stab kommt, desto stärker werden seine Enden durch die Längenkontraktion verkürzt.', why: 'Der Stab steht quer zur Flugrichtung, da gibt es keine Längenkontraktion. Gemessen bleibt er gerade und 4 Ls lang, egal wie nah er ist.' },
           { t: 'Das Licht der Enden läuft schräg zur Kamera und ist darum langsamer unterwegs als das Licht der Mitte.', why: 'Licht ist in jede Richtung gleich schnell, $c$. Das Licht der Enden braucht länger, weil sein Weg länger ist.' }
         ], hint: 'Vergleich, wie lange das Licht der Mitte und das der Enden unterwegs ist: bei 6 Ls und bei 0,5 Ls Entfernung.' },

@@ -31,11 +31,11 @@
       '$0{,}5\\,c → 1\\,c$ · $0{,}6\\,c → 1{,}5\\,c$ · $0{,}75\\,c → 3\\,c$ · $0{,}8\\,c → 4\\,c$ · $0{,}9\\,c → 9\\,c$',
       'Umkehrung: $\\frac{v}{c} = \\frac{v_{schein}/c}{1 + v_{schein}/c}$, z. B. $4\\,c → 0{,}8\\,c$.',
       '**Kein Widerspruch:** Gemessen ist das Objekt langsamer als Licht. Nur die Ankünfte sind gestaucht, ein Laufzeiteffekt.',
-      'Das gesehene Bild des anfliegenden Stabs nähert sich genau mit $v_{schein}$.'] },
+      'Das gesehene Bild der **Stabmitte** nähert sich genau mit $v_{schein}$ (die Enden etwas langsamer).'] },
     { h: 'Die Uhr im Anflug', b: [
       '**Gemessen** (Zeitdilatation, Welt 2): Die Borduhr geht um den Faktor $γ$ langsamer, $Δt = γ·Δt_0$.',
       '**Gesehen** (zusätzlich die Laufzeit): $Δt_{sehen} = γ·(1 − \\frac{v}{c})·Δt_0$, beim Anflug **kürzer** als $Δt_0$.',
-      'Bei $0{,}8\\,c$: $\\frac{5}{3}·0{,}2 = \\frac{1}{3}$. Die Uhr scheint 3-mal so schnell zu gehen, wie die 3 Geburtstagsgrüße pro Jahr im Anflug (Welt 4).',
+      'Bei $0{,}8\\,c$: $\\frac{5}{3}·0{,}2 = \\frac{1}{3}$. Die Uhr scheint 3-mal so schnell zu gehen, passend zu den 3 Geburtstagsgrüßen pro Jahr im Anflug (Welt 4).',
       'Der Faktor $γ·(1 − v/c) = \\sqrt{\\frac{1 − v/c}{1 + v/c}}$ ist der relativistische Dopplerfaktor (Welt 5).'] },
     { h: 'Ergänzung (Bonus): Wegflug', b: [
       'Fliegt das Objekt direkt weg, hat jeder Blitz einen **längeren** Weg: $Δt_{sehen} = Δt·(1 + \\frac{v}{c})$.',
@@ -43,7 +43,7 @@
     { h: 'Bonus: Bullauge, Terrell, Jets', b: [
       '**Aberration:** $\\cos θ\' = \\frac{\\cos θ + v/c}{1 + v/c·\\cos θ}$. Sterne rücken in Flugrichtung zusammen; ein Stern, der in Ruhe seitlich ($90°$) steht, erscheint unter $\\cos θ\' = \\frac{v}{c}$. Entdeckt von James Bradley um 1728 (bis etwa 20″ durch die Erdbahn).',
       '**Doppler-Farben:** vorne blauer und heller, hinten röter und dunkler (Welt 5).',
-      '**Terrell-Drehung** (Terrell und Penrose 1959): Ein quer vorbeifliegender Würfel wirkt gedreht statt gestaucht (Vorderseite $\\frac{L}{γ}$, Rückseite $\\frac{v}{c}·L$ sichtbar), eine Kugel wirkt trotz Kontraktion rund. 2025 an TU Wien und Universität Wien im Labor nachgestellt.',
+      '**Terrell-Drehung** (Terrell und Penrose 1959): Ein quer vorbeifliegender Würfel wirkt gedreht statt gestaucht (zugewandte Seite $\\frac{L}{γ}$, hintere Fläche $\\frac{v}{c}·L$ sichtbar), eine Kugel wirkt trotz Kontraktion rund. 2025 an TU Wien und Universität Wien im Labor nachgestellt.',
       '**Jets:** In Quasaren (seit 1971, z. B. 3C 273) und im Jet von M87 ($4\\,c$ bis $6\\,c$, Hubble) sieht man scheinbare Überlichtgeschwindigkeit bei schrägem Anflug: $v_{schein} = \\frac{v·\\sin θ}{1 − v/c·\\cos θ}$.'] },
     { h: 'Häufige Fehler', b: [
       '„Wir sehen die Längenkontraktion direkt.“ ✗ → Sie ist eine Messung; ein Foto mischt Licht aus verschiedenen Zeiten ✓',

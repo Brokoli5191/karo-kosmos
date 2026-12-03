@@ -368,17 +368,17 @@
       ], hint: 'Winkel pro Zeit: Ein Umlauf ist $2π$ in der Zeit $T$.' },
     speed: { q: 'Welche Formel brauchst du für die Bahngeschwindigkeit $v$ eines Punktes, der in der Zeit $T$ einmal einen Kreis mit Radius $r$ durchläuft?',
       opts: [
-        { t: '$v = ω·r = \\frac{2π·r}{T}$', ok: true, why: 'Genau: In der Zeit $T$ legt der Punkt den Umfang $2π·r$ zurück.' },
+        { t: '$v = \\frac{2π·r}{T}$', ok: true, why: 'Genau: In der Zeit $T$ legt der Punkt den Umfang $2π·r$ zurück. Mit $ω = \\frac{2π}{T}$ ist das $v = ω·r$.' },
         { t: '$v = \\frac{r}{T}$', why: 'In einer Runde ist der Weg der ganze Umfang $2π·r$, nicht nur $r$.' },
         { t: '$v = \\frac{2π}{T}$', why: 'Das ist $ω$, die Winkelgeschwindigkeit. Für $v$ fehlt noch der Faktor $r$.' },
-        { t: '$v = \\frac{m·v^2}{r}$', why: 'Das ist die Formel der Zentripetalkraft – eine Kraft, keine Geschwindigkeit.' }
+        { t: '$v = \\frac{π·r}{T}$', why: 'Dann wäre der Weg nur der halbe Umfang. Eine Runde ist der volle Umfang $2π·r$.' }
       ], hint: 'Weg einer Runde durch die Zeit einer Runde.' },
     galilei: { q: 'Welche Formel brauchst du, um eine Geschwindigkeit $u$ (relativ zum Boden) in die Geschwindigkeit $u′$ relativ zu einem Fahrzeug umzurechnen, das sich mit $v$ geradlinig gleichförmig bewegt?',
       opts: [
         { t: '$u′ = u − v$', ok: true, why: 'Genau: die Galilei’sche Geschwindigkeitsaddition (Welt 1). Richtungen über das Vorzeichen.' },
-        { t: '$u′ = u·v$', why: 'Geschwindigkeiten werden addiert bzw. abgezogen, nicht multipliziert. Die Einheit wäre m²/s².' },
+        { t: '$u′ = u + v$', why: 'Das Vorzeichen stimmt nicht: Fährt das Fahrzeug mit $v$ mit, sieht man die Geschwindigkeit um $v$ kleiner: $u′ = u − v$.' },
         { t: '$v = ω·r$', why: 'Das ist die Bahngeschwindigkeit auf einem Kreis. Hier geht es um zwei gerade Bewegungen.' },
-        { t: '$u′ = \\frac{u}{v}$', why: 'Ein Quotient wäre einheitenlos. Gesucht ist eine Geschwindigkeit: $u′ = u − v$.' }
+        { t: '$u′ = v − u$', why: 'Das Vorzeichen ist verdreht: Es käme genau das Negative des richtigen Ergebnisses heraus.' }
       ], hint: 'Galilei-Addition aus Welt 1.' },
     curve: { q: 'Welche Formel brauchst du für die Zentripetalkraft, wenn Masse $m$, Geschwindigkeit $v$ und Kurvenradius $r$ gegeben sind?',
       opts: [
@@ -581,7 +581,7 @@
         text: `Ein Lift fährt nach oben an: Er beschleunigt mit $a = ${de(a, 1)}${U('m/s²')}$ nach oben. Zweistein ($m = ${m}${U('kg')}$) steht auf einer Waage.`,
         cls: { q: `Ein Lift fährt nach oben an und beschleunigt dabei mit ${de(a, 1)} m/s² nach oben. Ist der Lift in dieser Phase ein Inertialsystem?`,
           opts: [
-            { t: 'Nein: Er wird beschleunigt.', ok: true, why: 'Genau. Im Lift spürt man eine Scheinkraft $m·a$ nach unten – man fühlt sich schwerer.' },
+            { t: 'Nein: Beim Anfahren wird der Lift beschleunigt.', ok: true, why: 'Genau. Im Lift spürt man eine Scheinkraft $m·a$ nach unten – man fühlt sich schwerer.' },
             { t: 'Ja: Er fährt gerade nach oben, ohne sich zu drehen.', why: 'Ohne Drehung reicht nicht. Beim Anfahren ändert sich die Geschwindigkeit.' },
             { t: 'Ja: Die Erde ist ein Inertialsystem und der Lift ist mit ihr verbunden.', why: 'Der Lift beschleunigt relativ zur Erde. Damit ist er kein IS, auch wenn die Erde (näherungsweise) eins ist.' }
           ], hint: 'Ändert sich die Geschwindigkeit des Lifts?' },
@@ -624,7 +624,7 @@
         text: `Ein Ringelspiel dreht sich gleichmäßig, eine Runde dauert $T = ${T}${U('s')}$. Zweistein sitzt darauf.`,
         cls: { q: `Ein Ringelspiel dreht sich gleichmäßig (eine Runde in ${T} s). Ist ein System, das sich mit dem Ringelspiel mitdreht, ein Inertialsystem?`,
           opts: [
-            { t: 'Nein: Es dreht sich – jeder Punkt wird dauernd umgelenkt.', ok: true, why: 'Genau. Drehung bedeutet Richtungsänderung, also Beschleunigung. Rotierende Systeme sind nie Inertialsysteme.' },
+            { t: 'Nein: Es dreht sich – und ein rotierendes System ist nie ein Inertialsystem.', ok: true, why: 'Genau. Drehung bedeutet Richtungsänderung, also Beschleunigung. Rotierende Systeme sind nie Inertialsysteme.' },
             { t: 'Ja: Es dreht sich gleichmäßig, also ganz ohne Beschleunigung.', why: 'Gleichmäßig heißt nur: konstantes Tempo. Die Richtung ändert sich trotzdem dauernd – das ist eine Beschleunigung (zur Mitte).' },
             { t: 'Ja, zumindest genau in der Mitte, wo man sich nicht bewegt.', why: 'Auch in der Mitte dreht sich das System. Ein Ball, der von dort wegrollt, wird darin seitlich abgelenkt (Coriolis).' }
           ], hint: 'Ändert sich die Bewegungsrichtung?' },
@@ -764,7 +764,7 @@
           { t: 'Weil sie sich sehr schnell bewegen und deshalb nichts mehr wiegen.', why: 'Die Gewichtskraft bleibt $m·g$. Getragen wird sie von der Haftreibung an der Wand.' }
         ], hint: 'Welche Kraft zeigt nach oben – und wovon hängt sie ab?' } },
     { id: 'kugel', title: 'Kugel auf der Drehscheibe', view: 'top',
-      text: 'Draufsicht: Eine Scheibe dreht sich gegen den Uhrzeigersinn. Eine Kugel gleitet reibungsfrei darüber und bewegt sich im gezeigten Moment **relativ zur Scheibe** gerade von der Mitte weg nach außen. Gezeichnet werden nur Kräfte in der Scheibenebene (Gewichtskraft und Normalkraft heben sich auf).',
+      text: 'Eine Scheibe dreht sich gegen den Uhrzeigersinn. Eine Kugel gleitet reibungsfrei darüber und bewegt sich im gezeigten Moment **relativ zur Scheibe** gerade von der Mitte weg nach außen. Gezeichnet werden nur Kräfte in der Scheibenebene (Gewichtskraft und Normalkraft heben sich auf).',
       forces: [
         { id: 'zf', name: 'Zentrifugalkraft (nach außen)', sym: 'F_{ZF}', dir: [1, 0], kind: 'schein', extraIs: 'Im Inertialsystem gibt es keine Zentrifugalkraft. Von außen bewegt sich die Kugel ohne waagrechte Kraft geradlinig gleichförmig.', miss: 'Im mitrotierenden System gibt es die Zentrifugalkraft auf jeden Körper, der nicht in der Achse liegt – auch auf die bewegte Kugel.' },
         { id: 'cr', name: 'Corioliskraft (rechts der Bewegung)', sym: 'F_C', dir: [0, -1], kind: 'schein', extraIs: 'Im Inertialsystem gibt es keine Corioliskraft. Von außen fliegt die Kugel einfach geradeaus.', miss: 'Die Kugel bewegt sich relativ zur Scheibe. Im rotierenden System wirkt darum die Corioliskraft – bei Drehung gegen den Uhrzeigersinn nach rechts.' },

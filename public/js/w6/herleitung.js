@@ -11,10 +11,10 @@
 
   const STAB = {
     title: 'Erklärung: Warum der Stab gebogen aussieht',
-    task: 'Erklärung, warum ein gerader Stab, der quer zu seiner Länge direkt auf eine Kamera zufliegt, auf dem Foto nach hinten gebogen aussieht. Die Schritte sollen in eine richtige Reihenfolge gebracht werden.',
+    task: 'Erklärung, warum ein gerader Stab, der quer zu seiner Länge direkt auf eine Kamera zufliegt, auf dem Foto nach hinten gebogen aussieht. Dabei ist $x$ die gemessene Entfernung des Stabs von der Kamera zur Fotozeit $T$ und $y$ der seitliche Abstand eines Stabpunkts von der Mitte. Die Schritte sollen in eine richtige Reihenfolge gebracht werden.',
     free: [],
     steps: [
-      { t: 'Ein Foto zur Zeit $T$ sammelt Licht, das **gleichzeitig** bei der Kamera ankommt.', need: 'Am Anfang steht, was ein Foto überhaupt einfängt.' },
+      { t: 'Ein Foto zur Zeit $T$ sammelt Licht, das **gleichzeitig** bei der Kamera ankommt. Zu dieser Zeit ist der Stab gemessen $x$ von der Kamera entfernt.', need: 'Am Anfang steht, was ein Foto überhaupt einfängt.' },
       { t: 'Ein Punkt im seitlichen Abstand $y$ hat sein Licht um $τ$ früher losgeschickt. Damals war der Stab um $v·τ$ weiter weg: $X = x + v·τ$.', need: 'Zuerst muss klar sein, dass das Licht gleichzeitig **ankommen** muss. Erst dann fragt man, wann es losflog.' },
       { t: 'Lichtweg nach Pythagoras: $c·τ = \\sqrt{X^2 + y^2}$.', need: 'Der Lichtweg braucht den Ort $X$ beim Aussenden.' },
       { t: 'Je größer $|y|$, desto länger der Weg, desto größer $τ$, desto weiter weg war der Punkt beim Aussenden.', need: 'Diese Folgerung braucht den Lichtweg $c·τ = \\sqrt{X^2 + y^2}$.' },

@@ -85,7 +85,7 @@
       const view = s.view === 'top' ? 'Draufsicht' : s.view === 'back' ? 'Ansicht von hinten' : 'Seitenansicht';
       const q = `**${s.title}** (${view}). ${s.text} Setze alle Kraftpfeile, die auf ${OBJ[s.id]} wirken – **${FRAME[f]}**.`;
       const card = qcard({ q, label: f === 'is' ? 'Kräfte von außen' : 'Kräfte mitrotierend', ctx: {
-        task: `${s.title}: ${s.text} Welche Kräfte wirken auf ${OBJ[s.id]}, ${FRAME[f]} betrachtet? Gesucht sind alle Kraftpfeile, die man in die Skizze einzeichnet.`,
+        task: `${s.title} (${view}): ${s.text} Welche Kräfte wirken auf ${OBJ[s.id]}, ${FRAME[f]} betrachtet? Gesucht sind alle Kraftpfeile, die man in die Skizze einzeichnet.`,
         options: s.forces.map(x => `${x.name} ${GLYPH(x.dir)}`), optLabel: 'Kräfte zur Auswahl', lab: false } });
       const chosen = new Set();
       const svgBox = h('div', { class: 'w8-sketch' });

@@ -168,7 +168,10 @@
         card = mcq({ q: T.q, label: T.label, opts: T.opts, hint: T.hint, done, onDone: () => next() });
         const row = done ? null : setupRow(T);
         if (row) card.insertBefore(row, card.querySelector('.opts'));
-        return card; // Beobachtung im Labor: die Werte der Simulation gehören dazu
+        // Eigene Werte des Auftrags (nicht die der Regler, die noch zu einem anderen Versuch gehören können)
+        const su = T.setup, vals = { Versuch: KIND_ASK[su.kind], Betrachtung: su.view === 'is' ? 'von außen (Inertialsystem)' : 'mitrotierend', 'ω': fmt(su.w, 2) + ' 1/s', T: fmt(TAU / su.w, 2) + ' s' };
+        if (su.kind === 'release') vals.r = fmt(su.r, 2) + ' m'; else vals.u = fmt(su.u, 1) + ' m/s';
+        return W8.own(card, { values: vals });
       }
       if (T.type === 'num') {
         card = numq({ q: T.q, label: T.label, unit: T.unit, answer: T.answer, checks: W8.checksOf(T.checks), hint: T.hint, solution: T.solution, done, onDone: (first, m, shown) => next(shown) });
@@ -216,7 +219,10 @@
       why('**Wurf zum Partner:** Die Kugel bekommt beim Wurf zur Wurfgeschwindigkeit $u$ noch die Bahngeschwindigkeit $ω·R$ des Werfers dazu (Galilei: Geschwindigkeiten addieren sich). Von außen fliegt sie darum schräg, aber gerade. Mitrotierend sieht man eine nach rechts gekrümmte Bahn – Coriolis.', 'Warum? (Wurf)'));
 
     // Nebeneinander (Laptop) darf die Bühne so hoch werden, dass sie samt Legende auf den Schirm passt
-    const S = makeCanvas(stageWrap, .92, () => Math.max(280, Math.min(560, (window.innerHeight || 800) - 210)));
+    const S = makeCanvas(stageWrap, .92, () => {
+      const sp = stageWrap.closest('.lab-split'), ih = window.innerHeight || 800;
+      return sp && sp.clientWidth < 820 ? Math.min(360, Math.max(280, ih * .45)) : Math.max(280, Math.min(560, ih - 210));
+    });
     const sprCv = { zw: Sprites.canvas('prof', W8.ZW_OVER), ein: Sprites.canvas('einstein') };
     /** Kugelort vor dem Start (Scheibenkoordinaten) */
     const restPos = () => (st.kind === 'release' ? { x: st.r, y: 0 } : st.kind === 'throw' ? { x: R, y: 0 } : { x: 0, y: 0 });
