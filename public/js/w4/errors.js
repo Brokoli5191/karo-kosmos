@@ -26,7 +26,7 @@
       hint: 'Denk an die Myonen im Speicherring.',
       reason: { q: 'Warum ist die markierte Zeile falsch?', opts: [
         { t: 'Uhren hängen nur von $v$ ab; der Unterschied entsteht in den Flugphasen.', ok: true, why: 'Genau. Die Myonen im Speicherring beweisen es: riesige Beschleunigung, aber nur der $γ$-Faktor. Eine kurze Umkehr ändert das Ergebnis praktisch nicht.' },
-        { t: 'Weil Beschleunigung die Uhr im Gegenteil schneller gehen lässt.', why: 'Auch nicht. Die Beschleunigung ändert den Gang einer Uhr gar nicht.' },
+        { t: 'Weil Beschleunigung die Uhr im Gegenteil schneller gehen lässt, nicht langsamer.', why: 'Auch nicht. Die Beschleunigung ändert den Gang einer Uhr gar nicht.' },
         { t: 'Weil Zweistein bei der Umkehr gar nicht beschleunigt wird.', why: 'Doch – er bremst und wendet. Aber das bremst seine Uhr nicht.' }
       ], hint: 'Myonen im Speicherring: $10^{18}\\,g$, trotzdem nur der Faktor $γ$.' } },
     { title: 'Garagen-Paradoxon',
@@ -37,7 +37,7 @@
       reason: { q: 'Warum ist „einer hat unrecht“ falsch?', opts: [
         { t: 'Beide haben recht: „Beide Tore gleichzeitig zu“ gilt nur im Garagensystem.', ok: true, why: 'Genau. Im Autosystem öffnet die Ausfahrt (E2) vor dem Schließen der Einfahrt (E1). Die Reihenfolge darf kippen, weil $Δx = 4$ m $> c·Δt = 1,25$ m. Messbar und für alle gleich: kein Unfall.' },
         { t: 'Die Garage hat recht, weil sie ruht und ihr System das richtige ist.', why: 'Kein Inertialsystem ist ausgezeichnet – auch nicht das der Garage.' },
-        { t: 'Der Fahrer hat recht, weil nur das Auto seine volle Eigenlänge hat.', why: 'Auch die Garage hat ihre Eigenlänge – im Garagensystem.' }
+        { t: 'Der Fahrer hat recht, weil nur das Auto seine volle Eigenlänge hat, die Garage nicht.', why: 'Auch die Garage hat ihre Eigenlänge – im Garagensystem.' }
       ], hint: 'Scheinbarer Widerspruch ⇒ nach der Gleichzeitigkeit suchen.' } },
     { title: 'Ist Längenkontraktion echt?',
       scene: 'Ein Zug mit der Eigenlänge $L_0$ fährt an einem Bahnsteig vorbei. Am Bahnsteig werden Anfang und Ende des Zuges gleichzeitig (im Bahnsteigsystem) markiert.',
@@ -87,7 +87,7 @@
       reason: { q: 'Warum ist die markierte Zeile falsch?', opts: [
         { t: 'Bei der Umkehr springt sein „jetzt auf der Erde“ um 12,8 J nach vorn.', ok: true, why: 'Genau. Mit dem Wechsel des Inertialsystems kippt Zweisteins Gleichzeitigkeit. Gegenprobe: $3,6 + 12,8 + 3,6 = 20$ J – genau Einsteins Alterung. **Bonus-Formel:** $2·v·L/c^2 = 12,8$ J.' },
         { t: 'Für Zweistein geht die Erduhr schneller, nämlich $γ$-mal so schnell.', why: 'Auf den geraden Flugstrecken geht die Erduhr für Zweistein langsamer (bewegte Uhr), nicht schneller. Die fehlenden Jahre stecken in der Umkehr.' },
-        { t: 'Die Beschleunigung hält bei der Umkehr Zweisteins Borduhr an.', why: 'Seine Uhr läuft normal weiter und zählt insgesamt 12 J. Was sich bei der Umkehr ändert, ist seine Gleichzeitigkeit, nicht der Gang seiner Uhr.' }
+        { t: 'Die Beschleunigung hält bei der Umkehr Zweisteins Borduhr eine Weile an.', why: 'Seine Uhr läuft normal weiter und zählt insgesamt 12 J. Was sich bei der Umkehr ändert, ist seine Gleichzeitigkeit, nicht der Gang seiner Uhr.' }
       ], hint: 'Die Summe muss 20 J ergeben. Wo steckt der Rest?' } },
     { title: 'Gemischt gerechnet',
       scene: 'Sternreise: Ein Stern ist 8 Lichtjahre von der Erde entfernt (Erdsystem), v = 0,8 c, γ = 5/3. Für die Besatzung ist die Strecke 4,8 Lj lang.',
@@ -116,7 +116,7 @@
       hint: 'Setz $γ = 1,25$ ein: Was steht dann unter der Wurzel?',
       reason: { q: 'Warum ist die markierte Zeile falsch?', opts: [
         { t: 'Die Umkehrformel lautet $v = c·\\sqrt{1 − 1/γ^2}$; das ergibt $0,6\\,c$.', ok: true, why: 'Genau. Mit $γ = 5/4$: $v = c·\\sqrt{1 − 16/25} = 0,6\\,c$. Mit $1 − γ^2$ stünde eine negative Zahl unter der Wurzel – schon das zeigt, dass etwas nicht stimmt.' },
-        { t: 'Weil $γ_{min}$ hier $4/5$ sein muss, denn die Garage ist kürzer.', why: '$γ$ ist immer mindestens 1. $γ = 5/4$ stimmt.' },
+        { t: 'Weil $γ_{min}$ hier $4/5$ sein muss, denn die Garage ist kürzer als das Auto.', why: '$γ$ ist immer mindestens 1. $γ = 5/4$ stimmt.' },
         { t: 'Weil die Bedingung umgekehrt $5\\,\\text{m}·γ ≤ 4\\,\\text{m}$ lauten muss.', why: 'Bewegte Längen sind kürzer: $5/γ$. Die Bedingung stimmt.' }
       ], hint: 'Umkehrung aus Welt 2: $v = c·\\sqrt{1 − 1/γ^2}$.' } }
   ];

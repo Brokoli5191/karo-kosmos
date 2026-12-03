@@ -139,13 +139,13 @@
           { step: 0, type: 'mc', q: 'Welche Inertialsysteme kommen vor, und wer bleibt die ganze Zeit in **einem**?',
             opts: [
               { t: 'Einstein bleibt im Erdsystem. Zweistein wechselt vom Hin- ins Rückflugsystem.', ok: true, why: 'Genau das ist die Asymmetrie: Zweistein **wechselt** bei der Umkehr das Inertialsystem, Einstein nicht.' },
-              { t: 'Erdsystem und Zweisteins System: beide gleichwertig, also symmetrisch.', why: 'Zweisteins „System“ ist nicht **ein** Inertialsystem: Bei der Umkehr wechselt er es. Darum ist die Lage nicht symmetrisch.' },
+              { t: 'Erdsystem und Zweisteins System: beide gleichwertig, die Lage ist also symmetrisch.', why: 'Zweisteins „System“ ist nicht **ein** Inertialsystem: Bei der Umkehr wechselt er es. Darum ist die Lage nicht symmetrisch.' },
               { t: 'Nur das Erdsystem, denn Zweisteins Systeme sind wegen der Umkehr verboten.', why: 'Hin- und Rückflugphase sind jeweils Inertialsysteme. Man darf sie benutzen – nur nicht so tun, als wäre es ein einziges.' }
             ], hint: 'Wer spürt die Umkehr?', sum: 'Systeme: Erdsystem (Einstein), Hin- und Rückflugsystem (Zweistein)' },
           { step: 1, type: 'mc', q: 'Nimm den Hinflug, von „Abschied“ bis „Umkehr“. Welche Uhr ist bei **beiden** Ereignissen dabei und misst die **Eigenzeit**?',
             opts: [
               { t: 'Zweisteins Borduhr, sie ist bei Abschied und Umkehr dabei.', ok: true, why: 'Sie ist beim Abschied und bei der Umkehr dabei. Im Erdsystem ist sie die bewegte Uhr: $τ = t/γ$. Die Eigenlänge der Strecke ist $L$ im Erdsystem.' },
-              { t: 'Einsteins Erduhr, denn Einstein ruht ja im Erdsystem.', why: 'Einstein ist bei der Umkehr am Stern nicht dabei. Für diesen Abschnitt braucht das Erdsystem zwei Uhren (Erde und Stern). Das ist der Fehler „Eigenzeit beim falschen Zwilling“.' },
+              { t: 'Einsteins Erduhr, denn Einstein ruht ja die ganze Zeit im Erdsystem.', why: 'Einstein ist bei der Umkehr am Stern nicht dabei. Für diesen Abschnitt braucht das Erdsystem zwei Uhren (Erde und Stern). Das ist der Fehler „Eigenzeit beim falschen Zwilling“.' },
               { t: 'Beide gleich, denn sie fliegen ja relativ zueinander.', why: 'Nur eine Uhr ist bei Abschied **und** Umkehr dabei: die Borduhr.' }
             ], hint: 'Eigenzeit: eine Uhr, beide Ereignisse am selben Ort.', sum: 'Eigenzeit: Zweisteins Borduhr' },
           gammaItem(b, g),
@@ -196,7 +196,7 @@
           { step: 1, type: 'mc', q: 'Welche Längen sind die **Eigenlängen**?',
             opts: [
               { t: `Garage: $${Lg}$ m im Garagensystem. Auto: $${Lc}$ m im Autosystem.`, ok: true, why: 'Eigenlänge = im Ruhesystem des Objekts gemessen. Jedes Objekt hat seine Eigenlänge in seinem eigenen System.' },
-              { t: `Beide im Garagensystem: Garage $${Lg}$ m und Auto $${Lc}$ m.`, why: `Im Garagensystem fährt das Auto. Dort ist es kontrahiert, also nicht $${Lc}$ m lang.` },
+              { t: `Beide im Garagensystem, denn die Garage ruht: Garage $${Lg}$ m und Auto $${Lc}$ m.`, why: `Im Garagensystem fährt das Auto. Dort ist es kontrahiert, also nicht $${Lc}$ m lang.` },
               { t: `Beide im Autosystem: Auto $${Lc}$ m und Garage $${Lg}$ m.`, why: 'Im Autosystem bewegt sich die Garage. Dort ist sie kontrahiert.' }
             ], hint: 'Eigenlänge: im Ruhesystem des Objekts.', sum: `Eigenlängen: Garage $${Lg}$ m, Auto $${Lc}$ m` },
           gammaItem(b, g),

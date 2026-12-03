@@ -188,13 +188,13 @@ function checkMc(opts, where) {
   for (const o of opts) assert.ok(o.why && o.why.length > 8, `${where}: Begründung fehlt bei „${o.t}“`);
   assert.equal(new Set(opts.map(o => plainOf(o.t))).size, opts.length, `${where}: doppelte Option`);
 }
-/** Anteil der Fragen, bei denen die richtige Antwort deutlich die längste ist */
+/** Anteil der Fragen, bei denen die richtige Antwort strikt die längste ist (länger als jede falsche) */
 function longestShare(list) {
   let n = 0, longest = 0;
   for (const opts of list) {
     n++;
     const ok = lenOf(opts.find(o => o.ok).t), other = Math.max(...opts.filter(o => !o.ok).map(o => lenOf(o.t)));
-    if (ok > other * 1.15) longest++;
+    if (ok > other) longest++;
   }
   return longest / n;
 }
@@ -216,9 +216,9 @@ test('Comic: 8–14 Bilder, Vorhersagen mit genau einer richtigen Antwort und ei
     assert.ok(p.q.ctx && p.q.ctx.length > 60, `Bild ${i + 1}: Kontext für Claude fehlt`);
     assert.ok(!/\bBild \d|\bWelt \d|\bModus/.test(p.q.ctx), `Bild ${i + 1}: Spielangabe im Kontext`);
     p.q.opts.forEach(o => { TEXT_RULES(o.t, `Bild ${i + 1}`); TEXT_RULES(o.why, `Bild ${i + 1}`); });
-    if (!p.bonus) mcs.push(p.q.opts);
+    mcs.push(p.q.opts);
   });
-  assert.ok(longestShare(mcs) <= .34, 'Comic: richtige Antwort zu oft die längste');
+  assert.ok(longestShare(mcs) <= .34, `Comic: richtige Antwort zu oft die längste (${longestShare(mcs)})`);
   // Bonus-Bilder sind markiert und nicht die einzigen Fragen
   assert.ok(P.filter(p => p.bonus).length >= 1 && P.filter(p => p.q && !p.bonus).length >= 8);
 });
@@ -419,6 +419,8 @@ test('Paradox-Gericht: je Fall ein Effekt und genau eine falsche Annahme, ausgew
   const lens = Object.values(EFFECTS).map(t => t.length);
   assert.ok(Math.max(...lens) - Math.min(...lens) <= 6);
   assert.ok(longestShare(all) <= .34, `Gericht: richtige Antwort zu oft die längste (${longestShare(all)})`);
+  const assume = CASES.map(K => K.assume);
+  assert.ok(longestShare(assume) <= .34, `Gericht: falsche Annahme zu oft die längste Aussage (${longestShare(assume)})`);
 });
 
 test('Fehlerjagd: je Karte genau eine falsche Zeile, jede richtige Zeile begründet, ausgewogene Begründungen', () => {
@@ -450,6 +452,7 @@ test('Boss: Teil A–D, 37 Punkte, etwa 20 % Wiederholung, gleicher Notenschlüs
   for (const w of ['w1', 'w2', 'w3']) assert.ok(B.MC.some(m => m.world === w) || B.CALC.some(c => c.world === w), `keine Wiederholung aus ${w}`);
   B.MC.forEach((m, i) => { checkMc(m.opts, `MC ${i + 1}`); TEXT_RULES(m.q, `MC ${i + 1}`); });
   assert.ok(longestShare(B.MC.map(m => m.opts)) <= .34, 'Boss: richtige Antwort zu oft die längste');
+  assert.ok(longestShare([...B.MC, ...B.RECIPE.filter(r => r.type === 'mc')].map(m => m.opts)) <= .34, 'Boss mit Teil C: richtige Antwort zu oft die längste');
   for (const c of [...B.CALC, ...B.RECIPE.filter(r => r.type === 'num')]) {
     assert.ok(Number.isFinite(c.answer) && c.tol > 0 && c.tol <= Math.abs(c.answer) * .021 + 1e-9, `Toleranz ${c.tol} zu ${c.answer}`);
     for (const k of c.checks || []) assert.ok(!k.test(c.answer), `Typfehler-Prüfung trifft die Antwort (${c.answer})`);
@@ -466,6 +469,47 @@ test('Boss: Teil A–D, 37 Punkte, etwa 20 % Wiederholung, gleicher Notenschlüs
   near(L.twins({ L0: 6, beta: .8 }).diff, 6, 1e-12);
   near(L.garage({ Lg: 3, Lc: 5 }).betaMin, .8, 1e-12);
   near(L.trip({ L0: 6, beta: .6 }).lead, 3.6, 1e-12);
+});
+
+/** MC-Listen direkt im Quelltext eines Modus (Listen mit Platzhaltern werden übersprungen) */
+function inlineMc(file) {
+  const src = read('../public/js/w4/' + file), out = [];
+  let i = 0;
+  while ((i = src.indexOf('opts: [', i)) >= 0) {
+    let depth = 0, str = null, esc = false, k = i + 6;
+    for (; k < src.length; k++) {
+      const c = src[k];
+      if (str) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === str) str = null; continue; }
+      if (c === "'" || c === '"' || c === '`') str = c;
+      else if (c === '[' || c === '{' || c === '(') depth++;
+      else if ((c === ']' || c === '}' || c === ')') && --depth === 0) break;
+    }
+    try {
+      const opts = vm.runInNewContext('(' + src.slice(i + 6, k + 1) + ')', {});
+      if (opts.length >= 2 && opts.every(o => typeof o.t === 'string')) out.push(opts);
+    } catch { /* Liste mit Platzhaltern */ }
+    i = k;
+  }
+  return out;
+}
+
+test('Alle Multiple-Choice-Fragen der Welt: richtige Antwort höchstens in jeder dritten Frage die längste', () => {
+  const { CASES, EFFECTS } = W4.data.gericht, B = W4.data.boss, RT = W4.recipeTasks;
+  const inline = ['garage.js', 'raumschiff.js', 'zwillinge.js'].flatMap(inlineMc);
+  assert.ok(inline.length >= 8, `nur ${inline.length} MC-Listen in den Modi gefunden`);
+  inline.forEach((opts, i) => checkMc(opts, `Modus-Frage ${i + 1}`));
+  assert.ok(longestShare(inline) <= .34, `Modi: richtige Antwort zu oft die längste (${longestShare(inline)})`);
+  // Rezept: jede Aufgabe einmal, wie in einem Durchgang
+  const rezept = [0, 1, 2, 3].flatMap(ti => RT.build(7, ti).items.filter(it => it.type === 'mc').map(it => it.opts));
+  const all = [
+    ...W4.data.comic.filter(p => p.q).map(p => p.q.opts),
+    ...CASES.flatMap(K => [Object.entries(EFFECTS).map(([k, t]) => ({ t, ok: k === K.effect })), K.assume]),
+    ...W4.data.errors.map(I => I.reason.opts),
+    ...[...B.MC, ...B.RECIPE.filter(r => r.type === 'mc')].map(m => m.opts),
+    ...rezept, ...inline
+  ];
+  assert.ok(all.length >= 60, `nur ${all.length} Listen`);
+  assert.ok(longestShare(all) <= .34, `Welt 4: richtige Antwort in ${Math.round(longestShare(all) * 100)} % der Fragen strikt die längste`);
 });
 
 test('Spickzettel: Rezept mit sechs Schritten, Fehlerliste ohne Emojis, Bonus markiert', () => {

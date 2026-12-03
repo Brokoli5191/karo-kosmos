@@ -28,7 +28,7 @@
       ], hint: 'Gleichzeitigkeit hängt vom System ab. Welchem Blitz fährt der Zug entgegen?' },
     { world: 'w4', mode: 'zwillinge', q: 'Zweistein fliegt zu einem Stern und zurück, sein Zwilling Einstein bleibt auf der Erde. Warum ist beim Wiedersehen Zweistein der Jüngere und nicht Einstein?',
       opts: [
-        { t: 'Zweistein wechselt bei der Umkehr das Inertialsystem, Einstein nicht.', ok: true, why: 'Genau: Die Lage ist nicht symmetrisch. Beschleunigung ist absolut – sie ist aber nicht die Ursache, sondern zeigt den Systemwechsel an.' },
+        { t: 'Nur Zweistein wechselt bei der Umkehr das Inertialsystem.', ok: true, why: 'Genau: Die Lage ist nicht symmetrisch. Beschleunigung ist absolut – sie ist aber nicht die Ursache, sondern zeigt den Systemwechsel an.' },
         { t: 'Die Beschleunigung bei der Umkehr hat Zweisteins Uhr gebremst.', why: 'Uhren hängen nur von $v$ ab (Myonen im Speicherring). Die Beschleunigung bremst keine Uhr.' },
         { t: 'Zweistein hat sich im Gegensatz zu Einstein „wirklich“ bewegt.', why: 'Gleichförmige Bewegung ist relativ. Entscheidend ist der Wechsel des Inertialsystems.' }
       ], hint: 'Wer spürt die Umkehr – und was bedeutet das?' },
@@ -41,7 +41,7 @@
     { world: 'w4', mode: 'raumschiff', q: 'Sternreise: Ein Stern ist im Erdsystem 8 Lj entfernt, ein Schiff fliegt mit $0,8\\,c$ hin. Welche Größe ist für die Besatzung **anders** als im Erdsystem?',
       opts: [
         { t: 'Die Länge der Strecke Erde–Stern: 4,8 Lj statt 8 Lj.', ok: true, why: 'Genau. Was die Borduhr bei der Ankunft zeigt (6 J), ist dagegen in beiden Systemen gleich.' },
-        { t: 'Die Anzeige der Borduhr bei der Ankunft am Stern.', why: 'Ein Uhrenstand bei einem Ereignis ist ein Messwert – gleich in allen Systemen.' },
+        { t: 'Die Anzeige der Borduhr bei der Ankunft des Schiffs am Stern.', why: 'Ein Uhrenstand bei einem Ereignis ist ein Messwert – gleich in allen Systemen.' },
         { t: 'Die Relativgeschwindigkeit von Schiff und Erde.', why: 'Die ist in beiden Systemen $0,8\\,c$.' }
       ], hint: 'Messwerte bei Ereignissen sind in allen Systemen gleich.' },
     { world: 'w4', mode: 'comic', q: 'Myonen in einem Speicherring spüren eine Beschleunigung von rund $10^{18}\\,g$ und leben trotzdem genau um den Faktor $γ$ länger. Was folgt daraus für das Zwillingsparadoxon?',

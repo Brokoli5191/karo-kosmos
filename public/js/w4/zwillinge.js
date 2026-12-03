@@ -300,7 +300,7 @@
         task: TRIP8 + ' Die Umkehr ist hier sofort (ohne Dauer) gerechnet. Was würde sich am Altersunterschied von 8 Jahren ändern, wenn das Bremsen und Wenden ein paar Tage dauert?',
         opts: [
           { t: 'Praktisch nichts: Der Unterschied entsteht in den Flugphasen.', ok: true, why: 'Genau. Uhren hängen nur von $v$ ab (Myonen im Speicherring: riesige Beschleunigung, Lebensdauer genau um den Faktor $γ$ länger). Die 8 Jahre sammeln sich in den langen Flugphasen mit $0,8\\,c$. Die Umkehr zeigt nur, dass Zweistein das Inertialsystem wechselt.' },
-          { t: 'Viel: Erst die Beschleunigung macht Zweisteins Uhr langsam.', why: 'Das ist die klassische Fehlvorstellung. Beschleunigung bremst keine Uhr – sie zeigt nur an, wer das Inertialsystem wechselt.' },
+          { t: 'Viel: Erst die Beschleunigung bei der Umkehr macht Zweisteins Uhr langsam.', why: 'Das ist die klassische Fehlvorstellung. Beschleunigung bremst keine Uhr – sie zeigt nur an, wer das Inertialsystem wechselt.' },
           { t: 'Zweistein wäre älter, weil er länger beschleunigt wird.', why: 'Die Beschleunigung ändert den Gang einer Uhr nicht. Ein paar Tage Umkehr fallen gegen 20 Jahre Reise kaum ins Gewicht.' }
         ], hint: 'Denk an die Myonen im Speicherring: Was bestimmt, wie schnell eine Uhr geht?', done, onDone: (f, m) => { after(m); next(); } })),
       (done, next) => sliderCard({

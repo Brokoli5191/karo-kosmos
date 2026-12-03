@@ -82,7 +82,7 @@
       assume: [
         { t: 'Beide vergleichen dieselben Uhrenstände „zur selben Zeit“.', ok: true, why: 'Genau. Wer eine bewegte Uhr mit eigenen Uhren an verschiedenen Orten vergleicht, braucht „gleichzeitig“ – und das ist in jedem System anders. Jeder vergleicht andere Ereignispaare, darum gibt es keinen Widerspruch.' },
         { t: 'Für die Erde geht die Uhr im Schiff langsamer.', why: 'Das stimmt – im Erdsystem.' },
-        { t: 'Für das Schiff geht die Uhr auf der Erde langsamer.', why: 'Das stimmt auch – im Schiffssystem.' }
+        { t: 'Für das Schiff geht umgekehrt die Uhr auf der Erde langsamer.', why: 'Das stimmt auch – im Schiffssystem.' }
       ],
       verdict: 'Klage abgewiesen. Solange keiner umkehrt, misst jeder die Uhr des anderen als langsamer – beide haben recht. Erst ein Treffpunkt (Umkehr, Wiedersehen) liefert einen direkten Vergleich, und der ist eindeutig.' },
 
@@ -109,7 +109,7 @@
         lc: 'Die Längenkontraktion liefert nur die kürzere Strecke für die Besatzung (4,8 Lj, also 6 J Bordzeit). Warum die Sternuhr bei der Ankunft 10 J zeigt, obwohl laut Besatzung auf der Erde „jetzt“ erst 3,6 J vergangen sind, erklärt erst die Gleichzeitigkeit.' },
       assume: [
         { t: 'Erd- und Sternuhr sind auch für die Besatzung synchron.', ok: true, why: 'Genau. Synchron sind sie nur im Erdsystem. Vom Schiff aus geht die hintere Uhr – die Sternuhr – um 6,4 J vor (Bonus-Formel $v·L_0/c^2$): $3,6 + 6,4 = 10$ ✓.' },
-        { t: 'Die Sternuhr zeigt bei der Ankunft 10 Jahre an.', why: 'Das stimmt – das kann man direkt ablesen, in jedem System.' },
+        { t: 'Die Sternuhr zeigt bei der Ankunft des Schiffs 10 Jahre an.', why: 'Das stimmt – das kann man direkt ablesen, in jedem System.' },
         { t: 'Für die Besatzung geht die Erduhr langsamer.', why: 'Das stimmt: In 6 Jahren Bordzeit vergehen für die Besatzung auf der Erde $6/γ = 3,6$ J.' }
       ],
       verdict: 'Klage abgewiesen. Beide Uhren gehen richtig. „Jetzt auf der Erde“ ist eine Gleichzeitigkeitsaussage und damit relativ.' },
@@ -138,7 +138,7 @@
         sim: 'Die Gleichzeitigkeit steckt in der Messmethode (Anfang und Ende gleichzeitig markieren). Der Effekt selbst ist aber die Längenkontraktion.' },
       assume: [
         { t: 'Es gibt nur eine einzige „wahre“ Länge des Zuges.', ok: true, why: 'Genau. $L_0 = 100$ m ist die Eigenlänge im Zugsystem. Im Bahnsteigsystem ist der Zug $L_0/γ = 60$ m lang. Beide messen richtig, mit ihrer jeweiligen Gleichzeitigkeit. Und es ist keine Täuschung: Die Marken am Bahnsteig haben wirklich 60 m Abstand.' },
-        { t: 'Im eigenen Ruhesystem ist der Zug 100 m lang.', why: 'Das stimmt: Das ist seine Eigenlänge.' },
+        { t: 'Im eigenen Ruhesystem, dem Zugsystem, ist der Zug 100 m lang.', why: 'Das stimmt: Das ist seine Eigenlänge.' },
         { t: 'Der Zug fährt relativ zum Bahnsteig mit 0,8 c.', why: 'Das stimmt, und daraus folgt $γ = 5/3$.' }
       ],
       verdict: 'Klage abgewiesen. Längenkontraktion ist eine echte Messung, keine Täuschung. Wie der Zug dabei **aussieht** (Fotos, Lichtlaufzeiten), ist ein eigenes Thema – Welt 6.' }
