@@ -258,7 +258,11 @@ const W6Kit = (() => {
    * def: { type: 'mcq'|'numq'|'custom', … } wie bei series(); rec: gespeicherter Eintrag { tries, shown, … }
    */
   function doneCard(def, rec = {}) {
-    if (def.type === 'custom') return def.done(rec || {});
+    if (def.type === 'custom') {
+      const c = def.done(rec || {});
+      if (c && def.lab !== true) askCtx(c, { lab: false }, false);
+      return c;
+    }
     let card;
     if (def.type === 'numq') {
       const tries = Array.isArray(rec.tries) ? rec.tries : [];
@@ -312,6 +316,8 @@ const W6Kit = (() => {
         const miss = Math.max(m || 0, st.cur || 0);
         st.rec[k] = Object.assign({ m: miss, tries: triesOf(card) }, extra || {});
         st.cur = 0;
+        // Gelöste eigene Karte: die Laborwerte laufen nicht mehr mit zu „Frag Claude“ (die Lösung steht im Feedback)
+        if (card && defs[k].type === 'custom' && defs[k].lab !== true) askCtx(card, { lab: false }, false);
         st.i = k + 1;
         P.save();
         if (onSolved) onSolved(k, miss, extra || {});

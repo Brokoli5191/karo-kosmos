@@ -197,9 +197,10 @@
           { t: 'Auf einer geraden Linie mit der Mitte, der Stab ist ja gerade.', why: 'Gemessen ist er gerade. Das Foto zeigt aber, wo die Lampen **beim Aussenden** waren, und das war für die Enden weiter hinten.' }
         ], hint: 'Wo war ein Stab, der auf dich zufliegt, vor ein paar Sekunden?' } },
     { s: 'hyper', cap: 'Für alle Punkte exakt ausgerechnet, liegen die Lichtpunkte auf einer **Hyperbel**. Die Mitschrift nennt das „hyperbolischer Stab: sehen“ und stellt „Stab: beobachten“ gegenüber. **Beobachten** heißt hier **messen**.',
-      q: { q: 'Das Foto zeigt Zweisteins quer anfliegenden Stab als Hyperbel. Wie liegt der Stab **gemessen** in Einsteins Inertialsystem im Moment des Fotos, wenn man alle Lampenorte zur selben Zeit markiert?',
+      q: { q: 'Das Foto zeigt Zweisteins quer anfliegenden Stab (4 Ls lang, fünf Lampen, $v = 0{,}6\\,c$) als Hyperbel, die Stabmitte ist beim Foto gemessen 2 Ls von der Kamera entfernt. Wie liegt der Stab **gemessen** in Einsteins Inertialsystem im Moment des Fotos, wenn man alle Lampenorte zur selben Zeit markiert?',
+        task: 'Ein Stab (4 Lichtsekunden lang, quer zur Flugrichtung, fünf Lampen) fliegt mit v = 0,6 c direkt auf eine Kamera zu. Beim Foto ist die Stabmitte gemessen 2 Ls von der Kamera entfernt (Abstand in Flugrichtung); auf dem Foto liegen die Lichtpunkte auf einer Hyperbel. Wie liegt der Stab gemessen im Inertialsystem der Kamera im Moment des Fotos, wenn man alle Lampenorte zur selben Zeit markiert?',
         opts: [
-          { t: 'Gerade: Alle fünf Lampen sind in diesem Moment 2 Ls entfernt.', ok: true, why: 'Gemessen heißt: alle Orte zur selben Zeit im eigenen System markieren. Dann liegen alle Punkte beim selben Abstand: gerade.' },
+          { t: 'Gerade: Alle Lampen liegen auf einer Linie quer zur Flugrichtung.', ok: true, why: 'Gemessen heißt: alle Orte zur selben Zeit im eigenen System markieren. Dann liegen alle Punkte im selben Abstand in Flugrichtung: gerade.' },
           { t: 'Genauso gebogen wie auf dem Foto, nur etwas schwächer.', why: 'Die Biegung kommt nur von den verschiedenen Aussendezeiten. Markiert man alle Punkte zur selben Zeit, gibt es keine Biegung.' },
           { t: 'Gerade, aber kürzer als 4 Ls, weil er sich ja bewegt.', why: 'Kontrahiert wird nur in Bewegungsrichtung. Der Stab steht quer dazu und bleibt gemessen 4 Ls lang.' }
         ], hint: 'Messen heißt: alle Orte zur selben Zeit im eigenen System markieren.' } },

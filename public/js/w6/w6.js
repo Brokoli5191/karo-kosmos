@@ -7,7 +7,7 @@
    ===================================================================== */
 registerWorld({
   id: 'w6',
-  intro: 'Bis jetzt haben wir **gemessen**: bewegte Uhren gehen langsamer, bewegte Längen sind kürzer. Jetzt geht es ums **Sehen**. Beim Auge kommt Licht an, das **gleichzeitig ankommt** – losgeschickt wurde es aber zu **verschiedenen Zeiten**. Darum sieht ein schnelles Objekt anders aus, als es gemessen ist: Ein gerader Stab erscheint gebogen, ein Raumschiff scheint schneller als Licht. Der rote Faden dieser Welt: **Sehen ≠ Messen.**',
+  intro: 'Bis jetzt haben wir **gemessen**: bewegte Uhren gehen langsamer, bewegte Längen sind kürzer. Jetzt geht es ums **Sehen**. Was du siehst, ist Licht, das **gleichzeitig** bei deinem Auge **ankommt** – losgeschickt wurde es aber zu **verschiedenen Zeiten**. Darum sieht ein schnelles Objekt anders aus, als es gemessen ist: Ein gerader Stab erscheint gebogen, ein Raumschiff scheint schneller als Licht. Der rote Faden dieser Welt: **Sehen ≠ Messen.**',
   warn: { title: 'Achtung: „beobachten“ heißt hier „messen“', text: 'In der Mitschrift (IMG_45843) steht „hyperbolischer Stab: **sehen**“ gegenüber „Stab: **beobachten**“. Beobachten meint dort das **Messen** im eigenen Inertialsystem (alle Orte zur selben Zeit markieren), nicht das Anschauen. Gesehen ist der Stab gebogen, gemessen ist er gerade.' },
   modes: [
     { id: 'comic', title: 'Comic: Ein Foto aus der Vergangenheit', icon: 'iComic', stars: true,
@@ -27,7 +27,7 @@ registerWorld({
     { id: 'errors', title: 'Fehlerjagd', icon: 'error', stars: true,
       desc: '„Wir sehen die Längenkontraktion“, „Überlicht widerlegt die Relativitätstheorie“, „Was ich sehe, passiert jetzt“: Fehler finden und begründen.' },
     { id: 'boss', title: 'Boss: Schularbeit', icon: 'iBoss', stars: true,
-      desc: 'Multiple Choice, Rechnen mit Einheiten, die Herleitung von $v_{schein}$ und Erklärungen, dazu ca. 20 % Wiederholung aus Welt 1–4.' },
+      desc: 'Multiple Choice, Rechnen mit Einheiten, die Herleitung von $v_{schein}$ und Erklärungen, dazu ca. 20 % Wiederholung aus Welt 2 bis 4.' },
     { id: 'spick', title: 'Spickzettel', icon: 'iSpick', stars: false, requires: 'boss',
       lockedText: 'Wird freigeschaltet, sobald du den Boss (Schularbeit) abgegeben hast.',
       desc: 'Die ganze Welt auf einem Zettel: Sehen ≠ Messen, Hyperbel-Stab, scheinbare Überlichtgeschwindigkeit, typische Fallen.' }

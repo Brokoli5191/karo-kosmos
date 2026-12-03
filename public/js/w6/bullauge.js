@@ -44,7 +44,7 @@
     out += `<rect x="${(gx + sw).toFixed(1)}" y="${y0}" width="${fw.toFixed(1)}" height="${L}" class="fl-sheet w6-st-see" stroke-width="2.4"/>`;
     out += K.txt(gx + sw / 2, y0 + L + 18, `${fmt(T.side, 2)}·L`, 'svt tiny', 'text-anchor="middle"');
     out += K.txt(gx + sw + fw / 2, y0 + L + 18, `${fmt(T.front, 2)}·L`, 'svt tiny', 'text-anchor="middle"');
-    out += K.txt(gx, y0 + L + 34, 'Rückseite + Vorderseite', 'svt tiny');
+    out += K.txt(gx, y0 + L + 34, 'hintere Fläche + zugewandte Seite', 'svt tiny');
     out += K.txt(gx, y0 + L + 48, `wie um ${fmt(T.angleDeg, 0)}° gedreht`, 'svt tiny w6-tx-see');
     return K.wrap(out, '0 0 320 156', `Terrell-Drehung bei ${fmt(beta, 2)} c: gemessen verkürzt, gesehen gedreht`);
   }
@@ -136,7 +136,7 @@
       if (colorsOpen()) rows.push(['Dopplerfaktor direkt voraus', fmtFix(Df, 2)], ['Dopplerfaktor für Stern S ($= γ$)', fmtFix(g, 2)], ['Dopplerfaktor direkt hinten', fmtFix(1 / Df, 2)]);
       vals.innerHTML = `<h3>Werte <span class="w6-bonus">Bonus</span></h3><div class="tbl-wrap"><table class="vals"><tbody>${rows.map(([k, v]) => `<tr><td>${rich(k)}</td><td class="v">${v}</td></tr>`).join('')}</tbody></table></div><p class="muted">${rich('Positionen exakt aus $\\cos θ\' = \\frac{\\cos θ + v/c}{1 + v/c·\\cos θ}$.' + (colorsOpen() ? ' Farbe und Helligkeit sind nur angedeutet.' : ''))}</p>`;
       readout.innerHTML = rich(`Stern S erscheint unter **${fmtFix(tS, 1)}°** zur Flugrichtung.`);
-      ctx.setHelp({ values: { v: fmtFix(beta, 2) + ' c', Blick: back ? 'nach hinten' : 'nach vorne', 'Stern S (θ = 90°) erscheint unter': fmtFix(tS, 1) + '°' } });
+      ctx.setHelp({ values: { v: fmtFix(beta, 2) + ' c', Blick: back ? 'nach hinten' : 'nach vorne', 'Scheinwinkel θ′ von Stern S (θ = 90°) zur Flugrichtung': fmtFix(tS, 1) + '°' } });
     }
     function changed() { renderVals(); STG.redraw(); P.save(); }
 
@@ -146,7 +146,7 @@
       { type: 'custom', q: Q1,
         done: rec => {
           const card = qcard({ q: Q1, label: 'Bonus-Auftrag', ctx: { task: T1, tries: rec.tries || [], solved: true, feedback: 'Bei θ = 90° ist cos θ′ = v/c, also v = cos 60° · c = 0,5 c.' } });
-          card.add(feedback(true, { title: 'Schon gelöst: $v = 0{,}5\\,c$', body: 'Für $θ = 90°$ ist $\\cos θ\' = \\frac{v}{c}$, also $v = c·\\cos 60° = 0{,}5\\,c$.' }));
+          card.add(feedback(true, { title: 'Schon gelöst: v = 0,5 c', body: 'Für $θ = 90°$ ist $\\cos θ\' = \\frac{v}{c}$, also $v = c·\\cos 60° = 0{,}5\\,c$.' }));
           return card;
         },
         make: finish => {
@@ -163,7 +163,7 @@
               btn.disabled = true;
               askTry(card, tryTxt, true);
               askCtx(card, { solved: true, feedback: 'Bei θ = 90° ist cos θ′ = v/c, also v = 0,5 c.' });
-              fb.append(feedback(true, { title: `Richtig eingestellt: $v = ${tx(beta)}\\,c$`, body: 'Für $θ = 90°$ ist $\\cos θ = 0$, also $\\cos θ\' = \\frac{v}{c}$. Bei $θ\' = 60°$: $v = c·\\cos 60° = 0{,}5\\,c$.' }));
+              fb.append(feedback(true, { title: `Richtig eingestellt: v = ${fmtFix(beta, 2)} c`, body: 'Für $θ = 90°$ ist $\\cos θ = 0$, also $\\cos θ\' = \\frac{v}{c}$. Bei $θ\' = 60°$: $v = c·\\cos 60° = 0{,}5\\,c$.' }));
               stamp(card, true); Sound.play('ok');
               finish(m);
               return;
@@ -189,6 +189,7 @@
         solution: '$\\cos θ\' = \\frac{0{,}5 + 0{,}6}{1 + 0{,}6·0{,}5} = \\frac{1{,}1}{1{,}3} ≈ 0{,}846$ ⇒ $θ\' = \\arccos 0{,}846 ≈ 32{,}2°$.',
         explain: 'Der Stern rückt von 60° auf 32,2° nach vorne. So drängen sich bei hoher Geschwindigkeit alle Sterne in Flugrichtung zusammen.' },
       { type: 'mcq', label: 'Bonus-Frage', q: 'Warum drängen sich die Sterne bei hoher Geschwindigkeit in Flugrichtung zusammen, obwohl die Sterne selbst ruhen?',
+        task: SETUP + ' Warum drängen sich die Sterne bei hoher Geschwindigkeit des Raumschiffs in Flugrichtung zusammen, obwohl die Sterne selbst ruhen?',
         opts: [
           { t: 'Das Licht fällt im Raumschiff schräger von vorne ein, wie Regen, durch den man läuft.', ok: true, why: 'Genau: Läufst du durch senkrecht fallenden Regen, kommt er für dich schräg von vorne. Für Licht gilt die relativistische Formel $\\cos θ\' = \\frac{\\cos θ + v/c}{1 + v/c·\\cos θ}$. James Bradley entdeckte die Aberration um 1728 an Sternen, verursacht durch die Bahnbewegung der Erde (bis etwa 20″).' },
           { t: 'Die Längenkontraktion schiebt den Sternenhimmel in Flugrichtung zusammen.', why: 'Es geht um Richtungen, aus denen Licht ankommt, nicht um gemessene Längen. Das ist ein Effekt beim **Sehen**: Aberration.' },
@@ -203,10 +204,10 @@
         ], hint: 'Annäherung ⇒ gestauchte Wellen.' },
       { type: 'mcq', label: 'Bonus-Frage', q: 'Ein Würfel (Kante $L$) fliegt mit $0{,}6\\,c$ quer vor einer weit entfernten Kamera vorbei, genau seitlich. Gemessen ist er in Flugrichtung auf $0{,}8·L$ verkürzt ($γ = 1{,}25$). Was zeigt das Foto?',
         opts: [
-          { t: 'Er wirkt gedreht: Neben der Vorderseite ist auch die Rückseite zu sehen.', ok: true, why: 'Licht von der Rückseite flog früher los. Inzwischen ist der Würfel weitergeflogen und gibt den Blick frei. Zusammen wirkt das wie ein um etwa 37° gedrehter Würfel ($\\sin α = 0{,}6$): die Terrell-Drehung (Terrell und Penrose, 1959). Eine Kugel wirkt darum trotz Kontraktion rund.' },
-          { t: 'Er wirkt einfach in Flugrichtung um den Faktor $γ$ zusammengedrückt, sonst wie in Ruhe.', why: 'Das ist die **gemessene** Form. Auf dem Foto kommt die Lichtlaufzeit dazu: Die Rückseite wird sichtbar, der Würfel wirkt gedreht statt gestaucht.' },
-          { t: 'Er wirkt in Flugrichtung länger, weil ihn die Bewegung verwischt.', why: 'Ein Foto ist ein Moment, verwischt ist nichts. Sichtbare Rückseite ($0{,}6·L$) und verkürzte Vorderseite ($0{,}8·L$) ergeben das Bild eines gedrehten Würfels.' }
-        ], hint: 'Licht von der Rückseite des Würfels flog früher los.' }
+          { t: 'Er wirkt gedreht: Neben der Seite zur Kamera ist auch die hintere Fläche (gegen die Flugrichtung) zu sehen.', ok: true, why: 'Licht von der hinteren Fläche flog früher los. Inzwischen ist der Würfel weitergeflogen und gibt den Blick frei. Zusammen wirkt das wie ein um etwa 37° gedrehter Würfel ($\\sin α = 0{,}6$): die Terrell-Drehung (Terrell und Penrose, 1959). Eine Kugel wirkt darum trotz Kontraktion rund.' },
+          { t: 'Er wirkt einfach in Flugrichtung um den Faktor $γ$ zusammengedrückt, sonst wie in Ruhe.', why: 'Das ist die **gemessene** Form. Auf dem Foto kommt die Lichtlaufzeit dazu: Die hintere Fläche wird sichtbar, der Würfel wirkt gedreht statt gestaucht.' },
+          { t: 'Er wirkt in Flugrichtung länger, weil ihn die Bewegung verwischt.', why: 'Ein Foto ist ein Moment, verwischt ist nichts. Sichtbare hintere Fläche ($0{,}6·L$) und verkürzte zugewandte Seite ($0{,}8·L$) ergeben das Bild eines gedrehten Würfels.' }
+        ], hint: 'Licht von der hinteren Fläche des Würfels flog früher los.' }
     ];
 
     // Terrell-Bild und Erklärung erst nach dem letzten Auftrag (sie verraten die Antworten)
@@ -216,7 +217,7 @@
       tail.append(
         h('section', { class: 'stack-s' }, h('h3', {}, 'Bonus: Terrell-Drehung bei 0,6 c'),
           h('div', { class: 'w6-fig w6-narrow', html: terrellSvg(.6) }),
-          h('p', { class: 'muted', html: rich('Exakt für eine weit entfernte Kamera, die genau seitlich hinschaut: Vorderseite $\\frac{L}{γ} = 0{,}8·L$, sichtbare Rückseite $\\frac{v}{c}·L = 0{,}6·L$. Das sieht aus wie ein gedrehter Würfel. 2025 haben Forschende der TU Wien und der Universität Wien den Effekt im Labor nachgestellt: mit ultrakurzen Laserpulsen und einer Hochgeschwindigkeitskamera, so als wäre das Licht langsamer als 2 m/s.') })),
+          h('p', { class: 'muted', html: rich('Exakt für eine weit entfernte Kamera, die genau seitlich hinschaut: zugewandte Seite $\\frac{L}{γ} = 0{,}8·L$, sichtbare hintere Fläche $\\frac{v}{c}·L = 0{,}6·L$. Das sieht aus wie ein gedrehter Würfel. 2025 haben Forschende der TU Wien und der Universität Wien den Effekt im Labor nachgestellt: mit ultrakurzen Laserpulsen und einer Hochgeschwindigkeitskamera, so als wäre das Licht langsamer als 2 m/s.') })),
         why('**Aberration:** Die Richtung, aus der Licht ankommt, hängt von deiner Geschwindigkeit ab. Für einen Stern, der in Ruhe genau seitlich steht ($θ = 90°$), gilt $\\cos θ\' = \\frac{v}{c}$. Bei $0{,}5\\,c$ also $60°$, bei $0{,}9\\,c$ nur noch $25{,}8°$. Alle Sterne, die in Ruhe vor dir lagen, liegen dann in diesem Kegel.<br>**Doppler (Welt 5):** Vorne Dopplerfaktor $D = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$: blauer und heller. Hinten $\\frac{1}{D}$: röter und dunkler.<br>**Sehen ≠ Messen:** Die Sterne bewegen sich nicht. Was sich ändert, ist nur, wie ihr Licht im Raumschiff ankommt.', 'Warum? (Bullauge)'));
     };
     const qBox = h('div', { class: 'stack' });

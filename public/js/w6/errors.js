@@ -72,7 +72,7 @@
         { t: 'Licht braucht für 2 Lj nur ein einziges Jahr, also $10 − 1 = 9$ J.', why: 'Licht schafft 1 Lj pro Jahr, für 2 Lj also 2 Jahre. Der Fehler ist das Minus: Ankunft = Aussendezeit plus Laufzeit.' },
         { t: 'Die Laufzeit spielt keine Rolle, das Licht kommt bei $t = 10$ J an.', why: 'Doch: Genau die Laufzeit macht den Unterschied zwischen Sehen und Messen. Sie wird aber addiert: $10 + 2 = 12$ J.' }
       ] },
-    { title: '„beobachten“ in der Mitschrift',
+    { title: 'Beobachten in der Mitschrift',
       lines: ['Mitschrift: „hyperbolischer Stab: sehen“', 'Mitschrift: „Stab: beobachten“, gemeint ist das Messen.', '„Beobachten“ heißt anschauen, also ist auch der beobachtete Stab gebogen.'], wrong: 2,
       ok: ['Stimmt: Das gesehene Bild ist eine Hyperbel.', 'Stimmt: Beobachten heißt in der Physik, im eigenen Inertialsystem zu messen.'],
       hint: 'Was meint die Physik mit „beobachten“?',
@@ -137,7 +137,7 @@
       }
     };
   }
-  const reasonDef = (I, k) => ({ type: 'mcq', label: `Karte ${k + 1}: begründen`, q: `„${I.title}“: Diese Zeile ist falsch: „${I.lines[I.wrong]}“. Warum?`, opts: I.opts, hint: I.hint,
+  const reasonDef = (I, k) => ({ type: 'mcq', label: `Karte ${k + 1}: begründen`, q: `„${I.title}“: Diese Zeile ist falsch: „${I.lines[I.wrong].replace(/[.!?]$/, '').replace(/„/g, '‚').replace(/“/g, '‘')}“. Warum?`, opts: I.opts, hint: I.hint,
     task: `Aussagen zum Thema „${I.title}“: ${I.lines.map((l, i) => `(${i + 1}) ${plain(l)}`).join(' ')} Falsch ist Aussage ${I.wrong + 1}. Warum ist sie falsch?` });
 
   registerMode('w6', 'errors', (root, ctx) => {

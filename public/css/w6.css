@@ -99,8 +99,8 @@ table.vals.w6-tbl td { font-size: .98rem; }
 .w6-own { transform: none; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* Abbildungen nicht riesig werden lassen (Laptop) */
-.w6-fig.w6-narrow, .w6-spick-fig { max-width: 540px; margin-left: auto; margin-right: auto; }
-.w6-polaroid { max-width: 640px; margin-left: auto; margin-right: auto; }
+.w6-fig.w6-narrow, .w6-spick-fig { width: 100%; max-width: 540px; margin-left: auto; margin-right: auto; }
+.w6-polaroid { width: 100%; max-width: 640px; margin-left: auto; margin-right: auto; }
 
 /* Beschriftung vor dem Sternenhimmel: dunkler Rand, damit Sterne die Schrift nicht durchlöchern */
 .w6-comic .svt.halo { paint-order: stroke; stroke: #141a33; stroke-width: 3px; stroke-linejoin: round; }
