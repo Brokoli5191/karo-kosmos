@@ -101,6 +101,7 @@ Router.add('karte', root => {
 
   if (!Store.available) root.prepend(h('div', { class: 'note', style: { marginBottom: '14px' } }, 'Hinweis: Dein Browser erlaubt hier kein Speichern. Du kannst trotzdem spielen, der Fortschritt geht aber beim Schließen verloren.'));
 
+  const maskId = 'trail-mask-' + Date.now().toString(36);
   function drawTrails() {
     for (const page of [pageL, pageR]) {
       const svg = page.querySelector('svg.trail');
@@ -115,7 +116,14 @@ Router.add('karte', root => {
         const my = (y0 + y1) / 2;
         d += ` C${x0} ${my} ${x1} ${my} ${x1} ${y1}`;
       }
-      svg.innerHTML = `<path d="${d}" class="trail-path"/>`;
+      // Beschriftungen aus dem Pfad ausstanzen: Sonst läuft die Punktlinie mitten durch Welt-Nummer und Titel
+      const holes = $$('.wlab', page).map(l => {
+        const r = l.getBoundingClientRect();
+        return `<rect x="${r.left - pr.left - 6}" y="${r.top - pr.top - 4}" width="${r.width + 12}" height="${r.height + 8}" rx="8" fill="#000"/>`;
+      }).join('');
+      const mid = maskId + (page === pageL ? '-l' : '-r'), all = `x="-40" y="-40" width="${pr.width + 80}" height="${pr.height + 80}"`;
+      svg.innerHTML = `<defs><mask id="${mid}" maskUnits="userSpaceOnUse" ${all}><rect ${all} fill="#fff"/>${holes}</mask></defs>`
+        + `<path d="${d}" class="trail-path" mask="url(#${mid})"/>`;
     }
   }
   requestAnimationFrame(drawTrails);

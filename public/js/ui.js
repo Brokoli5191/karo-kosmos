@@ -919,6 +919,7 @@ function explainq({ q, label = '', keys, id, minText = 40, score = (k, n) => Mat
     Sound.play('click');
   });
   function rated(sel, fresh) {
+    ta.readOnly = true;
     checks.forEach((c, j) => { c.cb.checked = !!sel && sel.includes(j); c.cb.disabled = true; });
     rate.disabled = true;
     sol.hidden = false; reveal.hidden = true; needText.hidden = true;
@@ -1018,6 +1019,7 @@ const ASK_LEVEL = 'Ich lerne für eine Physik-Schularbeit (Oberstufe, Österreic
 function askClean(s) {
   // Foto-Nummern der Mitschrift kennt Claude nicht: „Mitschrift (IMG_45846):“ → „Mitschrift:“
   let t = String(s == null ? '' : s)
+    .replace(/\(\s*IMG_\d+(?:\s*(?:\/|,|und)\s*(?:IMG_)?\d+)*\s*:\s*/g, '(')
     .replace(/\s*\(\s*IMG_\d+(?:\s*(?:\/|,|und)\s*(?:IMG_)?\d+)*\s*\)/g, '')
     .replace(/\s*IMG_\d+(?:\s*(?:\/|,|und)\s*(?:IMG_)?\d+)*/g, '')
     .replace(/\s*\(\d+(?:,\d+)? von \d+ Punkten\)/g, '')
@@ -1065,7 +1067,7 @@ function askText(question, card = null, { full = false } = {}) {
     if (task) L.push('Aufgabe: ' + cut(task, tl));
     if (opts.length) L.push(((a && a.optLabel) || 'Antwortmöglichkeiten') + ': ' + opts.map(o => cut(o, ol)).join(' | '));
     if (valStr) L.push('Werte: ' + cut(valStr, 300));
-    if (tries.length) L.push((tries.length > 1 ? 'Meine Antworten: ' : ownText ? 'Meine Erklärung: ' : 'Meine Antwort: ') + tries.map(t => `„${cut(plain(t.t), ownText ? al * 3 : al)}“${t.ok === true ? ' (richtig)' : t.ok === false ? ' (falsch)' : ''}`).join(', '));
+    if (tries.length) L.push((tries.length > 1 ? 'Meine Antworten: ' : ownText ? 'Meine Erklärung: ' : 'Meine Antwort: ') + tries.map(t => `„${cut(plain(ownText ? t.t : askClean(t.t)), ownText ? al * 3 : al)}“${t.ok === true ? ' (richtig)' : t.ok === false ? ' (falsch)' : ''}`).join(', '));
     if (a && a.shown) L.push('Den Lösungsweg habe ich mir anzeigen lassen.');
     if (fb) L.push((solved ? 'Erklärung dazu: ' : 'Rückmeldung: ') + cut(fb, fl));
     L.push('', tail);
