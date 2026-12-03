@@ -511,3 +511,26 @@ test('Quelltext der Welt: keine Emojis, Aufgaben für Claude ohne Spielangaben',
     }
   }
 });
+
+/* ---------------- Korrekturrunde 1.5.x ---------------- */
+test('Boss Teil C: dieselbe freie Gruppe wie im Herleitungs-Modus (Schritte 3 und 4 tauschbar)', () => {
+  assert.match(SRC['boss.js'], /steps: DERIVATION[^\n]*free: \[\[3, 4\]\]/);
+  assert.match(SRC['herleitung.js'], /steps: SRC, free: \[\[3, 4\]\]/);
+});
+
+test('Rechen-Trainer: Schall-Lösungen liegen mehr als 3 % von c = 343 entfernt', () => {
+  for (const seed of SEEDS(1500)) for (const t of K.trainerTasks(seed)) {
+    if (t.type === 'soundSrc' || t.type === 'soundObs') assert.ok(Math.abs(t.answer - 343) > .03 * t.answer, `Seed ${seed}: ${t.answer} ≈ 343`);
+  }
+});
+
+test('Multiple Choice: die richtige Antwort ist höchstens in 45 % der festen Fragen die kürzeste', () => {
+  const mcOf = steps => steps.filter(S => S.kind === 'mcq').map(S => S.opts);
+  const all = [...W5.comic.filter(p => p.q).map(p => p.q.opts), ...mcOf(W5.labor), ...mcOf(W5.licht), ...mcOf(grussSteps(0)), ...W5.errors.map(I => I.reason.opts), ...W5.boss.MC.map(m => m.opts)];
+  const shortest = all.filter(o => lenOf(o.find(x => x.ok).t) < Math.min(...o.filter(x => !x.ok).map(x => lenOf(x.t)))).length;
+  assert.ok(shortest / all.length <= .45, `${shortest} von ${all.length} Fragen: richtige Antwort strikt die kürzeste`);
+});
+
+test('Licht: die Lichtkurve fehlt in beiden Richtungen, solange eine Lichtfrage offen ist', () => {
+  assert.match(SRC['licht.js'], /dir: k === 'light' \? undefined/);
+});
