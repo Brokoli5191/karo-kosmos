@@ -85,16 +85,38 @@
 .q-foot { display: flex; justify-content: flex-end; margin-top: -4px; }
 .q-ask .fb .ask-row { display: none; }
 .ask-about { margin: 0; padding: 8px 12px; border-left: 3px solid var(--ink); background: var(--ink-wash); border-radius: 0 8px 8px 0; font-size: .98rem; overflow-wrap: anywhere; }
-/* Eine Frage pro Screen: Zurück/Weiter */
+/* Eine Frage pro Screen: oben „Frage 2 von 5“, unten Zurück/Weiter (klebt beim Scrollen am unteren Rand) */
 .qsteps { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 76px; }
-.qsteps-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.qsteps-head { font-size: .86rem; color: var(--ink); letter-spacing: .04em; }
+.qsteps-stage > * { animation: qIn .22s ease-out; }
+@keyframes qIn { from { opacity: 0; transform: translateY(6px); } }
+.qsteps-nav {
+  position: sticky;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 -8px;
+  padding: 6px 8px;
+  background: var(--sheet);
+  border: 2px solid var(--grid);
+  border-radius: 12px;
+  box-shadow: 0 2px 0 var(--shade);
+}
 .qsteps-pos { flex: 1 1 auto; text-align: center; font-size: .85rem; color: var(--pencil); }
 .qsteps-nav .btn[disabled] { opacity: .4; cursor: default; }
+/* Fall- bzw. Situationskasten oben in einer Frage-Karte (damit jede Frage für sich allein verständlich ist) */
+.q-scene { padding: 10px 12px; background: var(--paper); border: 2px dashed var(--grid); border-radius: 10px; font-size: 1.02rem; }
+.q-scene .q-scene-h { display: block; font-family: var(--font-pixel); font-size: .8rem; color: var(--ink); margin-bottom: 2px; }
 .btn.pulse { animation: kk-pulse 1.4s ease-in-out infinite; }
-@keyframes kk-pulse { 50% { transform: translateY(-2px); box-shadow: 0 0 0 4px var(--ink-wash); } }
+/* nur Leuchten, keine Bewegung: der Knopf bleibt ruhig unter dem Finger (und für Tests „stabil“) */
+@keyframes kk-pulse { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--ink) 22%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .btn.pulse { animation: none; } }
-.q-text .lbl { font-family: var(--font-pixel); font-size: .8rem; color: var(--red); display: block; letter-spacing: .04em; text-transform: uppercase; }
+.q-text .lbl { font-family: var(--font-pixel); font-size: .8rem; color: var(--red); display: block; letter-spacing: .04em; } /* groß geschrieben in lblHtml(), nur lateinische Buchstaben */
 .opts { display: flex; flex-direction: column; gap: 10px; }
+.opts.grid { display: grid; grid-template-columns: 1fr 1fr; }
 .opt {
   position: relative;
   display: flex;
@@ -371,6 +393,8 @@
 .sort-item.bad { background: var(--red-wash); }
 .sort-item.bad::before { border-color: var(--red); border-width: 3px; }
 .sort-item.placeholder { opacity: .35; }
+/* Der Geist ist ein Klon der Zeile: ohne das hier gewinnt .sort-item { position: relative } und er folgt dem Finger nicht */
+.sort-item.drag-ghost { position: fixed; margin: 0; }
 .sort-item.dragging { visibility: hidden; }
 
 /* ---------- Tabellen ---------- */
@@ -405,7 +429,9 @@ input[type="range"]::-webkit-slider-thumb {
   box-shadow: 2px 2px 0 var(--shade);
 }
 input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; background: var(--ink); border: 3px solid var(--sheet); border-radius: 6px; }
-input[type="range"]:focus-visible { outline: 3px solid var(--hl); }
+input[type="range"]:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+/* Gesperrte Regler (Wert fest vorgegeben) sichtbar von aktiven unterscheiden */
+input[type="range"]:disabled, .chip:disabled { opacity: .45; cursor: not-allowed; }
 
 .seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .chip {
@@ -514,3 +540,32 @@ textarea.answer {
 
 .footer-note { margin-top: 28px; text-align: center; color: var(--pencil); font-size: .9rem; }
 .footer-note a { display: inline-flex; align-items: center; min-height: var(--tap); min-width: var(--tap); padding: 0 8px; }
+
+/* ---------- Labor: Simulation neben den Fragen (labSplit) ----------
+   Handy: untereinander. Laptop: Die Seite wird breiter, Simulation links (bleibt beim Scrollen stehen),
+   Fragen rechts. Texte außerhalb des Labors behalten ihre Zeilenlänge. */
+.lab-split { container-type: inline-size; }
+.lab-grid, .lab-sim, .lab-q { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+/* labSplit(…, phone): am Handy eine Liste in der Handy-Reihenfolge, mit dem Abstand des Modus-Rahmens */
+.lab-ph .lab-sim, .lab-ph .lab-q { display: contents; }
+.lab-ph .lab-sim > *, .lab-ph .lab-q > * { order: var(--ph, 0); }
+.mode-body > .lab-ph > .lab-grid { gap: 18px; }
+@media (min-width: 1000px) {
+  #app.lab-wide { max-width: 1240px; }
+  #app.lab-wide .mode-body > :not(.lab-split) { width: 100%; max-width: 760px; margin-inline: auto; }
+  /* Labor in einer Hülle (z. B. Reiter-Inhalt): die Hülle wird breit, ihre Texte bleiben schmal */
+  #app.lab-wide .mode-body > :has(> .lab-split) { max-width: none; }
+  #app.lab-wide .mode-body > :has(> .lab-split) > :not(.lab-split) { width: 100%; max-width: 760px; margin-inline: auto; }
+}
+@container (min-width: 820px) {
+  .lab-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: start; gap: 22px; }
+  .lab-ph .lab-sim, .lab-ph .lab-q { display: flex; }
+  .lab-ph .lab-sim > *, .lab-ph .lab-q > * { order: 0; }
+  .mode-body > .lab-ph > .lab-grid { gap: 22px; }
+}
+/* Stehen bleiben nur, wenn die Simulation ganz auf den Schirm passt (sonst wäre ihr unterer Teil unerreichbar) */
+@media (min-height: 700px) {
+  @container (min-width: 820px) {
+    .lab-split.pin .lab-sim { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 70px); }
+  }
+}

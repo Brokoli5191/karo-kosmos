@@ -8,32 +8,40 @@ Live: https://physik.cowsay.win
 ```
 public/            statische Dateien (werden 1:1 ausgeliefert, kein Build-Schritt)
   index.html       lädt alle Skripte als klassische <script defer>
-  css/             base (Tokens, Papier), ui (Bausteine), screens (Karte, Formelheft), w1–w4 (Welten)
-  js/core.js       Version + Changelog, Speicher (localStorage), Welten-Registry, Router, Formel-Renderer
+  css/             base (Tokens, Papier), ui (Bausteine), screens (Karte, Formelheft), wN.css (eine Datei pro Welt)
+  js/core.js       Version + Changelog, Speicher (localStorage), Welten-Registry, Router, Formel-Renderer,
+                   Eingaben lesen (parseQty, toUnit, Einheitentabelle UNITS), Zahlen ausgeben (fmtQty, fmtSig, fmtSci)
   js/merge.js      Merge-Regeln für den Sync – dieselbe Datei läuft im Browser und im Worker
   js/sync.js       Local-first-Sync mit /api/progress
-  js/ui.js         Bausteine (Fragen, Drag & Drop, Stempel, „Frag Claude“)
-  js/screens.js    Weltkarte, Welt-Übersicht, Modus-Rahmen, Formelheft, Info
+  js/ui.js         Bausteine: Fragen (mcq, numq, qcard, orderq, gapq, explainq), Frage-Stepper (qSteps, qFlow),
+                   Drag & Drop, Regler, Stempel, „Frag Claude“ (askCtx, askTry, askText)
+  js/screens.js    Weltkarte, Welt-Übersicht, Modus-Rahmen, Formelheft (Fenster am Handy, Spalte ab 1100 px), Info
   js/w1/*.js       Welt 1: w1.js meldet Welt, Modi und Formeln an, jede weitere Datei ist ein Modus
   js/w2/*.js       Welt 2: γ, Zeitdilatation, Längenkontraktion; physics.js ist auch in Node testbar
   js/w3/*.js       Welt 3: Relativität der Gleichzeitigkeit; physics.js (Node-testbar), draw.js (gemeinsame Zeichenhilfen)
   js/w4/*.js       Welt 4: Garage, Sternreise, Zwillinge, Rezept für Verknüpfungsaufgaben; physics.js (KKLink) in Node testbar
   manifest.webmanifest, icons/   PWA (kein Service Worker, damit Updates sofort ankommen)
 src/worker.js      Worker: /api/* (Login, Fortschritt, Reset) mit eigener Prüfung des Access-JWT
-test/              node --test (Merge-Regeln, Sync mit zwei Geräten, Eingaben/Einheiten, JWT-Prüfung, Physik und Registry der Welten)
+test/              node --test (Merge-Regeln, Sync mit zwei Geräten, Eingaben/Einheiten, UI-Bausteine ohne DOM,
+                   JWT-Prüfung, Physik, Aufgaben und Registry der Welten)
 wrangler.jsonc     Worker + Static Assets, /api/* läuft immer zuerst durch den Worker
 ```
 
 ## Regeln für neue Welten
 
-- Neue Welt = `public/js/wN/wN.js` (registerWorld) + eine Datei pro Modus (registerMode), Skripte in `index.html` eintragen.
-- Jeder Modus meldet seinen Zustand mit `ctx.setHelp({ task, answer, feedback, values })` – Pflicht, sonst weiß „Frag Claude“ nicht, worum es geht.
-- Keine Wisch-Navigation. Blättern nur per Knopf und Pfeiltasten. Drag & Drop in Puzzles ist erlaubt.
-- Zwischenstand eines Modus in `Store.data.parts['wN/modus']` speichern (Android-Zurück-Geste darf nichts kosten). Beim Abschluss `Progress.clearPart(w, m)` aufrufen, damit der Zwischenstand auf allen Geräten leer wird.
+- Neue Welt = `public/js/wN/wN.js` (registerWorld) + eine Datei pro Modus (registerMode). Skripte und CSS kommen in `index.html` zwischen die Marker `<!-- wN:js -->` bzw. `<!-- wN:css -->`, damit parallele Welten konfliktfrei zusammengehen. Sprites mit `Object.assign(SPR, {…})` in der Welt-Datei.
+- Akzentfarbe der Welt: `#app[data-world="wN"] { --w-accent; --w-wash }`, für das dunkle Theme eigene Werte.
+- **Eine Frage pro Bildschirm.** Folgen von Fragen laufen über `qSteps` bzw. `qFlow` (Zurück/Weiter, Simulation bleibt darüber sichtbar). Nach dem Neuladen steht man wieder bei derselben Frage, gelöste bleiben gelöst.
+- **Frag Claude:** Jede Frage ist eine Karte mit eigenem, vollständigem Kontext: `mcq`/`numq` mit `task`, eigene Fragetypen über `qcard` + `askTry`/`askCtx`, Erklärungen über `explainq`. Der Text für Claude enthält Situation, gegebene Werte und die Frage, aber keine Spielangaben (Welt, Modus, Level, Sterne, Aufgabennummern). `ctx.setHelp({ values })` nur für Regler-Werte, Karten ohne Bezug zur Simulation bekommen `lab: false`.
+- **Aufgaben:** Multiple Choice mit genau einer richtigen Antwort, Ablenker plausibel und etwa gleich lang, jede Option mit eigenem „Warum“. Zahlenfragen über `numq` mit einer Einheit aus `UNITS`, Toleranz passend zur Rundung im Spiel, gezielte `checks` für typische Fehler. Lösungswege als „Größe = Ansatz = Ergebnis“ schreiben: Der Hinweis „So fängt die Rechnung an“ zeigt „Größe = Ansatz“ und nie das Ergebnis. Zahlen immer über `fmtQty`/`fmtSig` ausgeben (nie „0 µs“). Bonus ist sichtbar markiert und nie Pflicht.
+- Schularbeit (Boss): Teil A–D, rund 20 % Wiederholung aus früheren Welten, Notenschlüssel wie in Welt 1/2, beliebig oft wiederholbar. Der Spickzettel ist nach der Abgabe frei, egal mit welcher Note.
+- Keine Wisch-Navigation. Blättern nur per Knopf und Pfeiltasten. Drag & Drop in Puzzles ist erlaubt (Finger und Maus).
+- Handy (360×780) und Laptop (auch mit Formelheft-Spalte, `body.fb-docked`) gleich gut: keine seitlich verschiebbare Seite, Tippflächen ≥ 44 px, Formeln nie abgeschnitten, rAF-Animationen beim Verlassen beenden.
+- Labore mit Bühne und Fragen: `labSplit(sim, side)`. Am Laptop steht die Simulation links neben Reglern und Frage und bleibt beim Scrollen stehen, solange sie ganz auf den Schirm passt. Am Handy bleibt alles untereinander. Stehen die Teile am Handy in anderer Reihenfolge (Reiter über der Bühne, Frage zwischen Bühne und Reglern), gibt der dritte Parameter `phone` diese Reihenfolge vor. `makeCanvas` nimmt als Höchsthöhe auch eine Funktion, damit die Bühne nebeneinander niedriger sein kann. Canvas-Modi, die nur bei Änderungen zeichnen, brauchen `state.onResize`. Fragetexte verweisen nicht mit „oben“ oder „unten“ auf die Simulation.
+- Zwischenstand eines Modus in `Store.data.parts['wN/modus']` speichern (Android-Zurück-Geste darf nichts kosten). Den Schlüssel `t` setzt `Store.save()` selbst, ein Modus darf ihn nicht für eigene Daten verwenden. Beim Abschluss `Progress.clearPart(w, m)` aufrufen: Zwischenstand und Erklär-Entwürfe des Modus werden auf allen Geräten leer, eine Wiederholung beginnt frisch. Nach dem Abschluss nichts mehr speichern.
 - Sprachregel: Relativistische Effekte werden **gemessen**, nicht „gesehen“ („sehen“ nur für Doppler und optische Verzerrung). Statt „bewegter Beobachter“: „der Beobachter, relativ zu dem sich X bewegt“. „um den Faktor γ“ bzw. „auf L₀/γ“, nie „um γ“.
 - Version und Changelog in `public/js/core.js` hochzählen.
 - Beispiele aus dem Schulbuch: Liegen keine Fotos der Buchseiten im Projekt, wird ein Standardbeispiel gebaut und im Spiel als „Standardbeispiel“ gekennzeichnet (Welt 4: Garage, Sternreise, Station).
-- Zwischenstände, die nach dem Abschluss neu beginnen (Rezept-Trainer, Boss von Welt 4), laufen über einen Durchgangszähler `run`, weil der Sync Zahlen per Maximum zusammenführt.
 
 ## Sync
 
