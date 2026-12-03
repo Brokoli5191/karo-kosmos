@@ -268,7 +268,7 @@
         opts: [
           { t: '$d^2 = e^2 − s^2$', ok: true, why: 'Pythagoras: $s^2 + d^2 = e^2$, umgestellt $d^2 = e^2 − s^2$. **Achtung:** In der Mitschrift steht einmal $d = e^2 − s^2$ – dort fehlt das Quadrat bei $d$.' },
           { t: '$d = e^2 − s^2$', why: 'Hier fehlt das Quadrat bei $d$. Längen quadrieren sich im Pythagoras – die Einheiten müssen stimmen.' },
-          { t: '$e = d + s$', why: 'Das würde nur stimmen, wenn $d$ und $s$ auf einer Geraden lägen. Hier stehen sie im rechten Winkel aufeinander – dann gilt Pythagoras.' }
+          { t: '$d^2 = s^2 − e^2$', why: 'Hier sind $e$ und $s$ vertauscht. $e$ ist die längste Seite, $s^2 − e^2$ wäre also negativ, und es gäbe gar kein $d$. Richtig ist $d^2 = e^2 − s^2$.' }
         ],
         hint: 'Die längste Seite liegt gegenüber dem rechten Winkel.' } },
     { s: 'algebra', cap: 'Einsetzen von $d = c·Δt\'$, $e = c·Δt\'\'$ und $s = v·Δt\'\'$: $(c·Δt\')^2 = (c·Δt\'\')^2 − (v·Δt\'\')^2$. Rechts $Δt\'\'^2$ herausheben: $c^2·Δt\'^2 = Δt\'\'^2·(c^2 − v^2)$. Jetzt beide Seiten durch $c^2$ teilen.',
@@ -277,7 +277,8 @@
         opts: [
           { t: '$1 − \\frac{v^2}{c^2}$', ok: true, why: '$c^2·Δt\'\'^2 − v^2·Δt\'\'^2 = Δt\'\'^2·(c^2 − v^2)$. Durch $c^2$ geteilt: $1 − v^2/c^2$.' },
           { t: '$c^2 − v^2$', why: 'Das steht vor dem Teilen durch $c^2$ in der Klammer. Danach muss jeder Summand durch $c^2$.' },
-          { t: '$1 − \\frac{v}{c}$', why: 'Beim Teilen von $v^2$ durch $c^2$ bleibt $v^2/c^2$, nicht $v/c$.' }
+          { t: '$1 − \\frac{v}{c}$', why: 'Beim Teilen von $v^2$ durch $c^2$ bleibt $v^2/c^2$, nicht $v/c$.' },
+          { t: '$c^2 − \\frac{v^2}{c^2}$', why: 'Durch $c^2$ teilen heißt: **jeden** Summanden teilen. Hier wurde nur $v^2$ geteilt, aus $c^2/c^2$ wird aber 1.' }
         ],
         hint: 'Zähler und Nenner beide durch $c^2$ teilen.' } },
     { s: 'result', cap: 'Wurzel ziehen und umstellen: $Δt\' = Δt\'\'·\\sqrt{1 − v^2/c^2}$ ⇒ $Δt\'\' = Δt\'·\\frac{1}{\\sqrt{1 − v^2/c^2}} = Δt\'·γ$, mit $γ ≥ 1$.',
@@ -322,8 +323,8 @@
         ctx: 'Einstein und Zweistein fliegen gleichförmig (ohne Beschleunigung) aneinander vorbei, keiner dreht um. Zweistein misst Einsteins Uhr als langsamer, Einstein misst Zweisteins Uhr als langsamer. Wer hat recht?',
         opts: [
           { t: 'Beide: In jedem Inertialsystem geht die Uhr des anderen langsamer.', ok: true, why: 'Die Situation ist symmetrisch. Solange beide gleichförmig fliegen, misst jeder die andere Uhr als langsamer. Das ist kein Widerspruch – sie vergleichen nur unterschiedliche Ereignisse. Aufgelöst wird das in Welt 3 (Gleichzeitigkeit) und Welt 4 (Zwillinge).' },
-          { t: 'Nur Einstein, weil in Wirklichkeit Zweistein sich bewegt.', why: '„Bewegt“ ist relativ. Für Zweistein bewegt sich Einstein genauso.' },
-          { t: 'Nur Zweistein, weil er seine Uhr direkt bei sich hat.', why: 'Die Uhr bei sich zu haben macht ihn nicht zum absoluten Beobachter. Beide Systeme sind gleichberechtigt.' }
+          { t: 'Nur Einstein, weil in Wirklichkeit Zweistein fliegt und Einstein ruht.', why: '„In Wirklichkeit ruhen“ gibt es nicht: Für Zweistein fliegt Einstein genauso schnell. Kein Inertialsystem ist ausgezeichnet.' },
+          { t: 'Nur Zweistein, weil er seine Uhr direkt bei sich hat und darum genauer misst.', why: 'Die Uhr bei sich zu haben macht ihn nicht zum absoluten Beobachter, und genauer misst er dadurch nicht. Beide Systeme sind gleichberechtigt.' }
         ],
         hint: 'Es gibt kein ausgezeichnetes Ruhesystem (Postulat 1).' } },
     { s: 'length', cap: 'Bewegte Objekte sind außerdem verkürzt: $L = \\frac{L_0}{γ}$. Dabei ist $L_0$ die **Eigenlänge**, also die Länge im Ruhesystem des Objekts.',
@@ -384,9 +385,11 @@
         const card = mcq({
           q: P.q.q, label: 'Vorhersage', opts: P.q.opts, hint: P.q.hint, compact: true,
           task: P.q.ctx || P.q.q, done: solved.has(idx),
-          onDone: (first, m) => { mistakes += m; solved.add(idx); persist(); updateNav(); }
+          onDone: () => { solved.add(idx); persist(); updateNav(); }
         });
         askCtx(card, { lab: false });
+        // Fehlversuche zählen sofort (auch nach dem Neuladen), nicht erst beim Lösen
+        if (!solved.has(idx)) liveMiss(card, d => { mistakes += d; persist(); });
         panel.append(h('div', { class: 'cq' }, card));
       }
       stage.append(panel);
@@ -423,6 +426,7 @@
     next.addEventListener('click', () => go(1));
 
     const onKey = e => {
+      if (Overlay.stack.length) return; // Dialog offen (Frag Claude, Formelheft …): dahinter nicht blättern
       if (e.target.closest && e.target.closest('input, textarea')) return;
       if (e.key === 'ArrowRight') go(1);
       if (e.key === 'ArrowLeft') go(-1);

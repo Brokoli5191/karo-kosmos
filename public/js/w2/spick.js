@@ -67,14 +67,14 @@
       'ISS $7{,}66$ km/s: $≈ 28\\,\\text{µs}$ pro Tag, $≈ 0{,}01$ s pro Jahr.',
       'GPS-Satellit $3{,}87$ km/s: $≈ 7\\,\\text{µs}$ pro Tag langsamer. Die aRT wirkt mit $≈ +45\\,\\text{µs}$ pro Tag dagegen, netto $≈ +38\\,\\text{µs}$ pro Tag. Ohne Korrektur wäre GPS nach einem Tag um $≈ 10$ km daneben.'] },
     { h: 'Häufige Fehler', b: [
-      '$d = e^2 − s^2$ ❌ → $d^2 = e^2 − s^2$ ✓',
-      '$Δt\'\' = Δt\'/γ$ ❌ → $Δt\'\' = Δt\'·γ$ ✓ (IMG_45849 nicht übernehmen. Nicht über die Striche merken, sondern über die Rolle: $Δt = γ·Δt_0$, die Eigenzeit ist die kürzere.)',
-      '$γ < 1$ ❌ → $γ ≥ 1$ ✓',
-      'Kontraktion quer zur Bewegung ❌ → nur längs ✓',
-      '$L = L_0·γ$ ❌ → $L = L_0/γ$ ✓',
-      '„Licht hat ein Inertialsystem, in dem es ruht“ ❌',
-      '„Uhren bei schwarzen Löchern sind sRT“ ❌ → aRT, gravitative Zeitdilatation.',
-      'Eigenzeit beim falschen Beobachter ❌ → die Uhr selbst misst $Δt_0$.'] },
+      '$d = e^2 − s^2$ ✗ → $d^2 = e^2 − s^2$ ✓',
+      '$Δt\'\' = Δt\'/γ$ ✗ → $Δt\'\' = Δt\'·γ$ ✓ (IMG_45849 nicht übernehmen. Nicht über die Striche merken, sondern über die Rolle: $Δt = γ·Δt_0$, die Eigenzeit ist die kürzere.)',
+      '$γ < 1$ ✗ → $γ ≥ 1$ ✓',
+      'Kontraktion quer zur Bewegung ✗ → nur längs ✓',
+      '$L = L_0·γ$ ✗ → $L = L_0/γ$ ✓',
+      '„Licht hat ein Inertialsystem, in dem es ruht“ ✗',
+      '„Uhren bei schwarzen Löchern sind sRT“ ✗ → aRT, gravitative Zeitdilatation.',
+      'Eigenzeit beim falschen Beobachter ✗ → die Uhr selbst misst $Δt_0$.'] },
     { h: 'Ausblick', b: [
       'Symmetrie: Für RS1 geht die Uhr von RS2 langsamer – und umgekehrt. Beide haben recht, solange keiner umdreht.',
       'Aufgelöst wird das in **Welt 3** (Relativität der Gleichzeitigkeit) und **Welt 4** (Zwillinge).',
@@ -82,7 +82,7 @@
   ];
 
   registerMode('w2', 'spick', (root, ctx) => {
-    ctx.setHelp({ task: 'Spickzettel zu Welt 2: γ, Zeitdilatation, Längenkontraktion, Myonen.' });
+    ctx.setHelp({ task: 'Zusammenfassung zu Gamma-Faktor, Zeitdilatation und Längenkontraktion: Formeln, Herleitung, Grenzfälle, Myonen und häufige Fehler.' });
     root.append(
       profSays('Dein Spickzettel für Welt 2. Alles Wichtige auf einen Blick – Formeln, Herleitung, Grenzfälle, Myonen. (Nur zum Lernen, nicht für die echte Schularbeit!)', { scale: 2 }),
       h('div', { class: 'spick-grid' }, ...NOTES.map((n, i) => h('section', { class: `note spick ${i % 2 ? 'tilt-r' : ''} ${i % 3 === 0 ? 'tape' : ''}` },

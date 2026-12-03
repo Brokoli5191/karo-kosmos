@@ -75,17 +75,19 @@
   registerMode('w2', 'derive', (root, ctx) => {
     const KEY = 'w2/derive';
     const st = () => Store.data.parts[KEY] || {};
+    const isDone = k => !!st()[k];
+    const keys = ['td', 'lc', 'gaps']; // Bonus 'lf' ist freiwillig
+    // Altstand bis 1.4.0: Eine Wiederholung blieb ganz gelöst stehen. Dann wie nach jedem Abschluss frisch beginnen.
+    if (ctx.done() && keys.every(isDone)) Progress.clearPart('w2', 'derive');
     let mistakes = st().mistakes || 0;
     let ended = false; // nach dem Abschluss nichts mehr speichern: beim nächsten Mal geht es frisch los
     const setP = o => { if (ended) return; Store.data.parts[KEY] = Object.assign({}, Store.data.parts[KEY], o); Store.save(); };
     const save = () => setP({ mistakes });
-    const isDone = k => !!st()[k];
-    const keys = ['td', 'lc', 'gaps']; // Bonus 'lf' ist freiwillig
 
     function markDone(k, i) {
       setP({ [k]: true, mistakes });
       tabBar.markDone(i);
-      if (keys.every(isDone) && !ctx.done()) {
+      if (keys.every(isDone)) {
         ended = true;
         ctx.finish(starsFrom(mistakes, 1, 4), 'Herleitungen sitzen! Zeitdilatation und Längenkontraktion sind jetzt im Formelheft.');
         Progress.clearPart('w2', 'derive');
@@ -94,8 +96,7 @@
     const tab0 = clamp(Math.floor(+st().tab || 0), 0, ORDERS.length);
     const tabBar = tabs([...ORDERS.map(o => ({ label: o.label, done: isDone(o.key) })), { label: 'Lückentext', done: isDone('gaps') }], i => show(i), tab0);
     const body = h('div', { class: 'stack' });
-    root.append(tabBar, body);
-    if (ctx.done()) tabBar.markDone(0);
+    root.append(tabBar, body); // Häkchen nur für Teile, die in diesem Durchgang gelöst sind
 
     function show(i) {
       body.innerHTML = '';
