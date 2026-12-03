@@ -46,3 +46,15 @@ registerWorld({
       note: '$L_0$ = Eigenlänge (im Ruhesystem des Objekts gemessen) = immer die größte Länge. Nur in Bewegungsrichtung; quer zur Bewegung bleibt alles gleich.' }
   ]
 });
+
+/**
+ * Labor-Layout der Welt 2: labSplit mit der bisherigen Handy-Reihenfolge.
+ * sim = Bühne und ihre Anzeigen (Laptop links), side = Umschalter, Regler und Fragen (Laptop rechts),
+ * phone = dieselben Teile in der Reihenfolge, in der sie am Handy untereinander stehen (wie bisher, Abstand 18 px).
+ */
+function w2Lab(sim, side, phone) {
+  phone.forEach((el, i) => el.style.setProperty('--ph', i));
+  const el = labSplit(sim, side);
+  el.classList.add('w2-split');
+  return el;
+}

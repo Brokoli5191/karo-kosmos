@@ -263,6 +263,12 @@
 .bin-f .bn { color: var(--red); }
 .bin .bc { font-family: var(--font-math); font-size: 1.1rem; color: var(--pencil); }
 .bin:active { transform: translateY(2px); }
+/* Gelöste Karte: Aussage liegt, der gewählte Stapel ist markiert */
+.scard.sorted { cursor: default; transform: none; }
+.bin[disabled] { cursor: default; }
+.bin[disabled]:not(.chosen) { opacity: .5; }
+.bin.chosen { background: var(--ink-wash); }
+.bin.chosen::before { border-width: 4px; }
 
 /* ---------- Boss: Schularbeit ---------- */
 .test-paper { display: flex; flex-direction: column; gap: 18px; padding: 20px 14px 22px 26px; }
@@ -292,3 +298,23 @@
 .note.spick ul { margin: 6px 0 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; }
 .note.spick li.fx-li { list-style: none; margin-left: -1.1em; }
 .note.spick .fx { padding: 2px 0; font-size: 1.15rem; }
+
+/* ---------- Labor-Layout (labSplit, Boot-Rennen und Interferometer-Labor) ----------
+   Handy: alles untereinander wie bisher, in der bisherigen Reihenfolge (--ph) und mit den bisherigen Abständen.
+   Laptop: Bühne mit ihren Anzeigen links (bleibt beim Scrollen stehen), Regler und Fragen rechts. */
+.w1-split .lab-sim, .w1-split .lab-q { display: contents; }
+.w1-split .lab-sim > *, .w1-split .lab-q > * { order: var(--ph, 0); }
+.w1-split.w1-g18 .lab-grid { gap: 18px; }
+@container (min-width: 820px) {
+  .w1-split .lab-sim, .w1-split .lab-q { display: flex; }
+  .w1-split .lab-sim > *, .w1-split .lab-q > * { order: 0; }
+  .w1-split.w1-g18 .lab-grid { gap: 22px; }
+  /* Labor a) vor dem Aufbau: noch keine Bühne, die Aufgabe steht allein in der gewohnten Breite */
+  .w1-split.w1-wait .lab-grid { display: flex; width: 100%; max-width: 760px; margin-inline: auto; }
+  .w1-split.w1-wait .lab-sim { display: none; }
+}
+@media (min-width: 1000px) {
+  /* Labor mit Reitern: Der Inhalt steckt in einer eigenen Hülle. Nur das Labor wird breiter, Texte behalten ihre Zeilenlänge. */
+  #app.lab-wide .mode-body > .stack.w1-lab-body { max-width: none; }
+  #app.lab-wide .w1-lab-body > :not(.lab-split) { width: 100%; max-width: 760px; margin-inline: auto; }
+}

@@ -1,9 +1,32 @@
 'use strict';
 /* =====================================================================
-   Welt 3 · gemeinsame Zeichenhilfen
-   SVG für Comic und Uhrenkette, Canvas für Labor und Zuglänge.
+   Welt 3 · gemeinsame Zeichenhilfen und Bausteine
+   SVG für Comic und Szenen, Canvas für Labore, dazu die Fragen-Folge
+   (eine Frage pro Screen, Zwischenstand, Abschluss) für alle Modi.
    Figuren: Einstein (Bahnsteig) und Zweistein (Zug, wie in Welt 2).
    ===================================================================== */
+/* Motiv-Sprites der Welt 3: Bahnhofsuhr (mit rotem Sekundenzeiger) */
+if (typeof SPR !== 'undefined') Object.assign(SPR, {
+  w3bhf: [
+    '....kkkkk....',
+    '..kkwwwwwkk..',
+    '.kwwwwkwwwwk.',
+    '.kwwwwkwwrwk.',
+    'kwwwwwkwrwwwk',
+    'kwwwwwkrwwwwk',
+    'kwkwwwkkkkwkk',
+    'kwwwwwwwwwwwk',
+    'kwwwwwwwwwwwk',
+    '.kwwwwwwwwwk.',
+    '.kwwwwkwwwwk.',
+    '..kkwwwwwkk..',
+    '....kkkkk....',
+    '......k......',
+    '......k......',
+    '.....kkk.....'
+  ]
+});
+
 const W3Draw = (() => {
   /* Zahlen im Canvas in STIX (wie die Wertetabellen): Pixelify macht aus 5 und 2 bei kleiner Größe fast eine 8. */
   const NUM = '600 14px "STIX Two Text", "Times New Roman", serif';
@@ -15,7 +38,8 @@ const W3Draw = (() => {
   /** Nanosekunden hübsch: 83,3 ns · 1,25 µs */
   const ns = (x, d = 1) => {
     if (!Number.isFinite(x)) return '–';
-    const s = Math.abs(x) >= 1000 ? fmt(x / 1000, 3) + ' µs' : fmt(x, d) + ' ns';
+    if (Math.abs(x) < .5 * Math.pow(10, -d)) x = 0; // kein „−0 ns“
+    const s = Math.abs(x) >= 1000 ? fmtQty(x, 'ns', 4, ['ns', 'µs']) : fmt(x, d) + ' ns';
     return s.replace(/^-/, '−');
   };
   const signed = (x, d = 1) => (x > 0.05 ? '+' : '') + ns(x, d);
@@ -64,6 +88,14 @@ const W3Draw = (() => {
   const stampSvg = (x, y, t, { red = false, rot = -8, size = 15 } = {}) => `<g transform="rotate(${rot} ${x} ${y})"><text x="${x}" y="${y}" class="svt stampy ${red ? 'red' : 'ink'}" text-anchor="middle" font-size="${size}">${t}</text></g>`;
 
   /* ---------------- Canvas ---------------- */
+  /** Farben fürs Canvas: neu gelesen, sobald das Thema wechselt (auch „automatisch“ mit dem System). In jedem draw() holen. */
+  let palKey = '', pal = null;
+  function palette() {
+    const dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const key = (document.documentElement.getAttribute('data-theme') || '') + (dark ? '|dunkel' : '|hell');
+    if (!pal || key !== palKey) { pal = colors(); palKey = key; }
+    return pal;
+  }
   function colors() {
     return {
       text: cssVar('--text'), ink: cssVar('--ink'), red: cssVar('--red'), pencil: cssVar('--pencil'), sheet: cssVar('--sheet'),
@@ -141,10 +173,96 @@ const W3Draw = (() => {
       if (px < -20 || px > W + 20) continue;
       c.strokeStyle = k.pencil; c.lineWidth = 1.5;
       c.beginPath(); c.moveTo(px, yTop); c.lineTo(px, yTop + (m % labelEvery === 0 ? 10 : 6)); c.stroke();
-      if (m % labelEvery === 0) { c.fillStyle = k.pencil; c.fillText(fmt(m, 0), px, yTop + 19); }
+      if (m % labelEvery === 0 && px > 16 && px < W - 16) { c.fillStyle = k.pencil; c.fillText(fmt(m, 0).replace(/^-/, '−'), px, yTop + 19); } // Ränder: keine angeschnittenen Zahlen
     }
     c.restore();
   }
 
-  return { NUM, NUM_S, ZW, EIN, ZW_OVER, ns, signed, spr, txt, arrow, wrap, trainSvg, trackSvg, boltSvg, flashSvg, clockSvg, stampSvg, colors, rr, trainCv, clockCv, label, splat, arrowCv, platformCv };
+  /* ---------------- Fragen-Bausteine (eine Frage pro Screen) ---------------- */
+  /** Szene oben in eine Frage-Karte setzen (Situation, Werte, Skizze). */
+  function scene(card, head, html) {
+    const el = h('div', { class: 'q-scene w3-scene' }, head ? h('span', { class: 'q-scene-h' }, head) : null, h('div', { html }));
+    card.insertBefore(el, card.firstChild);
+    return card;
+  }
+  /** Kontext einer Karte ohne Regler-Werte (die Aufgabe ist selbst vollständig). */
+  const own = (card, o = {}) => askCtx(card, Object.assign({ lab: false }, o), false);
+
+  /**
+   * Labor-Auftrag als Frage-Karte: erledigt, sobald solve(versuch, rückmeldung, frisch, werte) aufgerufen wird.
+   * Offen gehören die aktuellen Regler-Werte dazu; erledigt nur noch die Werte des Versuchs, der ihn erledigt hat
+   * (doneValues beim Wiederherstellen), sonst widersprechen sich Antwort und Werte.
+   */
+  function taskCard({ q, label = 'Labor-Auftrag', task, done = false, doneTry = '', doneFb = '', doneValues = null }) {
+    const card = qcard({ q, label, ctx: { task } });
+    const fb = h('div', { class: 'stack-s' });
+    card.add(fb);
+    card.solve = (t, body, fresh = true, values = null) => {
+      if (card._ask.solved) return false;
+      const fixed = { lab: false, values: values || {} };
+      if (fresh) askTry(card, t, true, Object.assign({ solved: true, feedback: plain(body) }, fixed));
+      else askCtx(card, Object.assign({ tries: [{ t, ok: true }], solved: true, feedback: plain(body) }, fixed), false);
+      fb.innerHTML = '';
+      fb.append(feedback(true, { title: fresh ? 'Erledigt!' : 'Schon erledigt.', body }));
+      if (fresh) { stamp(card, true); Sound.play('ok'); }
+      return true;
+    };
+    if (done) card.solve(doneTry, doneFb, false, doneValues);
+    return card;
+  }
+
+  /**
+   * Fragen-Folge eines Modus mit Zwischenstand in parts['w3/<mode>'] = { n, at, mistakes, …extra() }.
+   * make(j, done, next, F) baut Frage j. Fehlversuche in offenen Karten zählt liveMiss sofort (F.miss),
+   * onDone der Karten ruft nur noch next(). F.persist() speichert,
+   * onShow(i) meldet, welche Frage gerade am Schirm steht (z. B. damit ein Labor mitschaltet).
+   * Nach „Fertig“: ctx.finish, Progress.clearPart, danach wird nichts mehr gespeichert.
+   * Kommt man nach dem Abschluss ohne Zwischenstand zurück, stehen alle Fragen gelöst da (readOnly),
+   * außer review: false (Zufallsaufgaben: der Modus zeigt dann selbst einen Abschluss-Bildschirm).
+   */
+  function flow({ ctx, mode, total, label = 'Frage', make, stars = [1, 4], msg, extra = null, review = true, fresh = false, onShow = null }) {
+    const key = 'w3/' + mode;
+    const saved = fresh ? {} : (Store.data.parts[key] || {});
+    const has = Number.isInteger(saved.n);
+    const F = { saved, has, mistakes: has ? (+saved.mistakes || 0) : 0, ended: false, n: 0, at: null };
+    F.readOnly = !has && !fresh && review && ctx.done();
+    F.tally = h('p', { class: 'muted w3-tally', 'aria-live': 'polite' });
+    const showTally = () => { F.tally.textContent = F.readOnly ? 'Schon geschafft: alle Fragen gelöst.' : F.mistakes ? `${F.mistakes} Fehlversuch${F.mistakes === 1 ? '' : 'e'}` : 'Noch kein Fehler.'; };
+    F.persist = () => {
+      if (F.ended || F.readOnly) return;
+      Store.data.parts[key] = Object.assign({}, extra ? extra() : {}, { n: F.n, at: Number.isInteger(F.at) ? F.at : 0, mistakes: F.mistakes });
+      Store.save();
+    };
+    F.miss = m => { if (!m) return; F.mistakes += m; showTally(); F.persist(); };
+    F.n = has ? clamp(Math.floor(saved.n), 0, total) : F.readOnly ? total : 0;
+    F.at = has ? saved.at : null;
+    const Q = qFlow({
+      label, total, solved: F.n, at: F.at,
+      make: (j, done, next) => { const el = make(j, done, next, F); if (!done) liveMiss(el, F.miss); return el; },
+      save: s => { F.n = s.n; F.at = s.at; F.persist(); if (onShow) onShow(s.at); },
+      onAll: (last, isFresh) => {
+        if (F.readOnly && !isFresh) {
+          last.add(h('div', { class: 'note stack-s' }, h('div', { html: rich('**Alles gelöst.** Du kannst jede Frage mit „Zurück“ nochmal ansehen und dazu Claude fragen.') }),
+            h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', onclick: () => { Sound.play('click'); Store.data.parts[key] = { n: 0, at: 0, mistakes: 0 }; Store.save(); Router.render(); } }, 'Nochmal von vorne'))));
+          return;
+        }
+        const fin = h('button', { class: 'btn primary', type: 'button' }, 'Fertig');
+        fin.addEventListener('click', () => {
+          if (F.ended) return;
+          F.ended = true;
+          fin.disabled = true;
+          ctx.finish(starsFrom(F.mistakes, stars[0], stars[1]), msg(F.mistakes));
+          Progress.clearPart('w3', mode);
+        });
+        last.add(h('div', { class: 'row' }, fin));
+        if (isFresh) setTimeout(() => fin.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' }), 60);
+      }
+    });
+    F.el = Q.el; F.st = Q.st; F.q = Q;
+    showTally();
+    if (onShow) onShow(Q.st.index);
+    return F;
+  }
+
+  return { scene, own, liveMiss, taskCard, flow, palette, NUM, NUM_S, ZW, EIN, ZW_OVER, ns, signed, spr, txt, arrow, wrap, trainSvg, trackSvg, boltSvg, flashSvg, clockSvg, stampSvg, colors, rr, trainCv, clockCv, label, splat, arrowCv, platformCv };
 })();
