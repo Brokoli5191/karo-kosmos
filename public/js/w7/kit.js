@@ -2,9 +2,9 @@
 /* =====================================================================
    Welt 7 · gemeinsame Bausteine
    SVG-Helfer, das HRD (eine Geometrie für alle Modi), Zufall mit Seed,
-   Zahlen für K, L☉ und λ, gelöste Karten und ein Fragen-Stapel mit
-   Speicherstand (qSteps). Figuren: Einstein, Zweistein, Prof. Gamma,
-   neu: Schmiedin Resi.
+   Zahlen für K, L☉ und λ, gelöste Karten und die Fragen-Folge eines
+   Modus (flow: eine Frage pro Bildschirm, Fehlversuche sofort gespeichert).
+   Figuren: Einstein, Zweistein, Prof. Gamma, neu: Schmiedin Resi.
    ===================================================================== */
 const W7 = (() => {
   const S = KKStar;
@@ -233,43 +233,130 @@ const W7 = (() => {
   }
 
   /* ---------------- Fragen ---------------- */
-  /** Gelöste Frage (nach Neuladen oder zum Nachlesen): Frage, richtige Antwort, Erklärung, eigene Versuche */
-  function solvedCard({ q, label = '', answer = '', why = '', tries = [], task = '' }) {
-    const card = qcard({ q, label, ctx: { task: task || q, tries: tries || [], solved: true, feedback: plain(answer + ' ' + why) } });
-    card.add(feedback(true, { title: 'Schon gelöst' + (answer ? ': ' : '') + plain(answer), body: why }));
+  /**
+   * Eigene Frage-Karte im gelösten Zustand (nach dem Neuladen oder zum Nachlesen):
+   * Frage, richtige Antwort, Erklärung und die eigenen Versuche für „Frag Claude“.
+   */
+  function solvedCard({ q, label = '', answer = '', why = '', tries = [], task = '', title = '' }) {
+    const own = (tries || []).length ? tries : (answer ? [{ t: plain(answer), ok: true }] : []);
+    const card = qcard({ q, label, ctx: { task: task || q, tries: own, solved: true, feedback: plain((answer ? answer + '. ' : '') + why) } });
+    card.add(feedback(true, { title: title || ('Schon gelöst' + (answer ? ': ' + plain(answer) : '.')), body: why }));
     return card;
   }
+  /** Versuche aus einer Frage-Karte (für den Speicherstand, gekürzt) */
+  const triesOf = card => ((card && card._ask && card._ask.tries) || []).slice(-6).map(t => ({ t: String(t.t).slice(0, 160), ok: t.ok }));
+  /** die Frage-Karte in einem Element (das Element selbst oder die erste .q-ask darin) */
+  const askOf = el => (!el ? null : el._ask ? el : el.querySelector ? el.querySelector('.q-ask') : null);
+
   /**
-   * Fragen-Stapel mit Speicherstand. state = { i, mistakes, log: [] } wird über save() gesichert.
-   * make(i, done) baut die Karte i; done(mistakes, info) nach dem Lösen (info = { tries, answer }).
-   * solved(i, rec) baut die Karte i im gelösten Zustand (nach Neuladen).
+   * Fragen-Folge eines Modus (eine Frage pro Bildschirm, qFlow) mit Zwischenstand in
+   * parts['w7/<mode>'] = { n, at, mistakes, log, …extra() }.
+   * make(j, done, api) baut Frage j; done = schon gelöst (dann gelöst zeigen).
+   *   api.solved(card) nach dem Lösen (merkt die Versuche, nächste Frage kommt dazu),
+   *   api.miss(d) zählt Fehlversuche eigener Karten sofort (card._ownMiss = true setzen);
+   *   Karten von mcq/numq/orderq/gapq zählt liveMiss von selbst. api.log = gespeicherte Versuche der Frage.
+   * Fehlversuche werden sofort gespeichert (auch nach dem Neuladen zählen sie).
+   * „Fertig“ (nach der letzten Frage): ctx.finish, dann Progress.clearPart – danach wird nichts mehr gespeichert.
+   * review: Kommt man nach dem Abschluss ohne Zwischenstand zurück, stehen alle Fragen gelöst da (nur lesen,
+   * nichts wird gespeichert), mit „Nochmal von vorne“. review: false (Zufallsaufgaben): gleich ein neuer Durchgang.
+   * again() = Startwerte einer Wiederholung (z. B. neuer Seed). onShow(i) meldet die Frage am Schirm.
    */
-  function seq({ mount, label = 'Frage', total, state, save, make, solved, onAll }) {
-    const st = qSteps({ label, total });
-    mount.append(st.el);
-    state.log = Array.isArray(state.log) ? state.log : [];
-    const k0 = Math.min(state.i || 0, total);
-    for (let k = 0; k < k0; k++) st.add(solved(k, state.log[k] || {}));
-    function next(go) {
-      const k = state.i;
-      if (k >= total) return;
-      const card = make(k, (m, info = {}) => {
-        if (state.i !== k) return;
-        state.mistakes = (state.mistakes || 0) + (m || 0);
-        state.log[k] = { tries: (info.tries || []).slice(-6), answer: info.answer || '' };
-        state.i = k + 1;
-        save();
-        if (state.i >= total) { if (onAll) onAll(); }
-        else next(false);
-      });
-      st.add(card, { go });
-    }
-    if (k0 < total) next(true);
-    else if (st.count) st.show(st.count - 1, false);
-    return st;
+  function flow({ ctx, mode, total, label = 'Frage', make, stars = [1, 3], msg, extra = null, review = true, onShow = null, onFinish = null, again = null, againLabel = 'Nochmal von vorne' }) {
+    const key = 'w7/' + mode;
+    const saved = Store.data.parts[key] || {};
+    const has = Number.isInteger(saved.n);
+    const F = { saved, has, ended: false, mistakes: has ? Math.max(0, Math.floor(+saved.mistakes || 0)) : 0, log: has && Array.isArray(saved.log) ? saved.log.slice(0, total) : [] };
+    F.readOnly = !has && review && ctx.done();
+    F.tally = h('p', { class: 'muted w7-tally', 'aria-live': 'polite' });
+    const showTally = () => { F.tally.textContent = F.readOnly ? 'Schon geschafft: alle Fragen gelöst.' : F.mistakes ? `${F.mistakes} Fehlversuch${F.mistakes === 1 ? '' : 'e'}` : 'Noch kein Fehler.'; };
+    F.persist = () => {
+      if (F.ended || F.readOnly) return;
+      Store.data.parts[key] = Object.assign({}, extra ? extra() : {}, { n: F.n, at: Number.isInteger(F.at) ? F.at : 0, mistakes: F.mistakes, log: F.log });
+      Store.save();
+    };
+    F.miss = d => { if (!d || F.ended || F.readOnly) return; F.mistakes += d; showTally(); F.persist(); };
+    F.n = has ? clamp(Math.floor(saved.n), 0, total) : F.readOnly ? total : 0;
+    F.at = has && Number.isInteger(saved.at) ? saved.at : null;
+    F.restart = () => {
+      Sound.play('click');
+      Store.data.parts[key] = Object.assign({}, again ? again() : {}, { n: 0, at: 0, mistakes: 0, log: [] });
+      Store.save();
+      Router.render();
+    };
+    const addTo = (card, el) => (card.add ? card.add(el) : card.append(el));
+    const Q = qFlow({
+      label, total, solved: F.n, at: F.at,
+      make: (j, done, next) => {
+        const rec = F.log[j] || null;
+        const api = {
+          log: rec && Array.isArray(rec.tries) ? rec.tries : null,
+          miss: F.miss,
+          solved: card => {
+            if (F.ended || F.readOnly) return;
+            F.log[j] = { tries: triesOf(askOf(card)) };
+            next();
+          }
+        };
+        const el = make(j, done, api);
+        const card = askOf(el);
+        if (done && api.log && api.log.length && card) askCtx(card, { tries: api.log }, false);
+        if (!done && !el._ownMiss) liveMiss(el, F.miss);
+        return el;
+      },
+      save: s => { F.n = s.n; F.at = s.at; F.persist(); if (onShow) onShow(s.at); },
+      onAll: (last, isFresh) => {
+        if (F.readOnly && !isFresh) {
+          addTo(last, h('div', { class: 'note stack-s' }, h('div', { html: rich('**Alles gelöst.** Mit „Zurück“ kannst du jede Frage nochmal ansehen und dazu Claude fragen.') }),
+            h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', onclick: F.restart }, againLabel))));
+          return;
+        }
+        const fin = h('button', { class: 'btn primary', type: 'button' }, 'Fertig');
+        const row = h('div', { class: 'row' }, fin);
+        fin.addEventListener('click', () => {
+          if (F.ended) return;
+          F.ended = true;
+          fin.disabled = true;
+          ctx.finish(starsFrom(F.mistakes, stars[0], stars[1]), msg(F.mistakes));
+          Progress.clearPart('w7', mode);
+          if (onFinish) onFinish();
+          if (again) row.append(h('button', { class: 'btn', type: 'button', onclick: F.restart }, againLabel));
+        });
+        addTo(last, row);
+        if (isFresh) setTimeout(() => fin.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' }), 60);
+      }
+    });
+    F.el = Q.el; F.st = Q.st; F.q = Q;
+    F.cur = () => Q.st.index;
+    showTally();
+    if (onShow) onShow(Q.st.index);
+    return F;
   }
-  /** Versuche aus einer mcq/numq-Karte (für den Speicherstand) */
-  const triesOf = card => ((card && card._ask && card._ask.tries) || []).map(t => ({ t: String(t.t).slice(0, 120), ok: t.ok }));
+
+  /**
+   * orderq ist für Herleitungen gebaut (Tipps zu „Ausgangsgleichung“ und „Rechenschritt“). Für Abläufe wie
+   * Lebensabschnitte oder die Schlusskette eigene Tipps nach einem Fehlversuch und eine eigene Listen-Beschriftung.
+   */
+  function orderHints(card, { first, later, listLabel = '' }) {
+    const list = card.querySelector('.sort-list');
+    if (list && listLabel) list.setAttribute('aria-label', listLabel);
+    const check = card.querySelector('.row .btn.primary');
+    if (check) check.addEventListener('click', () => {
+      const hint = card.querySelector('.fb.bad .hint');
+      if (!hint) return;
+      const top = card.querySelector('.sort-item');
+      hint.innerHTML = rich(top && top.classList.contains('bad') ? first : later);
+    });
+    return card;
+  }
+
+  /** Tag/Nacht-Wechsel melden (Umschalter im Spiel oder Systemeinstellung): fn() neu zeichnen. Rückgabe: abmelden */
+  function onTheme(fn) {
+    const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    if (mq && mq.addEventListener) mq.addEventListener('change', fn);
+    const obs = typeof MutationObserver !== 'undefined' ? new MutationObserver(fn) : null;
+    if (obs) obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => { if (obs) obs.disconnect(); if (mq && mq.removeEventListener) mq.removeEventListener('change', fn); };
+  }
 
   /** Kontrollsatz unter Aufgaben */
   const RULE = 'Merke: **Heiß = kurze Wellenlänge = links im HRD.** Einsetzen immer in m und K.';
@@ -279,6 +366,6 @@ const W7 = (() => {
     S, WHO, ZW_OVER, fmtK, fmtC, fmtL, fmtLam, fmtYears, rng, pick, between, newSeed,
     spr, txt, arrow, wrap, curvePath,
     G, hx, hy, invT, invL, inPlot, hrdFrame, hrdRegions, hrdStar, hrdSvg, svgPoint, hrdView, markerSvg, REG, REG_LABEL,
-    solvedCard, seq, triesOf, RULE, data
+    solvedCard, flow, triesOf, askOf, RULE, data, onTheme, orderHints
   };
 })();

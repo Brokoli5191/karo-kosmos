@@ -3,7 +3,9 @@
    Welt 7 · Modus 5: Sternleben-Zeitreise
    Masse wählen, Lebensweg im HRD abspielen (schematische, aber richtig
    gerichtete Entwicklungswege), Abschnitt, Alter, T und L live,
-   maßstäbliche Zeitleiste. Aufträge als Fragen-Stapel.
+   maßstäbliche Zeitleiste. Aufträge eine pro Bildschirm; bei einer
+   offenen Vorhersage steht die Simulation still (erst tippen, dann
+   nachsehen).
    ===================================================================== */
 (() => {
   const S = KKStar;
@@ -26,33 +28,45 @@
     none: { name: 'noch offen', text: 'Ende noch nicht erreicht: Rote Zwerge leben länger, als das Universum alt ist. Keiner hat sein Ende bisher erlebt.' }
   };
   const PH_COL = { proto: '#9aa3b5', ms: '#e8b923', rg: '#d8343a', he: '#ff7a1a', agb: '#93181f', pn: '#8a5cd6', sg: '#d8343a', sn: '#ffffff' };
+  const SIM = 'In einer Simulation kann man die Masse eines Sterns wählen (0,3, 1, 3, 12 oder 40 Sonnenmassen) und seinen Lebensweg im Hertzsprung-Russell-Diagramm abspielen.';
 
+  /* lock = Vorhersage: Die Simulation steht still auf diesem Weg und an dieser Stelle (hideLife: ohne Lebensdauer und Zeitleiste) */
   const TASKS = [
-    { type: 'run', track: 'm1', q: 'Wähle **1 Sonnenmasse** und spiel das Leben des Sterns bis zum Ende ab (Knopf „Abspielen“ oder Regler ganz nach rechts).',
-      task: 'In einer Simulation kann man die Masse eines Sterns wählen und seinen Lebensweg im Hertzsprung-Russell-Diagramm abspielen. Auftrag: einen Stern mit 1 Sonnenmasse bis zum Ende seines Lebens abspielen.',
-      done: 'Die Sonne: Protostern, rund 10 Mrd. Jahre Hauptreihe, Roter Riese, Heliumbrennen, noch einmal Roter Riese, planetarischer Nebel, Weißer Zwerg.' },
-    { type: 'mc', q: 'Ein sonnenähnlicher Stern wird zum Roten Riesen. In welche Richtung wandert er dabei im HRD (Temperatur nach rechts abnehmend, Leuchtkraft nach oben zunehmend)?',
+    { type: 'mc', lock: { track: 'm1', u: 4 },
+      q: 'Im Diagramm steht die Sonne heute, auf der Hauptreihe. In einigen Milliarden Jahren wird sie zum **Roten Riesen**. In welche Richtung wandert sie dabei im HRD?',
+      task: 'Ein sonnenähnlicher Stern steht heute auf der Hauptreihe des Hertzsprung-Russell-Diagramms (Temperatur waagrecht, nach rechts abnehmend; Leuchtkraft senkrecht, nach oben zunehmend). Später wird er zum Roten Riesen. In welche Richtung wandert er dabei im Diagramm?',
       opts: [
-        { t: 'Nach rechts oben: kühler und heller.', ok: true, why: 'Die Hülle bläht sich riesig auf und kühlt dabei ab (rechts). Wegen der riesigen Oberfläche strahlt der Stern insgesamt aber viel mehr ab (oben).' },
+        { t: 'Nach rechts oben: kühler und heller.', ok: true, why: 'Die Hülle bläht sich riesig auf und kühlt dabei ab (rechts). Wegen der riesigen Oberfläche strahlt der Stern insgesamt aber viel mehr ab (oben). Gleich kannst du es abspielen.' },
         { t: 'Nach links oben: heißer und heller.', why: 'Heller wird er, aber nicht heißer: Die aufgeblähte Hülle kühlt ab. Kühler heißt im HRD: nach rechts.' },
-        { t: 'Nach rechts unten: kühler und dunkler.', why: 'Kühler wird er, aber nicht lichtschwächer: Die Oberfläche wird so viel größer, dass die Leuchtkraft stark steigt.' }
+        { t: 'Nach rechts unten: kühler und lichtschwächer.', why: 'Kühler wird er, aber nicht lichtschwächer: Die Oberfläche wird so viel größer, dass die Leuchtkraft stark steigt.' }
       ], hint: 'Rot heißt kühl, Riese heißt riesige Oberfläche.' },
-    { type: 'run', track: 'm40', q: 'Wähle die Masse, bei der am Ende ein **Schwarzes Loch** entsteht, und spiel das Leben bis zum Ende ab.',
-      task: 'In einer Simulation kann man die Masse eines Sterns wählen (0,3, 1, 3, 12 oder 40 Sonnenmassen) und seinen Lebensweg abspielen. Auftrag: die Masse finden, bei der am Ende ein Schwarzes Loch entsteht, und bis zum Ende abspielen.',
-      done: 'Nur die massereichsten Sterne enden als Schwarzes Loch. Hier: 40 Sonnenmassen – Überriese, Kollaps, Schwarzes Loch.' },
-    { type: 'mc', q: 'Welcher Stern lebt länger: einer mit 1 Sonnenmasse oder einer mit 12 Sonnenmassen?',
+    { type: 'run', track: 'm1',
+      q: 'Prüf deine Vorhersage: Wähle **1 Sonnenmasse** und spiel das Leben des Sterns bis zum Ende ab („Abspielen“ oder den Regler „Lebensweg“ ganz nach rechts).',
+      task: SIM + ' Auftrag: einen Stern mit 1 Sonnenmasse bis zum Ende seines Lebens abspielen und dabei verfolgen, wohin er im Diagramm als Roter Riese wandert.',
+      done: 'Die Sonne: Protostern, rund 10 Mrd. Jahre Hauptreihe, Roter Riese (nach rechts oben), Heliumbrennen, noch einmal Roter Riese, planetarischer Nebel, Weißer Zwerg.' },
+    { type: 'mc', lock: { track: 'm12', u: 1, hideLife: true },
+      q: 'Der Stern im Diagramm hat **12 Sonnenmassen** und ist gerade auf der Hauptreihe angekommen. Welcher Stern lebt länger: er oder einer mit 1 Sonnenmasse wie die Sonne?',
+      task: 'Ein Stern mit 12 Sonnenmassen ist gerade auf der Hauptreihe angekommen: Temperatur ca. 27 000 K, Leuchtkraft ca. 12 000 Sonnen-Leuchtkräfte. Welcher Stern lebt länger: dieser oder einer mit 1 Sonnenmasse wie die Sonne?',
       opts: [
-        { t: '1 Sonnenmasse: rund 10 Mrd. statt rund 20 Mio. Jahre.', ok: true, why: 'Der massereiche Stern hat zwar mehr Wasserstoff, ist aber tausende Male heller und verbrennt ihn viel schneller. Darum lebt er viel kürzer. (Bonus-Faustformel: $t ≈ 10^{10}\\,\\text{a}·(M/M_☉)^{−2{,}5}$.)' },
-        { t: '12 Sonnenmassen: mehr Brennstoff, längeres Leben.', why: 'Das ist die Falle „größere Masse heißt längeres Leben“. Mehr Brennstoff ja – aber er wird viel schneller verbraucht, weil der Stern so hell strahlt.' },
-        { t: 'Beide gleich lang, die Masse spielt keine Rolle.', why: 'Die Masse bestimmt den ganzen Lebensweg – auch die Dauer. Vergleich in der Zeitreise: rund 10 Mrd. Jahre gegen rund 20 Mio. Jahre.' }
-      ], hint: 'Schau bei beiden Massen auf „Lebensdauer“ und auf das Alter am Ende.' },
-    { type: 'mc', q: 'Was bleibt von einem Stern mit 12 Sonnenmassen am Ende seines Lebens übrig?',
+        { t: 'Der Stern mit 1 Sonnenmasse.', ok: true, why: 'Der schwere Stern hat zwar 12-mal so viel Wasserstoff, strahlt aber über 10 000-mal so hell wie die Sonne. Er verbraucht seinen Vorrat viel schneller: rund 20 Mio. Jahre statt rund 10 Mrd. Jahre. (Bonus-Faustformel: $t ≈ 10^{10}\\,\\text{a}·(M/M_☉)^{−2{,}5}$.)' },
+        { t: 'Der Stern mit 12 Sonnenmassen.', why: 'Das ist die Falle „mehr Masse, längeres Leben“. Mehr Brennstoff ja – aber der Stern strahlt über 10 000-mal so hell wie die Sonne und verbraucht ihn viel schneller.' },
+        { t: 'Beide leben ungefähr gleich lang.', why: 'Die Masse bestimmt den ganzen Lebensweg – auch die Dauer. Der schwere Stern strahlt viel heller und ist darum viel schneller fertig.' }
+      ], hint: 'Vergleich zwei Dinge: wie viel Brennstoff der Stern hat (Masse) und wie schnell er ihn verbraucht (Leuchtkraft $L$).' },
+    { type: 'mc',
+      q: 'Was bleibt von einem Stern mit **12 Sonnenmassen** am Ende seines Lebens übrig? Spiel ihn bis zum Ende ab und lies es ab.',
+      task: SIM + ' Frage: Was bleibt von einem Stern mit 12 Sonnenmassen am Ende seines Lebens übrig?',
       opts: [
         { t: 'Ein Neutronenstern, nach einer Supernova.', ok: true, why: 'Über etwa 8 Sonnenmassen: Überriese, Kernkollaps, Supernova. Übrig bleibt ein Neutronenstern – bei den massereichsten Sternen ein Schwarzes Loch.' },
-        { t: 'Ein Weißer Zwerg, nach einem planetarischen Nebel.', why: 'So enden Sterne bis etwa 8 Sonnenmassen, zum Beispiel die Sonne. 12 Sonnenmassen sind dafür zu viel.' },
-        { t: 'Gar nichts, der Stern verglüht vollständig.', why: 'Bei der Supernova bleibt der zusammengebrochene Kern übrig – ein Neutronenstern, bei noch mehr Masse ein Schwarzes Loch.' }
-      ], hint: 'Spiel 12 Sonnenmassen ab und lies das Ende ab.' },
-    { type: 'mc', q: 'Ein Roter Zwerg mit 0,3 Sonnenmassen ist kurz nach dem Urknall entstanden, ist also rund 13,8 Mrd. Jahre alt. In welchem Lebensabschnitt ist er heute?',
+        { t: 'Ein Schwarzes Loch, nach einer Supernova.', why: 'Ein Schwarzes Loch bleibt erst bei noch mehr Masse übrig (grob ab 20 bis 25 Sonnenmassen, die Grenze ist unsicher). Bei 12 Sonnenmassen ist es ein Neutronenstern.' },
+        { t: 'Ein Weißer Zwerg, nach einem planetarischen Nebel.', why: 'So enden Sterne bis etwa 8 Sonnenmassen, zum Beispiel die Sonne. 12 Sonnenmassen sind dafür zu viel.' }
+      ], hint: 'Wähle 12 Sonnenmassen, spiel bis zum Ende ab und lies ab, was übrig bleibt.' },
+    { type: 'run', track: 'm40',
+      q: 'Wähle die Masse, bei der am Ende ein **Schwarzes Loch** entsteht, und spiel das Leben bis zum Ende ab.',
+      task: SIM + ' Auftrag: die Masse finden, bei der am Ende ein Schwarzes Loch entsteht, und bis zum Ende abspielen.',
+      done: 'Nur die massereichsten Sterne enden als Schwarzes Loch. Hier: 40 Sonnenmassen – Überriese, Kollaps, Schwarzes Loch.' },
+    { type: 'mc',
+      q: 'Ein Roter Zwerg mit **0,3 Sonnenmassen** ist kurz nach dem Urknall entstanden, ist also rund 13,8 Mrd. Jahre alt. In welchem Lebensabschnitt ist er heute?',
+      task: 'Ein Roter Zwerg mit 0,3 Sonnenmassen ist kurz nach dem Urknall entstanden, ist also rund 13,8 Mrd. Jahre alt. In welchem Lebensabschnitt ist er heute?',
       opts: [
         { t: 'Immer noch auf der Hauptreihe.', ok: true, why: 'Rote Zwerge verbrennen ihren Wasserstoff extrem sparsam und leben weit über 100 Mrd. Jahre. Das Universum ist zu jung, als dass einer schon gestorben wäre.' },
         { t: 'Schon ein Weißer Zwerg.', why: 'Dafür müsste er seinen Wasserstoff aufgebraucht haben. Das dauert bei 0,3 Sonnenmassen viel länger als 13,8 Mrd. Jahre.' },
@@ -62,47 +76,52 @@
 
   registerMode('w7', 'leben', (root, ctx) => {
     const P = Store.data.parts['w7/leben'] || {};
-    const state = Number.isInteger(P.i) && P.i < TASKS.length ? { i: P.i, mistakes: P.mistakes || 0, log: P.log || [] } : { i: 0, mistakes: 0, log: [] };
-    let tr = S.TRACKS.find(t => t.id === P.track) || S.TRACKS[1];
-    let u = clamp(+P.u || 0, 0, tr.nodes.length - 1), playing = false;
-    const save = () => { Store.data.parts['w7/leben'] = { i: state.i, mistakes: state.mistakes, log: state.log, track: tr.id, u: +u.toFixed(3) }; Store.save(); };
+    const running = Number.isInteger(P.n);
+    let tr = (running && S.TRACKS.find(t => t.id === P.track)) || S.TRACKS[1];
+    let u = running ? clamp(+P.u || 0, 0, tr.nodes.length - 1) : 0;
+    let playing = false, lock = null, armed = -1, F = null, saveTimer = 0;
+    const save = () => { if (F) F.persist(); };
+    const saveSoon = () => { clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); };
 
     const view = W7.hrdView();
     const chips = h('div', { class: 'seg', role: 'group', 'aria-label': 'Masse' });
+    const chipOf = new Map();
     S.TRACKS.forEach(t => {
-      const c = h('button', { class: 'chip', type: 'button', 'aria-pressed': String(t === tr) }, `${t.title.replace(' (Sonne)', '')}`);
-      c.addEventListener('click', () => { tr = t; u = 0; playing = false; $$('.chip', chips).forEach(x => x.setAttribute('aria-pressed', 'false')); c.setAttribute('aria-pressed', 'true'); setupTrack(); Sound.play('click'); save(); });
+      const c = h('button', { class: 'chip', type: 'button', 'aria-pressed': String(t === tr) }, t.title.replace(' (Sonne)', ''));
+      c.addEventListener('click', () => { if (lock) return; tr = t; u = 0; playing = false; playBtn.textContent = 'Abspielen'; setupTrack(); Sound.play('click'); save(); });
+      chipOf.set(t, c);
       chips.append(c);
     });
     const playBtn = h('button', { class: 'btn primary small', type: 'button' }, 'Abspielen');
     const restartBtn = h('button', { class: 'btn small', type: 'button' }, 'Neu starten');
-    const sl = slider({ id: 'w7-life', label: 'Lebensweg', min: 0, max: tr.nodes.length - 1, step: .01, value: u, show: () => '', oninput: v => { u = v; playing = false; playBtn.textContent = 'Abspielen'; update(); } });
+    const sl = slider({ id: 'w7-life', label: 'Lebensweg', min: 0, max: tr.nodes.length - 1, step: .01, value: u, show: () => '', oninput: v => { if (lock) return; u = v; playing = false; playBtn.textContent = 'Abspielen'; update(); saveSoon(); } });
     playBtn.addEventListener('click', () => {
+      if (lock) return;
       if (playing) { playing = false; playBtn.textContent = 'Abspielen'; save(); return; }
       if (u >= tr.nodes.length - 1 - 1e-6) u = 0;
       playing = true; playBtn.textContent = 'Pause'; Sound.play('click');
     });
-    restartBtn.addEventListener('click', () => { u = 0; playing = false; playBtn.textContent = 'Abspielen'; update(); save(); Sound.play('click'); });
-    const readout = h('div', { class: 'w7-life-read' });
+    restartBtn.addEventListener('click', () => { if (lock) return; u = 0; playing = false; playBtn.textContent = 'Abspielen'; update(); save(); Sound.play('click'); });
+    const lockNote = h('p', { class: 'note w7-lock', hidden: true }, 'Erst die Vorhersage beantworten – danach kannst du abspielen.');
+    const controls = h('div', { class: 'sheet stack-s w7-ctrl' }, h('span', { class: 'pixel w7-mini-h' }, 'Masse (in Sonnenmassen)'), chips, sl, h('div', { class: 'row' }, playBtn, restartBtn));
+    const readout = h('div', { class: 'w7-life-read', 'aria-live': 'off' });
     const timeline = h('div', { class: 'w7-tl' });
-    const qMount = h('div', { class: 'stack' });
+    const tasksHead = h('h3', { class: 'w7-sec-h' }, 'Aufträge');
 
-    root.append(h('div', { class: 'w7-cq' }, h('div', { class: 'w7-split' },
-      h('div', { class: 'w7-a-intro' }, profSays('Die **Masse** bestimmt den Lebensweg eines Sterns. Wähle eine Masse und spiel ab: Der Punkt wandert durch das HRD. Die Wege sind vereinfacht (schematisch), aber Lage und Richtung stimmen.', { scale: 2 })),
-      h('div', { class: 'w7-a-hrd' }, view.el),
-      h('div', { class: 'w7-a-tasks stack' },
-        h('div', { class: 'sheet stack-s' }, h('span', { class: 'pixel w7-mini-h' }, 'Masse (in Sonnenmassen)'), chips, sl, h('div', { class: 'row' }, playBtn, restartBtn)),
-        readout, timeline,
-        h('h3', { class: 'w7-sec-h' }, 'Aufträge'), qMount))));
-    root.append(why('**Warum leben massereiche Sterne kürzer?** Ein Stern mit 10-facher Masse hat 10-mal so viel Wasserstoff, strahlt aber tausendmal so hell. Er verbraucht seinen Vorrat darum viel schneller.<br>**Bonus-Faustformel:** $t ≈ 10^{10}\\,\\text{a}·(M/M_☉)^{−2{,}5}$ für die Zeit auf der Hauptreihe. Für sehr massereiche Sterne liefert sie zu kurze Zeiten, die Größenordnung stimmt aber.<br>**Wo liegt die Grenze?** Bis etwa 8 Sonnenmassen: Roter Riese, planetarischer Nebel, Weißer Zwerg. Darüber: Überriese, Supernova, Neutronenstern – bei den massereichsten Sternen ein Schwarzes Loch. Sterne unter etwa 0,08 Sonnenmassen zünden gar kein Wasserstoffbrennen (Braune Zwerge, Bonus).', 'Warum? (Masse und Lebensdauer)'));
+    root.append(profSays('Die **Masse** bestimmt den Lebensweg eines Sterns. Wähle eine Masse und spiel ab: Der Punkt wandert durch das HRD. Die Wege sind vereinfacht (schematisch), aber Lage und Richtung stimmen.', { scale: 2 }));
 
     /* ---------- Zeichnen ---------- */
     const pts = () => tr.nodes.map(n => [W7.hx(n.T), W7.hy(n.L)]);
     const poly = p => p.map((q, k) => `${k ? 'L' : 'M'}${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join('');
     function setupTrack() {
+      chipOf.forEach((c, t) => { c.setAttribute('aria-pressed', String(t === tr)); c.disabled = !!lock; });
       sl.input.max = String(tr.nodes.length - 1);
+      sl.input.disabled = playBtn.disabled = restartBtn.disabled = !!lock;
+      lockNote.hidden = !lock;
+      timeline.hidden = !!(lock && lock.hideLife);
       sl.set(u);
-      view.draw({ regions: ['ms', 'giant', 'super', 'wd'], labels: true, inner: `<path d="${poly(pts())}" class="w7-track future"/>` });
+      // Der gestrichelte Weg voraus erst, wenn keine Vorhersage offen ist (er würde sie verraten)
+      view.draw({ regions: ['ms', 'giant', 'super', 'wd'], labels: true, inner: lock ? '' : `<path d="${poly(pts())}" class="w7-track future"/>` });
       drawTimeline();
       update();
     }
@@ -115,7 +134,7 @@
         bar.append(h('span', { class: 'w7-tl-seg', title: S.STAGE[p.st], style: { width: Math.max(.6, w) + '%', background: PH_COL[p.st] || '#999' } }));
       });
       const ms = ph.find(p => p.st === 'ms');
-      timeline.append(h('div', { class: 'pixel w7-mini-h' }, `Zeitleiste (maßstäblich): ${W7.fmtYears(total)} bis zum Ende der Kernfusion`), bar, h('div', { class: 'w7-tl-cur' }),
+      timeline.append(h('div', { class: 'pixel w7-mini-h' }, `Zeitleiste (maßstäblich): ${W7.fmtYears(total)} bis zum Ende der Kernfusion`), h('div', { class: 'w7-tl-track' }, bar, h('div', { class: 'w7-tl-cur' })),
         h('p', { class: 'muted w7-tl-note', html: rich(`Gelb: Hauptreihe, ${fmt(Math.round(100 * (ms.to - ms.from) / total), 0)} % der Zeit. Alles danach geht schnell.`) }));
     }
     function update() {
@@ -128,22 +147,22 @@
       y = clamp(y, W7.G.y0 + 4, W7.G.y1 - 4);
       const svg = view.el.querySelector('svg');
       const clip = svg && svg.querySelector('clipPath') ? svg.querySelector('clipPath').id : '';
-      const g = view.el.querySelector('.w7-dyn');
-      if (g) g.innerHTML = `<g clip-path="url(#${clip})"><path d="${poly(done)}" class="w7-track"/></g>` +
+      const left = x < W7.G.x0 + 150;
+      view.dyn(`<g clip-path="url(#${clip})"><path d="${poly(done)}" class="w7-track"/></g>` +
         `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${S.color(Math.min(p.T, 40000)).hex}" stroke="#ffffff" stroke-width="2"/>` +
-        W7.txt(x < W7.G.x0 + 150 ? x + 11 : x - 11, y > W7.G.y0 + 20 ? y - 10 : y + 20, S.STAGE[p.st], 'w7-stage-lab', `text-anchor="${x < W7.G.x0 + 150 ? 'start' : 'end'}"`) + off;
+        W7.txt(left ? x + 11 : x - 11, y > W7.G.y0 + 20 ? y - 10 : y + 20, S.STAGE[p.st], 'w7-stage-lab', `text-anchor="${left ? 'start' : 'end'}"`) + off);
       const ph = S.phases(tr), total = ph[ph.length - 1].to;
       const cur = timeline.querySelector('.w7-tl-cur');
       if (cur) cur.style.left = `${clamp(100 * p.age / total, 0, 100)}%`;
       const fate = p.end ? FATE[tr.fate] : null;
       readout.innerHTML = '';
       readout.append(h('div', { class: 'w7-life-card' },
-        h('div', { class: 'row' }, h('span', { class: 'w7-dot', style: { background: S.color(Math.min(p.T, 40000)).hex } }), h('b', { class: 'pixel' }, fate ? (tr.fate === 'none' ? S.STAGE.ms : fate.name) : S.STAGE[p.st])),
+        h('div', { class: 'row' }, h('span', { class: 'w7-dot', style: { background: S.color(Math.min(p.T, 40000)).hex }, 'aria-hidden': 'true' }), h('b', { class: 'pixel' }, fate ? (tr.fate === 'none' ? S.STAGE.ms : fate.name) : S.STAGE[p.st])),
         h('div', { class: 'w7-life-vals', html: rich(`Masse **${tr.title}** · Alter **${W7.fmtYears(p.age)}** · $T ≈$ ${W7.fmtK(+p.T.toPrecision(2))} · $L ≈$ ${W7.fmtL(p.L)}`) }),
         h('p', { html: rich(fate ? fate.text : DESC[p.st]) }),
-        h('p', { class: 'muted', html: rich(`Lebensdauer: ${tr.life}.`) })));
+        lock && lock.hideLife ? null : h('p', { class: 'muted', html: rich(`Lebensdauer: ${tr.life}.`) })));
       sl.set(u);
-      ctx.setHelp({ task: 'Sternleben-Zeitreise: Masse eines Sterns wählen und seinen Lebensweg im Hertzsprung-Russell-Diagramm verfolgen.', values: { Masse: tr.title, Abschnitt: fate ? fate.name : S.STAGE[p.st], Alter: W7.fmtYears(p.age), T: plain(W7.fmtK(+p.T.toPrecision(2))), L: plain(W7.fmtL(p.L)) } });
+      ctx.setHelp({ task: SIM, values: { Masse: tr.title, Abschnitt: fate ? fate.name : S.STAGE[p.st], Alter: W7.fmtYears(p.age), T: plain(W7.fmtK(+p.T.toPrecision(2))), L: plain(W7.fmtL(p.L)) } });
     }
     let acc = 0;
     const stop = loop(dt => {
@@ -155,8 +174,10 @@
     });
 
     /* ---------- Aufträge ---------- */
-    function makeRun(Tk, done) {
+    function makeRun(Tk, done, api) {
+      if (done) return W7.solvedCard({ q: Tk.q, label: 'Auftrag', title: 'Schon erledigt.', why: Tk.done, tries: api.log, task: Tk.task });
       const card = qcard({ q: Tk.q, label: 'Auftrag', ctx: { task: Tk.task } });
+      card._ownMiss = true;
       const fb = h('div', { class: 'stack-s' });
       const btn = h('button', { class: 'btn primary', type: 'button' }, 'Prüfen');
       let mis = 0, ok = false;
@@ -164,49 +185,68 @@
         if (ok) return;
         fb.innerHTML = '';
         const end = u >= tr.nodes.length - 1 - 1e-6;
-        const good = tr.id === Tk.track && end;
-        card._ask.tries.push({ t: `${tr.title}, ${end ? 'bis zum Ende abgespielt' : 'noch nicht am Ende'}`, ok: good });
-        if (good) {
+        if (tr.id === Tk.track && !end) {
+          // richtige Masse, nur noch nicht am Ende: kein Fehlversuch
+          fb.append(feedback(true, { title: 'Die Masse stimmt.', body: 'Spiel noch bis ganz zum Ende ab und prüf dann nochmal.' }));
+          return;
+        }
+        const tried = `${tr.title}, ${end ? 'bis zum Ende abgespielt' : 'noch nicht am Ende'}`;
+        if (tr.id === Tk.track) {
           ok = true; btn.disabled = true;
-          askCtx(card, { solved: true, feedback: plain(Tk.done) });
+          askTry(card, tried, true, { solved: true, feedback: plain(Tk.done) });
           fb.append(feedback(true, { title: mis ? 'Jetzt stimmt’s!' : 'Richtig!', body: Tk.done }));
           stamp(card, true); Sound.play('ok');
-          done(mis, { tries: W7.triesOf(card) });
+          api.solved(card);
           return;
         }
         mis++;
-        const msg = tr.id !== Tk.track
-          ? (Tk.track === 'm40' ? `Mit ${tr.title} entsteht am Ende ${tr.fate === 'none' ? 'noch gar nichts' : 'ein ' + FATE[tr.fate].name}. Ein Schwarzes Loch braucht noch viel mehr Masse.` : `Gewählt ist ${tr.title}. Gefragt ist 1 Sonnenmasse.`)
-          : 'Die Masse stimmt – spiel noch bis ganz zum Ende ab.';
-        askCtx(card, { feedback: msg });
+        const msg = Tk.track === 'm40'
+          ? `Mit ${tr.title} entsteht am Ende ${tr.fate === 'none' ? 'noch gar nichts' : 'ein ' + FATE[tr.fate].name}. Ein Schwarzes Loch braucht noch viel mehr Masse.`
+          : `Gewählt ist ${tr.title}. Gefragt ist 1 Sonnenmasse.`;
+        askTry(card, tried, false, { feedback: msg });
+        api.miss(1);
         fb.append(feedback(false, { title: 'Noch nicht.', reason: msg }));
         stamp(card, false); Sound.play('no');
       });
       card.add(h('div', { class: 'row' }, btn), fb);
       return card;
     }
-    W7.seq({ mount: qMount, label: 'Auftrag', total: TASKS.length, state, save,
-      make: (i, done) => {
+
+    /* Vorhersage offen: Simulation festhalten (ab dem Moment, in dem die Frage am Schirm war, bis sie gelöst ist) */
+    function syncLock() {
+      if (!F) return;
+      const n = F.n, Tk = n < TASKS.length ? TASKS[n] : null;
+      if (armed !== n) armed = -1;
+      if (Tk && Tk.lock && !F.readOnly && F.cur() === n) armed = n;
+      const L = armed >= 0 ? TASKS[armed].lock : null;
+      if (L === lock) return;
+      lock = L;
+      if (lock) { playing = false; playBtn.textContent = 'Abspielen'; tr = S.TRACKS.find(t => t.id === lock.track); u = lock.u; }
+      setupTrack();
+      save();
+    }
+
+    F = W7.flow({
+      ctx, mode: 'leben', total: TASKS.length, label: 'Auftrag', stars: [1, 3],
+      extra: () => ({ track: tr.id, u: +u.toFixed(3) }),
+      msg: m => `Zeitreise geschafft! ${m ? `${m} Fehlversuch${m === 1 ? '' : 'e'}.` : 'Alles auf Anhieb.'} Die Masse bestimmt den Lebensweg.`,
+      make: (i, done, api) => {
         const Tk = TASKS[i];
-        if (Tk.type === 'run') return makeRun(Tk, done);
-        const card = mcq({ q: Tk.q, label: 'Auftrag', opts: Tk.opts, hint: Tk.hint, onDone: (f, m) => done(m, { tries: W7.triesOf(card) }) });
+        if (Tk.type === 'run') return makeRun(Tk, done, api);
+        const card = mcq({ q: Tk.q, label: Tk.lock ? 'Vorhersage' : 'Auftrag', opts: Tk.opts, hint: Tk.hint, task: Tk.task, done, onDone: () => api.solved(card) });
         return card;
       },
-      solved: (i, rec) => {
-        const Tk = TASKS[i];
-        if (Tk.type === 'run') return W7.solvedCard({ q: Tk.q, label: 'Auftrag', answer: 'erledigt', why: Tk.done, tries: rec.tries, task: Tk.task });
-        const right = Tk.opts.find(o => o.ok);
-        return W7.solvedCard({ q: Tk.q, label: 'Auftrag', answer: right.t, why: right.why, tries: rec.tries });
-      },
-      onAll: () => {
-        ctx.finish(starsFrom(state.mistakes, 1, 3), `Zeitreise geschafft! ${state.mistakes ? state.mistakes + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Die Masse bestimmt den Lebensweg.`);
-        Progress.clearPart('w7', 'leben');
-        Store.data.parts['w7/leben'] = { track: tr.id, u: +u.toFixed(3) };
-        Store.save();
-      } });
+      onShow: () => syncLock()
+    });
+    const split = labSplit([view.el, lockNote, controls], [tasksHead, F.tally, F.el, readout, timeline], [view.el, lockNote, controls, readout, timeline, tasksHead, F.tally, F.el]);
+    split.classList.add('w7-life');
+    root.append(split);
+    root.append(why('**Warum leben massereiche Sterne kürzer?** Ein Stern mit 10-facher Masse hat 10-mal so viel Wasserstoff, strahlt aber tausendmal so hell. Er verbraucht seinen Vorrat darum viel schneller.<br>**Bonus-Faustformel:** $t ≈ 10^{10}\\,\\text{a}·(M/M_☉)^{−2{,}5}$ für die Zeit auf der Hauptreihe. Für sehr massereiche Sterne liefert sie zu kurze Zeiten, die Größenordnung stimmt aber.<br>**Wo liegt die Grenze?** Bis etwa 8 Sonnenmassen: Roter Riese, planetarischer Nebel, Weißer Zwerg. Darüber: Überriese, Supernova, Neutronenstern – bei den massereichsten Sternen ein Schwarzes Loch. Sterne unter etwa 0,08 Sonnenmassen zünden gar kein Wasserstoffbrennen (Braune Zwerge, Bonus).', 'Warum? (Masse und Lebensdauer)'));
 
     setupTrack();
-    return () => { stop(); save(); };
+    syncLock();
+    save();
+    return () => { stop(); clearTimeout(saveTimer); save(); };
   });
 
   W7.data.leben = { TASKS, DESC, FATE };

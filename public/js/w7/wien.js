@@ -16,7 +16,7 @@
   const sciTex = (x, sig = 3) => fmtSci(x, sig).replace(/·10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/, (_, e) => `·10^{${[...e].map(c => ({ '⁻': '−', '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9' }[c])).join('')}}`);
   const lamWord = nm => (nm < 380 ? 'im Ultraviolett' : nm > 780 ? 'im Infrarot' : 'im sichtbaren Bereich');
 
-  /* typische Fehler bei λ = b/T, Antwort in der Einheit unitF (Faktor von m) */
+  /* typische Fehler bei λ = b/T, Antwort in der Einheit unitName (Faktor unitF von m) */
   function lamChecks(ans, unitName, unitF, T, Tc = null) {
     const c = [
       chk(ans * 1000, unitName === 'µm'
@@ -41,8 +41,12 @@
     c.push(chk(ans - 273, 'Das ist die Temperatur in °C. Wien liefert direkt Kelvin – nichts abziehen.'));
     return c;
   }
-  const solLam = (T, ans, unitTex, unitF, pre = '') =>
-    `${pre}Wien umstellen: $λ_{max} = \\frac{${BTEX}}{T} = \\frac{${BTEX}}{${n0(T)}\\,\\text{K}} = ${sciTex(B / T)}\\,\\text{m}$. In ${unitTex}: $λ_{max} ≈ ${fmtSig(ans, 3)}\\,\\text{${unitTex}}$.`;
+  /* Lösungswege als „Größe = Ansatz = Ergebnis“: Der Hinweis „So fängt die Rechnung an“ zeigt nur „Größe = Ansatz“ */
+  const solLam = (T, ans, unitTex) =>
+    `Wien umgestellt: $λ_{max} = \\frac{${BTEX}}{${n0(T)}\\,\\text{K}} = ${sciTex(B / T)}\\,\\text{m}$. In ${unitTex}: $λ_{max} ≈ ${fmtSig(ans, 3)}\\,\\text{${unitTex}}$.`;
+  /* givenTex = Angabe als TeX ohne Dollarzeichen, z. B. 520\,\text{nm} */
+  const solT = (lam, ans, givenTex) =>
+    `Wien umgestellt: $T = \\frac{${BTEX}}{${sciTex(lam)}\\,\\text{m}} ≈ ${n0(ans)}\\,\\text{K}$, mit $λ_{max}$ in Metern ($${givenTex} = ${sciTex(lam)}\\,\\text{m}$).`;
 
   /* ---------------- Generatoren ---------------- */
   const GEN = {
@@ -56,7 +60,7 @@
         q: `${kind[0]} hat eine Oberflächentemperatur von $T = ${n0(T)}\\,\\text{K}$. Bei welcher Wellenlänge liegt das Maximum seiner Strahlung? Gib $λ_{max}$ in nm an.`,
         unit: 'nm', answer: ans, checks: lamChecks(ans, 'nm', 1e-9, T),
         hint: '$λ_{max} = \\frac{2{,}9·10^{−3}\\,\\text{m·K}}{T}$ ergibt Meter. 1 m = 10⁹ nm.',
-        solution: solLam(T, ans, 'nm', 1e-9) + ` Das liegt ${lamWord(ans)}.`,
+        solution: solLam(T, ans, 'nm') + ` Das liegt ${lamWord(ans)}.`,
         explain: `$λ_{max} ≈ ${fmtSig(ans, 3)}\\,\\text{nm}$ – ${lamWord(ans)}.` };
     },
     starL2T(r) {
@@ -66,7 +70,7 @@
         q: `Das Strahlungsmaximum eines Sterns liegt bei $λ_{max} = ${n0(nm)}\\,\\text{nm}$. Welche Oberflächentemperatur hat der Stern? Gib $T$ in K an.`,
         unit: 'K', answer: ans, checks: tChecks(ans, lam, 'nm'),
         hint: 'Erst $λ_{max}$ in Meter umrechnen ($1\\,\\text{nm} = 10^{−9}\\,\\text{m}$), dann $T = \\frac{2{,}9·10^{−3}\\,\\text{m·K}}{λ_{max}}$.',
-        solution: `Umrechnen: $λ_{max} = ${n0(nm)}\\,\\text{nm} = ${sciTex(lam)}\\,\\text{m}$. Wien umstellen: $T = \\frac{${BTEX}}{${sciTex(lam)}\\,\\text{m}} ≈ ${n0(ans)}\\,\\text{K}$.`,
+        solution: solT(lam, ans, `${n0(nm)}\\,\\text{nm}`),
         explain: `$T ≈ ${n0(ans)}\\,\\text{K}$.` };
     },
     glowC(r) {
@@ -81,7 +85,7 @@
         q: `${o[0]} $${n0(C)}\\,\\text{°C}$. Bei welcher Wellenlänge liegt das Maximum seiner Strahlung? Gib $λ_{max}$ in µm an.`,
         unit: 'µm', answer: ans, checks: lamChecks(ans, 'µm', 1e-6, T, C),
         hint: 'Zuerst in Kelvin: $T = ϑ + 273$. Dann Wien; $1\\,\\text{m} = 10^6\\,\\text{µm}$.',
-        solution: `In Kelvin: $T = ${n0(C)} + 273 = ${n0(C + 273)}\\,\\text{K}$. ` + solLam(C + 273, ans, 'µm', 1e-6) + ` Das Maximum liegt ${lamWord(ans * 1000)} – sichtbar ist nur der kurzwellige Ausläufer.`,
+        solution: `In Kelvin: $T = ${n0(C)} + 273 = ${n0(C + 273)}\\,\\text{K}$. ` + solLam(C + 273, ans, 'µm') + ` Das Maximum liegt ${lamWord(ans * 1000)} – sichtbar ist nur der kurzwellige Ausläufer.`,
         explain: `$λ_{max} ≈ ${fmtSig(ans, 3)}\\,\\text{µm}$, also im Infrarot. Das Glühen ist nur der Ausläufer im Sichtbaren.` };
     },
     band(r) {
@@ -106,7 +110,7 @@
         q: `Eine Wärmebildkamera misst bei ${o[0]} das Strahlungsmaximum bei $λ_{max} = ${fmt(um, 1)}\\,\\text{µm}$. Welche Temperatur hat die Oberfläche? Gib $T$ in K an.`,
         unit: 'K', answer: ans, checks: tChecks(ans, lam, 'µm'),
         hint: 'Erst in Meter: $1\\,\\text{µm} = 10^{−6}\\,\\text{m}$. Dann $T = \\frac{2{,}9·10^{−3}\\,\\text{m·K}}{λ_{max}}$.',
-        solution: `Umrechnen: $λ_{max} = ${fmt(um, 1)}\\,\\text{µm} = ${sciTex(lam)}\\,\\text{m}$. Wien: $T = \\frac{${BTEX}}{${sciTex(lam)}\\,\\text{m}} ≈ ${n0(ans)}\\,\\text{K}$, das sind etwa $${n0(ans - 273)}\\,\\text{°C}$.`,
+        solution: solT(lam, ans, `${fmt(um, 1)}\\,\\text{µm}`) + ` Das sind etwa $${n0(ans - 273)}\\,\\text{°C}$.`,
         explain: `$T ≈ ${n0(ans)}\\,\\text{K} ≈ ${n0(ans - 273)}\\,\\text{°C}$.` };
     },
     coolC(r) {
@@ -117,7 +121,7 @@
         q: `${o[0]} $${n0(C)}\\,\\text{°C}$. Bei welcher Wellenlänge liegt das Maximum ihrer Wärmestrahlung? Gib $λ_{max}$ in µm an.`,
         unit: 'µm', answer: ans, checks: lamChecks(ans, 'µm', 1e-6, T, C),
         hint: 'Zuerst in Kelvin umrechnen: $T = ϑ + 273$.',
-        solution: `In Kelvin: $T = ${n0(C)} + 273 = ${n0(C + 273)}\\,\\text{K}$. ` + solLam(C + 273, ans, 'µm', 1e-6) + ' Das ist Infrarot – darum sieht man kein Glühen.',
+        solution: `In Kelvin: $T = ${n0(C)} + 273 = ${n0(C + 273)}\\,\\text{K}$. ` + solLam(C + 273, ans, 'µm') + ' Das ist Infrarot – darum sieht man kein Glühen.',
         explain: `$λ_{max} ≈ ${fmtSig(ans, 3)}\\,\\text{µm}$ – Infrarot, unsichtbar.` };
     },
     ratio(r) {
@@ -127,7 +131,7 @@
         q: `Stern A hat sein Strahlungsmaximum bei $λ_A = ${n0(nA)}\\,\\text{nm}$, Stern B bei $λ_B = ${n0(nB)}\\,\\text{nm}$. Wie viel Mal so heiß wie Stern B ist Stern A? Gib den Faktor $T_A/T_B$ an.`,
         unit: '', answer: k, checks: [chk(1 / k, 'Umgekehrt: Kürzere Wellenlänge heißt **heißer**. Weil $λ_{max}·T$ konstant ist, gilt $\\frac{T_A}{T_B} = \\frac{λ_B}{λ_A}$.'), chk(nB - nA, 'Gefragt ist ein Faktor (ein Verhältnis), keine Differenz.')],
         hint: '$λ_{max}·T$ ist für beide Sterne gleich groß.',
-        solution: `Weil $λ_A·T_A = λ_B·T_B$ gilt: $\\frac{T_A}{T_B} = \\frac{λ_B}{λ_A} = \\frac{${n0(nB)}\\,\\text{nm}}{${n0(nA)}\\,\\text{nm}} = ${k}$. Stern A ist ${k}-mal so heiß.`,
+        solution: `$\\frac{T_A}{T_B} = \\frac{λ_B}{λ_A} = \\frac{${n0(nB)}\\,\\text{nm}}{${n0(nA)}\\,\\text{nm}} = ${k}$, weil $λ_A·T_A = λ_B·T_B$ gilt. Stern A ist ${k}-mal so heiß.`,
         explain: `$\\frac{T_A}{T_B} = \\frac{λ_B}{λ_A} = ${k}$ – die Einheiten kürzen sich, Umrechnen ist hier nicht nötig.` };
     },
     color(r) {
@@ -148,50 +152,37 @@
 
   registerMode('w7', 'wien', (root, ctx) => {
     const P = Store.data.parts['w7/wien'] || {};
-    // Laufender Durchgang wird fortgesetzt; sonst (auch nach dem Abschluss) neue Zufallsaufgaben
-    const state = Number.isInteger(P.i) && P.seed && P.i < ORDER.length
-      ? { seed: P.seed, i: P.i, mistakes: P.mistakes || 0, log: P.log || [] }
-      : { seed: W7.newSeed(), i: 0, mistakes: 0, log: [] };
-    const save = () => { Store.data.parts['w7/wien'] = { seed: state.seed, i: state.i, mistakes: state.mistakes, log: state.log }; Store.save(); };
-    save();
-    if (ctx.done()) root.append(h('p', { class: 'muted', html: rich('Schon geschafft – hier kommen neue Zufallsaufgaben zum Üben. Ein besserer Durchgang verbessert deine Sterne.') }));
+    // Laufender Durchgang: derselbe Seed (dieselben Zahlen nach dem Neuladen); sonst neue Zufallsaufgaben
+    const running = Number.isInteger(P.n) && Number.isInteger(P.seed) && P.seed > 0;
+    const seed = running ? P.seed : W7.newSeed();
+    if (!running && ctx.done()) root.append(h('div', { class: 'note', html: rich('**Schon geschafft.** Hier sind neue Zahlen zum Üben.') }));
 
     root.append(
       profSays('Acht Aufgaben mit Zufallszahlen. Das Rezept: **1.** Einheiten prüfen – $T$ in **Kelvin**, $λ$ in **Metern**. **2.** Wien umstellen: $λ_{max} = \\frac{2{,}9·10^{−3}\\,\\text{m·K}}{T}$ oder $T = \\frac{2{,}9·10^{−3}\\,\\text{m·K}}{λ_{max}}$. **3.** Ergebnis in die gefragte Einheit umrechnen.', { scale: 2 }),
       h('div', { class: 'note w7-recipe', html: rich('**Umrechnen:**<br>$1\\,\\text{nm} = 10^{−9}\\,\\text{m}$, $1\\,\\text{µm} = 10^{−6}\\,\\text{m}$<br>$T$ in K = Temperatur in °C + 273<br>Eingaben wie „644 nm“, „6,44·10⁻⁷ m“ oder „0,644 µm“ werden umgerechnet.') }));
-    const qMount = h('div', { class: 'stack' });
-    root.append(qMount);
-    root.append(why('**Warum Kelvin?** Wien gilt für die absolute Temperatur. 0 K ist der absolute Nullpunkt (−273,15 °C); bei 0 °C hat ein Körper immer noch 273 K und strahlt. Mit °C eingesetzt würde ein Körper bei 0 °C unendlich lange Wellen abstrahlen – Unsinn.<br>**Warum Meter?** Die Konstante $2{,}9·10^{−3}\\,\\text{m·K}$ enthält Meter. Setzt du nm ein, ist das Ergebnis um den Faktor $10^9$ falsch.', 'Warum? (Einheiten)'));
 
-    function build(i, done) {
-      const t = task(state.seed, i);
-      if (t.kind === 'mc') {
-        const card = mcq({ q: t.q, label: 'Aufgabe', opts: t.opts, hint: t.hint, onDone: (f, m) => done(m, { tries: W7.triesOf(card) }) });
+    const F = W7.flow({
+      ctx, mode: 'wien', total: ORDER.length, label: 'Aufgabe', stars: [1, 3], review: false,
+      extra: () => ({ seed }),
+      again: () => ({ seed: W7.newSeed() }), againLabel: 'Neue Zufallsaufgaben',
+      msg: m => `Wien-Rechner geschafft! ${m ? `${m} Fehlversuch${m === 1 ? '' : 'e'}.` : 'Alles auf Anhieb.'} Das Wien’sche Gesetz steht jetzt im Formelheft.`,
+      make: (i, done, api) => {
+        const t = task(seed, i);
+        if (t.kind === 'mc') {
+          const card = mcq({ q: t.q, label: 'Aufgabe', opts: t.opts, hint: t.hint, done, onDone: () => api.solved(card) });
+          return card;
+        }
+        const card = numq({ q: t.q, label: 'Aufgabe', unit: t.unit, answer: t.answer, rel: .02, checks: t.checks, hint: t.hint, solution: t.solution, explain: t.explain,
+          done, doneValue: fmtSig(t.answer, 3), onDone: () => api.solved(card) });
         return card;
       }
-      const card = numq({ q: t.q, label: 'Aufgabe', unit: t.unit, answer: t.answer, rel: .02, checks: t.checks, hint: t.hint, solution: t.solution, explain: t.explain,
-        onDone: (f, m) => done(m, { tries: W7.triesOf(card) }) });
-      return card;
-    }
-    function solved(i, rec) {
-      const t = task(state.seed, i);
-      if (t.kind === 'mc') { const right = t.opts.find(o => o.ok); return W7.solvedCard({ q: t.q, label: 'Aufgabe', answer: right.t, why: right.why, tries: rec.tries }); }
-      return W7.solvedCard({ q: t.q, label: 'Aufgabe', answer: `≈ ${fmtSig(t.answer, 3)}${t.unit ? ' ' + t.unit : ''}`, why: t.solution, tries: rec.tries, task: t.q + (t.unit ? ` (Antwort in ${t.unit})` : '') });
-    }
-    const again = () => h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { Object.assign(state, { seed: W7.newSeed(), i: 0, mistakes: 0, log: [] }); save(); start(); Sound.play('click'); } }, 'Neue Zufallsaufgaben'));
-    function start() {
-      qMount.innerHTML = '';
-      W7.seq({ mount: qMount, label: 'Aufgabe', total: ORDER.length, state, save, make: build, solved,
-        onAll: () => {
-          ctx.finish(starsFrom(state.mistakes, 1, 3), `Wien-Rechner geschafft! ${state.mistakes ? state.mistakes + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Das Wien’sche Gesetz steht jetzt im Formelheft.`);
-          Progress.clearPart('w7', 'wien');
-          qMount.append(again());
-        } });
-    }
-    start();
+    });
+    root.append(F.tally, F.el);
+    root.append(why('**Warum Kelvin?** Wien gilt für die absolute Temperatur. 0 K ist der absolute Nullpunkt (−273,15 °C); bei 0 °C hat ein Körper immer noch 273 K und strahlt. Mit °C eingesetzt würde ein Körper bei 0 °C unendlich lange Wellen abstrahlen – Unsinn.<br>**Warum Meter?** Die Konstante $2{,}9·10^{−3}\\,\\text{m·K}$ enthält Meter. Setzt du nm ein, ist das Ergebnis um den Faktor $10^9$ falsch.', 'Warum? (Einheiten)'));
+    F.persist();
   });
 
   W7.data.wien = { GEN, ORDER, task, near };
   /* auch für den Stern-Detektiv */
-  W7.wienChecks = { lamChecks, tChecks, sciTex, BTEX };
+  W7.wienChecks = { lamChecks, tChecks, sciTex, BTEX, solT, solLam };
 })();

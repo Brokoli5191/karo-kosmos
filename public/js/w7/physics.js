@@ -147,15 +147,16 @@
   const GROUP = { ms: 'Hauptreihe', giant: 'Riesen', super: 'Überriesen', wd: 'Weiße Zwerge' };
 
   /* ---------------- Sterne mit Steckbrief ----------------
-     Gerundete Literaturwerte („ca.“). Wo die Literatur stark streut, steht es in note. */
+     Gerundete Literaturwerte („ca.“). Wo die Literatur stark streut, steht es in note.
+     pre = Notiz vor der Gruppen-Frage (verrät die Gruppe nicht), sonst gilt note. */
   const STARS = [
     { id: 'sonne', name: 'Sonne', T: 5800, L: 1, cls: 'G2 V', group: 'ms', note: 'Genauer: 5772 K.' },
     { id: 'siriusA', name: 'Sirius A', T: 9900, L: 25, cls: 'A1 V', group: 'ms', note: 'Hellster Stern am Nachthimmel, 8,6 Lichtjahre entfernt.' },
     { id: 'wega', name: 'Wega', T: 9600, L: 40, cls: 'A0 V', group: 'ms', note: 'Dreht sich sehr schnell; je nach Messung 40 bis 47 L☉.' },
-    { id: 'proxima', name: 'Proxima Centauri', T: 3000, L: 0.0016, cls: 'M5,5 V', group: 'ms', note: 'Nächster Stern nach der Sonne (4,2 Lichtjahre), ein Roter Zwerg.' },
-    { id: 'barnard', name: 'Barnards Pfeilstern', T: 3200, L: 0.0034, cls: 'M4 V', group: 'ms', note: 'Roter Zwerg, 6 Lichtjahre entfernt.' },
-    { id: 'siriusB', name: 'Sirius B', T: 25000, L: 0.025, cls: 'DA2 (Weißer Zwerg)', group: 'wd', note: 'Begleiter von Sirius A, etwa so groß wie die Erde.' },
-    { id: 'procyonB', name: 'Procyon B', T: 7700, L: 0.0005, cls: 'DQZ (Weißer Zwerg)', group: 'wd', note: 'Begleiter von Procyon, ein kühlerer, älterer Weißer Zwerg.' },
+    { id: 'proxima', name: 'Proxima Centauri', T: 3000, L: 0.0016, cls: 'M5,5 V', group: 'ms', pre: 'Nächster Stern nach der Sonne, 4,2 Lichtjahre entfernt.', note: 'Nächster Stern nach der Sonne (4,2 Lichtjahre), ein Roter Zwerg.' },
+    { id: 'barnard', name: 'Barnards Pfeilstern', T: 3200, L: 0.0034, cls: 'M4 V', group: 'ms', pre: 'Einer der nächsten Sterne, 6 Lichtjahre entfernt.', note: 'Ein Roter Zwerg, 6 Lichtjahre entfernt.' },
+    { id: 'siriusB', name: 'Sirius B', T: 25000, L: 0.025, cls: 'DA2', group: 'wd', pre: 'Begleiter von Sirius A, dem hellsten Stern am Nachthimmel.', note: 'Begleiter von Sirius A, etwa so groß wie die Erde.' },
+    { id: 'procyonB', name: 'Procyon B', T: 7700, L: 0.0005, cls: 'DQZ', group: 'wd', pre: 'Begleiter des hellen Sterns Procyon.', note: 'Begleiter von Procyon, ein kühlerer, älterer Weißer Zwerg.' },
     { id: 'aldebaran', name: 'Aldebaran', T: 3900, L: 440, cls: 'K5 III', group: 'giant', note: 'Das rötliche „Auge“ im Sternbild Stier.' },
     { id: 'arktur', name: 'Arktur', T: 4300, L: 170, cls: 'K1,5 III', group: 'giant', note: 'Hellster Stern im Bärenhüter, orange.' },
     { id: 'beteigeuze', name: 'Beteigeuze', T: 3600, L: 100000, cls: 'M1–2 Ia', group: 'super', note: 'Leuchtkraft unsicher (grob 60 000 bis 150 000 L☉). Entfernung rund 550 Lichtjahre, ebenfalls unsicher.' },

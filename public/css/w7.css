@@ -42,20 +42,8 @@
 .w7-stage-lab { font-family: var(--font-hand); font-size: 12px; fill: #fff6c9; paint-order: stroke; stroke: #141a33; stroke-width: 3px; }
 .w7-off { font-family: var(--font-hand); font-size: 12px; fill: #ffd34d; }
 
-/* ---------- Raster für breite Bildschirme (Container-Abfrage auf dem eigenen Rahmen) ---------- */
-.w7-cq { container-type: inline-size; container-name: w7cq; }
-.w7-intro { font-size: 1rem; }
-
 /* ---------- Labor ---------- */
-.w7-lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; grid-template-areas: "stage" "ctrl" "read" "tasks" "more"; }
-.w7-a-stage { grid-area: stage; min-width: 0; }
-.w7-a-ctrl { grid-area: ctrl; min-width: 0; }
-.w7-a-read { grid-area: read; min-width: 0; }
-.w7-a-tasks { grid-area: tasks; min-width: 0; }
-.w7-a-more { grid-area: more; min-width: 0; }
-@container w7cq (min-width: 680px) {
-  .w7-lab { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); grid-template-areas: "stage stage" "ctrl tasks" "read tasks" "more tasks"; align-items: start; gap: 14px 18px; }
-}
+.w7-intro { font-size: 1rem; }
 .w7-stage { position: relative; width: 100%; border-radius: 4px; overflow: hidden; box-shadow: 3px 4px 0 var(--shade); background: var(--paper); }
 .w7-stage canvas { display: block; width: 100%; height: auto; }
 .w7-swrow { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--sheet); border-radius: 6px; box-shadow: 2px 3px 0 var(--shade); }
@@ -66,13 +54,10 @@
 .w7-sec-h { color: var(--w-accent); margin-top: 6px; }
 .w7-readout table.vals td.v { white-space: normal; }
 
-/* ---------- HRD-Modi: Diagramm neben den Fragen (breit), sonst untereinander ---------- */
-.w7-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; grid-template-areas: "intro" "hrd" "tasks"; }
-.w7-a-intro { grid-area: intro; min-width: 0; }
-.w7-a-hrd { grid-area: hrd; min-width: 0; }
-@container w7cq (min-width: 680px) {
-  .w7-split { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); grid-template-areas: "intro intro" "hrd tasks"; align-items: start; gap: 14px 18px; }
-  .w7-a-hrd { position: sticky; top: 72px; }
+/* ---------- HRD-Modi (labSplit): Diagramm neben den Fragen, nie höher als der Schirm ---------- */
+@container (min-width: 820px) {
+  .lab-sim .w7-hrd { width: 100%; max-width: max(320px, calc((100vh - 200px) * 340 / 322)); margin-inline: auto; }
+  .w7-life .lab-sim .w7-hrd { max-width: max(300px, calc((100vh - 400px) * 340 / 322)); }
 }
 .w7-hrd.picking { outline: 2.5px dashed var(--w-accent); outline-offset: 3px; cursor: crosshair; }
 .w7-hrd.picking .w7-hrd-svg { touch-action: none; }
@@ -83,6 +68,30 @@
 .w7-prof-name { color: var(--ink); font-size: 1.05rem; }
 .w7-prof-note { font-size: .95rem; }
 .note.w7-groups { transform: none; font-size: 1rem; }
+.w7-tally { margin: 0; font-size: .95rem; }
+
+/* ---------- Comic: Auflösung nach der richtigen Antwort ---------- */
+.cap.w7-after { border-left: 4px solid var(--ok); }
+
+/* ---------- Sternleben-Zeitreise ---------- */
+.w7-ctrl .seg { flex-wrap: wrap; }
+.note.w7-lock { transform: none; margin: 0; font-size: .95rem; }
+.w7-life-card { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; background: var(--sheet); border-left: 4px solid var(--w-accent); border-radius: 0 8px 8px 0; box-shadow: 2px 3px 0 var(--shade); }
+.w7-life-card p { margin: 0; }
+.w7-life-card .row { align-items: center; gap: 10px; }
+.w7-life-vals { font-variant-numeric: tabular-nums; }
+.w7-tl { display: flex; flex-direction: column; gap: 6px; }
+.w7-tl[hidden] { display: none; }
+.w7-tl-track { position: relative; padding: 6px 0; }
+.w7-tl-bar { display: flex; height: 16px; border: 2px solid var(--text); border-radius: 3px; overflow: hidden; background: var(--paper); }
+.w7-tl-seg { display: block; height: 100%; min-width: 2px; }
+.w7-tl-cur { position: absolute; top: 0; bottom: 0; width: 0; border-left: 3px solid var(--text); transform: translateX(-1.5px); pointer-events: none; }
+.w7-tl-cur::before { content: ''; position: absolute; top: -2px; left: -7px; border: 6px solid transparent; border-top: 7px solid var(--text); }
+.w7-tl-note { margin: 0; font-size: .9rem; }
+
+/* ---------- Zukunft der Sonne: Skizze nach der Planeten-Frage ---------- */
+.w7-fig { margin: 4px 0 0; padding: 8px; background: var(--sheet); border-radius: 6px; box-shadow: 2px 3px 0 var(--shade); }
+.w7-fig figcaption { font-size: .9rem; margin-top: 6px; }
 
 /* ---------- Wien-Rechner ---------- */
 .note.w7-recipe { transform: rotate(-.4deg); }

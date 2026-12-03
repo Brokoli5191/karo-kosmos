@@ -10,13 +10,14 @@
   const B = S.B_HEFT;
   const TYPES = ['msSun', 'msMassive', 'redDwarf', 'giant', 'super', 'wd'];
   const GROUP_OF = { msSun: 'ms', msMassive: 'ms', redDwarf: 'ms', giant: 'giant', super: 'super', wd: 'wd' };
+  /* Aussagen zum Lebensabschnitt (ähnlich lang, damit die Länge nichts verrät) */
   const SAY = {
-    msSun: 'Er verschmilzt im Kern Wasserstoff; später wird er ein Roter Riese und am Ende ein Weißer Zwerg.',
-    msMassive: 'Er verschmilzt im Kern Wasserstoff, lebt aber nur kurz; am Ende steht eine Supernova.',
+    msSun: 'Er verschmilzt im Kern Wasserstoff, wird später ein Roter Riese und am Ende ein Weißer Zwerg.',
+    msMassive: 'Er verschmilzt im Kern Wasserstoff, lebt aber nur wenige Millionen Jahre und endet als Supernova.',
     redDwarf: 'Er verschmilzt sparsam Wasserstoff und bleibt länger auf der Hauptreihe, als das Universum alt ist.',
     giant: 'Sein Wasserstoff im Kern ist verbraucht; später stößt er die Hülle ab und wird ein Weißer Zwerg.',
-    super: 'Ein massereicher Stern kurz vor dem Ende: Ihm steht eine Supernova bevor.',
-    wd: 'Er hat keine Kernfusion mehr und kühlt als Rest eines sonnenähnlichen Sterns langsam ab.'
+    super: 'Er hat den Wasserstoff im Kern längst verbraucht, ist riesig und endet bald als Supernova.',
+    wd: 'Er hat keine Kernfusion mehr und kühlt als übrig gebliebener Kern eines Sterns langsam ab.'
   };
   const FITS = {
     msSun: 'einem sonnenähnlichen Hauptreihenstern', msMassive: 'einem heißen, massereichen Hauptreihenstern (links oben)',
@@ -27,12 +28,15 @@
     msSun: 'ein sonnenähnlicher Stern auf der Hauptreihe', msMassive: 'ein heißer, massereicher Stern auf der Hauptreihe',
     redDwarf: 'ein Roter Zwerg auf der Hauptreihe', giant: 'ein Roter Riese', super: 'ein Überriese', wd: 'ein Weißer Zwerg'
   };
+  /* „Der Stern … liegt auf der Hauptreihe / gehört zu den Riesen …“ */
+  const IN_GROUP = { ms: 'liegt auf der Hauptreihe', giant: 'gehört zu den Riesen', super: 'gehört zu den Überriesen', wd: 'gehört zu den Weißen Zwergen' };
   /* Ablenker, die für den jeweiligen Typ sicher falsch sind */
   const POOL = {
     msSun: ['giant', 'wd', 'super', 'redDwarf'], msMassive: ['msSun', 'giant', 'wd', 'redDwarf'], redDwarf: ['msSun', 'msMassive', 'wd', 'giant'],
     giant: ['msSun', 'msMassive', 'super', 'wd'], super: ['msSun', 'wd', 'redDwarf', 'giant'], wd: ['msSun', 'giant', 'super', 'msMassive']
   };
   const r2 = x => +x.toPrecision(2);
+  const N_CASES = 5;
 
   /** Fall k eines Durchgangs: Typ, T, L, gegebenes λ in nm (3 gültige Stellen) */
   function makeCase(seed, k) {
@@ -58,7 +62,7 @@
   }
 
   function questions(c) {
-    const { tChecks, sciTex, BTEX } = W7.wienChecks;
+    const { tChecks, solT } = W7.wienChecks;
     const lam = c.nm * 1e-9;
     const Lt = W7.fmtL(c.L);
     const star = { id: 'x', name: 'Der Stern', T: c.Tans, L: c.L, group: c.group };
@@ -67,7 +71,7 @@
       q: `Ein Stern hat sein Strahlungsmaximum bei $λ_{max} = ${fmt(c.nm, 0)}\\,\\text{nm}$; seine Leuchtkraft ist $L ≈ ${plain(Lt).replace(' L☉', '')}\\,L_☉$. Welche Oberflächentemperatur hat er? Gib $T$ in K an.`,
       unit: 'K', answer: c.Tans, checks: tChecks(c.Tans, lam, 'nm'),
       hint: 'Wien: $T = \\frac{2{,}9·10^{−3}\\,\\text{m·K}}{λ_{max}}$, $λ_{max}$ vorher in Meter umrechnen.',
-      solution: `Umrechnen: $λ_{max} = ${fmt(c.nm, 0)}\\,\\text{nm} = ${sciTex(lam)}\\,\\text{m}$. Wien: $T = \\frac{${BTEX}}{${sciTex(lam)}\\,\\text{m}} ≈ ${fmt(Math.round(c.Tans), 0)}\\,\\text{K}$.`,
+      solution: solT(lam, c.Tans, `${fmt(c.nm, 0)}\\,\\text{nm}`),
       explain: `$T ≈ ${fmt(Math.round(c.Tans), 0)}\\,\\text{K}$ – Spektralklasse ${S.specClass(c.Tans)}.`
     };
     const Tt = W7.fmtK(r2(c.Tans));
@@ -82,7 +86,8 @@
       .concat(c.dis.map(d => ({ t: SAY[d], why: `Das passt zu ${FITS[d]}. Dieser Stern ist aber ${IS[c.type]}.` })));
     const q3 = {
       kind: 'mc',
-      q: `Der Stern ($T ≈$ ${Tt}, $L ≈$ ${Lt}) gehört zu den ${S.GROUP[c.group]}. Welche Aussage über seinen Lebensabschnitt stimmt?`,
+      q: `Der Stern ($T ≈$ ${Tt}, $L ≈$ ${Lt}) ${IN_GROUP[c.group]}. Welche Aussage über seinen Lebensabschnitt stimmt?`,
+      task: `Ein Stern hat eine Oberflächentemperatur von ca. ${plain(Tt)} und eine Leuchtkraft von ca. ${plain(Lt)}; im Hertzsprung-Russell-Diagramm ${IN_GROUP[c.group]}. Welche Aussage über seinen Lebensabschnitt stimmt?`,
       opts: opts3,
       hint: c.group === 'ms' ? 'Auf der Hauptreihe entscheidet die Masse über den weiteren Weg: heiß und hell heißt massereich.' : 'Was ist im Kern schon verbraucht, und was kommt als Nächstes?'
     };
@@ -90,53 +95,47 @@
   }
 
   registerMode('w7', 'detektiv', (root, ctx) => {
-    const N_CASES = 5;
     const P = Store.data.parts['w7/detektiv'] || {};
-    const state = Number.isInteger(P.i) && P.seed && P.i < N_CASES * 3 ? { seed: P.seed, i: P.i, mistakes: P.mistakes || 0, log: P.log || [] } : { seed: W7.newSeed(), i: 0, mistakes: 0, log: [] };
-    const save = () => { Store.data.parts['w7/detektiv'] = { seed: state.seed, i: state.i, mistakes: state.mistakes, log: state.log }; Store.save(); };
-    save();
-    const cases = Array.from({ length: N_CASES }, (_, k) => makeCase(state.seed, k));
+    const running = Number.isInteger(P.n) && Number.isInteger(P.seed) && P.seed > 0;
+    const seed = running ? P.seed : W7.newSeed();
+    const cases = Array.from({ length: N_CASES }, (_, k) => makeCase(seed, k));
     const Qs = cases.map(questions);
 
-    const view = W7.hrdView();
-    const qMount = h('div', { class: 'stack' });
-    root.append(h('div', { class: 'w7-cq' }, h('div', { class: 'w7-split' },
-      h('div', { class: 'w7-a-intro' }, profSays('Fünf unbekannte Sterne. Für jeden hast du das **Strahlungsmaximum** aus dem Spektrum und die **Leuchtkraft**. Schließ wie ein Detektiv: **Wien** liefert die Temperatur, **Temperatur und Leuchtkraft** die Lage im HRD, die **Lage** den Lebensabschnitt.', { scale: 2 })),
-      h('div', { class: 'w7-a-hrd' }, view.el),
-      h('div', { class: 'w7-a-tasks' }, qMount))));
-    root.append(why('**Die Schlusskette:** Spektrum → $λ_{max}$ → Wien: $T = \\frac{2{,}9·10^{−3}\\,\\text{m·K}}{λ_{max}}$ → mit $L$ ins HRD → Gruppe → Lebensabschnitt.<br>Auf der **Hauptreihe** verrät die Lage die Masse: links oben massereich (kurzes Leben, Supernova), Mitte sonnenähnlich (Roter Riese, Weißer Zwerg), rechts unten Rote Zwerge (extrem langes Leben). **Riesen** und **Überriesen** haben den Wasserstoff im Kern schon verbraucht. **Weiße Zwerge** sind ausgebrannte Reste.', 'Warum? (Schlusskette)'));
+    root.append(profSays('Fünf unbekannte Sterne. Für jeden hast du das **Strahlungsmaximum** aus dem Spektrum und die **Leuchtkraft**. Schließ wie ein Detektiv: **Wien** liefert die Temperatur, **Temperatur und Leuchtkraft** die Lage im HRD, die **Lage** den Lebensabschnitt.', { scale: 2 }));
+    if (!running && ctx.done()) root.append(h('div', { class: 'note', html: rich('**Schon geschafft.** Hier sind neue Fälle zum Üben.') }));
+    ctx.setHelp({ task: 'Aus dem Strahlungsmaximum eines Sterns die Temperatur bestimmen (Wien), mit der Leuchtkraft seine Gruppe im Hertzsprung-Russell-Diagramm und daraus seinen Lebensabschnitt.' });
 
+    const view = W7.hrdView();
+    let F = null;
+    /* Ein Fall erscheint im Diagramm, sobald seine Gruppe bestimmt ist */
     function redraw() {
-      const inner = cases.map((c, k) => (state.i >= k * 3 + 2 ? W7.hrdStar(c.Tans, c.L, { r: 5.5, label: `Fall ${k + 1}`, anchor: c.Tans < 4500 ? 'end' : 'start' }) : '')).join('');
+      const n = F ? F.n : 0;
+      const inner = cases.map((c, k) => (n >= k * 3 + 2 ? W7.hrdStar(c.Tans, c.L, { r: 5.5, label: `Fall ${k + 1}`, anchor: c.Tans < 4500 ? 'end' : 'start' }) : '')).join('');
       view.draw({ regions: ['ms', 'giant', 'super', 'wd'], labels: true, inner });
     }
     const label = i => `Fall ${Math.floor(i / 3) + 1} · Schritt ${i % 3 + 1}`;
-    function make(i, done) {
-      const Q = Qs[Math.floor(i / 3)][i % 3];
-      if (Q.kind === 'num') {
-        const card = numq({ q: Q.q, label: label(i), unit: Q.unit, answer: Q.answer, rel: .02, checks: Q.checks, hint: Q.hint, solution: Q.solution, explain: Q.explain, onDone: (f, m) => done(m, { tries: W7.triesOf(card) }) });
+    F = W7.flow({
+      ctx, mode: 'detektiv', total: N_CASES * 3, label: 'Schritt', stars: [2, 4], review: false,
+      extra: () => ({ seed }),
+      again: () => ({ seed: W7.newSeed() }), againLabel: 'Neue Fälle',
+      msg: m => `Stern-Detektiv geschafft! ${m ? `${m} Fehlversuch${m === 1 ? '' : 'e'}.` : 'Alles auf Anhieb.'} Spektrum, Temperatur, HRD, Lebensabschnitt – die ganze Kette sitzt.`,
+      make: (i, done, api) => {
+        const Q = Qs[Math.floor(i / 3)][i % 3];
+        if (Q.kind === 'num') {
+          const card = numq({ q: Q.q, label: label(i), unit: Q.unit, answer: Q.answer, rel: .02, checks: Q.checks, hint: Q.hint, solution: Q.solution, explain: Q.explain,
+            done, doneValue: fmt(Math.round(Q.answer), 0), onDone: () => api.solved(card) });
+          return card;
+        }
+        const card = mcq({ q: Q.q, label: label(i), opts: Q.opts, hint: Q.hint, task: Q.task, done, onDone: () => api.solved(card) });
         return card;
-      }
-      const card = mcq({ q: Q.q, label: label(i), opts: Q.opts, hint: Q.hint, onDone: (f, m) => { done(m, { tries: W7.triesOf(card) }); redraw(); } });
-      if (Q.task) askCtx(card, { task: Q.task }, false);
-      return card;
-    }
-    function solved(i, rec) {
-      const Q = Qs[Math.floor(i / 3)][i % 3];
-      if (Q.kind === 'num') return W7.solvedCard({ q: Q.q, label: label(i), answer: `T ≈ ${fmt(Math.round(Q.answer), 0)} K`, why: Q.solution, tries: rec.tries, task: Q.q + ' (Antwort in K)' });
-      const right = Q.opts.find(o => o.ok);
-      return W7.solvedCard({ q: Q.q, label: label(i), answer: right.t, why: right.why, tries: rec.tries, task: Q.task || Q.q });
-    }
+      },
+      onShow: () => redraw()
+    });
+    root.append(labSplit([view.el], [F.tally, F.el]));
+    root.append(why('**Die Schlusskette:** Spektrum → $λ_{max}$ → Wien: $T = \\frac{2{,}9·10^{−3}\\,\\text{m·K}}{λ_{max}}$ → mit $L$ ins HRD → Gruppe → Lebensabschnitt.<br>Auf der **Hauptreihe** verrät die Lage die Masse: links oben massereich (kurzes Leben, Supernova), Mitte sonnenähnlich (Roter Riese, Weißer Zwerg), rechts unten Rote Zwerge (extrem langes Leben). **Riesen** und **Überriesen** haben den Wasserstoff im Kern schon verbraucht. **Weiße Zwerge** sind ausgebrannte Reste.', 'Warum? (Schlusskette)'));
+    F.persist();
     redraw();
-    W7.seq({ mount: qMount, label: 'Schritt', total: N_CASES * 3, state, save, make, solved,
-      onAll: () => {
-        redraw();
-        ctx.finish(starsFrom(state.mistakes, 2, 4), `Stern-Detektiv geschafft! ${state.mistakes ? state.mistakes + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Spektrum, Temperatur, HRD, Lebensabschnitt – die ganze Kette sitzt.`);
-        Progress.clearPart('w7', 'detektiv');
-        qMount.append(h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { Store.data.parts['w7/detektiv'] = { seed: W7.newSeed(), i: 0, mistakes: 0, log: [] }; Store.save(); Router.render(); } }, 'Neue Fälle')));
-      } });
-    ctx.setHelp({ task: 'Stern-Detektiv: aus dem Strahlungsmaximum die Temperatur (Wien), mit der Leuchtkraft die Gruppe im Hertzsprung-Russell-Diagramm und daraus den Lebensabschnitt bestimmen.' });
   });
 
-  W7.data.detektiv = { makeCase, questions, TYPES, SAY };
+  W7.data.detektiv = { makeCase, questions, TYPES, SAY, IN_GROUP, N_CASES };
 })();
