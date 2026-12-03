@@ -194,9 +194,9 @@ const UNITS = {
 };
 /* Schreibweisen, die dieselbe Einheit meinen (klein geschrieben). „J“ steht im Spiel für Jahre. */
 const UNIT_ALIAS = {
-  a: ['jahre', 'jahr', 'j', 'a', 'y', 'yr'], d: ['tage', 'tag'], h: ['stunden', 'stunde', 'std'], min: ['minuten', 'minute'], s: ['sekunden', 'sekunde', 'sek'],
+  a: ['jahre', 'jahren', 'jahr', 'j', 'a', 'y', 'yr'], d: ['tage', 'tagen', 'tag'], h: ['stunden', 'stunde', 'std'], min: ['minuten', 'minute'], s: ['sekunden', 'sekunde', 'sek'],
   K: ['kelvin'], '°': ['grad', 'deg'], Hz: ['hertz'], MHz: ['mhz'],
-  AE: ['au'], Lj: ['ly', 'lichtjahre', 'lichtjahr'], '1/s': ['s^-1', 's⁻¹'], 'm/s²': ['m/s^2'],
+  AE: ['au'], Lj: ['ly', 'lichtjahre', 'lichtjahren', 'lichtjahr'], '1/s': ['s^-1', 's⁻¹'], 'm/s²': ['m/s^2'],
   streifen: ['streifen', 'str']
 };
 /* Einheiten mit Sonderzeichen, die am Ende einer Eingabe stehen dürfen (längere zuerst prüfen) */
@@ -303,10 +303,9 @@ function fmtSci(x, sig = 3) {
 function fmtSig(x, sig = 3) {
   if (!Number.isFinite(x)) return x === Infinity ? '∞' : x === -Infinity ? '−∞' : '–';
   if (x === 0) return '0';
-  const a = Math.abs(x);
+  const r = +x.toPrecision(sig), a = Math.abs(r);
   if (a >= 1e6 || a < 1e-3) return fmtSci(x, sig);
-  const r = +x.toPrecision(sig);
-  return fmt(r, Math.max(0, sig - 1 - Math.floor(Math.log10(Math.abs(r)))));
+  return fmt(r, Math.max(0, sig - 1 - Math.floor(Math.log10(a))));
 }
 /* Leitern für fmtQty (nach Dimension): aufsteigend, die größte Einheit mit Betrag ≥ 1 gewinnt */
 const QTY_LADDER = {
@@ -321,7 +320,7 @@ function fmtQty(x, unit, sig = 3, ladder = null) {
   const lad = ladder || (dl && dl.includes(u0) ? dl : [u0]);
   const f0 = UNITS[u0] ? UNITS[u0][0] : 1;
   if (!Number.isFinite(x) || lad.some(u => !UNITS[u] || !UNITS[u][0])) return `${fmtSig(x, sig)} ${u0}`;
-  const a = Math.abs(x) * f0;
+  const a = +(Math.abs(x) * f0).toPrecision(sig);
   let pick = lad[0];
   for (const u of lad) if (a >= UNITS[u][0] * (1 - 1e-9)) pick = u;
   return `${fmtSig(x * f0 / UNITS[pick][0], sig)} ${pick}`;

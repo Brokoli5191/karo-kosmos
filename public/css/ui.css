@@ -556,6 +556,6 @@ textarea.answer {
 /* Stehen bleiben nur, wenn die Simulation ganz auf den Schirm passt (sonst wäre ihr unterer Teil unerreichbar) */
 @media (min-height: 700px) {
   @container (min-width: 820px) {
-    .lab-sim { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 70px); }
+    .lab-split.pin .lab-sim { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 70px); }
   }
 }

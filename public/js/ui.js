@@ -184,7 +184,7 @@ function numq({ q, label = '', unit = '', answer, tol = null, rel = 0.02, hint =
     askCtx(card, { feedback: (c ? c.msg : (step ? 'So fängt die Rechnung an: ' + step : 'Das Ergebnis passt nicht.')) + (hint ? ' Tipp: ' + hint : '') });
     fbSlot.append(feedback(false, {
       title: 'Noch nicht – nochmal!',
-      body: c ? '' : `Mit ${fmt(v, 6)}${unit ? ' ' + unit : ''} liegst du daneben.`,
+      body: c ? '' : `Mit ${fmt(v, 6)}${unit ? ' ' + unitDat(unit) : ''} liegst du daneben.`,
       reason: c ? c.msg : (step ? 'So fängt die Rechnung an: ' + step : 'Das Ergebnis passt nicht. Rechne Schritt für Schritt mit dem Tipp unten.'),
       hint
     }));
@@ -613,10 +613,16 @@ function qcard({ q, label = '', ctx = {} } = {}) {
  */
 function labSplit(sim, side) {
   const list = x => [].concat(x).filter(Boolean);
-  return h('div', { class: 'lab-split' }, h('div', { class: 'lab-grid' },
-    h('div', { class: 'lab-sim' }, ...list(sim)),
-    h('div', { class: 'lab-q' }, ...list(side))));
+  const simEl = h('div', { class: 'lab-sim' }, ...list(sim));
+  const el = h('div', { class: 'lab-split' }, h('div', { class: 'lab-grid' }, simEl, h('div', { class: 'lab-q' }, ...list(side))));
+  // Anheften (.pin) nur, wenn die Simulation ganz auf den Schirm passt: Sonst bliebe ihr unterer Teil verdeckt,
+  // solange die Fragen daneben scrollen. Neu prüfen, wenn sie wächst (Bonus, Werte) oder das Fenster sich ändert.
+  el._fit = () => el.classList.toggle('pin', simEl.offsetHeight + 80 <= window.innerHeight);
+  if (window.ResizeObserver) new ResizeObserver(() => el._fit()).observe(simEl);
+  requestAnimationFrame(el._fit);
+  return el;
 }
+if (window.addEventListener) window.addEventListener('resize', () => $$('.lab-split').forEach(s => s._fit && s._fit()));
 Router.after.push(() => {
   const app = document.getElementById('app');
   if (app && app.querySelector('.lab-split')) app.classList.add('lab-wide');
@@ -988,8 +994,12 @@ function texPlain(src) {
   return seq(null);
 }
 /** HTML/Mini-TeX → lesbarer Klartext */
+const PLAIN_TAG = /<\/?[a-z][a-z0-9-]*(?:\s[^<>]*)?\/?>/gi; // Tag = „<“ direkt vor einem Namen; „0 < v“ ist keiner
 function plain(s) {
-  let t = String(s == null ? '' : s).replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '');
+  // Nur echte Tags entfernen: „<“ und „>“ als Rechenzeichen (0 < v < c, $a<b$) bleiben stehen
+  let t = String(s == null ? '' : s).replace(/<br\s*\/?>/gi, ' ')
+    .replace(/\$\$[^$]+\$\$|\$[^$]+\$/g, m => m.replace(/</g, '&lt;').replace(/>/g, '&gt;'))
+    .replace(PLAIN_TAG, '');
   t = t.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
   // Formeln ($…$) immer übersetzen, den Fließtext dazwischen nur, wenn darin TeX steht (ältere Texte ohne $)
   t = t.split(/(\$\$[^$]+\$\$|\$[^$]+\$)/).map((part, k) => (k % 2 ? texPlain(part.replace(/^\$\$?|\$\$?$/g, ''))
@@ -1009,7 +1019,9 @@ function askClean(s) {
   // Foto-Nummern der Mitschrift kennt Claude nicht: „Mitschrift (IMG_45846):“ → „Mitschrift:“
   let t = String(s == null ? '' : s)
     .replace(/\s*\(\s*IMG_\d+(?:\s*(?:\/|,|und)\s*(?:IMG_)?\d+)*\s*\)/g, '')
-    .replace(/\s*IMG_\d+(?:\s*(?:\/|,|und)\s*(?:IMG_)?\d+)*/g, '');
+    .replace(/\s*IMG_\d+(?:\s*(?:\/|,|und)\s*(?:IMG_)?\d+)*/g, '')
+    .replace(/\s*\(\d+(?:,\d+)? von \d+ Punkten\)/g, '')
+    .replace(/\s*\b\d+(?:,\d+)? von \d+ Punkten\.?/g, '');
   if (!/\bWelt(?:en)? \d/.test(t)) return t;
   t = t.replace(/\s*\([^()]*\bWelt(?:en)? \d[^()]*\)/g, '')
     .replace(/\s*[–—]\s*(?:Stoff (?:von|aus|in) |siehe |mehr in |kommt in )?(?:\*\*)?Welt(?:en)? \d(?:\*\*)?[^.!?;]*/g, '');

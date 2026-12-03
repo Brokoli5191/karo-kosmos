@@ -76,3 +76,36 @@ test('askText: Erklärung, unbewertete Antwort, falsche und richtige Antworten',
   t = askText('', card({ task: 'Berechne $γ = 1/\\sqrt{0{,}64}$ (Welt 2).' }));
   assert.doesNotMatch(t, /Welt|\\sqrt|[{}$]/);
 });
+
+test('plain: „<“ und „>“ als Rechenzeichen bleiben, nur echte Tags fallen weg', () => {
+  assert.equal(plain('Setze $a<b$ und $c>d$ ein.'), 'Setze a<b und c>d ein.');
+  assert.equal(plain('bei v = 0, v ≪ c, 0 < v < c, v → c, v = c und v > c?'), 'bei v = 0, v ≪ c, 0 < v < c, v → c, v = c und v > c?');
+  assert.equal(plain('$< 1$, weil $v^2/c^2 > 0$ ist.'), '< 1, weil v^2/c^2 > 0 ist.');
+  assert.equal(plain('<span class="x">Uhr</span> A<br>B <svg><line x1="1"/></svg>'), 'Uhr A B');
+});
+
+test('askClean: Punktestände gehen nicht an Claude', () => {
+  const askClean = vm.runInContext('askClean', ctx);
+  assert.equal(askClean('Richtig geordnet. 4 von 6 Punkten.'), 'Richtig geordnet.');
+  assert.equal(askClean('Gut (5 von 6 Punkten).'), 'Gut.');
+});
+
+test('Einheiten: Dativ-Formen wie in den Fragen („in Jahren“)', () => {
+  const { parseQty, toUnit } = vm.runInContext('({ parseQty, toUnit })', ctx);
+  assert.equal(toUnit(parseQty('4,84 Jahren'), 'a').value, 4.84);
+  assert.ok(Math.abs(toUnit(parseQty('365,25 Tagen'), 'a').value - 1) < 1e-9);
+  assert.equal(toUnit(parseQty('3 Lichtjahren'), 'Lj').value, 3);
+  assert.equal(unitDat('Jahre'), 'Jahren');
+});
+
+test('fmtSig/fmtQty: erst runden, dann Schreibweise und Einheit wählen', () => {
+  const { fmtSig, fmtQty } = vm.runInContext('({ fmtSig, fmtQty })', ctx);
+  assert.equal(fmtQty(0.9999, 's'), '1 s');
+  assert.equal(fmtQty(999.96, 'ns'), '1 µs');
+  assert.equal(fmtQty(999.5, 'm'), '1 km');
+  assert.equal(fmtQty(49.2e-6, 's'), '49,2 µs');
+  assert.equal(fmtSig(0.0009999), '0,001');
+  assert.equal(fmtSig(999999.5), '1·10⁶');
+  assert.match(fmtSig(12300), /^12\s300$/);
+  assert.equal(fmtSig(0.0015), '0,0015');
+});
