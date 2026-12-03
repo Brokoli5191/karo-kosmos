@@ -290,6 +290,8 @@ function parseQty(str) {
     const m = /^(.*?)([a-zäöüßµμ]+)$/i.exec(s);
     if (m && m[1] !== '') { s = m[1]; unit = m[2]; }
   }
+  // Malpunkt vor der Einheit, wie in den Aufgabentexten: „0,385·c“, „2·m/s“
+  if (unit) s = s.replace(/[·⋅*×]$/, '');
   return { value: parseBare(s), unit: normUnit(unit) };
 }
 
