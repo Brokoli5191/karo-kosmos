@@ -213,7 +213,8 @@
   /* ---------------- Rechen-Trainer: Zufallsaufgaben ----------------
      Jede Aufgabe: { type, given (Anzeige-Werte), answer, unit, wrong: [{ v, why }] }.
      Alle Antworten werden aus den angezeigten (gerundeten) Werten berechnet. */
-  const ASTEROIDS = ['Ceres', 'Vesta', 'Pallas', 'Juno', 'Hygiea', 'Eunomia'];
+  /** Kleinplaneten mit ihren echten großen Halbachsen (AE, gerundet) */
+  const ASTEROIDS = [{ n: 'Ceres', a: 2.77 }, { n: 'Vesta', a: 2.36 }, { n: 'Pallas', a: 2.77 }, { n: 'Juno', a: 2.67 }, { n: 'Hygiea', a: 3.14 }, { n: 'Eunomia', a: 2.64 }];
   const KEPLER_TYPES = ['kT', 'ka', 'kRef', 'moonT', 'moonA', 'sat'];
   const ERATO_TYPES = ['eU', 'eAlpha', 'eS', 'eStadien', 'eMars'];
 
@@ -236,11 +237,11 @@
     }
     if (type === 'kRef') {
       // Bezug auf einen anderen Planeten (z. B. Mars), Asteroid gesucht
-      const ref = pick(rng, PLANETS.filter(p => ['mars', 'jupiter', 'venus'].includes(p.id)));
-      // Das Ergebnis soll keiner der angegebenen Zahlen gleichen (Jupiter: T₂ ≈ 5,2 a bei a₂ ≈ 3 AE)
-      let a2, T2;
-      do { a2 = +(roundTo(2.1 + rng() * 1.4, 0.05)).toFixed(2); T2 = periodFrom(a2, ref.a, ref.T); } while (Math.abs(a2 / ref.a - 1) < 0.2 || [ref.a, ref.T, a2].some(x => Math.abs(x / T2 - 1) < .04));
-      return { type, ref, name: pick(rng, ASTEROIDS), a2, answer: T2, unit: 'a', wrong: [
+      // Name und Halbachse gehören zusammen (echte Werte). Das Ergebnis soll keiner der angegebenen Zahlen gleichen.
+      const refs = PLANETS.filter(p => ['mars', 'jupiter', 'venus'].includes(p.id));
+      let ref, ast, a2, T2;
+      do { ref = pick(rng, refs); ast = pick(rng, ASTEROIDS); a2 = ast.a; T2 = periodFrom(a2, ref.a, ref.T); } while (Math.abs(a2 / ref.a - 1) < 0.2 || [ref.a, ref.T, a2].some(x => Math.abs(x / T2 - 1) < .04));
+      return { type, ref, name: ast.n, a2, answer: T2, unit: 'a', wrong: [
         { v: ref.T * a2 / ref.a, why: 'lin' }, { v: ref.T * Math.pow(a2 / ref.a, 2 / 3), why: 'swap' }, { v: ref.T * Math.pow(a2 / ref.a, 3), why: 'noRoot' }] };
     }
     if (type === 'moonT' || type === 'moonA') {
