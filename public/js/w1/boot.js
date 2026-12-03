@@ -87,6 +87,7 @@
 
   /* Ohne Spielangaben: die Situation, die jede Missionsfrage voraussetzt (für „Frag Claude“) */
   const SCENE = 'Boot-Analogie zum Michelson-Morley-Experiment: Ein Fluss strömt mit v. Zwei Boote fahren mit derselben Geschwindigkeit c relativ zum Wasser je d = 100 m hin und zurück und starten gleichzeitig: eines quer über den Fluss (es hält schräg gegen die Strömung, damit es genau gegenüber ankommt), eines längs zum Fluss (hin mit der Strömung, zurück gegen die Strömung).';
+  (globalThis.W1Q = globalThis.W1Q || {}).boot = { D, physics, MISSIONS, SCENE }; // für die Tests
 
   registerMode('w1', 'boot', (root, ctx) => {
     let c = 5, v = 3;
