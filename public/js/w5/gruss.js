@@ -15,7 +15,7 @@
   const MAIN = { beta: .8, k: 3, L: 8, bt: '0,8' };
 
   /** Fragen; TR = Reise der Transferaufgabe. hide = was der Film verbirgt, solange die Frage offen ist
-      (und schon bei den Fragen davor derselben Reise; lockPlay = Vorhersage, gibt ihren Teil nach der Antwort frei):
+      (und schon bei den Fragen davor derselben Reise; lockPlay = Vorhersage, gibt nur die unter free genannten Teile nach der Antwort frei):
       'k' Dopplerfaktor, 'zMarks'/'zCount' Empfang bei Zweistein, 'eMarks'/'eCount' Empfang bei Einstein,
       'see' Zeitpunkt, an dem Einstein die Umkehr sieht, 'zTurn' Umkehr auf Zweisteins Uhr. */
   function makeSteps(TR) {
@@ -32,7 +32,7 @@
           { test: x => Math.abs(x - 5 / 3) < .02, msg: '$\\frac{5}{3}$ ist $γ$. Der Dopplerfaktor ist $k = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$.' }
         ], hint: 'Setz $\\frac{v}{c} = 0{,}8$ ein: erst den Bruch, dann die Wurzel.',
         solution: '$k = \\sqrt{\\frac{1 + v/c}{1 − v/c}} = \\sqrt{\\frac{1{,}8}{0{,}2}} = 3$' },
-      { kind: 'mcq', trip: 'main', hide: Z, lockPlay: true,
+      { kind: 'mcq', trip: 'main', hide: Z, free: [], lockPlay: true,
         q: 'Auf dem Hinflug entfernen sich die Zwillinge mit $0{,}8·c$ voneinander ($k = 3$). Einstein schickt pro Jahr seiner Zeit einen Lichtgruß. Wie oft kommt bei Zweistein einer an, gemessen mit Zweisteins eigener Uhr? Sag es vorher, abspielen kannst du danach.',
         task: 'Zwillinge: Zweistein fliegt mit 0,8·c von der Erde weg (Dopplerfaktor k = 3). Einstein bleibt auf der Erde und schickt pro Jahr seiner Zeit einen Lichtgruß hinterher. Wie oft kommt bei Zweistein ein Gruß an, gemessen mit Zweisteins eigener Uhr?',
         opts: [
@@ -40,11 +40,11 @@
           { t: 'Jedes Jahr einer, Licht ist ja immer gleich schnell.', why: 'Das Licht ist gleich schnell, aber Zweistein fliegt davon: Jeder Gruß muss weiter laufen als der vorige. Darum kommen sie seltener an.' },
           { t: 'Drei pro Jahr, weil Zweisteins Uhr langsamer geht.', why: 'Beim Entfernen kommen die Grüße seltener an, nicht öfter: Frequenz geteilt durch $k = 3$. Drei pro Jahr gibt es erst auf dem Rückflug.' }
         ], hint: 'Ein Gruß pro Jahr ist eine Frequenz. Was macht der Dopplereffekt beim Entfernen mit einer Frequenz?',
-        after: 'Spiel den Flug jetzt ab: Die roten Marken auf Zweisteins Zeitleiste zeigen, wann ein Gruß ankommt.' },
+        after: 'Spiel den Flug jetzt ab. Die roten Marken auf Zweisteins Zeitleiste und seinen Zähler siehst du, sobald du die beiden nächsten Fragen beantwortet hast: Dann prüfst du deine Vorhersage auch dort.' },
       { kind: 'num', trip: 'main', hide: Z,
         q: 'Der Hinflug dauert für Zweistein 6 Jahre (Bordzeit), und er empfängt dabei alle 3 Jahre einen Gruß von Einstein. Wie viele Grüße von Einstein empfängt er auf dem Hinflug?',
         task: 'Zwillinge: Zweistein fliegt mit 0,8·c von der Erde weg, der Hinflug dauert für ihn 6 Jahre Bordzeit. Einstein auf der Erde schickt pro Jahr seiner Zeit einen Lichtgruß; bei Zweistein kommt auf dem Hinflug alle 3 Jahre (Bordzeit) einer an. Wie viele Grüße empfängt Zweistein auf dem Hinflug?',
-        unit: '', answer: 2, tol: .01,
+        unit: 'Grüße', answer: 2, tol: .01,
         checks: [
           { test: x => Math.abs(x - 6) < .01, msg: 'Einer pro Jahr wäre ohne Dopplereffekt. Beim Entfernen kommt nur alle 3 Jahre einer an.' },
           { test: x => Math.abs(x - 18) < .01, msg: '3 pro Jahr gilt erst beim Rückflug, wenn sie sich nähern.' }
@@ -53,7 +53,7 @@
       { kind: 'num', trip: 'main', hide: Z,
         q: 'Auf dem Rückflug nähern sich die Zwillinge mit $0{,}8·c$ ($k = 3$). Zweistein empfängt jetzt 3 Grüße pro Jahr seiner Zeit, und der Rückflug dauert für ihn 6 Jahre. Wie viele Grüße empfängt er auf dem Rückflug?',
         task: 'Zwillinge: Auf dem Rückflug nähert sich Zweistein der Erde mit 0,8·c (Dopplerfaktor k = 3). Er empfängt jetzt 3 Lichtgrüße von Einstein pro Jahr seiner Bordzeit, und der Rückflug dauert für ihn 6 Jahre. Wie viele Grüße empfängt er auf dem Rückflug?',
-        unit: '', answer: 18, tol: .01,
+        unit: 'Grüße', answer: 18, tol: .01,
         checks: [
           { test: x => Math.abs(x - 2) < .01, msg: 'Alle 3 Jahre einer galt beim Entfernen. Jetzt nähern sie sich: 3 pro Jahr.' },
           { test: x => Math.abs(x - 6) < .01, msg: 'Einer pro Jahr wäre ohne Dopplereffekt. Beim Nähern kommen 3 pro Jahr an.' }
@@ -72,7 +72,7 @@
       { kind: 'num', trip: 'main', hide: E,
         q: 'Bis Einstein die Umkehr sieht (nach 18 Jahren Erdzeit), kommt Zweisteins Licht von einer Quelle, die sich entfernt ($k = 3$): einer pro 3 Jahre Erdzeit. Wie viele Grüße von Zweistein hat Einstein nach 18 Jahren?',
         task: 'Zwillinge: Zweistein schickt pro Jahr seiner Bordzeit einen Lichtgruß zur Erde. Bis Einstein die Umkehr sieht (nach 18 Jahren Erdzeit), kommt Zweisteins Licht von einer Quelle, die sich mit 0,8·c entfernt (Dopplerfaktor k = 3): ein Gruß pro 3 Jahre Erdzeit. Wie viele Grüße von Zweistein hat Einstein nach 18 Jahren?',
-        unit: '', answer: 6, tol: .01,
+        unit: 'Grüße', answer: 6, tol: .01,
         checks: [
           { test: x => Math.abs(x - 18) < .01, msg: 'Einer pro Jahr wäre ohne Dopplereffekt. Solange Einstein Zweistein wegfliegen sieht, kommt nur alle 3 Jahre einer an.' },
           { test: x => Math.abs(x - 54) < .01, msg: '3 pro Jahr gilt erst, wenn Einstein die Rückkehr sieht.' }
@@ -81,7 +81,7 @@
       { kind: 'num', trip: 'main', hide: E,
         q: 'In den letzten 2 Jahren (Erdzeit 18 bis 20) sieht Einstein Zweistein näher kommen und empfängt 3 Grüße pro Jahr. Bis Jahr 18 waren es 6 Grüße. Wie viele Grüße von Zweistein erhält Einstein insgesamt?',
         task: 'Zwillinge: Bis Jahr 18 (Erdzeit) hat Einstein 6 Lichtgrüße von Zweistein erhalten. In den letzten 2 Jahren bis zum Wiedersehen nach 20 Jahren sieht er Zweistein mit 0,8·c näher kommen und empfängt 3 Grüße pro Jahr. Wie viele Grüße erhält Einstein insgesamt?',
-        unit: '', answer: 12, tol: .01,
+        unit: 'Grüße', answer: 12, tol: .01,
         checks: [
           { test: x => Math.abs(x - 6) < .01, msg: 'Das sind nur die letzten 2 Jahre (oder nur die ersten 18). Zähl beides zusammen.' },
           { test: x => Math.abs(x - 20) < .01, msg: '20 Grüße erhält Zweistein. Einstein erhält so viele, wie Zweistein Geburtstage hatte.' }
@@ -107,7 +107,7 @@
       { kind: 'num', trip: 'transfer', label: 'Transfer', hide: ['zTurn', ...E],
         q: `Gleiche Reise ($v = ${TR.bt}·c$, $k = ${kT}$, Stern in ${TR.L} Lj): Einstein sieht die Umkehr nach ${fmt(see, 0)} Jahren. Bis dahin kommt pro ${kT} Jahre Erdzeit ein Gruß von Zweistein an. Wie viele Grüße hat Einstein bis dahin erhalten?`,
         task: `Zwillinge: Zweistein fliegt mit v = ${TR.bt}·c (Dopplerfaktor k = ${kT}) zu einem Stern in ${TR.L} Lichtjahren und zurück und schickt pro Jahr seiner Bordzeit einen Lichtgruß zur Erde. Einstein sieht die Umkehr nach ${fmt(see, 0)} Jahren Erdzeit; bis dahin kommt pro ${kT} Jahre Erdzeit ein Gruß an. Wie viele Grüße hat Einstein bis dahin erhalten?`,
-        unit: '', answer: before, tol: .01,
+        unit: 'Grüße', answer: before, tol: .01,
         checks: [
           { test: x => Math.abs(x - see) < .01, msg: 'Einer pro Jahr wäre ohne Dopplereffekt. Solange Einstein Zweistein wegfliegen sieht, kommt nur alle $k$ Jahre einer an.' },
           { test: x => Math.abs(x - tr.tau) < .01, msg: `So viele erhält Einstein insgesamt (Zweisteins ${fmt(tr.tau, 0)} Jahre). Gefragt sind nur die bis zum Sehen der Umkehr.` }
@@ -251,7 +251,9 @@
       // Eine beantwortete Vorhersage gibt ihren Teil frei: Den soll man jetzt im Film beobachten.
       const keys = new Set();
       STEPS.forEach((s, j) => { if (j >= curAt && s.trip === St.trip && F.open(j)) (s.hide || []).forEach(k => keys.add(k)); });
-      if (St.lockPlay && !F.open(curAt)) (St.hide || []).forEach(k => keys.delete(k));
+      // Frei wird nur, was die Vorhersage selbst betrifft (St.free). Die Marken und Zähler bei Zweistein bleiben weg,
+      // bis die Zählfragen 3 und 4 beantwortet sind: Es sind ihre Antworten.
+      if (St.lockPlay && !F.open(curAt)) (St.free || []).forEach(k => keys.delete(k));
       hide = [...keys];
       // Abspielen erst nach der Vorhersage: gesperrt, solange sie offen ist oder noch kommt
       const pred = STEPS.findIndex((s, j) => j >= curAt && s.trip === St.trip && s.lockPlay && F.open(j));
