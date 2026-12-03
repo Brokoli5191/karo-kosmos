@@ -7,11 +7,20 @@
 
 const APP = {
   name: 'Karo & Kosmos',
-  version: '1.4.0',
+  version: '1.4.1',
   date: '03.12.2026'
 };
 
 const CHANGELOG = [
+  {
+    v: '1.4.1', date: '03.12.2026', items: [
+      '**Welt 1, Schularbeit:** Neu ist **Teil C · Herleitung** (Laufzeit längs, 6 Punkte), insgesamt jetzt 34 Punkte. Falsche Versuche zählen auch nach dem Neuladen.',
+      '**Welt 1:** Labor und Herleitungs-Puzzle kannst du nach dem Abschluss wirklich nochmal spielen und deine Sterne verbessern. Falsche Antworten zählen sofort.',
+      '**Welt 1, Boot-Rennen:** Die Laufzeiten siehst du erst nach deiner Vorhersage. Wechselst du mitten im Rennen den Reiter, geht die Mission trotzdem weiter.',
+      '**Schularbeiten:** Teilpunkte stehen wieder in einem kleinen Kästchen. In Welt 1, 3 und 4 wird die Prozentangabe abgerundet, damit sie zu Note und Sternen passt (89,7 % statt 90 %).',
+      'Im Comic von Welt 1 blättern die Pfeiltasten nicht mehr hinter einem offenen Fenster (Frag Claude, Formelheft).'
+    ]
+  },
   {
     v: '1.4.0', date: '03.12.2026', items: [
       '**Welt 4 komplett:** Verknüpfung relativistischer Effekte – Garagen-Paradoxon, Sternreise und Zwillingsparadoxon. Einstein bleibt auf der Erde, Zweistein reist.',
