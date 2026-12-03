@@ -2,9 +2,9 @@
 /* =====================================================================
    Welt 3 · Modus 6: Zuglänge – Die Auflösung
    Das Rätsel aus Welt 2 (Mitschrift IMG_45848/49), beide Versionen
-   aus beiden Systemen: L₀ = 100 m, v = 0,6 c, γ = 1,25. Oben das Labor,
-   darunter acht Fragen, eine pro Screen; das Labor zeigt die Version
-   der Frage am Schirm.
+   aus beiden Systemen: L₀ = 100 m, v = 0,6 c, γ = 1,25. Labor und acht
+   Fragen, eine pro Screen; das Labor zeigt Version und System der Frage
+   am Schirm und verrät gefragte Werte erst nach dem Lösen.
    Version 1: Bahnhof markiert gleichzeitig ⇒ 80 m (Zug: 64 m).
    Version 2: Zug spritzt gleichzeitig ⇒ 100 m (Bahnhof: 125 m).
    Alle Marken landen am Bahnsteig und bleiben dort.
@@ -26,10 +26,10 @@
   const V1 = BASE + ' Version 1: Männchen am Bahnsteig mit synchronisierten Bahnhofsuhren markieren die Stellen von Zuganfang und Zugende gleichzeitig im Bahnhofssystem; die Farbmarken bleiben am Bahnsteig.';
   const V2T = BASE + ' Version 2: Zwei Mitreisende mit synchronisierten Zuguhren feuern Farbspritzpistolen an Zuganfang und Zugende gleichzeitig im Zugsystem nach unten; die Farbflecken landen am Bahnsteig und bleiben dort.';
   const Q = [
-    { v: 1, q: '**Bahnhofssystem:** Wie weit liegen die beiden Farbmarken auseinander?', task: V1 + ' Wie weit liegen die beiden Farbmarken im Bahnhofssystem auseinander?', unit: 'm', answer: V1L.station,
+    { v: 1, f: 'station', q: '**Bahnhofssystem:** Wie weit liegen die beiden Farbmarken auseinander?', task: V1 + ' Wie weit liegen die beiden Farbmarken im Bahnhofssystem auseinander?', unit: 'm', answer: V1L.station,
       checks: [{ test: v => Math.abs(v - 100) < 1, msg: '$100\\,\\text{m}$ ist die Eigenlänge im Zug. Der Bahnhof markiert den Zug, der sich relativ zu ihm bewegt: $L = L_0/γ$.' }, { test: v => Math.abs(v - 125) < 1, msg: 'Mal $γ$ ist die falsche Richtung. Für den Bahnhof ist der fahrende Zug kürzer.' }],
       hint: '$L = L_0/γ = 100\\,\\text{m}/1{,}25$', solution: '$L = \\frac{100\\,\\text{m}}{1{,}25} = 80\\,\\text{m}$', explain: '$80\\,\\text{m} = L_0/γ$: So lang misst der Bahnhof den Zug.' },
-    { v: 1, q: '**Zugsystem:** Die Zuguhren vorne und hinten sind im Zug synchronisiert; im Bahnhofssystem geht die hintere um $200\\,\\text{ns}$ vor (wie in der Uhrenkette). Der Bahnhof markiert vorne und hinten zur selben Bahnhofszeit. Wie viel **früher** wird vorne markiert, gemessen mit den Zuguhren?',
+    { v: 1, f: 'train', q: '**Zugsystem:** Die Zuguhren vorne und hinten sind im Zug synchronisiert; im Bahnhofssystem geht die hintere um $200\\,\\text{ns}$ vor (wie in der Uhrenkette). Der Bahnhof markiert vorne und hinten zur selben Bahnhofszeit. Wie viel **früher** wird vorne markiert, gemessen mit den Zuguhren?',
       task: V1 + ' Die Zuguhren an Zuganfang und Zugende sind im Zugsystem synchronisiert; im Bahnhofssystem geht die hintere Zuguhr um 200 ns vor (hintere Uhren gehen vor). Der Bahnhof markiert vorne und hinten zur selben Bahnhofszeit. Wie viel früher wird vorne markiert als hinten, gemessen mit den Zuguhren (Zugzeit)?',
       grid: true, opts: [
         { t: '$200\\,\\text{ns}$', ok: true, why: 'Genau. Im selben Bahnhofs-Moment zeigt die vordere Zuguhr $200\\,\\text{ns}$ weniger als die hintere (hintere Uhren gehen vor). Die Markierung vorne passiert also in Zugzeit $200\\,\\text{ns}$ **früher** als hinten.' },
@@ -38,23 +38,23 @@
         { t: 'Gar nicht, gleichzeitig', why: 'Gleichzeitig ist es nur im Bahnhofssystem. Im selben Bahnhofs-Moment zeigen die Zuguhren verschiedene Werte – in Zugzeit wird vorne früher markiert.' }
       ],
       hint: 'Was zeigen die beiden Zuguhren im selben Bahnhofs-Moment?' },
-    { v: 1, q: 'Für den Zug fährt der Bahnsteig mit $0{,}6\\,c$ nach hinten. In den $200\\,\\text{ns}$ zwischen den beiden Markierungen (Zugzeit) wandert die **vordere** Marke mit dem Bahnsteig nach hinten. Wie weit?',
+    { v: 1, f: 'train', q: 'Für den Zug fährt der Bahnsteig mit $0{,}6\\,c$ nach hinten. In den $200\\,\\text{ns}$ zwischen den beiden Markierungen (Zugzeit) wandert die **vordere** Marke mit dem Bahnsteig nach hinten. Wie weit?',
       task: V1 + ' Im Zugsystem wird vorne 200 ns früher markiert als hinten. Für den Zug fährt der Bahnsteig mit 0,6c = 0,18 m/ns nach hinten. Wie weit wandert die vordere Farbmarke mit dem Bahnsteig in diesen 200 ns nach hinten?', unit: 'm', answer: V1L.drift,
       checks: [{ test: v => Math.abs(v - 60) < 1, msg: 'Mit $c$ gerechnet. Der Bahnsteig fährt aber nur mit $0{,}6\\,c = 0{,}18\\,\\text{m/ns}$.' }, { test: v => Math.abs(v - 45) < 1, msg: '$45\\,\\text{m}$ gehört zu Version 2 ($250\\,\\text{ns}$). Hier sind es $200\\,\\text{ns}$.' }],
       hint: '$s = v·Δt = 0{,}18\\,\\text{m/ns}·200\\,\\text{ns}$', solution: '$s = 0{,}6·0{,}3\\,\\text{m/ns}·200\\,\\text{ns} = 36\\,\\text{m}$', explain: '$36\\,\\text{m}$ wandert die vordere Marke nach hinten, bevor hinten markiert wird.' },
-    { v: 1, q: 'Wie weit liegen die beiden Farbmarken **im Zugsystem** auseinander?',
+    { v: 1, f: 'train', q: 'Wie weit liegen die beiden Farbmarken **im Zugsystem** auseinander?',
       task: V1 + ' Im Zugsystem wird vorne 200 ns früher markiert als hinten; in dieser Zeit wandert die vordere Marke mit dem Bahnsteig 36 m nach hinten, während hinten noch am Zugende markiert wird. Wie weit liegen die beiden Farbmarken im Zugsystem auseinander?', unit: 'm', answer: V1L.sepTrain,
       checks: [{ test: v => Math.abs(v - 136) < 1, msg: 'Die vordere Marke wandert nach **hinten**, also auf die hintere Marke zu: abziehen.' }, { test: v => Math.abs(v - 80) < 1, msg: '$80\\,\\text{m}$ ist der Abstand im Bahnhofssystem. Im Zugsystem: $100\\,\\text{m} − 36\\,\\text{m}$.' }],
       hint: '$100\\,\\text{m} − 36\\,\\text{m}$', solution: 'Abstand der Marken im Zugsystem: $d = L_0 − s = 100\\,\\text{m} − 36\\,\\text{m} = 64\\,\\text{m} = \\frac{80\\,\\text{m}}{γ}$', explain: '$64\\,\\text{m} = 80\\,\\text{m}/γ$: Für den Zug ist die Bahnsteig-Strecke zwischen den Marken verkürzt.' },
-    { v: 2, q: '**Bahnhofssystem:** Beide Schützen feuern, wenn ihre Zuguhr denselben Wert zeigt. Im Bahnhofssystem geht die vordere Zuguhr $200\\,\\text{ns}$ nach und läuft als bewegte Uhr langsamer ($γ = 1{,}25$). Um wie viele Nanosekunden **später** (Bahnhofszeit) feuert vorne?',
+    { v: 2, f: 'station', q: '**Bahnhofssystem:** Beide Schützen feuern, wenn ihre Zuguhr denselben Wert zeigt. Im Bahnhofssystem geht die vordere Zuguhr $200\\,\\text{ns}$ nach und läuft als bewegte Uhr langsamer ($γ = 1{,}25$). Um wie viele Nanosekunden **später** (Bahnhofszeit) feuert vorne?',
       task: V2T + ' Beide Schützen feuern, wenn ihre Zuguhr denselben Wert zeigt. Im Bahnhofssystem geht die vordere Zuguhr 200 ns nach (hintere Uhren gehen vor), und Zuguhren gehen im Bahnhofssystem um den Faktor γ = 1,25 langsamer. Um wie viele Nanosekunden später (in Bahnhofszeit) wird vorne gefeuert als hinten?', unit: 'ns', answer: V2L.dtStation * 1e9,
       checks: [{ test: v => Math.abs(v - 200) < 3, msg: '$200\\,\\text{ns}$ ist die Zugzeit, die die vordere Uhr noch laufen muss. Als bewegte Uhr braucht sie dafür im Bahnhofssystem länger: mal $γ$.' }, { test: v => Math.abs(v - 160) < 3, msg: 'Durch $γ$ geteilt? Die bewegte Uhr geht im Bahnhofssystem **langsamer**: Für $200\\,\\text{ns}$ Zugzeit vergehen $γ·200\\,\\text{ns}$ Bahnhofszeit.' }],
       hint: '$Δt = γ·200\\,\\text{ns}$', solution: 'Die vordere Uhr muss noch $200\\,\\text{ns}$ (Zugzeit) laufen. Im Bahnhofssystem dauert das $γ·200\\,\\text{ns} = 1{,}25·200\\,\\text{ns} = 250\\,\\text{ns}$.', explain: '$250\\,\\text{ns} = γ·200\\,\\text{ns}$ – dieselbe Zahl wie bei der Lampe in der Zugmitte.' },
-    { v: 2, q: 'Wie weit **fährt der Zug** in diesen $250\\,\\text{ns}$ (Bahnhofssystem)?',
+    { v: 2, f: 'station', q: 'Wie weit **fährt der Zug** in diesen $250\\,\\text{ns}$ (Bahnhofssystem)?',
       task: V2T + ' Im Bahnhofssystem wird vorne 250 ns später gefeuert als hinten. Wie weit fährt der Zug (0,6c = 0,18 m/ns) in diesen 250 ns?', unit: 'm', answer: V2L.drift,
       checks: [{ test: v => Math.abs(v - 75) < 1, msg: 'Mit $c$ gerechnet. Der Zug fährt mit $0{,}6\\,c = 0{,}18\\,\\text{m/ns}$.' }, { test: v => Math.abs(v - 36) < 1, msg: '$36\\,\\text{m}$ gehört zu Version 1 ($200\\,\\text{ns}$).' }],
       hint: '$0{,}18\\,\\text{m/ns}·250\\,\\text{ns}$', solution: '$s = 0{,}18\\,\\text{m/ns}·250\\,\\text{ns} = 45\\,\\text{m}$', explain: '$45\\,\\text{m}$ weiter vorne trifft der vordere Schuss den Bahnsteig.' },
-    { v: 2, q: 'Wie weit liegen die beiden Farbflecken **im Bahnhofssystem** auseinander?',
+    { v: 2, f: 'station', q: 'Wie weit liegen die beiden Farbflecken **im Bahnhofssystem** auseinander?',
       task: V2T + ' Im Bahnhofssystem wird vorne 250 ns später gefeuert als hinten; in dieser Zeit fährt der Zug 45 m weiter. Wie weit liegen die beiden Farbflecken im Bahnhofssystem auseinander?', unit: 'm', answer: V2L.sepStation,
       checks: [
         { test: v => Math.abs(v - 145) < 1, msg: 'Der Zug ist im Bahnhofssystem nur $80\\,\\text{m}$ lang, nicht $100\\,\\text{m}$.' },
@@ -97,11 +97,13 @@
       h('div', { class: 'row' }, playBtn));
     const range = () => VERS[ver].range[frame];
     function restart() { tau = range()[0]; playing = true; playBtn.textContent = 'Pause'; }
-    function setVer(v, quiet = false) {
+    /* v = Version, f = System der Frage am Schirm (sonst das System, das in dieser Version markiert) */
+    function setVer(v, quiet = false, f = null) {
       if (v !== 1 && v !== 2) return;
       const changed = v !== ver;
       ver = v; tabBar.select(v - 1);
-      if (changed || !quiet) { frame = VERS[ver].by; syncSeg(); restart(); }
+      const want = f || VERS[ver].by;
+      if (changed || !quiet || want !== frame) { frame = want; syncSeg(); restart(); }
       renderIntro();
     }
     function renderIntro() {
@@ -111,6 +113,10 @@
         : h('div', { class: 'stack-s' }, h('h3', {}, 'Version 2: Der Zug spritzt gleichzeitig'), h('p', { html: rich('Jetzt feuern Farbspritzpistolen an Zuganfang und Zugende nach unten auf den Bahnsteig – **gleichzeitig im Zugsystem** (synchronisierte Zuguhren). Die Flecken bleiben am Bahnsteig.') })));
       ctx.setHelp({ task: `Simulator zur Zuglänge: Ein Zug (Eigenlänge L0 = 100 m) fährt mit v = 0,6c (γ = 1,25) an einem Bahnhof vorbei. ${ver === 1 ? 'Version 1: Der Bahnhof markiert Zuganfang und Zugende gleichzeitig im Bahnhofssystem.' : 'Version 2: Der Zug feuert Farbspritzpistolen an Zuganfang und Zugende gleichzeitig im Zugsystem auf den Bahnsteig.'} Gezeigt wird der Ablauf im Bahnhofs- oder Zugsystem mit den Zeitpunkten der Markierungen.`, values: { 'L0': '100 m', v: '0,6c', γ: '1,25', 'Zuglänge im Bahnhofssystem': '80 m', Ansicht: frame === 'station' ? 'Bahnhofssystem' : 'Zugsystem' } });
     }
+
+    /* Was eine offene Frage wissen will, zeigt das Labor erst nach dem Lösen (sonst „?“): System Version Größe → Frage */
+    const ASKED = { 'station len': 0, 'station 1 dist': 0, 'train 1 time': 1, 'train 1 dist': 3, 'station 2 time': 4, 'station 2 dist': 6 };
+    const asked = key => ASKED[key] != null && F.n <= ASKED[key];
 
     /* ---------- Canvas ---------- */
     const S = makeCanvas(stageWrap, .62, 300);
@@ -132,7 +138,7 @@
       c.save(); c.strokeStyle = k.ink; c.lineWidth = 1.5;
       const yb = yT - 12;
       c.beginPath(); c.moveTo(toPx(tb), yb); c.lineTo(toPx(tf), yb); c.moveTo(toPx(tb), yb - 4); c.lineTo(toPx(tb), yb + 4); c.moveTo(toPx(tf), yb - 4); c.lineTo(toPx(tf), yb + 4); c.stroke(); c.restore();
-      D.label(c, `Zug: ${fmt(frame === 'station' ? L : L0, 0)} m`, (toPx(tb) + toPx(tf)) / 2, yb - 5, { font: D.NUM_S, color: k.ink, align: 'center' });
+      D.label(c, `Zug: ${frame === 'station' && asked('station len') ? '?' : fmt(frame === 'station' ? L : L0, 0)} m`, (toPx(tb) + toPx(tf)) / 2, yb - 5, { font: D.NUM_S, color: k.ink, align: 'center' });
       // Wer markiert?
       if (ver === 1) {
         V.events.forEach(e => { const px = mapM(e.x), on = tau >= appear(e, frame); manCv(c, px, yP + 30 * u, on); });
@@ -151,7 +157,7 @@
         const px = mapM(e.x);
         marks.push({ e, px, ta });
         D.splat(c, px, yP + 3, 5, k.red);
-        const txt = `${frame === 'station' ? 't' : 't′'} = ${D.ns(ta, 0)}`;
+        const txt = `${frame === 'station' ? 't' : 't′'} = ${asked(`${frame} ${ver} time`) ? '?' : D.ns(ta, 0)}`;
         c.save(); c.font = D.NUM; const tw = c.measureText(txt).width; c.restore();
         D.label(c, txt, clamp(px - tw / 2, 3, W - tw - 3), yP + 54 * u, { font: D.NUM, color: k.red });
       });
@@ -162,7 +168,7 @@
         const y = yP + 68 * u;
         c.save(); c.strokeStyle = k.red; c.lineWidth = 2;
         c.beginPath(); c.moveTo(a, y); c.lineTo(b, y); c.moveTo(a, y - 5); c.lineTo(a, y + 5); c.moveTo(b, y - 5); c.lineTo(b, y + 5); c.stroke(); c.restore();
-        D.label(c, `Marken: ${fmt(dist, 0)} m`, (a + b) / 2, y + 16, { font: D.NUM, color: k.red, align: 'center' });
+        D.label(c, `Marken: ${asked(`${frame} ${ver} dist`) ? '?' : fmt(dist, 0)} m`, (a + b) / 2, y + 16, { font: D.NUM, color: k.red, align: 'center' });
       }
       // Kopf
       D.label(c, frame === 'station' ? 'Bahnhofssystem' : 'Zugsystem', 10, 18, { font: '600 14px "Pixelify Sans", monospace', color: k.ink });
@@ -204,9 +210,11 @@
       note.append(h('div', { class: 'stamp stay' }, 'GELÖST'));
       return note;
     }
+    let shownAt = -1;
     const F = D.flow({
       ctx, mode: 'length', total: Q.length + 1, label: 'Frage', stars: [1, 4],
-      onShow: i => { if (i >= 0 && i < Q.length) setVer(Q[i].v, true); },
+      // Neue Frage am Schirm: Labor in ihre Version und ihr System (nicht nach dem Lösen zurückspringen)
+      onShow: i => { if (i === shownAt) return; shownAt = i; if (i >= 0 && i < Q.length) setVer(Q[i].v, true, Q[i].f); },
       msg: m => `Zuglänge aufgelöst! ${m ? m + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Das Rätsel aus Welt 2 ist geknackt.`,
       make: (j, done, next, F) => {
         const onDone = (first, m) => { F.miss(m); next(); };

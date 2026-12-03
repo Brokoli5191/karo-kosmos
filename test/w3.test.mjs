@@ -172,7 +172,7 @@ function allMcq() {
   const out = [];
   Q.comic.filter(p => p.q).forEach((p, i) => out.push({ where: 'comic ' + i, q: p.q.q, task: p.q.ctx, opts: p.q.opts }));
   Q.lamp.filter(s => s.kind === 'mcq').forEach((s, i) => out.push({ where: 'lamp ' + i, q: s.q, task: s.task, opts: s.opts }));
-  Q.clocks.STEPS.filter(s => s.kind === 'mcq').forEach((s, i) => out.push({ where: 'clocks ' + i, q: s.q, task: s.task, opts: s.opts, fixed: s.mix === false }));
+  Q.clocks.STEPS.filter(s => s.kind === 'mcq').forEach((s, i) => out.push({ where: 'clocks ' + i, q: s.q, task: s.task, opts: s.opts }));
   out.push({ where: 'signal', q: Q.signal.FINAL.q, task: Q.signal.FINAL.task, opts: Q.signal.FINAL.opts });
   Q.length.Q.filter(q => q.opts).forEach((q, i) => out.push({ where: 'length Auswahl ' + i, q: q.q, task: q.task, opts: q.opts }));
   out.push({ where: 'length', q: Q.length.FINAL.q, task: Q.length.FINAL.task, opts: Q.length.FINAL.opts });
@@ -273,6 +273,14 @@ test('Zahlenfragen der Labore stimmen mit der Physik überein und vertragen Rund
   // 250 ns in Version 2 = γ · 200 ns (Uhrenvorsprung, Zeitdilatation)
   near(ns(v2.dtStation), v2.gamma * ns(S.clockLead(100, .6)), 1e-6);
   [...L, ...C, Q.clocks.BONUS, ...LQ.filter(q => !q.opts)].forEach((q, i) => roundedOk(q, 'Labor ' + i));
+});
+
+test('Zuglänge: das Labor zeigt das System der Frage am Schirm', () => {
+  for (const q of Q.length.Q) {
+    assert.ok(q.f === 'station' || q.f === 'train', 'System fehlt: ' + q.q);
+    if (/Bahnhofssystem:\*\*|\*\*im Bahnhofssystem\*\*/.test(q.q)) assert.equal(q.f, 'station', q.q);
+    if (/Zugsystem:\*\*|\*\*im Zugsystem\*\*|Für den Zug/.test(q.q)) assert.equal(q.f, 'train', q.q);
+  }
 });
 
 test('Boss: Teil A–D, 35 Punkte, 20 % Wiederholung, Rechnungen stimmen', () => {
