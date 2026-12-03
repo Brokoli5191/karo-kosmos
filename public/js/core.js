@@ -348,19 +348,26 @@ const Store = (() => {
      t wird hier zentral gesetzt, sobald sich der Inhalt eines Eintrags ändert.
      Falle: t gehört dem Store. Ein Modus darf in seinem Zwischenstand keinen eigenen Schlüssel t
      verwenden (z. B. für eine Zeit oder einen Tab) – save() überschreibt ihn bei jeder Änderung. */
-  const partSnap = {};
+  const partSnap = {}, partT = {}; // je Eintrag: Inhalt ohne t und zuletzt bekannter Zeitstempel
   const canon = v => (Array.isArray(v) ? v.map(canon) : isObj(v) ? Object.keys(v).sort().reduce((o, k) => (o[k] = canon(v[k]), o), {}) : v);
   const partKey = v => { if (!isObj(v)) return JSON.stringify(v); const o = Object.assign({}, v); delete o.t; return JSON.stringify(canon(o)); };
   function stampParts(fromSync) {
     const now = Date.now();
-    for (const k of Object.keys(partSnap)) if (!(k in data.parts)) delete partSnap[k];
+    for (const k of Object.keys(partSnap)) if (!(k in data.parts)) { delete partSnap[k]; delete partT[k]; }
     for (const k of Object.keys(data.parts)) {
       let v = data.parts[k];
       if (!isObj(v)) v = data.parts[k] = {};
       const s = partKey(v);
-      if (partSnap[k] === s) continue;
+      if (partSnap[k] === s) {
+        // Gleicher Inhalt als neues Objekt (Modus schreibt seinen Stand unverändert zurück): Zeitstempel behalten,
+        // sonst zählt der Eintrag beim nächsten Sync als uralt und ein älterer Server-Stand gewinnt
+        if (Number.isFinite(+v.t)) partT[k] = +v.t;
+        else if (partT[k] != null) v.t = partT[k];
+        continue;
+      }
       partSnap[k] = s;
       if (!fromSync) v.t = now;
+      partT[k] = v.t;
     }
   }
 
