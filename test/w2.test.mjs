@@ -112,3 +112,124 @@ test('index.html lädt alle Welt-2-Dateien und das Stylesheet', () => {
   assert.ok(html.includes('css/w2.css'), 'w2.css fehlt in index.html');
 });
 
+
+/* ---------------- Welt 2 im vm-Kontext (ohne DOM): Kern, UI-Bausteine, Physik, Weltdatei und Modi ---------------- */
+const W2_FILES = ['physics.js', 'w2.js', 'comic.js', 'lightclock.js', 'gamma.js', 'derive.js', 'myon.js', 'eigenzeit.js', 'train.js', 'errors.js', 'boss.js', 'spick.js'];
+const read = f => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
+const W2 = (() => {
+  const ctx = vm.createContext({ console, Math, JSON, Date, window: {}, document: {} });
+  for (const f of ['../public/js/merge.js', '../public/js/core.js', '../public/js/ui.js', ...W2_FILES.map(f => '../public/js/w2/' + f)]) vm.runInContext(read(f), ctx, { filename: f });
+  return ctx;
+})();
+const plainOf = s => vm.runInContext('plain', W2)(s);
+const askCleanOf = s => vm.runInContext('askClean', W2)(s);
+const W2Q = vm.runInContext('W2Q', W2);
+const src = f => read('../public/js/w2/' + f);
+
+test('Sprache: keine Emojis in Welt 2, Foto-Nummern nie mitten im Satz', () => {
+  for (const f of W2_FILES) {
+    const s = src(f);
+    assert.ok(!/\p{Extended_Pictographic}/u.test(s.replace(/[✓✗⇒⇔→←−·≈≤≥≠≙…↔]/g, '')), `${f}: Emoji gefunden`);
+    // Claude bekommt Texte ohne Foto-Nummer: nach „auf IMG_…“ fehlt dann das Hauptwort
+    assert.ok(!/\b(auf|in|von|aus|mit|laut|nach|zu)\s+IMG_\d+/.test(s), `${f}: Foto-Nummer direkt nach einer Präposition`);
+  }
+});
+
+/** MC-Listen direkt im Quelltext (Listen mit Platzhaltern werden übersprungen) */
+function inlineMc(file) {
+  const s = src(file), out = [];
+  let i = 0;
+  while ((i = s.indexOf('opts: [', i)) >= 0) {
+    let depth = 0, str = null, esc = false, k = i + 6;
+    for (; k < s.length; k++) {
+      const c = s[k];
+      if (str) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === str) str = null; continue; }
+      if (c === "'" || c === '"' || c === '`') str = c;
+      else if (c === '[' || c === '{' || c === '(') depth++;
+      else if ((c === ']' || c === '}' || c === ')') && --depth === 0) break;
+    }
+    try {
+      const opts = vm.runInNewContext('(' + s.slice(i + 6, k + 1) + ')', {});
+      if (opts.length >= 2 && opts.every(o => typeof o.t === 'string')) out.push({ opts, at: `${file}:${s.slice(0, i).split('\n').length}` });
+    } catch { /* Liste mit Platzhaltern */ }
+    i = k;
+  }
+  return out;
+}
+const lenOf = t => plainOf(t).length;
+
+test('Multiple Choice: eine richtige, eigene Begründungen, keine Wegwerf-Antworten, richtige selten die längste', () => {
+  const lists = W2_FILES.flatMap(inlineMc);
+  assert.ok(lists.length >= 40, `nur ${lists.length} MC-Listen gefunden`);
+  let longest = 0;
+  for (const { opts, at } of lists) {
+    assert.equal(opts.filter(o => o.ok).length, 1, `${at}: nicht genau eine richtige Antwort`);
+    for (const o of opts) assert.ok(o.why && o.why.length > 15, `${at}: Begründung fehlt bei „${o.t}“`);
+    assert.equal(new Set(opts.map(o => plainOf(o.t))).size, opts.length, `${at}: doppelte Option`);
+    assert.equal(new Set(opts.map(o => o.why)).size, opts.length, `${at}: zwei Optionen mit derselben Begründung`);
+    const ok = lenOf(opts.find(o => o.ok).t), others = opts.filter(o => !o.ok).map(o => lenOf(o.t));
+    // Text-Antworten: keine Ablenker unter 60 % der richtigen Länge (Formel- und Zahlenantworten sind kurz und ausgenommen)
+    if (ok >= 25) for (const n of others) assert.ok(n >= .6 * ok, `${at}: Ablenker mit ${n} Zeichen neben ${ok}`);
+    if (ok > Math.max(...others)) longest++;
+  }
+  assert.ok(longest / lists.length <= .34, `richtige Antwort in ${longest} von ${lists.length} Fragen strikt die längste`);
+});
+
+test('Abschluss ohne Sperre: Wiederholungen enden mit Fenster und können den Bestwert verbessern', () => {
+  for (const f of W2_FILES) {
+    const s = src(f);
+    let i = 0;
+    while ((i = s.indexOf('ctx.finish(', i)) >= 0) {
+      assert.ok(!/!ctx\.done\(\)/.test(s.slice(Math.max(0, i - 240), i)), `${f}: ctx.finish hinter !ctx.done()`);
+      i++;
+    }
+  }
+});
+
+test('Fehlversuche zählen sofort: liveMiss statt Zählen beim Lösen', () => {
+  for (const f of ['comic.js', 'gamma.js', 'myon.js', 'eigenzeit.js', 'errors.js', 'train.js', 'boss.js']) {
+    const s = src(f);
+    assert.match(s, /liveMiss\(/, `${f}: kein liveMiss`);
+    assert.doesNotMatch(s, /mistakes \+= m\b/, `${f}: Fehler werden erst beim Lösen gezählt`);
+  }
+  // Schularbeit: Fehlversuche je Aufgabe im Zwischenstand, auch bei der Herleitung
+  const b = src('boss.js');
+  assert.match(b, /miss: Object\.assign\(\{\}, miss\)/);
+  assert.match(b, /onMiss: \(\) => addMiss\('d0'\)\(1\)/);
+  assert.match(b, /derPts\(missOf\('d0'\)\)/);
+  // Prozent abgerundet: nie über einer Stern- oder Notengrenze, die nicht erreicht ist
+  assert.match(b, /fmt\(Math\.floor\(pct \* 10\) \/ 10, 1\)/);
+});
+
+test('Lichtuhr: Zielfenster ±0,005 trennt richtig und falsch, Start bei 0,3 c löst keine Mission', () => {
+  const [half, g125, stop] = W2Q.lightclock.MISSIONS;
+  const r3 = Math.sqrt(3) / 2;
+  for (const [M, x] of [[half, r3], [g125, .6]]) {
+    assert.ok(M.test(x) && M.test(x - .0045) && M.test(x + .0045), `${M.id}: Ziel nicht im Fenster`);
+    assert.ok(!M.test(x - .0055) && !M.test(x + .0055), `${M.id}: Fenster zu breit`);
+    // mit Schrittweite 0,001 (Regler und Feinknöpfe) mindestens 5 Stellungen im Fenster
+    let n = 0; for (let k = 0; k <= 999; k++) if (M.test(k / 1000)) n++;
+    assert.ok(n >= 5, `${M.id}: nur ${n} Reglerstellungen treffen`);
+  }
+  assert.ok(!half.test(.5) && !half.test(.8) && !g125.test(.5) && !g125.test(.8));
+  assert.ok(stop.test(.999) && !stop.test(.998) && !stop.test(.99), 'γ > 20 erst bei 0,999 c');
+  for (const M of W2Q.lightclock.MISSIONS) assert.ok(!M.test(.3), `${M.id}: 0,3 c löst die Mission schon`);
+});
+
+test('Fehlerjagd: Claude bekommt keine Foto-Nummern, die Mitschrift-Zeilen bleiben unterscheidbar', () => {
+  const { ITEMS, LINE_OK } = W2Q.errors;
+  assert.equal(ITEMS.length, LINE_OK.length);
+  ITEMS.forEach((I, k) => {
+    assert.doesNotMatch(I.scene, /IMG_/, `Karte ${k + 1}: Foto-Nummer im Claude-Text`);
+    if (I.lines.some(l => /IMG_/.test(l))) {
+      assert.ok(Array.isArray(I.ask) && I.ask.length === I.lines.length, `Karte ${k + 1}: Zeilen für Claude fehlen`);
+      assert.ok(I.ask.every(l => !/IMG_/.test(l)), `Karte ${k + 1}: Foto-Nummer in den Zeilen für Claude`);
+      assert.equal(new Set(I.ask.map(plainOf)).size, I.ask.length, `Karte ${k + 1}: Zeilen für Claude nicht unterscheidbar`);
+    }
+    // Was über askClean an Claude geht, ist frei von Foto-Nummern und leeren Klammern
+    for (const t of [I.title, I.hint, I.reason.q, I.reason.hint, ...I.reason.opts.flatMap(o => [o.t, o.why]), ...(LINE_OK[k] || []).filter(Boolean)]) {
+      const c = askCleanOf(t);
+      assert.ok(!/IMG_|\(\s*[:)]/.test(c), `Karte ${k + 1}: „${c.slice(0, 80)}“`);
+    }
+  });
+});

@@ -20,6 +20,7 @@
       hint: 'Das passiert erst sehr nahe an $c$: Bei $0{,}99\\,c$ ist $γ$ erst etwa 7.', test: b => KKRel.gammaBeta(b) > 20,
       answer: 'Zum Beispiel $v = 0{,}999\\,c$ ⇒ $γ ≈ 22{,}4$. Die bewegte Uhr tickt dann nur noch mit etwa 4,5 % der Ruhrate.', why: 'Je näher $v$ an $c$, desto größer $γ$. Bei $v = c$ wäre $γ$ unendlich – Division durch 0.' }
   ];
+  (globalThis.W2Q = globalThis.W2Q || {}).lightclock = { MISSIONS }; // für die Tests
 
   const fmtNs = x => {
     if (!Number.isFinite(x)) return '∞';

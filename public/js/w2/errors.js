@@ -133,6 +133,7 @@
     ["Stimmt: Im Ruhesystem der Uhr passieren beide Ticks am selben Ort – das ist die Eigenzeit.",
       "Stimmt: Das ist der Merksatz zu $Δt = γ·Δt_0$ mit $γ > 1$.", null]
   ];
+  (globalThis.W2Q = globalThis.W2Q || {}).errors = { ITEMS, LINE_OK }; // für die Tests
 
   registerMode('w2', 'errors', (root, ctx) => {
     const TOTAL = ITEMS.length * 2; // je Karte: falsche Zeile antippen, dann begründen
