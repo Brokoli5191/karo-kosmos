@@ -7,11 +7,33 @@
 
 const APP = {
   name: 'Karo & Kosmos',
-  version: '1.4.3',
+  version: '1.6.0',
   date: '03.12.2026'
 };
 
 const CHANGELOG = [
+  {
+    v: '1.6.0', date: '03.12.2026', items: [
+      '**Welt 5 komplett:** Der Dopplereffekt bei Schall und Licht. Comic, Wellenfronten-Labor, Herleitung, Schall gegen Licht, Rechen-Trainer, Spektrallinien-Detektiv, Grußkarten-Zähler, Fehlerjagd, Schularbeit und Spickzettel.',
+      'Im Labor siehst du einen Wert erst, wenn du ihn selbst gerechnet hast, und den Film spielst du erst nach deiner Vorhersage ab.',
+      'Bei Schallaufgaben merkt das Spiel, wenn du die Formel für die bewegte Quelle mit der für den bewegten Beobachter verwechselst, und sagt dir, welche passt.',
+      'Im Grußkarten-Zähler zählst du die Geburtstagsgrüße aus Welt 4 nach und siehst, warum Zweistein jünger zurückkommt.',
+      '**Eingaben mit Malpunkt:** „0,385·c“ oder „2·m/s“ werden jetzt erkannt, so wie die Werte in den Aufgaben stehen.'
+    ]
+  },
+  {
+    v: '1.5.0', date: '03.12.2026', items: [
+      '**Welt 6 komplett:** Wie schnelle Dinge aussehen, mit dem roten Faden „Sehen ist nicht Messen“. Comic, Laufzeit-Kamera, Stab-Labor, Überlicht-Rätsel, Herleitungs-Puzzle, Detektiv, Fehlerjagd, Schularbeit und Spickzettel.',
+      'In der Laufzeit-Kamera setzt du ein Foto aus Lichtpunkten zusammen, im Stab-Labor entsteht die Hyperbel live. Im Überlicht-Rätsel rechnest du am Zeitstrahl nach, warum $0{,}8\\,c$ wie $4\\,c$ aussieht.',
+      'Bonus „Blick durchs Bullauge“: Aberration, Doppler-Farben und Terrell-Drehung, freiwillig und ohne Sterne.',
+      '**Welt 8 komplett:** Bezugssysteme und Coriolis, vom Ringelspiel im Prater bis zum Foucault-Pendel im Panthéon.',
+      'Im Drehscheiben-Labor schneidest du den Faden durch und vergleichst dieselbe Bewegung von außen und mitrotierend. Im Kräfte-Zeichner setzt du Kraftpfeile aus beiden Sichten, IS-Detektiv und Rechen-Trainer bringen jede Runde neue Fälle und Zahlen.',
+      'Auf der Coriolis-Wetterkarte siehst du, warum Tiefs im Norden gegen den Uhrzeigersinn drehen und warum der Badewannen-Wirbel ein Mythos ist. Im Kreis-Puzzle leitest du $v = \\omega \\cdot r$ und $F = m \\cdot \\omega^2 \\cdot r$ her.',
+      'Beide Schularbeiten wiederholen auch Stoff aus früheren Welten, danach ist der Spickzettel frei.',
+      '**Sortieren mit der Tastatur:** Mit Tab zur Zeile, Enter oder Leertaste nimmt sie und setzt sie wieder ab.',
+      '**Kleinigkeiten:** Bonus-Modi ohne Sterne zeigen beim Abschluss keine Sterne mehr. Vierstellige Zahlen stehen ohne Abstand (2911), erst ab 10 000 mit. Bei falscher Einheit heißt es jetzt „gefragt ist ein Winkel“.'
+    ]
+  },
   {
     v: '1.4.3', date: '03.12.2026', items: [
       '**Am Handy:** Reiterleisten brechen in eine zweite Zeile um, statt Reiter seitlich zu verstecken, z. B. „Lückentext“ im Herleitungs-Puzzle von Welt 1 und 2 oder „Alltag (Bonus)“ bei Gamma.'
@@ -187,15 +209,15 @@ function shuffle(arr) {
   return a;
 }
 
-/** Zahl deutsch formatieren: 0,4 · 1 234,5 */
+/** Zahl deutsch formatieren: 0,4 · 2911 · 12 345,5 (Tausender-Abstand erst ab fünf Stellen, wie in den Texten: 2900 K, 10 000 K) */
 function fmt(x, digits = 2) {
   if (x === Infinity) return '∞';
   if (!Number.isFinite(x)) return '–';
-  return x.toLocaleString('de-AT', { maximumFractionDigits: digits, minimumFractionDigits: 0 });
+  return x.toLocaleString('de-AT', { maximumFractionDigits: digits, minimumFractionDigits: 0, useGrouping: 'min2' });
 }
 function fmtFix(x, digits = 2) {
   if (!Number.isFinite(x)) return x === Infinity ? '∞' : '–';
-  return x.toLocaleString('de-AT', { maximumFractionDigits: digits, minimumFractionDigits: digits });
+  return x.toLocaleString('de-AT', { maximumFractionDigits: digits, minimumFractionDigits: digits, useGrouping: 'min2' });
 }
 
 /* ---------------- Zahlen und Einheiten aus Eingaben lesen ----------------
@@ -226,6 +248,8 @@ const UNIT_ALIAS = {
 /* Einheiten mit Sonderzeichen, die am Ende einer Eingabe stehen dürfen (längere zuerst prüfen) */
 const UNIT_TAILS = ['m/s²', 'm/s^2', 'km/h', 'km/s', 'rad/s', 'm/s', '1/s', 's^-1', 's⁻¹', '°C', '°'];
 const DIM_NAME = { L: 'eine Länge', T: 'eine Zeit', F: 'eine Frequenz', 'Θ': 'eine Temperatur', 'Θc': 'eine Temperatur', V: 'eine Geschwindigkeit', Acc: 'eine Beschleunigung', W: 'eine Winkelgeschwindigkeit', A: 'einen Winkel', N: 'eine Kraft', M: 'eine Masse' };
+/** Dasselbe im Nominativ, für „gefragt ist …“ (nur der Winkel unterscheidet sich). */
+const DIM_NOM = Object.assign({}, DIM_NAME, { A: 'ein Winkel' });
 /* Anzeige-Namen für Rückmeldungen („Jahre“ statt „a“) und die Form nach „in“ („Antwort in Jahren“) */
 const UNIT_SHOW = { a: 'Jahre', d: 'Tage', streifen: 'Streifen' };
 const UNIT_DAT = { a: 'Jahren', d: 'Tagen', streifen: 'Streifen', Lj: 'Lichtjahren' };
@@ -275,6 +299,8 @@ function parseQty(str) {
     const m = /^(.*?)([a-zäöüßµμ]+)$/i.exec(s);
     if (m && m[1] !== '') { s = m[1]; unit = m[2]; }
   }
+  // Malpunkt vor der Einheit, wie in den Aufgabentexten: „0,385·c“, „2·m/s“
+  if (unit) s = s.replace(/[·⋅*×]$/, '');
   return { value: parseBare(s), unit: normUnit(unit) };
 }
 
@@ -294,7 +320,7 @@ function toUnit(qty, want) {
   if (w === '°C' && U && U[1] === 'Θ') return { error: 'Gefragt ist °C. Umrechnen: Temperatur in °C = T in K − 273,15.' };
   if (W && U && W[1] === U[1] && W[0] && U[0]) return { value: qty.value * U[0] / W[0] };
   if (u === w || u.toLowerCase() === w.toLowerCase()) return { value: qty.value };
-  const what = U && W && DIM_NAME[U[1]] && DIM_NAME[W[1]] ? ` Du hast ${DIM_NAME[U[1]]} eingegeben, gefragt ist ${DIM_NAME[W[1]]}.` : '';
+  const what = U && W && DIM_NAME[U[1]] && DIM_NAME[W[1]] ? ` Du hast ${DIM_NAME[U[1]]} eingegeben, gefragt ist ${DIM_NOM[W[1]]}.` : '';
   return { error: `Einheit passt nicht, gefragt ist eine Angabe in ${unitDat(w)}.${what}` };
 }
 

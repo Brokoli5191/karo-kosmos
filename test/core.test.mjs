@@ -7,7 +7,7 @@ import vm from 'node:vm';
 const ctx = vm.createContext({ console, Math, JSON, Date, window: {}, document: {} });
 vm.runInContext(fs.readFileSync(new URL('../public/js/merge.js', import.meta.url), 'utf8'), ctx);
 vm.runInContext(fs.readFileSync(new URL('../public/js/core.js', import.meta.url), 'utf8'), ctx);
-const { parseNum, parseQty, toUnit, canonUnit, unitHint, fmtSci, fmtSig, fmtQty, supNum } = vm.runInContext('({ parseNum, parseQty, toUnit, canonUnit, unitHint, fmtSci, fmtSig, fmtQty, supNum })', ctx);
+const { parseNum, parseQty, toUnit, canonUnit, unitHint, fmt, fmtFix, fmtSci, fmtSig, fmtQty, supNum } = vm.runInContext('({ parseNum, parseQty, toUnit, canonUnit, unitHint, fmt, fmtFix, fmtSci, fmtSig, fmtQty, supNum })', ctx);
 const near = (a, b) => assert.ok(Math.abs(a - b) <= Math.abs(b) * 1e-12, `${a} ≉ ${b}`);
 
 test('Zahlen: Komma, Punkt, Zehnerpotenzen, Unicode-Hochzahlen, Brüche', () => {
@@ -77,6 +77,12 @@ test('Einheiten mit Schrägstrich, Grad, Kelvin, Hertz, Jahren und $c$', () => {
   near(toUnit(parseQty('3,6 Jahre'), 'Jahre').value, 3.6);
   near(toUnit(parseQty('0,6 c'), '$c$').value, 0.6);
   near(toUnit(parseQty('0,6c'), 'c').value, 0.6);
+  near(toUnit(parseQty('0,385·c'), 'c').value, 0.385);
+  near(toUnit(parseQty('0,385 · c'), '$c$').value, 0.385);
+  near(toUnit(parseQty('5/13·c'), 'c').value, 5 / 13);
+  near(toUnit(parseQty('2*c'), 'c').value, 2);
+  near(toUnit(parseQty('2·m/s'), 'm/s').value, 2);
+  near(parseNum('3·10^8'), 3e8);
   near(toUnit(parseQty('8 Lj'), 'Lj').value, 8);
   near(toUnit(parseQty('12 N'), 'N').value, 12);
   near(toUnit(parseQty('0,012 kN'), 'N').value, 12);
@@ -86,6 +92,8 @@ test('Einheiten mit Schrägstrich, Grad, Kelvin, Hertz, Jahren und $c$', () => {
   assert.equal(canonUnit('MHZ'), 'MHz');
   assert.equal(canonUnit('Jahre'), 'a');
   assert.match(toUnit(parseQty('5 Hz'), 'nm').error, /Frequenz eingegeben, gefragt ist eine Länge/);
+  assert.match(toUnit(parseQty('3 m'), '°').error, /Du hast eine Länge eingegeben, gefragt ist ein Winkel\./);
+  assert.match(toUnit(parseQty('3°'), 'm').error, /Du hast einen Winkel eingegeben, gefragt ist eine Länge\./);
   assert.match(unitHint('nm'), /µm|pm/);
   assert.match(unitHint('K'), /K/);
   assert.match(unitHint(''), /nur die Zahl/);
@@ -119,4 +127,10 @@ test('Ausgabe: wissenschaftlich, gültige Stellen, passende Vorsilbe (nie „0 �
   assert.equal(fmtQty(3.2e-5, 's', 3, ['µs', 's']), '32 µs');
   assert.equal(fmtQty(10, 'a'), '10 a');
   assert.equal(fmtQty(5800, 'K'), '5800 K'.replace('5800', fmtSig(5800)));
+  // Tausender-Abstand erst ab fünf Stellen, wie in den handgeschriebenen Texten (2900 K, 10 000 K)
+  assert.equal(fmt(2911), '2911');
+  assert.equal(fmtSig(5800), '5800');
+  assert.equal(fmtFix(1234.5, 1), '1234,5');
+  assert.equal(ns(fmt(12911)), '12 911');
+  assert.equal(ns(fmtFix(10000, 0)), '10 000');
 });
