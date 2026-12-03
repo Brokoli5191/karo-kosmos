@@ -68,7 +68,7 @@
   ];
 
   function render(root, ctx) {
-    ctx.setHelp({ task: 'Spickzettel zu Bezugssystemen, Inertialsystemen, Scheinkräften und Corioliskraft.', values: {} });
+    ctx.setHelp({ task: 'Zusammenfassung zu Bezugssystemen und Inertialsystemen, Galilei-Transformation, Kreisbewegung, Zentripetalkraft, Scheinkräften (Zentrifugal- und Corioliskraft), Wetter und Foucault-Pendel.', values: {} });
     root.append(
       W8.say(W8.PROF, 'Dein Spickzettel für Welt 8 – alles Wichtige auf einen Blick. (Zum Lernen, nicht für die echte Schularbeit!)'),
       h('div', { class: 'spick-grid' }, ...NOTES.map((n, i) => h('section', { class: `note spick ${i % 2 ? 'tilt-r' : ''} ${i % 3 === 0 ? 'tape' : ''}` },

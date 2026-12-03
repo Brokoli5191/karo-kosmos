@@ -111,14 +111,19 @@ const W8 = (() => {
   }
 
   /* ---------------- Canvas ---------------- */
-  /** Farben aus den Tokens; der Weltakzent hängt an #app (nicht an :root) */
+  /**
+   * Farben aus den Tokens; der Weltakzent hängt an #app (nicht an :root). Bei jedem Zeichnen neu lesen:
+   * So folgt die Bühne sofort, wenn jemand bei offenem Modus zwischen hell und dunkel umschaltet.
+   */
   function colors() {
+    const root = getComputedStyle(document.documentElement);
     const app = document.getElementById('app');
+    const v = n => root.getPropertyValue(n).trim() || '#000';
     const acc = app ? getComputedStyle(app).getPropertyValue('--w-accent').trim() : '';
     return {
-      text: cssVar('--text'), ink: cssVar('--ink'), red: cssVar('--red'), pencil: cssVar('--pencil'), sheet: cssVar('--sheet'),
-      paper: cssVar('--paper'), grid: cssVar('--grid'), ok: cssVar('--ok'), beam: cssVar('--beam'), water: cssVar('--water'),
-      note: cssVar('--note'), inkWash: cssVar('--ink-wash'), redWash: cssVar('--red-wash'), acc: acc || cssVar('--ink')
+      text: v('--text'), ink: v('--ink'), red: v('--red'), pencil: v('--pencil'), sheet: v('--sheet'),
+      paper: v('--paper'), grid: v('--grid'), ok: v('--ok'), beam: v('--beam'), water: v('--water'),
+      note: v('--note'), inkWash: v('--ink-wash'), redWash: v('--red-wash'), acc: acc || v('--ink')
     };
   }
   function arrowCv(c, x1, y1, x2, y2, { col = '#000', w = 2, dash = null, head = 8 } = {}) {
@@ -150,32 +155,78 @@ const W8 = (() => {
   const HAND = '14px "Patrick Hand", cursive';
 
   /* ---------------- Fragen ---------------- */
-  /** Karte einer schon gelösten Frage (nach dem Neuladen). Der Kontext für „Frag Claude“ bleibt vollständig. */
-  function solvedCard({ q, label = '', answer = '', why = '', options = null }) {
-    const card = qcard({ q, label });
-    card.add(feedback(true, { title: 'Schon gelöst', body: answer ? 'Richtige Antwort: ' + answer : '', reason: why, reasonOpen: true }));
-    askCtx(card, Object.assign({ tries: answer ? [{ t: plain(answer), ok: true }] : [], solved: true, feedback: plain(why) }, options ? { options } : {}), false);
-    return card;
-  }
-  /** Multiple-Choice-Daten { q, opts, hint } als gelöste Karte */
-  function solvedMcq(m, label = '') {
-    const r = m.opts.find(o => o.ok);
-    return solvedCard({ q: m.q, label, answer: r.t, why: r.why, options: m.opts.map(o => o.t) });
-  }
-  /** Zahlenfrage { q, unit, answer, solution } als gelöste Karte */
-  function solvedNum(n, label = '', sig = 3) {
-    return solvedCard({ q: n.q + (n.unit ? ` (Antwort in ${plain(n.unit)})` : ''), label, answer: `${fmtSig(n.answer, sig)}${n.unit ? ' ' + n.unit : ''}`, why: n.solution || n.explain || '' });
-  }
   /** numq-Checks aus { value, msg } (relativer Abstand ≤ 2 %) */
   const checksOf = list => (list || []).map(c => ({ test: v => Math.abs(v - c.value) <= Math.abs(c.value) * .02, msg: c.msg }));
+  /** Situation oben in eine Frage-Karte setzen (Fall, gegebene Werte) – wie in Welt 3 und 4 */
+  function scene(card, head, html) {
+    card.insertBefore(h('div', { class: 'q-scene' }, head ? h('span', { class: 'q-scene-h' }, head) : null, h('div', { html })), card.firstChild);
+    return card;
+  }
+  /** Kontext einer Karte ohne Regler-Werte (die Aufgabe ist selbst vollständig) */
+  const own = (card, o = {}) => askCtx(card, Object.assign({ lab: false }, o), false);
+  const tallyText = m => (m ? `${m} Fehlversuch${m === 1 ? '' : 'e'}` : 'Noch kein Fehler.');
+
   /**
-   * Fragen-Stapel mit gespeicherter Position: onPos(i) wird nach jedem Blättern aufgerufen.
+   * Fragen-Folge eines Modus (eine Frage pro Screen) mit Zwischenstand in parts['w8/<mode>'] = { n, at, mistakes, …extra() }.
+   * make(j, done, next, F) baut Frage j und ruft next() auf, sobald sie gelöst ist (next(true), wenn dabei der
+   * Lösungsweg gezeigt wurde: dann kommt die Frage nach dem Neuladen mit done = 'shown' zurück). Falsche Versuche
+   * offener Karten zählt liveMiss sofort mit und speichert sie (F.miss), auch eigene Karten über askTry(karte, …, false).
+   * „Fertig“: ctx.finish (der beste Wert bleibt, eine Wiederholung kann ihn verbessern) und Progress.clearPart –
+   * danach wird nichts mehr gespeichert. Kommt man nach dem Abschluss ohne Zwischenstand zurück, stehen alle Fragen
+   * gelöst da (nur ansehen, nichts wird gespeichert), dazu „Nochmal von vorne“ für eine echte Wiederholung.
+   * review: false (Zufallsaufgaben) beginnt dann gleich frisch; again = Knopf für eine neue Runde nach „Fertig“.
+   * onShow(i) meldet, welche Frage gerade am Schirm steht (z. B. damit ein Labor mitschaltet).
    */
-  function steps({ label, total, onPos }) {
-    const st = qSteps({ label, total });
-    const nav = st.el.querySelector('.qsteps-nav');
-    if (nav && onPos) nav.addEventListener('click', () => onPos(st.index));
-    return st;
+  function flow({ ctx, mode, total, label = 'Frage', make, stars = [1, 4], msg, extra = null, review = true, again = '', onShow = null }) {
+    const key = 'w8/' + mode;
+    const saved = Store.data.parts[key] || {};
+    const has = Number.isInteger(saved.n);
+    const F = { saved, has, mistakes: has ? Math.max(0, Math.floor(+saved.mistakes || 0)) : 0, ended: false, n: 0, at: null };
+    F.rev = new Set(has && Array.isArray(saved.rev) ? saved.rev.filter(Number.isInteger) : []); // Fragen mit gezeigtem Lösungsweg
+    F.readOnly = !has && review && ctx.done();
+    F.tally = h('p', { class: 'muted w8-tally', 'aria-live': 'polite' });
+    const showTally = () => { F.tally.textContent = F.readOnly ? 'Schon geschafft: Alle Fragen sind gelöst und lassen sich hier ansehen.' : tallyText(F.mistakes); };
+    F.persist = () => {
+      if (F.ended || F.readOnly) return;
+      Store.data.parts[key] = Object.assign({}, extra ? extra() : {}, { n: F.n, at: Number.isInteger(F.at) ? F.at : 0, mistakes: F.mistakes, rev: [...F.rev] });
+      Store.save();
+    };
+    F.miss = m => { if (!m || F.ended || F.readOnly) return; F.mistakes += m; showTally(); F.persist(); };
+    F.restart = () => { Sound.play('click'); Store.data.parts[key] = { n: 0, at: 0, mistakes: 0 }; Store.save(); Router.render(); };
+    F.n = has ? clamp(Math.floor(saved.n), 0, total) : F.readOnly ? total : 0;
+    F.at = has && Number.isInteger(saved.at) ? saved.at : null;
+    const Q = qFlow({
+      label, total, solved: F.n, at: F.at,
+      make: (j, done, next) => {
+        const el = make(j, done && F.rev.has(j) ? 'shown' : done, shown => { if (shown === true && !F.readOnly) F.rev.add(j); next(); }, F);
+        if (!done && !F.readOnly) liveMiss(el, F.miss);
+        return el;
+      },
+      save: s => { F.n = s.n; F.at = s.at; F.persist(); if (onShow) onShow(s.at); },
+      onAll: (last, isFresh) => {
+        if (F.readOnly && !isFresh) {
+          last.add(h('div', { class: 'note stack-s' }, h('div', { html: rich('**Alles gelöst.** Mit „Zurück“ kannst du jede Frage nochmal ansehen und dazu Claude fragen.') }),
+            h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', onclick: F.restart }, 'Nochmal von vorne'))));
+          return;
+        }
+        const fin = h('button', { class: 'btn primary', type: 'button' }, 'Fertig');
+        const row = h('div', { class: 'row' }, fin);
+        fin.addEventListener('click', () => {
+          if (F.ended) return;
+          F.ended = true;
+          fin.disabled = true;
+          ctx.finish(starsFrom(F.mistakes, stars[0], stars[1]), msg(F.mistakes));
+          Progress.clearPart('w8', mode);
+          if (again) row.append(h('button', { class: 'btn', type: 'button', onclick: () => { Sound.play('click'); Router.render(); } }, again));
+        });
+        last.add(row);
+        if (isFresh) setTimeout(() => fin.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' }), 60);
+      }
+    });
+    F.el = Q.el; F.st = Q.st; F.q = Q;
+    showTally();
+    if (onShow) onShow(Q.st.index);
+    return F;
   }
   /**
    * Regler mit − und + (für genaues Einstellen per Tippen oder Klick):
@@ -204,6 +255,6 @@ const W8 = (() => {
     ZW, EIN, FOU, PROF, ZW_OVER, say,
     spr, txt, fsub, arrow, wrap, pts, spin, diskSvg, carouselSvg, weatherSvg, airPaths, pathArrow,
     colors, arrowCv, labelCv, NUM, HAND,
-    solvedCard, solvedMcq, solvedNum, checksOf, steps, fineSlider, lat, hours
+    checksOf, scene, own, flow, fineSlider, lat, hours
   };
 })();

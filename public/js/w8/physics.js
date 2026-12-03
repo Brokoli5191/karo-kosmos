@@ -432,7 +432,7 @@
         text: `Ein Zug fährt mit konstant $v = ${v}${U('km/h')}$ auf einer geraden Strecke. Den Bahnsteig (die Erdoberfläche) behandeln wir als Inertialsystem.`,
         cls: { q: `Ein Zug fährt mit konstant ${v} km/h geradeaus; der Bahnsteig gilt als Inertialsystem. Ist der Zug ein Inertialsystem?`,
           opts: [
-            { t: 'Ja: Er bewegt sich gleichförmig und ohne Drehung relativ zu einem Inertialsystem.', ok: true, why: 'Genau. Jedes System, das sich relativ zu einem IS geradlinig gleichförmig bewegt und nicht dreht, ist wieder ein IS (Galilei). Eine Kugel auf dem Tisch im Zug bleibt liegen.' },
+            { t: 'Ja: Er bewegt sich gleichförmig geradeaus, ohne Drehung.', ok: true, why: 'Genau. Jedes System, das sich relativ zu einem IS geradlinig gleichförmig bewegt und nicht dreht, ist wieder ein IS (Galilei). Eine Kugel auf dem Tisch im Zug bleibt liegen.' },
             { t: 'Nein: Ein System, das sich bewegt, kann kein Inertialsystem sein.', why: 'Bewegung allein stört nicht – „bewegt“ ist ja relativ. Entscheidend ist, ob das System beschleunigt oder dreht.' },
             { t: 'Nein: Bei so hoher Geschwindigkeit wirken dort Scheinkräfte.', why: 'Scheinkräfte entstehen durch Beschleunigung, nicht durch Geschwindigkeit. Im gleichförmig fahrenden Zug bleibt ein Ball am Boden einfach liegen.' }
           ], hint: 'Beschleunigt der Zug? Dreht er sich?' },
@@ -480,9 +480,9 @@
         text: `Ein Lift fährt mit konstant $${de(v, 1)}${U('m/s')}$ nach oben. Zweistein ($m = ${m}${U('kg')}$) steht darin auf einer Personenwaage.`,
         cls: { q: `Ein Lift fährt mit konstant ${de(v, 1)} m/s nach oben (die Erdoberfläche gilt als Inertialsystem). Ist der Lift während dieser Fahrt ein Inertialsystem?`,
           opts: [
-            { t: 'Ja: Er bewegt sich gleichförmig geradlinig, ohne zu beschleunigen.', ok: true, why: 'Genau. Konstante Geschwindigkeit ohne Drehung – so gut ein IS wie der Boden selbst.' },
-            { t: 'Nein: Er fährt nach oben, also gegen die Schwerkraft.', why: 'Die Richtung spielt keine Rolle. Solange die Geschwindigkeit konstant ist, beschleunigt der Lift nicht.' },
-            { t: 'Nein: In einem Lift gibt es immer Scheinkräfte.', why: 'Nur während des Anfahrens und Bremsens. Bei konstanter Geschwindigkeit nicht.' }
+            { t: 'Ja: Er fährt gleichförmig geradlinig, ohne Beschleunigung.', ok: true, why: 'Genau. Konstante Geschwindigkeit ohne Drehung – so gut ein IS wie der Boden selbst.' },
+            { t: 'Nein: Er fährt nach oben, also dauernd gegen die Schwerkraft an.', why: 'Die Richtung spielt keine Rolle. Solange die Geschwindigkeit konstant ist, beschleunigt der Lift nicht.' },
+            { t: 'Nein: In einem fahrenden Lift gibt es immer Scheinkräfte.', why: 'Nur während des Anfahrens und Bremsens. Bei konstanter Geschwindigkeit nicht.' }
           ], hint: 'Ändert sich die Geschwindigkeit des Lifts?' },
         follow: { kind: 'mcq',
           q: `Der Lift fährt mit konstant ${de(v, 1)} m/s nach oben. Was zeigt die Personenwaage für Zweistein (${m} kg)?`,
@@ -520,14 +520,14 @@
         cls: { q: 'Ein Raumschiff treibt weit weg von allen Sternen und Planeten, Triebwerk aus, ohne Drehung. Ist das Raumschiff ein Inertialsystem?',
           opts: [
             { t: 'Ja, sogar ein sehr gutes: keine Beschleunigung, keine Drehung.', ok: true, why: 'Genau. Ohne Kräfte von außen und ohne Drehung ist das Schiff ein fast ideales IS.' },
-            { t: 'Nein: Ohne Schwerkraft gibt es kein Inertialsystem.', why: 'Ein IS braucht keine Schwerkraft. Entscheidend ist nur, dass das System nicht beschleunigt und sich nicht dreht.' },
-            { t: 'Nein: Es bewegt sich ja durch den Weltraum.', why: 'Bewegung allein ist kein Problem. Gleichförmig und ohne Drehung heißt: IS.' }
+            { t: 'Nein: Ohne Schwerkraft fehlt der feste Bezug für ein Inertialsystem.', why: 'Ein IS braucht keine Schwerkraft. Entscheidend ist nur, dass das System nicht beschleunigt und sich nicht dreht.' },
+            { t: 'Nein: Es bewegt sich ja schnell durch den Weltraum.', why: 'Bewegung allein ist kein Problem. Gleichförmig und ohne Drehung heißt: IS.' }
           ], hint: 'Wird das Schiff beschleunigt? Dreht es sich?' },
         follow: { kind: 'mcq',
           q: 'Im Raumschiff (weit draußen, Triebwerk aus, ohne Drehung) lässt Zweistein einen Stift vorsichtig los, ohne ihm Schwung zu geben. Was macht der Stift?',
           opts: [
             { t: 'Er bleibt an seinem Platz schweben.', ok: true, why: 'Keine Kraft, keine Scheinkraft: Der Stift bleibt in Ruhe (Newton 1).' },
-            { t: 'Er treibt langsam zum Heck.', why: 'Das passiert nur, wenn das Schiff nach vorne beschleunigt. Hier ist das Triebwerk aus.' },
+            { t: 'Er treibt langsam nach hinten zum Heck.', why: 'Das passiert nur, wenn das Schiff nach vorne beschleunigt. Hier ist das Triebwerk aus.' },
             { t: 'Er fällt zum Boden des Schiffs.', why: 'Weit draußen gibt es keine nennenswerte Schwerkraft und keine Beschleunigung – nichts zieht den Stift zum Boden.' }
           ], hint: 'Newton 1 im Inertialsystem.' }
       };
@@ -567,8 +567,8 @@
           q: 'Ein Zug fährt an und wird schneller. Auf dem glatten Boden liegt eine Kugel. Wohin rollt sie für die Fahrgäste?',
           opts: [
             { t: 'Nach hinten, gegen die Fahrtrichtung.', ok: true, why: 'Vom Bahnsteig aus bleibt die Kugel liegen, der Zug fährt unter ihr los. Im Zug: Scheinkraft $F = m·a$ nach hinten, entgegen der Beschleunigung.' },
-            { t: 'Nach vorne, in Fahrtrichtung.', why: 'Nach vorne rollt sie beim Bremsen. Beim Anfahren bleibt sie (vom Bahnsteig aus) zurück.' },
-            { t: 'Sie bleibt liegen.', why: 'Ohne Reibung kann der Zug sie nicht mitnehmen. Relativ zum Zug rollt sie nach hinten.' }
+            { t: 'Nach vorne, in die Fahrtrichtung.', why: 'Nach vorne rollt sie beim Bremsen. Beim Anfahren bleibt sie (vom Bahnsteig aus) zurück.' },
+            { t: 'Sie bleibt liegen, weil der Boden glatt ist.', why: 'Ohne Reibung kann der Zug sie nicht mitnehmen. Relativ zum Zug rollt sie nach hinten.' }
           ], hint: 'Vom Bahnsteig aus betrachtet: Was macht die Kugel, was macht der Zug?' }
       };
     }
@@ -624,8 +624,8 @@
         text: `Ein Ringelspiel dreht sich gleichmäßig, eine Runde dauert $T = ${T}${U('s')}$. Zweistein sitzt darauf.`,
         cls: { q: `Ein Ringelspiel dreht sich gleichmäßig (eine Runde in ${T} s). Ist ein System, das sich mit dem Ringelspiel mitdreht, ein Inertialsystem?`,
           opts: [
-            { t: 'Nein: Es dreht sich – jeder Punkt ändert dauernd seine Bewegungsrichtung.', ok: true, why: 'Genau. Drehung bedeutet Richtungsänderung, also Beschleunigung. Rotierende Systeme sind nie Inertialsysteme.' },
-            { t: 'Ja: Es dreht sich gleichmäßig, also ohne Beschleunigung.', why: 'Gleichmäßig heißt nur: konstantes Tempo. Die Richtung ändert sich trotzdem dauernd – das ist eine Beschleunigung (zur Mitte).' },
+            { t: 'Nein: Es dreht sich – jeder Punkt wird dauernd umgelenkt.', ok: true, why: 'Genau. Drehung bedeutet Richtungsänderung, also Beschleunigung. Rotierende Systeme sind nie Inertialsysteme.' },
+            { t: 'Ja: Es dreht sich gleichmäßig, also ganz ohne Beschleunigung.', why: 'Gleichmäßig heißt nur: konstantes Tempo. Die Richtung ändert sich trotzdem dauernd – das ist eine Beschleunigung (zur Mitte).' },
             { t: 'Ja, zumindest genau in der Mitte, wo man sich nicht bewegt.', why: 'Auch in der Mitte dreht sich das System. Ein Ball, der von dort wegrollt, wird darin seitlich abgelenkt (Coriolis).' }
           ], hint: 'Ändert sich die Bewegungsrichtung?' },
         follow: { kind: 'mcq',
@@ -653,7 +653,7 @@
           opts: [
             { t: 'Nach rechts, zur Außenseite der Kurve.', ok: true, why: 'Von außen rollt der Ball geradeaus weiter, der Bus biegt nach links ab. Im Bus erklärt man das mit der Zentrifugalkraft nach außen.' },
             { t: 'Nach links, zur Innenseite der Kurve.', why: 'Zur Innenseite müsste ihn eine Kraft ziehen. Ohne Reibung zieht ihn nichts – er bleibt auf seiner geraden Bahn.' },
-            { t: 'Er bleibt liegen.', why: 'Ohne Reibung macht der Ball die Kurve nicht mit. Relativ zum Bus rollt er nach außen.' }
+            { t: 'Er bleibt liegen, solange der Bus nicht bremst.', why: 'Ohne Reibung macht der Ball die Kurve nicht mit. Relativ zum Bus rollt er nach außen.' }
           ], hint: 'Von außen: Ohne Kraft bleibt der Ball auf seiner geraden Bahn.' }
       };
     }
@@ -663,16 +663,16 @@
         text: 'Ein Physiklabor steht fest auf dem Boden in Wien und dreht sich mit der Erde mit (einmal in 24 h).',
         cls: { q: 'Ein Physiklabor in Wien dreht sich mit der Erde mit (einmal pro Tag). Ist es ein Inertialsystem?',
           opts: [
-            { t: 'Nur näherungsweise: Die Erde dreht sich, sehr langsam, aber messbar.', ok: true, why: 'Genau. Für die meisten Versuche reicht die Näherung. Ein Foucault-Pendel oder die Ablenkung der Winde zeigen aber die Drehung.' },
-            { t: 'Ja, exakt: Der Boden steht doch still.', why: 'Er steht nur relativ zur Erde still. Die Erde dreht sich – darum ist das Labor kein exaktes IS.' },
-            { t: 'Nein, überhaupt nicht: Newton 1 gilt auf der Erde gar nicht.', why: 'Doch, sehr gut sogar. Die Abweichungen durch die Erddrehung sind winzig – aber messbar.' }
+            { t: 'Nur näherungsweise: Die Erde dreht sich, langsam, aber messbar.', ok: true, why: 'Genau. Für die meisten Versuche reicht die Näherung. Ein Foucault-Pendel oder die Ablenkung der Winde zeigen aber die Drehung.' },
+            { t: 'Ja, exakt: Der Boden unter dem Labor steht doch still.', why: 'Er steht nur relativ zur Erde still. Die Erde dreht sich – darum ist das Labor kein exaktes IS.' },
+            { t: 'Nein, überhaupt nicht: Auf der Erde gilt Newton 1 grundsätzlich nicht.', why: 'Doch, sehr gut sogar. Die Abweichungen durch die Erddrehung sind winzig – aber messbar.' }
           ], hint: 'Die Erde dreht sich einmal pro Tag.' },
         follow: { kind: 'mcq',
           q: 'Ein Labor auf der Erde ist nur näherungsweise ein Inertialsystem. Woran kann man erkennen, dass sich die Erde dreht?',
           opts: [
-            { t: 'An der langsamen Drehung der Schwingungsebene eines Foucault-Pendels.', ok: true, why: 'Genau: Paris, 1851. Das Pendel hält seine Schwingungsebene, die Erde dreht sich darunter weg.' },
-            { t: 'Daran, dass ein Ball auf dem Tisch liegen bleibt.', why: 'Das zeigt gerade, dass die Erde fast ein IS ist. Für die Drehung braucht man empfindlichere Versuche.' },
-            { t: 'Daran, dass alle Gegenstände nach unten fallen.', why: 'Das ist die Gravitation, eine echte Kraft. Sie hat mit der Drehung nichts zu tun.' }
+            { t: 'An einem Foucault-Pendel: Seine Schwingungsebene dreht sich.', ok: true, why: 'Genau: Paris, 1851. Das Pendel hält seine Schwingungsebene, die Erde dreht sich darunter weg.' },
+            { t: 'Daran, dass ein Ball auf dem Tisch ruhig liegen bleibt.', why: 'Das zeigt gerade, dass die Erde fast ein IS ist. Für die Drehung braucht man empfindlichere Versuche.' },
+            { t: 'Daran, dass alle losgelassenen Gegenstände nach unten fallen.', why: 'Das ist die Gravitation, eine echte Kraft. Sie hat mit der Drehung nichts zu tun.' }
           ], hint: 'Ein berühmtes Pendel.' }
       };
     }
@@ -743,9 +743,9 @@
       ],
       follow: { kind: 'mcq', q: 'Ein Sitz eines Kettenkarussells kreist an einer schrägen Kette. Woher kommt – von außen betrachtet – die Zentripetalkraft auf den Sitz mit Person?',
         opts: [
-          { t: 'Kettenkraft und Gewichtskraft ergeben zusammen eine waagrechte Kraft zur Achse.', ok: true, why: 'Genau. Der senkrechte Anteil der Kettenkraft hebt die Gewichtskraft auf, der waagrechte Anteil zeigt zur Achse – das ist die Zentripetalkraft.' },
-          { t: 'Von der Zentrifugalkraft, die den Sitz nach außen schwingen lässt.', why: 'Im IS gibt es keine Zentrifugalkraft. Nach außen schwingt der Sitz, weil er ohne Kraft geradeaus weiterwollte.' },
-          { t: 'Von der Gewichtskraft allein, weil sie den Sitz nach unten zieht.', why: 'Die Gewichtskraft zeigt senkrecht nach unten. Zur Achse zeigt nur der waagrechte Anteil der Kettenkraft.' }
+          { t: 'Die Summe aus Kettenkraft und Gewichtskraft zeigt waagrecht zur Achse.', ok: true, why: 'Genau. Der senkrechte Anteil der Kettenkraft hebt die Gewichtskraft auf, der waagrechte Anteil zeigt zur Achse – das ist die Zentripetalkraft.' },
+          { t: 'Von der Zentrifugalkraft, die den Sitz samt Person nach außen schwingen lässt.', why: 'Im IS gibt es keine Zentrifugalkraft. Nach außen schwingt der Sitz, weil er ohne Kraft geradeaus weiterwollte.' },
+          { t: 'Von der Gewichtskraft allein, weil sie den Sitz an der Kette nach unten zieht.', why: 'Die Gewichtskraft zeigt senkrecht nach unten. Zur Achse zeigt nur der waagrechte Anteil der Kettenkraft.' }
         ], hint: 'Zerleg die Kettenkraft in einen senkrechten und einen waagrechten Anteil.' } },
     { id: 'rotor', title: 'Rotor', view: 'side',
       text: 'Im Rotor (einer schnell drehenden Trommel) steht eine Person an der Wand. Der Boden senkt sich ab, die Person bleibt an der Wand. Die Achse ist links, die Wand rechts.',
@@ -759,7 +759,7 @@
       ],
       follow: { kind: 'mcq', q: 'Im Rotor senkt sich der Boden ab, die Mitfahrer bleiben an der drehenden Wand. Warum rutschen sie – von außen betrachtet – nicht nach unten?',
         opts: [
-          { t: 'Die Wand drückt sie zur Achse; dadurch kann die Haftreibung nach oben so groß werden wie die Gewichtskraft.', ok: true, why: 'Genau. Je stärker die Wand drückt (Normalkraft = Zentripetalkraft), desto größer kann die Haftreibung werden.' },
+          { t: 'Die Wand drückt sie zur Achse; so wird die Haftreibung nach oben groß genug.', ok: true, why: 'Genau. Je stärker die Wand drückt (Normalkraft = Zentripetalkraft), desto größer kann die Haftreibung werden.' },
           { t: 'Die Zentrifugalkraft drückt sie nach außen und hebt dabei die Gewichtskraft auf.', why: 'Von außen gibt es keine Zentrifugalkraft. Und eine waagrechte Kraft könnte eine senkrechte ohnehin nicht aufheben.' },
           { t: 'Weil sie sich sehr schnell bewegen und deshalb nichts mehr wiegen.', why: 'Die Gewichtskraft bleibt $m·g$. Getragen wird sie von der Haftreibung an der Wand.' }
         ], hint: 'Welche Kraft zeigt nach oben – und wovon hängt sie ab?' } },

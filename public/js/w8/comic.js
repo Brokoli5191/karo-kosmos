@@ -58,14 +58,14 @@
       ${txt(60, 128, 'Einstein', 'svt tiny')}
       ${txt(244, 172, 'Zweistein', 'svt tiny')}
       ${txt(14, 172, 'Wer bewegt sich – und wogegen?', 'svt tiny')}`),
-    ref: () => wrap(`
+    ref: solved => wrap(`
       ${diskSvg(96, 92, 66, 20)}
       ${spin(96, 92, 76, 300, 400, 'st-red', 76)}
       ${spr('prof', 128, 54, 1, '', ZWO)}
       ${txt(176, 46, 'relativ zum Sitz:', 'svt ink')}
-      ${txt(176, 66, 'v = 0', 'svm big')}
+      ${txt(176, 66, solved ? 'v = 0' : 'v = ?', 'svm big')}
       ${txt(176, 104, 'relativ zum Boden:', 'svt red')}
-      ${txt(176, 124, 'v = ω·r', 'svm big red')}
+      ${txt(176, 124, solved ? 'v = ω·r' : 'v = ?', 'svm big red')}
       ${txt(176, 168, 'Draufsicht', 'svt tiny')}`),
     galilei: solved => wrap(`
       <line x1="6" y1="78" x2="314" y2="78" class="st-text"/>
@@ -185,7 +185,7 @@
         ${txt(30, 22, 'Nordhalbkugel', 'svt ink')}${txt(190, 22, 'Südhalbkugel', 'svt ink')}
         ${txt(22, 172, 'gegen den Uhrzeigersinn', 'svt tiny')}${txt(190, 172, solved ? 'im Uhrzeigersinn' : '?', 'svt tiny red')}`);
     },
-    tub: () => wrap(`
+    tub: solved => wrap(`
       <path d="M40 70 h220 v40 q0 34 -40 34 h-140 q-40 0 -40 -34 z" class="fl-sheet st-text" stroke-width="2.4"/>
       <path d="M46 84 h208 v26 q0 28 -34 28 h-140 q-34 0 -34 -28 z" class="fl-water" opacity=".55"/>
       <circle cx="210" cy="136" r="5" class="fl-ink"/>
@@ -193,7 +193,7 @@
       ${txt(236, 100, '↺ oder ↻?', 'svt')}
       ${txt(20, 30, 'a = 2·v·ω ≈ 2 · 0,1 m/s · 7,3·10⁻⁵ 1/s', 'svm')}
       ${txt(20, 52, '≈ 1,5·10⁻⁵ m/s² – ein Millionstel von g', 'svt red')}
-      ${txt(20, 172, 'Restströmung und Form der Wanne entscheiden.', 'svt tiny')}`),
+      ${solved ? txt(20, 172, 'Restströmung und Form der Wanne entscheiden.', 'svt tiny') : ''}`),
     foucault: () => wrap(`
       <path d="M70 52 q90 -60 180 0" class="st-text" fill="none" stroke-width="2.4"/>
       <line x1="60" y1="52" x2="260" y2="52" class="st-text"/>
@@ -212,21 +212,21 @@
     { s: 'title', cap: '**Prater, Wien.** Zweistein fährt Ringelspiel, Einstein steht daneben. Zweistein will Einstein einen Ball zuwerfen. Die Leitfrage dieser Welt: **Kann ein Ball „um die Kurve“ fliegen, obwohl ihn niemand ablenkt?**',
       say: { p: ZW, html: 'Ich dreh mich, du stehst. Aber wer von uns bewegt sich eigentlich?' } },
     { s: 'ref', cap: 'Ein Satz aus der Mitschrift: **Geschwindigkeit braucht ein Bezugssystem.** Ein Bezugssystem ist der Standpunkt (mit Maßstab und Uhr), von dem aus man Orte und Geschwindigkeiten misst.',
-      q: { q: 'Zweistein sitzt fest auf seinem Sitz auf dem drehenden Ringelspiel. Einstein steht daneben auf dem Boden. Wie schnell bewegt sich Zweistein?',
+      q: { label: 'Nachgedacht', q: 'Zweistein sitzt fest auf seinem Sitz auf dem drehenden Ringelspiel. Einstein steht daneben auf dem Boden. Wie schnell bewegt sich Zweistein?',
         opts: [
           { t: 'Das hängt vom Bezugssystem ab: relativ zum Sitz gar nicht, relativ zum Boden schon.', ok: true, why: 'Genau. Eine Geschwindigkeit ohne Angabe, wogegen sie gemessen wird, ist keine vollständige Angabe.' },
           { t: 'Gar nicht, denn er sitzt ja die ganze Zeit fest und unbewegt auf seinem Sitz.', why: 'Relativ zum Sitz stimmt das. Relativ zum Boden fährt er im Kreis. Ohne Bezugssystem ist die Frage nicht beantwortbar.' },
           { t: 'Für alle gleich schnell, weil sich ja nur das Ringelspiel dreht.', why: 'Für Einstein bewegt er sich, für den Sitznachbarn nicht. Geschwindigkeit ist relativ.' }
         ], hint: 'Wogegen wird die Geschwindigkeit gemessen?' } },
     { s: 'galilei', cap: 'Rückblick Welt 1 – erinnerst du dich an den Ätherwind? Für Systeme, die sich geradlinig gegeneinander bewegen, gilt die **Galilei-Addition** $u′ = u − v$: $u$ relativ zum Boden, $v$ = Geschwindigkeit des Zugs, $u′$ relativ zum Zug. Für Licht gilt sie nicht (Postulat 2), für Autos, Bälle und Züge ($v ≪ c$) sehr gut.',
-      q: { q: 'Ein Zug fährt mit $v = 30\\,\\text{m/s}$. Auf der Straße daneben fährt ein Auto in dieselbe Richtung mit $u = 35\\,\\text{m/s}$ (beides relativ zum Boden). Wie schnell ist das Auto relativ zum Zug?',
+      q: { label: 'Nachgerechnet', q: 'Ein Zug fährt mit $v = 30\\,\\text{m/s}$. Auf der Straße daneben fährt ein Auto in dieselbe Richtung mit $u = 35\\,\\text{m/s}$ (beides relativ zum Boden). Wie schnell ist das Auto relativ zum Zug?',
         opts: [
           { t: '$5\\,\\text{m/s}$', ok: true, why: '$u′ = u − v = 35\\,\\text{m/s} − 30\\,\\text{m/s} = 5\\,\\text{m/s}$. Aus dem Zug sieht man das Auto langsam vorbeiziehen.' },
           { t: '$65\\,\\text{m/s}$', why: 'Addieren passt bei Gegenverkehr. In dieselbe Richtung gilt $u′ = u − v$.' },
           { t: '$35\\,\\text{m/s}$', why: 'Das ist die Geschwindigkeit relativ zum Boden. Relativ zum Zug zieht man $v$ ab.' }
         ], hint: 'Setz in $u′ = u − v$ ein.' } },
     { s: 'is', cap: 'Aus Welt 1 kennst du das **Inertialsystem (IS)**: ein unbeschleunigtes Bezugssystem. Dort gilt **Newtons erstes Gesetz**: Ein Körper ohne Kraft bleibt in Ruhe oder bewegt sich geradlinig gleichförmig. Jedes System, das sich relativ zu einem IS gleichförmig geradeaus bewegt und nicht dreht, ist wieder ein IS.',
-      q: { q: 'Welches dieser Systeme ist ein Inertialsystem? (Die Erdoberfläche gilt hier als Inertialsystem.)',
+      q: { label: 'Nachgedacht', q: 'Welches dieser Systeme ist ein Inertialsystem? (Die Erdoberfläche gilt hier als Inertialsystem.)',
         opts: [
           { t: 'Ein Zug, der mit konstant 100 km/h geradeaus fährt.', ok: true, why: 'Genau: gleichförmig, geradeaus, ohne Drehung. Ein Ball am Boden bleibt dort einfach liegen.' },
           { t: 'Ein Ringelspiel, das sich ganz gleichmäßig und ohne jedes Ruckeln dreht.', why: 'Drehung heißt: Die Bewegungsrichtung ändert sich dauernd. Das ist eine Beschleunigung – kein IS.' },
@@ -234,7 +234,7 @@
         ], hint: 'Unbeschleunigt heißt: Betrag und Richtung der Geschwindigkeit bleiben gleich.' } },
     { s: 'bus', cap: 'Im **bremsenden Bus** kippen alle nach vorne, obwohl niemand schiebt. Von außen (IS) ist das Trägheit: Die Fahrgäste bewegen sich weiter, der Bus wird langsamer. Im Bus braucht man dafür eine **Scheinkraft** $F = m·a$ entgegen der Beschleunigung. Scheinkraft heißt sie, weil kein anderer Körper sie ausübt.',
       say: { p: EIN, html: 'Scheinkräfte haben keinen Verursacher – darum gibt es zu ihnen auch keine Gegenkraft.' },
-      q: { q: 'Ein Bus fährt an der Haltestelle los und wird schneller. In welche Richtung zeigt die Scheinkraft, mit der die Fahrgäste im Bus erklären, warum sie nach hinten kippen?',
+      q: { label: 'Nachgedacht', q: 'Ein Bus fährt an der Haltestelle los und wird schneller. In welche Richtung zeigt die Scheinkraft, mit der man im Bus erklärt, wie sich die stehenden Fahrgäste bewegen?',
         opts: [
           { t: 'Nach hinten, entgegen der Beschleunigung des Busses.', ok: true, why: 'Genau: $F = m·a$ entgegen der Beschleunigung. Von außen ist es Trägheit: Die Fahrgäste bleiben zurück, der Bus fährt los.' },
           { t: 'Nach vorne, in die Richtung der Beschleunigung.', why: 'Nach vorne zeigt sie beim Bremsen. Beim Anfahren kippt man nach hinten.' },
@@ -248,15 +248,15 @@
           { t: 'Weiter auf der Kreisbahn, nur immer langsamer.', why: 'Für eine Kreisbahn braucht es eine Kraft zur Mitte. Ohne Schnur gibt es die nicht.' }
         ], hint: 'Newton 1: Ohne Kraft bleibt die Geschwindigkeit, wie sie im letzten Moment war.' } },
     { s: 'zentripetal', cap: 'Solange die Schnur hält, zieht sie den Ball zur Mitte: die **Zentripetalkraft** $F = \\frac{m·v^2}{r}$. Mit der **Winkelgeschwindigkeit** $ω = \\frac{2π}{T}$ (Winkel pro Zeit, eine Runde = $2π$ in der Umlaufdauer $T$) und $v = ω·r$ wird daraus $F = m·ω^2·r$. Sie ist eine **echte** Kraft, im Inertialsystem die resultierende Kraft zur Mitte. Beim Kettenkarussell: Kette plus Gewicht.',
-      q: { q: 'Zweistein fährt auf dem Ringelspiel im Kreis. Welche Kraft hält ihn – von außen (im Inertialsystem) betrachtet – auf der Kreisbahn?',
+      q: { label: 'Nachgedacht', q: 'Ein Auto fährt mit konstantem Tempo durch eine flache Kurve. Welche Kraft hält es – von außen (im Inertialsystem) betrachtet – auf der Kurvenbahn?',
         opts: [
-          { t: 'Eine echte Kraft vom Sitz oder der Kette, die ihn zur Mitte zieht.', ok: true, why: 'Genau: Sitz, Lehne oder Kette liefern die Zentripetalkraft. Ohne sie würde er tangential geradeaus weiterfliegen.' },
-          { t: 'Die Zentrifugalkraft, die ihn nach außen in den Sitz drückt und dort hält.', why: 'Von außen gibt es keine Zentrifugalkraft. Und eine Kraft nach außen könnte ihn nicht auf einer Kreisbahn halten.' },
-          { t: 'Gar keine, weil er relativ zu seinem Sitz in Ruhe ist.', why: 'Relativ zum Sitz ruht er, aber relativ zum Boden fährt er im Kreis. Dafür braucht es eine Kraft zur Mitte.' }
-        ], hint: 'Kreisbahn im IS braucht eine Kraft zur Mitte.' } },
+          { t: 'Die Haftreibung zwischen Reifen und Straße, die zur Kurvenmitte zeigt.', ok: true, why: 'Genau: Die Straße übt sie aus, sie ist hier die Zentripetalkraft. Auf Glatteis fehlt sie – dann rutscht das Auto geradeaus weiter.' },
+          { t: 'Die Zentrifugalkraft, die das Auto nach außen in die Kurve drückt.', why: 'Von außen gibt es keine Zentrifugalkraft. Und eine Kraft nach außen könnte das Auto nicht auf der Kurvenbahn halten.' },
+          { t: 'Gar keine, denn bei konstantem Tempo ist die Summe aller Kräfte auf das Auto null.', why: 'Der Betrag bleibt gleich, aber die Richtung der Geschwindigkeit ändert sich dauernd. Dafür braucht es eine Kraft zur Kurvenmitte.' }
+        ], hint: 'Kurvenfahrt im Inertialsystem braucht eine echte Kraft zur Mitte. Wer übt sie hier aus?' } },
     { s: 'zentrifugal', cap: 'In **seinem** mitrotierenden System ruht Zweistein. Damit die Kräfte dort im Gleichgewicht sind, braucht er eine Kraft nach außen: die **Zentrifugalkraft** $F = m·ω^2·r$ – gleich groß wie die Zentripetalkraft, aber eine **Scheinkraft**. Im Inertialsystem gibt es sie nicht.',
       say: { p: ZW, html: 'Aber ich spür doch, wie es mich nach außen zieht!' },
-      q: { q: 'Warum heißt die Zentrifugalkraft, die Zweistein in seinem mitrotierenden System beschreibt, eine Scheinkraft?',
+      q: { label: 'Nachgedacht', q: 'Warum heißt die Zentrifugalkraft, die Zweistein in seinem mitrotierenden System beschreibt, eine Scheinkraft?',
         opts: [
           { t: 'Kein Körper übt sie aus: keine Wechselwirkung, keine Gegenkraft.', ok: true, why: 'Genau. Sie tritt nur auf, weil Zweistein im rotierenden System beschreibt. Von außen (IS) gibt es sie nicht.' },
           { t: 'Weil sie so klein ist, dass man sie im Alltag kaum spürt.', why: 'Spüren kann man sie sehr wohl – im Kettenkarussell deutlich. Scheinkraft heißt: kein Verursacher.' },
@@ -282,7 +282,7 @@
           { t: 'Nach links.', ok: true, why: 'Genau: umgekehrter Drehsinn, umgekehrte Ablenkung. Gegen den Uhrzeigersinn nach rechts, im Uhrzeigersinn nach links.' },
           { t: 'Nach rechts, das ist immer so.', why: 'Nach rechts gilt für Drehung gegen den Uhrzeigersinn (wie auf der Nordhalbkugel). Hier dreht es sich andersrum.' },
           { t: 'Gar nicht, das gibt es nur auf der Erde.', why: 'Coriolis gibt es in jedem rotierenden System, auch auf dem Ringelspiel.' }
-        ], hint: 'Vergleich mit dem linken Bild: Der Drehsinn ist umgekehrt.' } },
+        ], hint: 'Gegen den Uhrzeigersinn lenkt sie nach rechts ab – hier ist der Drehsinn umgekehrt.' } },
     { s: 'tief', cap: 'Auch die **Erde** dreht sich: einmal pro Tag, also $ω_{Erde} = \\frac{2π}{24\\,\\text{h}} = 7{,}27·10^{−5}\\,\\text{1/s}$. Darum ist die Erdoberfläche nur **näherungsweise** ein Inertialsystem. Auf der Wetterkarte strömt Luft vom Hoch zum **Tief**; auf der Nordhalbkugel lenkt Coriolis sie nach rechts ab. Ergebnis: **Tiefs drehen auf der Nordhalbkugel gegen den Uhrzeigersinn.**',
       q: { q: 'Auf der Nordhalbkugel drehen Tiefdruckgebiete gegen den Uhrzeigersinn. Wie drehen sie sich auf der Südhalbkugel, von oben auf die Wetterkarte gesehen?',
         opts: [
@@ -290,16 +290,16 @@
           { t: 'Auch gegen den Uhrzeigersinn, Coriolis wirkt überall gleich.', why: 'Auf der Südhalbkugel lenkt Coriolis nach links ab. Darum drehen Tiefs dort im Uhrzeigersinn.' },
           { t: 'Gar nicht, auf der Südhalbkugel gibt es keine Corioliskraft.', why: 'Die gibt es dort auch, nur in die andere Richtung. Null ist ihr waagrechter Anteil nur am Äquator.' }
         ], hint: 'Auf der Südhalbkugel ist die Ablenkung umgekehrt.' } },
-    { s: 'tub', cap: 'Zweistein: „Dann dreht mein Badewannen-Wirbel auch wegen Coriolis!“ Ein **Mythos**. Abschätzung: $a = 2·v·ω ≈ 2·0{,}1\\,\\text{m/s}·7{,}3·10^{−5}\\,\\text{1/s} ≈ 1{,}5·10^{−5}\\,\\text{m/s}^2$ – rund ein Millionstel der Fallbeschleunigung. Restströmungen und die Form der Wanne entscheiden über den Drehsinn.',
-      q: { q: 'Warum bestimmt die Corioliskraft nicht, in welche Richtung der Abflusswirbel in einer Badewanne dreht?',
+    { s: 'tub', cap: 'Zweistein: „Dann dreht mein Badewannen-Wirbel auch wegen Coriolis!“ Stimmt das? Erst abschätzen: $a = 2·v·ω ≈ 2·0{,}1\\,\\text{m/s}·7{,}3·10^{−5}\\,\\text{1/s} ≈ 1{,}5·10^{−5}\\,\\text{m/s}^2$ – rund ein Millionstel der Fallbeschleunigung.',
+      q: { label: 'Nachgedacht', q: 'In einer Badewanne strömt Wasser mit etwa $0{,}1\\,\\text{m/s}$ zum Abfluss. Die Coriolisbeschleunigung ist dabei nur rund $1{,}5·10^{−5}\\,\\text{m/s}^2$. Bestimmt die Corioliskraft, in welche Richtung der Abflusswirbel dreht?',
         opts: [
-          { t: 'Bei so kleinen Strecken und Zeiten ist die Ablenkung viel zu schwach.', ok: true, why: 'Genau. Beim Tief wirkt sie über Hunderte Kilometer und Tage. In der Wanne gewinnen Restströmungen – nur in sorgfältig beruhigten Laborversuchen sieht man den Effekt.' },
-          { t: 'In geschlossenen Räumen gibt es gar keine Corioliskraft.', why: 'Das Badezimmer dreht sich mit der Erde mit. Die Corioliskraft gibt es dort – sie ist nur winzig.' },
-          { t: 'Wasser ist viel zu schwer, um von der Erddrehung seitlich abgelenkt zu werden.', why: 'Die Masse kürzt sich: $a = 2·v·ω$ hängt nicht von $m$ ab. Es liegt an der winzigen Beschleunigung.' }
-        ], hint: 'Schau auf die Größe der Coriolisbeschleunigung.' } },
-    { s: 'foucault', cap: '**1851, Paris:** Léon Foucault hängt im **Panthéon** ein 67 m langes Pendel auf. Seine Schwingungsebene dreht sich langsam gegenüber dem Boden – auf der Nordhalbkugel im Uhrzeigersinn (von oben). Das Pendel hält seine Ebene, die Erde dreht sich darunter weg. Wie lange die Menschen über die Erddrehung gestritten haben, kommt in **Welt 9**.',
-      say: { p: FOU, html: 'Ihr seid eingeladen, die Erde sich drehen zu sehen!' },
-      q: { q: 'Foucault ließ 1851 in Paris ein langes Pendel schwingen. Seine Schwingungsebene drehte sich langsam gegenüber dem Boden. Was zeigt das?',
+          { t: 'Nein: Sie ist viel zu schwach, Restströmungen und die Form der Wanne entscheiden.', ok: true, why: 'Genau – der Badewannen-Wirbel ist ein **Mythos**. Beim Tief wirkt Coriolis über Hunderte Kilometer und Tage. In der Wanne gewinnen Restströmungen; nur in sorgfältig beruhigten Laborversuchen sieht man den Effekt.' },
+          { t: 'Ja: Auf der Nordhalbkugel dreht jeder Abflusswirbel wegen Coriolis gegen den Uhrzeigersinn.', why: 'So erzählt es der Mythos. Die Coriolisbeschleunigung ist aber rund ein Millionstel von $g$, Restströmungen sind viel stärker. Auch auf der Nordhalbkugel drehen Wannen mal so, mal so.' },
+          { t: 'Nein, denn in geschlossenen Räumen gibt es überhaupt keine Corioliskraft.', why: 'Das Badezimmer dreht sich mit der Erde mit. Die Corioliskraft gibt es dort – sie ist nur winzig.' }
+        ], hint: 'Vergleich $1{,}5·10^{−5}\\,\\text{m/s}^2$ mit $g = 9{,}81\\,\\text{m/s}^2$.' } },
+    { s: 'foucault', cap: '**1851, Paris:** Léon Foucault hängt im **Panthéon** ein 67 m langes Pendel auf. Seine Schwingungsebene dreht sich langsam gegenüber dem Boden – auf der Nordhalbkugel im Uhrzeigersinn (von oben). Wie lange die Menschen über die Erddrehung gestritten haben, kommt in **Welt 9**.',
+      sayAfter: { p: FOU, html: 'Ihr seid eingeladen, der Erde beim Drehen zuzusehen!' },
+      q: { label: 'Nachgedacht', q: 'Foucault ließ 1851 in Paris ein langes Pendel schwingen. Seine Schwingungsebene drehte sich langsam gegenüber dem Boden. Was zeigt das?',
         opts: [
           { t: 'Dass sich die Erde dreht – ganz ohne Blick zum Himmel.', ok: true, why: 'Genau. Das Pendel behält seine Schwingungsebene, der Boden dreht sich mit der Erde darunter weg. Ein Nachweis der Erdrotation im Gebäude.' },
           { t: 'Dass die Erde keine Scheibe, sondern eine Kugel ist.', why: 'Die Kugelgestalt war längst bekannt (mehr dazu in Welt 9). Das Pendel zeigt die Drehung.' },
@@ -308,45 +308,50 @@
   ];
 
   function render(root, ctx) {
-    let idx = 0, mistakes = 0;
+    // Zwischenstand (auch bei einer Wiederholung). Nach dem Abschluss ist er leer: Dann beginnt der Comic frisch.
+    let idx = 0, mistakes = 0, ended = false;
     const solved = new Set();
     const saved = Store.data.parts['w8/comic'] || {};
-    if (Number.isInteger(saved.page) && saved.page > 0 && saved.page < PANELS.length && !ctx.done()) idx = saved.page;
-    if (Number.isFinite(saved.mistakes)) mistakes = saved.mistakes;
-    if (Array.isArray(saved.solved)) saved.solved.forEach(i => solved.add(i));
+    if (Number.isInteger(saved.page) && saved.page > 0 && saved.page < PANELS.length) idx = saved.page;
+    if (Number.isFinite(saved.mistakes)) mistakes = Math.max(0, Math.floor(saved.mistakes));
+    if (Array.isArray(saved.solved)) saved.solved.forEach(i => { if (Number.isInteger(i) && PANELS[i] && PANELS[i].q) solved.add(i); });
 
     const stage = h('div', { class: 'comic' });
-    const prev = h('button', { class: 'btn', 'aria-label': 'Vorheriges Bild' }, '←');
-    const next = h('button', { class: 'btn primary', 'aria-label': 'Nächstes Bild' }, 'Weiter →');
+    const prev = h('button', { class: 'btn', type: 'button', 'aria-label': 'Vorheriges Bild' }, '←');
+    const next = h('button', { class: 'btn primary', type: 'button' }, 'Weiter →');
     const count = h('div', { class: 'comic-count pixel' });
     root.append(stage, h('div', { class: 'comic-nav' }, prev, count, next), h('p', { class: 'kbd-hint center' }, 'Tippen oder Pfeiltasten.'));
 
     function persist() {
+      if (ended) return; // nach dem Abschluss nichts mehr speichern
       Store.data.parts['w8/comic'] = { page: idx, solved: [...solved], mistakes };
       Store.save();
     }
     function show(dir = 0) {
-      const P = PANELS[idx];
-      ctx.setHelp({ task: plain(P.cap), values: {} });
+      const P = PANELS[idx], here = idx, isSolved = solved.has(idx);
+      // Ohne Frage-Karte bekommt Claude den Bildtext (ohne Bildnummer: Claude kennt das Spiel nicht)
+      ctx.setHelp({ task: plain(P.cap), answer: '', feedback: '', values: {} });
       stage.innerHTML = '';
-      const scene = h('div', { class: 'scene', html: SCENES[P.s](solved.has(idx)) });
+      const scene = h('div', { class: 'scene', html: SCENES[P.s](isSolved) });
+      const after = h('div');
+      const sayAfter = () => { after.innerHTML = ''; if (P.sayAfter) after.append(W8.say(P.sayAfter.p, P.sayAfter.html)); };
       const panel = h('article', { class: 'panel' + (dir ? (dir > 0 ? ' in-r' : ' in-l') : '') },
         h('div', { class: 'cap', html: rich(P.cap) }), scene,
-        P.say ? W8.say(P.say.p, P.say.html) : null);
+        P.say ? W8.say(P.say.p, P.say.html) : null, after);
+      if (isSolved) sayAfter();
       if (P.q) {
-        const qWrap = h('div', { class: 'cq' });
-        if (solved.has(idx)) qWrap.append(W8.solvedMcq(P.q, 'Vorhersage'));
-        else {
-          const here = idx;
-          qWrap.append(mcq({
-            q: P.q.q, label: 'Vorhersage', opts: P.q.opts, hint: P.q.hint, compact: true,
-            onDone: (first, m) => {
-              mistakes += m; solved.add(here); persist(); updateNav();
-              scene.innerHTML = SCENES[P.s](true); // jetzt zeigt die Szene, was passiert
-            }
-          }));
-        }
-        panel.append(qWrap);
+        // Gelöste Fragen bleiben als gelöste Karte stehen (auch nach dem Neuladen), mit eigenem Kontext
+        const card = mcq({
+          q: P.q.q, label: P.q.label || 'Vorhersage', opts: P.q.opts, hint: P.q.hint, compact: true, done: isSolved,
+          onDone: () => {
+            solved.add(here); persist(); updateNav();
+            scene.innerHTML = SCENES[P.s](true); // erst jetzt zeigt die Szene, was passiert
+            sayAfter();
+          }
+        });
+        W8.own(card);
+        if (!isSolved) liveMiss(card, d => { mistakes += d; persist(); });
+        panel.append(h('div', { class: 'cq' }, card));
       }
       stage.append(panel);
       updateNav();
@@ -358,13 +363,14 @@
       prev.disabled = idx === 0;
       const blocked = P.q && !solved.has(idx);
       next.disabled = blocked;
-      next.textContent = idx === PANELS.length - 1 ? 'Comic abschließen' : (blocked ? 'Erst Frage lösen' : 'Weiter →');
+      next.textContent = blocked ? 'Erst Frage lösen' : (idx === PANELS.length - 1 ? 'Comic abschließen' : 'Weiter →');
     }
     function go(d) {
       if (d > 0) {
-        if (next.disabled) return;
+        if (next.disabled) return; // auch nach dem Abschluss („Hier bleiben“) weiter blättern bzw. erneut abschließen
         if (idx === PANELS.length - 1) {
-          ctx.finish(starsFrom(mistakes, 1, 3), `Comic geschafft! ${mistakes === 0 ? 'Alle Vorhersagen auf Anhieb richtig.' : `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'} bei den Vorhersagen.`} Die Galilei-Addition steht jetzt im Formelheft.`);
+          ended = true;
+          ctx.finish(starsFrom(mistakes, 1, 3), `Comic geschafft! ${mistakes === 0 ? 'Alle Fragen auf Anhieb richtig.' : `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'} bei den Fragen.`} Die Galilei-Addition steht jetzt im Formelheft.`);
           Progress.clearPart('w8', 'comic');
           return;
         }
@@ -380,6 +386,7 @@
     prev.addEventListener('click', () => go(-1));
     next.addEventListener('click', () => go(1));
     const onKey = e => {
+      if (Overlay.stack.length) return; // Dialog offen (Frag Claude, Formelheft, Abschluss …): dahinter nicht blättern
       if (e.target.closest && e.target.closest('input, textarea')) return;
       if (e.key === 'ArrowRight') go(1);
       if (e.key === 'ArrowLeft') go(-1);

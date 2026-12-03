@@ -93,7 +93,7 @@
         { t: 'Das Quadrat fehlt: $F = m·ω^2·r ≈ 632\\,\\text{N}$.', ok: true, why: 'Genau: $80·1{,}257^2·5 ≈ 632\\,\\text{N}$. Auch die Einheit verrät es: $\\text{kg}·\\text{1/s}·\\text{m}$ ist keine Kraft.' },
         { t: 'Die Masse gehört in den Nenner: $F = \\frac{ω·r}{m}$.', why: 'Die Kraft wächst mit der Masse. Und die Einheit wäre keine Kraft.' },
         { t: 'Man muss $T$ in Minuten einsetzen, nicht in Sekunden.', why: 'Umgekehrt: In $ω = \\frac{2π}{T}$ steht $T$ in Sekunden, dann kommt $ω$ in 1/s heraus.' }
-      ], hint: 'Vergleich die Rechnung mit der Formel in Zeile 1 – und prüf die Einheit.' } },
+      ], hint: 'Vergleich die Rechnung mit der passenden Formel – und prüf die Einheit.' } },
     { title: 'Corioliskraft auf der Drehscheibe', ctx: 'Eine Kugel ($m = 0{,}2\\,\\text{kg}$) gleitet auf einer Drehscheibe ($ω = 2\\,\\text{1/s}$) mit $v = 0{,}5\\,\\text{m/s}$ relativ zur Scheibe waagrecht.',
       lines: [
         { t: 'Die Bewegung ist waagrecht, die Achse senkrecht: $v ⟂ ω$.', ok: 'Stimmt: Darum darf man die Schulform verwenden.' },
@@ -119,83 +119,76 @@
   ];
 
   function render(root, ctx) {
-    const P0 = Store.data.parts['w8/errors'] || {};
-    let n = ctx.done() ? ITEMS.length * 2 : clamp(Number.isInteger(P0.n) ? P0.n : 0, 0, ITEMS.length * 2);
-    let mistakes = ctx.done() ? 0 : (+P0.mistakes || 0);
-    const steps = W8.steps({ label: 'Schritt', total: ITEMS.length * 2, onPos: p => save(p) });
-    const save = pos => { Store.data.parts['w8/errors'] = { n, mistakes, pos: pos == null ? steps.index : pos }; Store.save(); };
-    ctx.setHelp({ task: 'Fehlerjagd: In jeder Karte ist genau eine Zeile falsch. Finden und begründen.', values: {} });
-    root.append(
-      W8.say(W8.PROF, 'In jeder Karte ist **genau eine** Zeile falsch. Tipp sie an – danach begründest du, warum sie falsch ist. Die Klassiker dieser Welt: Zentrifugalkraft im Inertialsystem, die Kugel „fliegt nach außen“, Badewanne, Nord und Süd, Coriolis blind angewendet.'),
-      steps.el,
-      why('**Die fünf Fallen:** (1) Im Inertialsystem gibt es keine Zentrifugalkraft. (2) Die losgelassene Kugel fliegt tangential, nicht radial. (3) Den Badewannen-Wirbel bestimmt nicht Coriolis. (4) Nordhalbkugel rechts, Südhalbkugel links. (5) $F = 2·m·v·ω$ gilt nur für $v ⟂ ω$.', 'Die Fallen dieser Welt'));
+    ctx.setHelp({ task: 'Fehlersuche zu Bezugssystemen, Scheinkräften und Corioliskraft: In jeder Karte ist genau eine Aussage falsch. Sie finden und begründen.', values: {} });
+    const intro = I => `Fehlersuche zum Thema „${I.title}“. ${plain(I.ctx)}`;
+    const okOf = (I, k) => I.lines[k].ok || '';
 
-    const lineText = I => (I.ctx ? I.ctx + ' ' : '') + 'Zeilen: ' + I.lines.map((l, k) => `(${k + 1}) ${plain(l.t)}`).join(' ');
-    const reasonQ = I => `${I.ctx ? I.ctx + ' ' : ''}Warum ist diese Zeile falsch: „${I.lines[I.wrong].t}“?`;
-    const allWhy = I => I.lines.map(l => `„${l.t}“ – ${l.ok || '**Falsch.** Die Begründung ist die zweite Frage dieser Karte.'}`).join('<br>');
-
-    function findCard(i, solved) {
+    /* Frage 1 je Karte: die falsche Zeile antippen (Zeilen gemischt) */
+    function findCard(i, done, next) {
       const I = ITEMS[i];
-      const card = qcard({ q: `**${I.title}.** ${I.ctx} Welche Zeile ist falsch? Tipp sie an.`, label: `Karte ${i + 1} von ${ITEMS.length}`, ctx: { task: `Fehlerjagd, ${I.title}: Welche Zeile ist falsch? ${lineText(I)}`, options: I.lines.map(l => l.t) } });
+      const order = done ? I.lines.map((_, k) => k) : shuffle(I.lines.map((_, k) => k));
+      const card = qcard({ q: 'Genau **eine** dieser Zeilen ist falsch. Tipp sie an.', label: 'Falsche Zeile finden',
+        ctx: { task: intro(I) + ' Genau eine der folgenden Aussagen ist falsch. Welche?', options: order.map(k => I.lines[k].t), optLabel: 'Aussagen', lab: false } });
+      W8.scene(card, `Karte ${i + 1}: ${I.title}`, rich(I.ctx));
       const list = h('div', { class: 'err-lines' });
       const fb = h('div', { class: 'stack-s' });
-      card.add(list, fb);
-      const order = solved ? I.lines.map((_, k) => k) : shuffle(I.lines.map((_, k) => k));
-      let found = solved;
+      const btns = {};
+      let found = false;
+      const mark = () => {
+        found = true;
+        btns[I.wrong].classList.add('ok');
+        Object.values(btns).forEach(x => { x.disabled = true; if (x !== btns[I.wrong]) x.classList.add('dim'); });
+      };
+      // Nach dem Finden: zu jeder richtigen Zeile, warum sie stimmt (die Begründung der falschen ist die nächste Frage)
+      const rightWhy = () => why(I.lines.map((l, k) => (k === I.wrong ? null : `„${l.t}“ – ${okOf(I, k)}`)).filter(Boolean).join('<br>'), 'Warum die anderen Zeilen stimmen');
       order.forEach(k => {
         const b = h('button', { class: 'err-line', type: 'button', html: rich(I.lines[k].t) });
-        if (solved) { b.disabled = true; b.classList.add(k === I.wrong ? 'ok' : 'dim'); }
+        btns[k] = b;
         b.addEventListener('click', () => {
           if (found) return;
+          fb.innerHTML = '';
           if (k === I.wrong) {
-            found = true;
-            b.classList.add('ok');
-            $$('.err-line', list).forEach(x => { x.disabled = true; if (x !== b) x.classList.add('dim'); });
-            card._ask.tries.push({ t: plain(I.lines[k].t), ok: true });
-            askCtx(card, { solved: true, feedback: 'Richtig markiert. Die Begründung folgt als nächste Frage.' });
-            fb.innerHTML = '';
-            fb.append(feedback(true, { title: 'Richtig markiert!', body: 'Tipp auf **Weiter** und begründe, warum diese Zeile falsch ist.' }), why(allWhy(I), 'Alle Zeilen begründet'));
+            mark();
+            askTry(card, plain(I.lines[k].t), true, { solved: true, feedback: 'Richtig erkannt: Diese Aussage ist falsch.' });
+            fb.append(feedback(true, { title: 'Richtig markiert!', body: 'Jetzt begründen: Warum ist diese Zeile falsch? (Weiter)' }), rightWhy());
             stamp(card, true); Sound.play('ok');
-            solvedUpTo(2 * i);
+            next();
           } else {
-            mistakes++; save();
             b.classList.add('bad'); b.disabled = true;
-            card._ask.tries.push({ t: plain(I.lines[k].t), ok: false });
-            askCtx(card, { feedback: 'Diese Zeile stimmt. ' + plain(I.lines[k].ok) });
-            fb.innerHTML = '';
-            fb.append(feedback(false, { title: 'Diese Zeile stimmt.', reason: I.lines[k].ok, hint: I.reason.hint }));
+            askTry(card, plain(I.lines[k].t), false, { feedback: `Diese Aussage stimmt. ${plain(okOf(I, k))} Tipp: ${plain(I.reason.hint)}` });
+            fb.append(feedback(false, { title: 'Diese Zeile stimmt.', reason: okOf(I, k), hint: I.reason.hint }));
             stamp(card, false); Sound.play('no');
           }
         });
         list.append(b);
       });
-      if (solved) {
-        fb.append(feedback(true, { title: 'Schon gefunden', body: 'Die markierte Zeile ist die falsche.' }), why(allWhy(I), 'Alle Zeilen begründet'));
-        askCtx(card, { solved: true, tries: [{ t: plain(I.lines[I.wrong].t), ok: true }], feedback: 'Falsch ist: ' + plain(I.lines[I.wrong].t) }, false);
+      card.add(h('div', { class: 'sheet stack-s' }, list), fb);
+      if (done) {
+        mark();
+        askCtx(card, { solved: true, tries: [{ t: plain(I.lines[I.wrong].t), ok: true }], feedback: 'Diese Aussage ist die falsche.' }, false);
+        fb.append(feedback(true, { title: 'Schon gefunden.' }), rightWhy());
       }
       return card;
     }
-    function reasonCard(i, solved) {
-      const I = ITEMS[i], m = { q: reasonQ(I), opts: I.reason.opts, hint: I.reason.hint };
-      if (solved) return W8.solvedMcq(m, `Karte ${i + 1} · Begründung`);
-      return mcq({ q: m.q, label: `Karte ${i + 1} · Begründung`, opts: m.opts, hint: m.hint, onDone: (f, mm) => { mistakes += mm || 0; solvedUpTo(2 * i + 1); } });
+    /* Frage 2 je Karte: begründen, warum die Zeile falsch ist (die Zeile steht oben in der Karte) */
+    function reasonCard(i, done, next) {
+      const I = ITEMS[i];
+      const q = 'Warum ist diese Zeile falsch?';
+      const card = mcq({ q, label: 'Begründung', opts: I.reason.opts, hint: I.reason.hint, done,
+        task: `${intro(I)} Diese Aussage ist falsch: „${plain(I.lines[I.wrong].t)}“. Warum ist sie falsch?`,
+        onDone: () => next() });
+      W8.scene(card, `Karte ${i + 1}: die falsche Zeile`, rich(I.lines[I.wrong].t));
+      return W8.own(card);
     }
-    const cardFor = (q, solved) => (q % 2 === 0 ? findCard(q / 2, solved) : reasonCard((q - 1) / 2, solved));
-    function solvedUpTo(q) {
-      n = Math.max(n, q + 1);
-      save();
-      if (n >= ITEMS.length * 2) {
-        if (!ctx.done()) {
-          ctx.finish(starsFrom(mistakes, 1, 4), `Fehlerjagd geschafft! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alle Fehler auf Anhieb gefunden.'} Die Fallen dieser Welt kennst du jetzt.`);
-          Progress.clearPart('w8', 'errors');
-        }
-        return;
-      }
-      steps.add(cardFor(n, false));
-    }
-    for (let q = 0; q < n; q++) steps.add(cardFor(q, true));
-    if (n < ITEMS.length * 2) steps.add(cardFor(n, false));
-    steps.show(Number.isInteger(P0.pos) ? clamp(P0.pos, 0, steps.count - 1) : steps.count - 1, false);
+    const F = W8.flow({
+      ctx, mode: 'errors', total: ITEMS.length * 2, label: 'Frage', stars: [1, 4],
+      make: (j, done, next) => (j % 2 ? reasonCard : findCard)(Math.floor(j / 2), done, next),
+      msg: m => `Fehlerjagd geschafft! ${m ? `${m} Fehlversuch${m === 1 ? '' : 'e'}.` : 'Alle Fehler auf Anhieb gefunden.'} Die Fallen dieser Welt kennst du jetzt.`
+    });
+    root.append(
+      W8.say(W8.PROF, 'In jeder Karte ist **genau eine** Zeile falsch. Tipp sie an – danach begründest du, warum sie falsch ist. Die Klassiker dieser Welt: Zentrifugalkraft im Inertialsystem, die Kugel „fliegt nach außen“, Badewanne, Nord und Süd, Coriolis blind angewendet.'),
+      F.tally, F.el,
+      why('**Die fünf Fallen:** (1) Im Inertialsystem gibt es keine Zentrifugalkraft. (2) Die losgelassene Kugel fliegt tangential, nicht radial. (3) Den Badewannen-Wirbel bestimmt nicht Coriolis. (4) Nordhalbkugel rechts, Südhalbkugel links. (5) $F = 2·m·v·ω$ gilt nur für $v ⟂ ω$.', 'Die Fallen dieser Welt'));
   }
   render.data = { ITEMS };
   registerMode('w8', 'errors', render);

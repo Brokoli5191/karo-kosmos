@@ -210,9 +210,10 @@ test('Kräfte-Zeichner: von außen nur echte Kräfte, mitrotierend zusätzlich S
   assert.deepEqual(kugel.forces.find(f => f.id === 'cr').dir, [0, -1]); // rechts von +x (Drehung gegen den Uhrzeigersinn)
 });
 
+const perms = a => (a.length <= 1 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p])));
+const validOrder = (order, deps) => order.every((s, i) => (deps[s] || []).every(d => order.slice(0, i).includes(d)));
+
 test('Herleitungen: depBad akzeptiert genau die Reihenfolgen, die die Voraussetzungen einhalten', () => {
-  const perms = a => (a.length <= 1 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p])));
-  const valid = (order, deps) => order.every((s, i) => (deps[s] || []).every(d => order.slice(0, i).includes(d)));
   const sets = [
     [[], [], [0, 1], [1], [2, 3]],
     [[], [], [0, 1], [2], [3]],
@@ -221,7 +222,7 @@ test('Herleitungen: depBad akzeptiert genau die Reihenfolgen, die die Voraussetz
   for (const deps of sets) {
     let ok = 0;
     for (const p of perms(deps.map((_, i) => i))) {
-      const v = valid(p, deps);
+      const v = validOrder(p, deps);
       assert.equal(K.depBad(p, deps) === -1, v, p.join(','));
       if (v) ok++;
     }
@@ -344,11 +345,67 @@ test('Boss: 35 Punkte, 20 % Wiederholung aus Welt 1/2, Notenschlüssel wie Welt 
     for (const ch of c.checks) assert.ok(Math.abs(ch.value - c.answer) > .06 * c.answer, c.q);
   }
   rel(B.CALC[1].answer, .7515, .001);
-  // Herleitung: Startreihenfolge ist nie schon richtig, es gibt mehrere richtige
-  const deps = B.DERIV.steps.map(s => s.deps);
-  assert.equal(K.depBad([0, 1, 2, 3, 4, 5], deps), -1);
-  assert.equal(K.depBad([4, 0, 2, 1, 3, 5], deps), -1);
-  assert.notEqual(K.depBad([5, 4, 3, 2, 1, 0], deps), -1);
+  assert.equal(B.DERIV.steps.length, 5);
+  assert.ok(!/Welt \d/.test(B.CALC.map(c => c.q).join(' ') + B.MC.map(m => m.q).join(' ')), 'Weltnamen in Boss-Fragen');
+});
+
+test('Herleitungen (Kreis-Puzzle und Boss): die vertauschbaren Stellen erlauben genau die Reihenfolgen der Voraussetzungen', () => {
+  // orderBad aus ui.js (die echte Prüfung der Ordnungs-Fragen)
+  const fn = /function orderBad\([\s\S]*?\n\}/.exec(src('js/ui.js'))[0];
+  const orderBad = new Function(fn + '; return orderBad;')();
+  const { data } = allMcqs();
+  const list = [...data('kreis').PUZZLES.map(P => [P.key, P]), ['boss', data('boss').DERIV]];
+  assert.equal(list.length, 4);
+  for (const [name, D] of list) {
+    const deps = D.steps.map(s => s.deps);
+    let ok = 0;
+    for (const p of perms(D.steps.map((_, i) => i))) {
+      const v = validOrder(p, deps);
+      assert.equal(orderBad(p, D.free) === -1, v, `${name}: ${p.join(',')}`);
+      if (v) ok++;
+    }
+    assert.ok(ok >= 1, name);
+  }
+  // Jeder Schritt, der beim Prüfen als „passt hier noch nicht“ markiert werden kann, sagt warum
+  for (const [name, D] of list) {
+    for (const p of perms(D.steps.map((_, i) => i))) {
+      const bad = orderBad(p, D.free);
+      if (bad === -1) continue;
+      const need = D.steps[p[bad]].need;
+      assert.ok(need && need.length > 15, `${name}: Schritt „${D.steps[p[bad]].t}“ ohne Begründung`);
+    }
+  }
+  // Lückentext: genau eine richtige Wahl pro Lücke, jede begründet, Lücken-Nummern passen
+  for (const G of data('kreis').GAPS) {
+    const ids = [...G.text.matchAll(/\[(\d)\]/g)].map(m => +m[1]);
+    assert.deepEqual(ids, Array.from({ length: G.gaps.length }, (_, k) => k), G.text); // Array aus diesem Realm (VM-Arrays haben einen anderen Prototyp)
+    for (const g of G.gaps) assert.ok(g.opts.length >= 3 && g.ok >= 0 && g.ok < g.opts.length && g.why.length > 10, G.text);
+  }
+});
+
+test('Texte für Claude: keine Knöpfe, Regler oder Modusnamen, keine Spielmeta', () => {
+  const { data } = allMcqs();
+  const out = [];
+  const SKIP = new Set(['todo', 'label', 'tab', 'title', 'setup', 'world', 'mode', 'id', 'type', 'key', 'kind', 'sym', 's']);
+  const walk = (x, where) => {
+    if (typeof x === 'string') out.push([where, x]);
+    else if (Array.isArray(x)) x.forEach(y => walk(y, where));
+    else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) if (!SKIP.has(k)) walk(v, where + '.' + k);
+  };
+  // Am Schirm darf „tipp auf Prüfen“ stehen (q der Einstell-Aufgaben); für Claude zählt dort task
+  walk(data('drehscheibe').TASKS.map(t => (t.type === 'set' ? Object.assign({}, t, { q: '' }) : t)), 'labor');
+  walk(data('comic').PANELS.map(p => p.q), 'comic');
+  walk(data('kreis'), 'kreis');
+  walk(K.FORCE_SCENES, 'kräfte');
+  K.IS_TYPES.forEach(t => walk(K.isCase(t, K.mulberry32(9)), 'is'));
+  for (const t of K.CALC_TYPES) walk(K.calcTask(t, K.mulberry32(4)), 'rechnen');
+  walk(data('wetter'), 'wetter');
+  walk(data('errors').ITEMS, 'fehler');
+  const B = data('boss');
+  walk([B.MC, B.CALC, B.DERIV, B.EXPLAIN], 'boss');
+  assert.ok(out.length > 300, 'Texte ' + out.length);
+  const BAD = /Regler|Knopf|Knöpfe|[Tt]ipp auf|Schaltfläche|Formelheft|Fehlerjagd|IS-Detektiv|Rechen-Trainer|Drehscheiben-Labor|Kräfte-Zeichner|Kreis-Puzzle|im Labor\b|Auftrag \d|Sterne?\b|\d\s*Punkte?\b|Punkte? (gibt|kostet|für)\b|zählt hier/;
+  for (const [where, t] of out) assert.ok(!BAD.test(t), `${where}: ${t}`);
 });
 
 test('Sprachregeln: keine Emojis, keine Spielmeta in Fragen', () => {

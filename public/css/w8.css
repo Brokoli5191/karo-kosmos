@@ -33,13 +33,9 @@
 }
 .w8-stage canvas { display: block; width: 100%; height: auto; }
 
-/* ---------- Labor-Layout: Handy untereinander, breit nebeneinander ---------- */
+/* ---------- Labor: Regler, Live-Werte, Legende (Aufteilung über labSplit) ---------- */
 .w8-cq { container-type: inline-size; }
-.w8-lab { display: flex; flex-direction: column; gap: 12px; }
-.w8-lab > * { min-width: 0; }
-@container (min-width: 620px) {
-  .w8-lab { display: grid; grid-template-columns: minmax(0, 1fr) 272px; gap: 16px; align-items: start; }
-}
+.w8-tally { margin: 0; }
 .w8-fine { display: grid; grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap); gap: 8px; align-items: center; }
 .w8-fine .btn.w8-pm { padding: 0; font-family: var(--font-pixel); font-size: 1.2rem; }
 .w8-sl .lab { flex-wrap: wrap; }
@@ -50,6 +46,8 @@
 .w8-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .w8-legend svg { flex: none; overflow: visible; }
 .w8-small { font-size: .9rem; line-height: 1.3; }
+/* Reiter umbrechen statt seitlich scrollen: Am Handy bleibt auch der Bonus-Reiter im Kreis-Puzzle sichtbar */
+#app[data-world="w8"] .tabs { flex-wrap: wrap; row-gap: 8px; }
 
 /* ---------- Kräfte-Zeichner: Skizze und Kraft-Kasten ---------- */
 .w8-draw { display: flex; flex-direction: column; gap: 12px; }
@@ -62,7 +60,5 @@
 .w8-palette { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip.w8-force { display: inline-flex; align-items: center; gap: 8px; text-align: left; line-height: 1.2; padding: 6px 12px 6px 8px; border-radius: 12px; }
 .chip.w8-force .w8-glyph { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; font-family: var(--font-math); font-size: 1.1rem; border: 1.5px solid currentColor; border-radius: 6px; }
-.chip.w8-force[disabled] { cursor: default; opacity: .85; }
-
-/* ---------- Detektiv: Fall-Notiz in der Karte ---------- */
-.w8-case { padding: 10px 12px; background: var(--w-wash); border-left: 4px solid var(--w-accent); border-radius: 0 8px 8px 0; font-size: 1.02rem; }
+/* Gesperrt nach dem Lösen: nicht gewählte Kräfte blass (wie jeder gesperrte Chip), die gewählten bleiben lesbar */
+.chip.w8-force:disabled[aria-pressed="true"] { opacity: .8; }

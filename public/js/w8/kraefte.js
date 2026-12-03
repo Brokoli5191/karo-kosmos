@@ -78,26 +78,21 @@
   }
 
   function render(root, ctx) {
-    const P0 = Store.data.parts['w8/kraefte'] || {};
-    let n = ctx.done() ? ITEMS.length : clamp(Number.isInteger(P0.n) ? P0.n : 0, 0, ITEMS.length);
-    let mistakes = ctx.done() ? 0 : (+P0.mistakes || 0);
-    const steps = W8.steps({ label: 'Aufgabe', total: ITEMS.length, onPos: i => save(i) });
-    const save = pos => { Store.data.parts['w8/kraefte'] = { n, mistakes, pos: pos == null ? steps.index : pos }; Store.save(); };
-    ctx.setHelp({ task: 'Kräfte-Zeichner: Kraftpfeile im passenden Bezugssystem setzen (Inertialsystem: nur echte Kräfte; mitrotierendes System: zusätzlich Scheinkräfte).', values: {} });
-    root.append(
-      W8.say(W8.EIN, '**Von außen** (Inertialsystem) zeichnest du nur **echte** Kräfte – jede hat einen Verursacher (Erde, Faden, Straße, Wand, Kette). Ihre Resultierende zur Mitte heißt **Zentripetalkraft**. **Mitrotierend** kommen **Scheinkräfte** dazu: Zentrifugalkraft, und für bewegte Körper die Corioliskraft.'),
-      steps.el,
-      why('**Zentripetalkraft ist keine eigene Kraft.** Sie ist der Name für die resultierende Kraft zur Mitte – geliefert von Faden, Reibung, Normalkraft, Kette oder Gravitation. Wer sie zusätzlich einzeichnet, zählt eine Kraft doppelt.<br>**Scheinkräfte** gibt es nur im mitrotierenden System. Sie haben keinen Verursacher und darum keine Gegenkraft (Newton 3).', 'Warum? (Kräfte)'));
+    ctx.setHelp({ task: 'Kraftpfeile im passenden Bezugssystem einzeichnen: von außen (Inertialsystem) nur echte Kräfte, im mitrotierenden System zusätzlich die Scheinkräfte.', values: {} });
 
-    function diagramCard(it, { solved = false } = {}) {
+    function diagramCard(it, done, next) {
       const s = SC[it.s], f = it.f;
-      const q = `**${s.title}** (${s.view === 'top' ? 'Draufsicht' : s.view === 'back' ? 'Ansicht von hinten' : 'Seitenansicht'}). ${s.text} Setze alle Kraftpfeile, die auf ${OBJ[s.id]} wirken – **${FRAME[f]}**.`;
-      const card = qcard({ q, label: f === 'is' ? 'Kräfte von außen' : 'Kräfte mitrotierend', ctx: { options: s.forces.map(x => `${x.name} ${GLYPH(x.dir)}`) } });
+      const view = s.view === 'top' ? 'Draufsicht' : s.view === 'back' ? 'Ansicht von hinten' : 'Seitenansicht';
+      const q = `**${s.title}** (${view}). ${s.text} Setze alle Kraftpfeile, die auf ${OBJ[s.id]} wirken – **${FRAME[f]}**.`;
+      const card = qcard({ q, label: f === 'is' ? 'Kräfte von außen' : 'Kräfte mitrotierend', ctx: {
+        task: `${s.title}: ${s.text} Welche Kräfte wirken auf ${OBJ[s.id]}, ${FRAME[f]} betrachtet? Gesucht sind alle Kraftpfeile, die man in die Skizze einzeichnet.`,
+        options: s.forces.map(x => `${x.name} ${GLYPH(x.dir)}`), optLabel: 'Kräfte zur Auswahl', lab: false } });
       const chosen = new Set();
       const svgBox = h('div', { class: 'w8-sketch' });
       const pal = h('div', { class: 'w8-palette', role: 'group', 'aria-label': 'Kraft-Kasten' });
       const fb = h('div', { class: 'stack-s' });
       const check = h('button', { class: 'btn primary', type: 'button' }, 'Kräfte prüfen');
+      let locked = false;
       const redraw = (reveal = false) => { svgBox.innerHTML = sketch(s, chosen, { reveal }); };
       const order = shuffle(s.forces.map((_, i) => i));
       const chips = order.map(i => {
@@ -105,7 +100,7 @@
         const b = h('button', { class: 'chip w8-force', type: 'button', 'aria-pressed': 'false' },
           h('span', { class: 'w8-glyph', 'aria-hidden': 'true' }, GLYPH(x.dir)), h('span', {}, x.name));
         b.addEventListener('click', () => {
-          if (card.classList.contains('w8-done')) return;
+          if (locked) return;
           if (chosen.has(x.id)) chosen.delete(x.id); else chosen.add(x.id);
           b.setAttribute('aria-pressed', String(chosen.has(x.id)));
           redraw(); Sound.play('click');
@@ -116,36 +111,32 @@
       pal.append(...chips);
       card.add(h('div', { class: 'w8-cq' }, h('div', { class: 'w8-draw' }, svgBox, h('div', { class: 'stack-s' }, h('span', { class: 'pixel w8-cap' }, 'Kraft-Kasten (antippen = Pfeil setzen oder entfernen)'), pal))),
         h('div', { class: 'row' }, check), fb);
-      const lock = () => {
-        card.classList.add('w8-done'); check.disabled = true;
-        chips.forEach(b => { b.disabled = true; });
-      };
-      if (solved) {
+      const names = () => (chosen.size ? s.forces.filter(x => chosen.has(x.id)).map(x => `${x.name} ${GLYPH(x.dir)}`).join(', ') : 'keine Kraft eingezeichnet');
+      const lock = () => { locked = true; check.disabled = true; chips.forEach(b => { b.disabled = true; }); };
+      const okReason = () => (f === 'rot' && s.forces.some(x => x.kind === 'schein') ? 'Die roten, gestrichelten Pfeile sind **Scheinkräfte**: Es gibt sie nur im mitrotierenden System.' : '');
+      if (done) {
         KKRot.forcesNeeded(s, f).forEach(id => chosen.add(id));
         chips.forEach(b => b.setAttribute('aria-pressed', String(chosen.has(b.dataset.id))));
         redraw(true); lock();
-        fb.append(feedback(true, { title: 'Schon gelöst', body: OK[s.id][f] }));
-        askCtx(card, { solved: true, tries: [{ t: 'gesetzt: ' + s.forces.filter(x => chosen.has(x.id)).map(x => x.name).join(', '), ok: true }], feedback: OK[s.id][f] }, false);
+        fb.append(feedback(true, { title: 'Schon gelöst.', body: OK[s.id][f], reason: okReason() }));
+        askCtx(card, { solved: true, tries: [{ t: names(), ok: true }], feedback: plain(OK[s.id][f]) }, false);
         return card;
       }
       redraw();
       check.addEventListener('click', () => {
-        if (card.classList.contains('w8-done')) return;
+        if (locked) return;
         fb.innerHTML = '';
         const res = KKRot.checkForces(s, f, [...chosen]);
-        const said = chosen.size ? s.forces.filter(x => chosen.has(x.id)).map(x => `${x.name} ${GLYPH(x.dir)}`).join(', ') : 'keine Kraft gesetzt';
-        card._ask.tries.push({ t: said, ok: res.ok });
         if (res.ok) {
           lock(); redraw(true);
-          askCtx(card, { solved: true, feedback: OK[s.id][f] });
-          fb.append(feedback(true, { title: 'Richtig gezeichnet!', body: OK[s.id][f], reason: f === 'rot' && s.forces.some(x => x.kind === 'schein') ? 'Die roten, gestrichelten Pfeile sind **Scheinkräfte**: Es gibt sie nur im mitrotierenden System.' : '' }));
+          askTry(card, names(), true, { solved: true, feedback: plain(OK[s.id][f]) });
+          fb.append(feedback(true, { title: 'Richtig gezeichnet!', body: OK[s.id][f], reason: okReason() }));
           stamp(card, true); Sound.play('ok');
-          solvedUpTo(ITEMS.indexOf(it));
+          next();
           return;
         }
-        mistakes++; save();
         const lines = [...res.missing.map(x => `**Fehlt: ${x.name}.** ${KKRot.forceWhy(x, f, true)}`), ...res.extra.map(x => `**Zu viel: ${x.name}.** ${KKRot.forceWhy(x, f, false)}`)];
-        askCtx(card, { feedback: plain(lines.join(' ')) });
+        askTry(card, names(), false, { feedback: plain(lines.join(' ')) });
         fb.append(feedback(false, {
           title: res.missing.length && res.extra.length ? 'Da fehlt etwas, und etwas ist zu viel.' : res.missing.length ? `Da fehlt noch ${res.missing.length === 1 ? 'eine Kraft' : res.missing.length + ' Kräfte'}.` : `${res.extra.length === 1 ? 'Ein Pfeil gehört' : res.extra.length + ' Pfeile gehören'} hier nicht hin.`,
           reason: lines.join('<br>'),
@@ -155,30 +146,22 @@
       });
       return card;
     }
-    function followCard(it, { solved = false } = {}) {
-      const F = SC[it.s].follow;
-      if (solved) return F.kind === 'num' ? W8.solvedNum(F, 'Nachgefragt') : W8.solvedMcq(F, 'Nachgefragt');
-      const done = (first, m) => { mistakes += m || 0; solvedUpTo(ITEMS.indexOf(it)); };
-      return F.kind === 'num'
-        ? numq({ q: F.q, label: 'Nachgefragt', unit: F.unit, answer: F.answer, checks: W8.checksOf(F.checks), hint: F.hint, solution: F.solution, onDone: done })
-        : mcq({ q: F.q, label: 'Nachgefragt', opts: F.opts, hint: F.hint, onDone: done });
+    function followCard(it, done, next) {
+      const Q = SC[it.s].follow;
+      const card = Q.kind === 'num'
+        ? numq({ q: Q.q, label: 'Nachgefragt', unit: Q.unit, answer: Q.answer, checks: W8.checksOf(Q.checks), hint: Q.hint, solution: Q.solution, done, onDone: (first, m, shown) => next(shown) })
+        : mcq({ q: Q.q, label: 'Nachgefragt', opts: Q.opts, hint: Q.hint, done, onDone: () => next() });
+      return W8.own(card);
     }
-    const cardFor = (i, solved) => (ITEMS[i].f === 'follow' ? followCard(ITEMS[i], { solved }) : diagramCard(ITEMS[i], { solved }));
-    function solvedUpTo(i) {
-      n = Math.max(n, i + 1);
-      save();
-      if (n >= ITEMS.length) {
-        if (!ctx.done()) {
-          ctx.finish(starsFrom(mistakes, 1, 4), `Kräfte-Zeichner geschafft! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alles auf Anhieb richtig.'} Echte Kräfte und Scheinkräfte kannst du jetzt auseinanderhalten.`);
-          Progress.clearPart('w8', 'kraefte');
-        }
-        return;
-      }
-      steps.add(cardFor(n, false));
-    }
-    for (let i = 0; i < n; i++) steps.add(cardFor(i, true));
-    if (n < ITEMS.length) steps.add(cardFor(n, false));
-    steps.show(Number.isInteger(P0.pos) ? clamp(P0.pos, 0, steps.count - 1) : steps.count - 1, false);
+    const F = W8.flow({
+      ctx, mode: 'kraefte', total: ITEMS.length, label: 'Aufgabe', stars: [1, 4],
+      make: (j, done, next) => (ITEMS[j].f === 'follow' ? followCard(ITEMS[j], done, next) : diagramCard(ITEMS[j], done, next)),
+      msg: m => `Kräfte-Zeichner geschafft! ${m ? `${m} Fehlversuch${m === 1 ? '' : 'e'}.` : 'Alles auf Anhieb richtig.'} Echte Kräfte und Scheinkräfte kannst du jetzt auseinanderhalten.`
+    });
+    root.append(
+      W8.say(W8.EIN, '**Von außen** (Inertialsystem) zeichnest du nur **echte** Kräfte – jede hat einen Verursacher (Erde, Faden, Straße, Wand, Kette). Ihre Resultierende zur Mitte heißt **Zentripetalkraft**. **Mitrotierend** kommen **Scheinkräfte** dazu: Zentrifugalkraft, und für bewegte Körper die Corioliskraft.'),
+      F.tally, F.el,
+      why('**Zentripetalkraft ist keine eigene Kraft.** Sie ist der Name für die resultierende Kraft zur Mitte – geliefert von Faden, Reibung, Normalkraft, Kette oder Gravitation. Wer sie zusätzlich einzeichnet, zählt eine Kraft doppelt.<br>**Scheinkräfte** gibt es nur im mitrotierenden System. Sie haben keinen Verursacher und darum keine Gegenkraft (Newton 3).', 'Warum? (Kräfte)'));
   }
   render.data = { ITEMS };
   registerMode('w8', 'kraefte', render);

@@ -3,7 +3,9 @@
    Welt 8 · Modus 9: Boss – Schularbeit
    Teil A Multiple Choice (je 1 P), Teil B Rechnen (je 2 P),
    Teil C Herleitung (6 P), Teil D Erklären (je 3 P) – 35 Punkte.
-   Eine Aufgabe pro Seite. Ca. 20 % Wiederholung (Welt 1 und 2).
+   Eine Aufgabe pro Seite, freies Blättern. Ca. 20 % Wiederholung (Welt 1 und 2).
+   Fehlversuche je Aufgabe werden sofort gespeichert: Nach dem Neuladen gibt es
+   dafür nicht wieder volle Punkte.
    ===================================================================== */
 (() => {
   const MC = [
@@ -84,24 +86,28 @@
         { value: 85, msg: 'Er geht in Fahrtrichtung: aus $u′ = u − v$ folgt $u = u′ + v$.' },
         { value: 5, msg: 'Das ist die Geschwindigkeit relativ zum Zug.' }
       ], hint: '$u = u′ + v$.', solution: '$u = u′ + v = 5\\,\\text{km/h} + 90\\,\\text{km/h} = 95\\,\\text{km/h}$' },
-    { world: 'w2', mode: 'gamma', q: 'Wiederholung Welt 2: Berechne den Gamma-Faktor $γ = \\frac{1}{\\sqrt{1 − v^2/c^2}}$ für $v = 0{,}8\\,c$.', unit: '', answer: 5 / 3,
+    { world: 'w2', mode: 'gamma', q: 'Berechne den Gamma-Faktor $γ = \\frac{1}{\\sqrt{1 − v^2/c^2}}$ für $v = 0{,}8\\,c$.', unit: '', answer: 5 / 3,
       checks: [
         { value: .6, msg: '0,6 ist $\\sqrt{1 − 0{,}64} = \\frac{1}{γ}$. Kehrwert nehmen.' },
         { value: 25 / 9, msg: 'Das ist $γ^2$. Wurzel nicht vergessen.' }
       ], hint: '$1 − 0{,}64 = 0{,}36$.', solution: '$γ = \\frac{1}{\\sqrt{0{,}36}} = \\frac{1}{0{,}6} ≈ 1{,}67$' }
   ];
 
+  /* Herleitung (Teil C): Schritte in richtiger Reihenfolge; deps = worauf ein Schritt aufbaut.
+     free = Stellen, die vertauscht stehen dürfen (genau die Reihenfolgen, die deps erlauben – siehe Test). */
   const DERIV = {
-    q: 'Herleitung: Ein Körper ($m$) läuft auf einem Kreis mit Radius $r$ in der Umlaufdauer $T$. Bring die Schritte so in eine Reihenfolge, dass jeder Schritt nur verwendet, was vorher schon dasteht – von $T$ über $v = ω·r$ bis $F = m·ω^2·r$.',
+    q: 'Ein Körper (Masse $m$) läuft auf einem Kreis mit Radius $r$ in der Umlaufdauer $T$. Bring die Herleitung von $T$ über $v = ω·r$ bis $F = m·ω^2·r$ in eine Reihenfolge, in der jeder Schritt nur verwendet, was vorher schon dasteht.',
+    task: 'Ein Körper (Masse m) läuft auf einem Kreis mit Radius r in der Umlaufdauer T. Herleitung von T über v = ω·r bis zur Zentripetalkraft F = m·ω²·r: Bringe die Schritte in eine Reihenfolge, in der jeder Schritt nur verwendet, was vorher schon dasteht.',
+    free: [[1, 2]],
     steps: [
-      { t: 'Ein Umlauf: Weg $s = 2π·r$ in der Umlaufdauer $T$.', deps: [] },
-      { t: 'Bahngeschwindigkeit: $v = \\frac{s}{T} = \\frac{2π·r}{T}$.', deps: [0] },
-      { t: 'Winkelgeschwindigkeit: $ω = \\frac{2π}{T}$.', deps: [0] },
-      { t: 'Also $v = ω·r$.', deps: [1, 2] },
-      { t: 'Zentripetalkraft im Inertialsystem: $F = \\frac{m·v^2}{r}$.', deps: [] },
-      { t: 'Einsetzen und kürzen: $F = \\frac{m·(ω·r)^2}{r} = m·ω^2·r$.', deps: [3, 4] }
+      { t: 'Ein Umlauf: Weg $s = 2π·r$ in der Umlaufdauer $T$.', deps: [], need: 'Am Anfang steht, was bei einem Umlauf passiert: Weg $2π·r$ in der Zeit $T$.' },
+      { t: 'Bahngeschwindigkeit: $v = \\frac{s}{T} = \\frac{2π·r}{T}$.', deps: [0], need: 'Für $v = \\frac{s}{T}$ müssen Weg und Zeit eines Umlaufs schon dastehen.' },
+      { t: 'Winkelgeschwindigkeit: $ω = \\frac{2π}{T}$.', deps: [0], need: '$ω = \\frac{2π}{T}$ braucht die Umlaufdauer $T$ – die muss vorher eingeführt sein.' },
+      { t: 'Also $v = ω·r$.', deps: [1, 2], need: 'Für $v = ω·r$ müssen $v = \\frac{2π·r}{T}$ und $ω = \\frac{2π}{T}$ schon dastehen.' },
+      { t: 'In die Zentripetalkraft $F = \\frac{m·v^2}{r}$ einsetzen und kürzen: $F = \\frac{m·(ω·r)^2}{r} = m·ω^2·r$.', deps: [3], need: 'Einsetzen geht erst, wenn $v = ω·r$ dasteht.' }
     ]
   };
+  const derivPts = m => (m === 0 ? 6 : m === 1 ? 4 : m === 2 ? 2 : 1);
 
   const EXPLAIN = [
     { world: 'w8', mode: 'drehscheibe', id: 'e1', q: 'Erkläre: Eine Kugel wird auf einer Drehscheibe losgelassen (reibungsfrei). Warum fliegt sie von außen betrachtet tangential geradeaus, während sie für jemanden, der auf der Scheibe mitfährt, nach außen driftet?',
@@ -123,165 +129,110 @@
   const TOTAL = TASKS.reduce((a, t) => a + t.pts, 0);
 
   function render(root, ctx) {
-    const P0 = Store.data.parts['w8/boss'] || {};
-    const pts = Object.assign({}, P0.pts || {});
-    let submitted = false;
-    const steps = W8.steps({ label: 'Aufgabe', total: TASKS.length, onPos: p => save(p) });
-    const save = pos => { Store.data.parts['w8/boss'] = { pts: Object.assign({}, pts), pos: pos == null ? steps.index : pos }; Store.save(); };
-    ctx.setHelp({ task: 'Schularbeit-Simulation: Bezugssysteme, Inertialsysteme, Scheinkräfte, Corioliskraft (dazu Wiederholung aus Welt 1 und 2).', values: {} });
+    const sv = Store.data.parts['w8/boss'] || {};
+    const saved = sv.pts || {};
+    const pts = {};
+    const ek = Object.assign({}, sv.ek || {});
+    // Fehlversuche je Aufgabe, sofort gespeichert: Nach dem Neuladen gibt es dafür nicht wieder volle Punkte
+    const miss = Object.assign({}, sv.miss || {});
+    const missOf = key => miss[key] || 0;
+    let ready = false, submitted = false;
+    const addMiss = key => d => { if (submitted) return; miss[key] = missOf(key) + d; persist(); };
+    ctx.setHelp({ task: 'Übungsaufgaben zu Bezugssystemen, Inertialsystemen, Scheinkräften (Zentrifugal- und Corioliskraft) und Kreisbewegung, dazu Wiederholung von Galilei-Transformation, Postulaten und Gamma-Faktor.', values: {} });
+    const list = [];
+    const st = qSteps({ label: 'Aufgabe', total: TASKS.length, onShow: () => { if (ready) persist(); update(); } });
     const total = h('b', { class: 'pts-total' }, '0');
     const paper = h('div', { class: 'test-paper sheet' },
       h('div', { class: 'test-head' },
         h('div', { class: 'pixel red' }, 'Schularbeit · Physik'),
         h('h2', {}, 'Bezugssysteme & Coriolis'),
         h('div', { class: 'test-meta' }, h('span', {}, 'Name: ', h('span', { class: 'hand-line' }, 'ich')), h('span', {}, 'Punkte: ', total, ' / ' + TOTAL))),
-      h('p', { class: 'muted', html: rich('Eine Aufgabe pro Seite. Falsche Antworten werden erklärt, du darfst nochmal – beim 1. Versuch volle Punkte, danach weniger. Das Formelheft ist erlaubt (Knopf oben). Am Ende abgeben.') }),
-      steps.el);
+      h('p', { class: 'muted', html: rich('Eine Aufgabe pro Seite, blättern mit „Zurück“ und „Weiter“. Falsche Antworten werden erklärt, du darfst nochmal: Beim 1. Versuch gibt es volle Punkte, danach weniger. Das Formelheft ist erlaubt. Am Ende abgeben.') }),
+      st.el);
     const submit = h('button', { class: 'btn primary block', type: 'button', disabled: true }, 'Schularbeit abgeben');
-    const status = h('p', { class: 'muted center' });
+    const status = h('p', { class: 'muted center', 'aria-live': 'polite' });
+    const toOpen = h('button', { class: 'btn small', type: 'button', hidden: true }, 'Zur nächsten offenen Aufgabe');
     const result = h('div');
-    root.append(paper, status, submit, result);
 
+    function persist() {
+      if (submitted) return; // nach der Abgabe ist der Zwischenstand leer (eine Wiederholung startet frisch)
+      Store.data.parts['w8/boss'] = { pts: Object.assign({}, pts), ek: Object.assign({}, ek), miss: Object.assign({}, miss), at: Math.max(0, st.index) };
+      Store.save();
+    }
     function update() {
       const got = Object.values(pts).reduce((a, b) => a + (b || 0), 0);
       total.textContent = fmt(got, 2);
-      const open = TASKS.filter(t => pts[t.key] === undefined).length;
-      submit.disabled = open > 0 || submitted;
-      status.textContent = submitted ? 'Abgegeben.' : open ? `Noch ${open} Aufgabe${open === 1 ? '' : 'n'} offen.` : 'Alles bearbeitet. Du kannst abgeben.';
+      const open = list.filter(t => pts[t.key] === undefined);
+      submit.disabled = open.length > 0 || submitted;
+      status.textContent = submitted ? 'Abgegeben.' : open.length
+        ? `Noch ${open.length} Aufgabe${open.length === 1 ? '' : 'n'} offen${open.length <= 6 ? ': ' + open.map(t => t.n).join(', ') : ''}.`
+        : 'Alles bearbeitet. Du kannst abgeben.';
+      toOpen.hidden = submitted || !open.length || (open.length === 1 && open[0].n - 1 === st.index);
     }
-    const badge = (t, p) => h('span', { class: 'pbox' + (p === undefined ? '' : p >= t.pts ? ' full' : p > 0 ? ' part' : ' zero') }, `${p === undefined ? '__' : fmt(p, 2)} / ${fmt(t.pts)} P`);
-    function frame(t, card) {
-      card.insertBefore(h('div', { class: 'task-h' }, h('span', { class: 'tlabel' }, t.label + (t.data.world !== 'w8' ? ` (Wiederholung Welt ${t.data.world.slice(1)})` : '')), badge(t, pts[t.key])), card.firstChild);
-      return card;
+    toOpen.addEventListener('click', () => {
+      for (let k = 1; k <= list.length; k++) { const j = (st.index + k) % list.length; if (pts[list[j].key] === undefined) { Sound.play('click'); st.show(j); return; } }
+    });
+    /** Aufgabe mit Kopfzeile (Teil, Punkte-Kästchen) in den Stapel legen */
+    function task(t, card) {
+      const badge = h('span', { class: 'pbox' }, `__ / ${fmt(t.pts)} P`);
+      const rep = t.data.world !== 'w8' ? ` (Wiederholung Welt ${t.data.world.slice(1)})` : '';
+      const wrap = h('section', { class: 'task' }, h('div', { class: 'task-h' }, h('span', { class: 'tlabel' }, t.label + rep), badge), W8.own(card));
+      list.push(Object.assign({ n: list.length + 1, wrap }, t));
+      wrap.setPts = (p, fresh = true) => {
+        if (fresh && pts[t.key] !== undefined) return;
+        pts[t.key] = Math.round(p * 10) / 10;
+        badge.textContent = `${fmt(pts[t.key], 2)} / ${fmt(t.pts)} P`;
+        badge.classList.remove('full', 'part', 'zero');
+        badge.classList.add(pts[t.key] >= t.pts ? 'full' : pts[t.key] > 0 ? 'part' : 'zero');
+        if (fresh) { persist(); st.refresh(); }
+        update();
+      };
+      st.add(wrap);
+      if (saved[t.key] !== undefined) wrap.setPts(saved[t.key], false);
+      return wrap;
     }
-    function setPts(i, p) {
-      const t = TASKS[i];
-      if (pts[t.key] !== undefined) return;
-      pts[t.key] = Math.round(p * 10) / 10;
-      const b = steps.cards[i] && steps.cards[i].querySelector('.pbox');
-      if (b) b.replaceWith(badge(t, pts[t.key]));
-      save(); update();
-      const next = TASKS.findIndex(x => pts[x.key] === undefined);
-      if (next >= 0 && next >= steps.count) steps.add(liveCard(next));
-    }
+    const was = key => saved[key] !== undefined;
 
-    function liveCard(i) {
-      const t = TASKS[i], d = t.data;
-      if (t.part === 'A') return frame(t, mcq({ q: d.q, opts: d.opts, hint: d.hint, onDone: (f, mis) => setPts(i, mis === 0 ? 1 : mis === 1 ? .5 : 0) }));
-      if (t.part === 'B') return frame(t, numq({ q: d.q, unit: d.unit, answer: d.answer, checks: W8.checksOf(d.checks), hint: d.hint, solution: d.solution, countReveal: false, onDone: (f, mis, revealed) => setPts(i, revealed ? 0 : mis === 0 ? 2 : mis === 1 ? 1 : .5) }));
-      if (t.part === 'C') return frame(t, derivCard(i));
-      return frame(t, explainCard(i));
-    }
-    function doneCard(i) {
-      const t = TASKS[i], d = t.data, p = pts[t.key];
-      let card;
-      if (t.part === 'A') card = W8.solvedMcq(d);
-      else if (t.part === 'B') card = W8.solvedNum(d);
-      else if (t.part === 'C') card = W8.solvedCard({ q: DERIV.q, answer: DERIV.steps.map((s, k) => `${k + 1}. ${s.t}`).join(' '), why: 'Jeder Schritt steht nach seinen Voraussetzungen.' });
-      else card = W8.solvedCard({ q: d.q, answer: '', why: 'Musterlösung: ' + d.keys.join(' · ') });
-      card.querySelector('.fb-h').textContent = `Bearbeitet: ${fmt(p, 2)} von ${fmt(t.pts)} Punkten`;
-      return frame(t, card);
-    }
-
-    function derivCard(i) {
-      const deps = DERIV.steps.map(s => s.deps);
-      const card = qcard({ q: DERIV.q, ctx: { options: DERIV.steps.map(s => s.t) } });
-      const list = h('ol', { class: 'sort-list', 'aria-label': 'Rechenschritte' });
-      const order = shuffle(DERIV.steps.map((_, k) => k));
-      if (KKRot.depBad(order, deps) === -1) order.reverse();
-      order.forEach(si => list.append(h('li', { class: 'sort-item', 'data-i': si },
-        h('span', { class: 'grip', 'aria-label': 'Ziehen zum Verschieben', title: 'ziehen' }, '⋮⋮'),
-        h('span', { class: 'num' }), h('div', { class: 'body', html: rich(DERIV.steps[si].t) }))));
-      const fb = h('div', { class: 'stack-s' });
-      const check = h('button', { class: 'btn primary', type: 'button' }, 'Reihenfolge prüfen');
-      card.add(h('p', { class: 'muted' }, 'Am Griff ⋮⋮ ziehen – oder einen Schritt antippen und dann die Stelle, an die er soll.'), list, h('div', { class: 'row' }, check), fb);
-      sortable(list, { onChange: () => $$('.sort-item', list).forEach(x => x.classList.remove('ok', 'bad')) });
-      let mis = 0, done = false;
-      check.addEventListener('click', () => {
-        if (done) return;
-        const items = $$('.sort-item', list), cur = items.map(it => +it.dataset.i);
-        items.forEach(x => x.classList.remove('ok', 'bad'));
-        fb.innerHTML = '';
-        const bad = KKRot.depBad(cur, deps);
-        const said = cur.map((si, k) => `${k + 1}. ${plain(DERIV.steps[si].t)}`).join(' | ');
-        if (bad === -1) {
-          done = true;
-          items.forEach(x => x.classList.add('ok'));
-          list.classList.add('locked'); check.disabled = true;
-          const p = mis === 0 ? 6 : mis === 1 ? 4 : mis === 2 ? 2 : 1;
-          card._ask.tries.push({ t: said, ok: true });
-          askCtx(card, { solved: true, feedback: 'Richtige Reihenfolge.' });
-          fb.append(feedback(true, { title: 'Herleitung vollständig!', body: `${p} von 6 Punkten.` }));
-          stamp(card, true); Sound.play('ok');
-          setPts(i, p);
-          return;
-        }
-        mis++;
-        for (let k = 0; k < bad; k++) items[k].classList.add('ok');
-        items[bad].classList.add('bad');
-        card._ask.tries.push({ t: said, ok: false });
-        askCtx(card, { feedback: `Schritt ${bad + 1} braucht etwas, das noch nicht dasteht.` });
-        fb.append(feedback(false, { title: `Schritt ${bad + 1} passt hier noch nicht.`, body: 'Jeder Schritt darf nur verwenden, was vorher schon dasteht. Fang beim Umlauf an und hör mit $F = m·ω^2·r$ auf.', hint: 'Welche Schritte brauchen gar nichts Vorheriges?' }));
-        stamp(card, false); Sound.play('no');
-      });
-      return card;
-    }
-    function explainCard(i) {
-      const e = TASKS[i].data;
-      const card = qcard({ q: e.q });
-      const ta = h('textarea', { class: 'answer', id: 'boss8-' + e.id, placeholder: 'Schreib hier deine Erklärung (wie bei der Schularbeit) …' });
-      ta.value = Progress.draft('w8-boss-' + e.id);
-      ta.addEventListener('input', () => Progress.draft('w8-boss-' + e.id, ta.value));
-      const reveal = h('button', { class: 'btn small', type: 'button' }, 'Musterlösung zeigen');
-      const sol = h('div', { class: 'stack-s', hidden: true });
-      const checks = e.keys.map((kk, j) => {
-        const id = `boss8-${e.id}-k${j}`;
-        const cb = h('input', { type: 'checkbox', id });
-        return { cb, row: h('label', { class: 'key-row', for: id }, cb, h('span', { html: rich(kk) })) };
-      });
-      const rate = h('button', { class: 'btn small primary', type: 'button' }, 'Punkte übernehmen');
-      sol.append(h('div', { class: 'pixel ink' }, 'Musterlösung: Diese Punkte sollten vorkommen'), ...checks.map(c => c.row),
-        h('p', { class: 'muted' }, 'Hak ehrlich ab, was in deiner Erklärung steckt (sinngemäß reicht).'), rate);
-      const MIN_TEXT = 40;
-      const needText = h('p', { class: 'muted' }, `Erst selbst erklären: Die Musterlösung kommt ab ${MIN_TEXT} Zeichen eigenem Text.`);
-      const gate = () => { const ok = ta.value.trim().length >= MIN_TEXT; reveal.disabled = !ok; needText.hidden = ok || !sol.hidden; };
-      ta.addEventListener('input', gate);
-      reveal.addEventListener('click', () => {
-        if (ta.value.trim().length < MIN_TEXT) return;
-        sol.hidden = false; reveal.hidden = true; needText.hidden = true; Sound.play('click');
-        askCtx(card, { tries: [{ t: ta.value.trim(), ok: null }], feedback: 'Musterlösung: ' + e.keys.map(plain).join(' · ') });
-      });
-      rate.addEventListener('click', () => {
-        const got = checks.filter(c => c.cb.checked).length;
-        checks.forEach(c => { c.cb.disabled = true; });
-        rate.disabled = true; ta.disabled = true;
-        const missing = checks.filter(c => !c.cb.checked);
-        sol.append(feedback(got === e.keys.length, {
-          title: got === e.keys.length ? 'Vollständig!' : `${got} von ${e.keys.length} Punkten drin.`,
-          body: missing.length ? 'Das fehlte noch: ' + missing.map(c => c.row.textContent).join(' · ') : 'Alle Kernpunkte erklärt.',
-          hint: missing.length ? 'Lies die fehlenden Punkte nochmal und formuliere sie in eigenen Worten.' : ''
-        }));
-        askCtx(card, { solved: true });
-        setPts(i, got / e.keys.length * 3);
-      });
-      card.add(ta, h('div', { class: 'row' }, reveal), needText, sol);
-      gate();
-      return card;
-    }
+    TASKS.forEach(t => {
+      const d = t.data, key = t.key;
+      let w = null, card;
+      if (t.part === 'A') {
+        card = mcq({ q: d.q, opts: d.opts, hint: d.hint, done: was(key), onDone: () => w.setPts(missOf(key) === 0 ? 1 : missOf(key) === 1 ? .5 : 0) });
+        if (!was(key)) liveMiss(card, addMiss(key));
+      } else if (t.part === 'B') {
+        card = numq({ q: d.q, unit: d.unit, answer: d.answer, checks: W8.checksOf(d.checks), hint: d.hint, solution: d.solution, countReveal: false,
+          done: was(key) ? (saved[key] === 0 ? 'shown' : true) : false,
+          onDone: (first, m, revealed) => w.setPts(revealed ? 0 : missOf(key) === 0 ? 2 : missOf(key) === 1 ? 1 : .5) });
+        if (!was(key)) liveMiss(card, addMiss(key));
+      } else if (t.part === 'C') {
+        card = orderq({ q: DERIV.q, steps: DERIV.steps, free: DERIV.free, task: DERIV.task, done: was(key),
+          okTitle: 'Herleitung vollständig!', okText: () => `Richtig geordnet: ${derivPts(missOf(key))} von 6 Punkten.`,
+          needDefault: 'Jeder Schritt darf nur verwenden, was vorher schon dasteht. Fang beim Umlauf an und hör mit $F = m·ω^2·r$ auf.',
+          onMiss: () => addMiss(key)(1),
+          onSolved: () => w.setPts(derivPts(missOf(key))) });
+      } else {
+        card = explainq({ q: d.q, keys: d.keys, id: 'w8-boss-' + d.id, score: (k, n) => Math.round(k / n * 3 * 10) / 10,
+          done: was(key) ? { checked: ek[key] } : null,
+          onRated: (p, sel) => { ek[key] = sel; w.setPts(p); } });
+      }
+      w = task(t, card);
+    });
+    if (Number.isInteger(sv.at)) st.show(clamp(sv.at, 0, list.length - 1), false);
+    else { const firstOpen = list.findIndex(t => pts[t.key] === undefined); st.show(firstOpen >= 0 ? firstOpen : 0, false); }
+    ready = true;
 
     submit.addEventListener('click', () => {
       if (submitted) return;
-      submitted = true;
       const got = Object.values(pts).reduce((a, b) => a + b, 0);
       const pct = 100 * got / TOTAL;
       const grade = GRADES.find(g => pct >= g[0])[1];
       const stars = pct >= 90 ? 3 : pct >= 70 ? 2 : 1;
       const weak = new Map();
-      for (const t of TASKS) {
+      for (const t of list) {
         if (pts[t.key] >= t.pts) continue;
-        const w = WORLDS[t.data.world];
-        const m = w && w.modes.find(x => x.id === t.data.mode && x.render);
-        if (m) weak.set(`${t.data.world}-${t.data.mode}`, `Welt ${w.num}: ${m.title}`);
+        const wd = WORLDS[t.data.world];
+        const m = wd && wd.modes.find(x => x.id === t.data.mode && x.render);
+        if (m) weak.set(`${t.data.world}-${t.data.mode}`, `Welt ${wd.num}: ${m.title}`);
       }
       result.innerHTML = '';
       const card = h('div', { class: 'sheet stack grade-card', style: { position: 'relative' } },
@@ -291,21 +242,17 @@
         h('p', { class: 'muted' }, 'Notenschlüssel nur als Beispiel (87,5 / 75 / 62,5 / 50 %). Deine Lehrkraft legt ihren eigenen fest.'),
         weak.size ? h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Zum Wiederholen:'),
           h('div', { class: 'row' }, ...[...weak].map(([go, label]) => h('button', { class: 'btn small', type: 'button', onclick: () => Router.go(go) }, label)))) : h('p', {}, 'Keine Schwachstellen. Stark!'),
-        h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { Sound.play('click'); Router.render(); } }, 'Nochmal schreiben')));
+        h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { Sound.play('click'); Router.render(); } }, 'Nochmal von vorne')));
       card.append(h('div', { class: 'stamp stay' + (pct >= 50 ? '' : ' no') }, pct >= 50 ? grade.split(' (')[0].toUpperCase() : 'NOCHMAL!'));
       result.append(card);
+      submitted = true;
       update();
-      Progress.clearPart('w8', 'boss');
-      ['e1', 'e2', 'e3'].forEach(id => { if (Store.data.drafts['w8-boss-' + id]) Progress.draft('w8-boss-' + id, ''); });
+      Progress.clearPart('w8', 'boss'); // leert auch die Erklär-Entwürfe (w8-boss-…)
       ctx.finish(stars, `Schularbeit abgegeben: ${fmt(got, 2)} von ${TOTAL} Punkten (${grade}). Der Spickzettel ist jetzt freigeschaltet.`);
       result.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
     });
 
-    // Aufbau: erledigte Aufgaben (Punkte gibt es nur der Reihe nach) als Rückblick, dann die erste offene
-    TASKS.forEach((t, i) => { if (pts[t.key] !== undefined) steps.add(doneCard(i)); });
-    const firstOpen = TASKS.findIndex(t => pts[t.key] === undefined);
-    if (firstOpen >= 0) steps.add(liveCard(firstOpen));
-    steps.show(Number.isInteger(P0.pos) ? clamp(P0.pos, 0, steps.count - 1) : steps.count - 1, false);
+    root.append(paper, status, h('div', { class: 'row', style: { justifyContent: 'center' } }, toOpen), submit, result);
     update();
   }
   render.data = { MC, CALC, DERIV, EXPLAIN, TASKS, TOTAL, GRADES };
