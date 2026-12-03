@@ -127,6 +127,15 @@
       if (dy > 0) tMax = Math.min(tMax, (R.y + R.h - 2 - y0) / dy); if (dy < 0) tMax = Math.min(tMax, (R.y + 24 - y0) / dy);
       g.save(); g.strokeStyle = cols.red; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + dx * tMax, y0 + dy * tMax); g.stroke(); g.restore();
     }
+    /** Beschriftung neben einem Punkt, quer zur Blickrichtung (dx, dy): side 1 = obere Seite, −1 = untere */
+    function tagAt(text, x, y, dx, dy, color, side = 1) {
+      const L = Math.hypot(dx, dy) || 1;
+      let nx = -dy / L, ny = dx / L;
+      if (ny > .2 || (Math.abs(ny) <= .2 && nx < 0)) { nx = -nx; ny = -ny; }
+      nx *= side; ny *= side;
+      W9Draw.label(g, text, x + nx * 11, y + ny * 11, { color, halo: cols.sheet,
+        align: nx < -.35 ? 'right' : nx > .35 ? 'left' : 'center', base: ny < -.35 ? 'bottom' : ny > .35 ? 'top' : 'middle' });
+    }
     function helio(R, q) {
       frame(R, 'Sonne in der Mitte');
       const cx = R.x + R.w / 2, cy = R.y + R.h / 2 + 8, s = Math.min(R.w, R.h - 30) / 2 / 1.7;
@@ -136,8 +145,8 @@
       ray(E[0], E[1], M[0] - E[0], M[1] - E[1], R);
       W9Draw.dot(g, E[0], E[1], 6, cols.w9Earth, cols.text);
       W9Draw.dot(g, M[0], M[1], 5, cols.w9Mars, cols.text);
-      W9Draw.label(g, 'Erde', E[0] + 8, E[1] + 14, { color: cols.text });
-      W9Draw.label(g, 'Mars', M[0] + 8, M[1] - 6, { color: cols.red });
+      tagAt('Mars', M[0], M[1], M[0] - E[0], M[1] - E[1], cols.red, 1);
+      tagAt('Erde', E[0], E[1], M[0] - E[0], M[1] - E[1], cols.text, -1);
     }
     function geo(R, t) {
       frame(R, 'Erde in der Mitte');
@@ -160,8 +169,8 @@
       W9Draw.dot(g, D[0], D[1], 2.5, cols.ink);
       W9Draw.dot(g, cx, cy, 6, cols.w9Earth, cols.text);
       W9Draw.dot(g, Pp[0], Pp[1], 5, cols.w9Mars, cols.text);
-      W9Draw.label(g, 'Mars', Pp[0] + 8, Pp[1] - 6, { color: cols.red });
-      W9Draw.label(g, 'Erde', cx + 8, cy + 15, { color: cols.text });
+      tagAt('Mars', Pp[0], Pp[1], Pp[0] - cx, Pp[1] - cy, cols.red, 1);
+      tagAt('Erde', cx, cy, Pp[0] - cx, Pp[1] - cy, cols.text, -1);
       W9Draw.label(g, 'gestrichelt: parallel', R.x + 8, R.y + R.h - 8, { font: '12px "Patrick Hand", cursive', color: cols.wAccent });
     }
     function skyband(R, q) {
@@ -180,7 +189,7 @@
         g.beginPath(); g.moveTo(X(a.l), Y(a.b)); g.lineTo(X(b.l), Y(b.b)); g.stroke();
       }
       W9Draw.dot(g, X(q.lam), Y(q.beta), 5, '#ff7a5c', '#fff');
-      const L = (t, x, y, al = 'left', c = '#e8ebf4') => W9Draw.label(g, t, x, y, { font: '13px "Patrick Hand", cursive', color: c, align: al });
+      const L = (t, x, y, al = 'left', c = '#e8ebf4') => W9Draw.label(g, t, x, y, { font: '13px "Patrick Hand", cursive', color: c, align: al, halo: cols.w9Sky });
       L(R.w < 420 ? 'Himmel von der Erde aus' : 'Himmel von der Erde aus (Osten links, Westen rechts)', R.x + 8, R.y + 16);
       L('Osten', R.x + 8, R.y + R.h - 8); L('Westen', R.x + R.w - 8, R.y + R.h - 8, 'right');
       L('Ekliptik', R.x + R.w - 8, Y(0) - 5, 'right', 'rgba(200,210,255,.8)');

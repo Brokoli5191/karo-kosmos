@@ -101,8 +101,11 @@ const W9Draw = (() => {
     S.dispose = () => { if (ro) ro.disconnect(); else window.removeEventListener('resize', fit); };
     return S;
   }
-  function label(c, text, x, y, { font = '13px "Patrick Hand", cursive', color = '#000', align = 'left', base = 'alphabetic' } = {}) {
-    c.save(); c.font = font; c.fillStyle = color; c.textAlign = align; c.textBaseline = base; c.fillText(text, x, y); c.restore();
+  /** Beschriftung im Canvas; halo = Farbe eines schmalen Randes, damit Linien darunter die Schrift nicht zerschneiden */
+  function label(c, text, x, y, { font = '13px "Patrick Hand", cursive', color = '#000', align = 'left', base = 'alphabetic', halo = null } = {}) {
+    c.save(); c.font = font; c.textAlign = align; c.textBaseline = base;
+    if (halo) { c.lineJoin = 'round'; c.lineWidth = 4; c.strokeStyle = halo; c.strokeText(text, x, y); }
+    c.fillStyle = color; c.fillText(text, x, y); c.restore();
   }
   function arrowCv(c, x1, y1, x2, y2, color, lw = 2, head = 8) {
     const a = Math.atan2(y2 - y1, x2 - x1);

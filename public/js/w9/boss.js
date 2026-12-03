@@ -230,8 +230,9 @@
 
     submit.addEventListener('click', () => {
       if (submitted) return;
-      const got = Object.values(pts).reduce((a, b) => a + b, 0);
-      const pct = 100 * got / TOTAL;
+      const got = Math.round(Object.values(pts).reduce((a, b) => a + b, 0) * 100) / 100;
+      // Rundungsrauschen weg, bevor abgerundet wird: 33,3 von 37 Punkten sind genau 90 %, nicht 89,99999…
+      const pct = Math.round(100 * got / TOTAL * 1e6) / 1e6;
       const grade = GRADES.find(g => pct >= g[0])[1];
       const stars = pct >= 90 ? 3 : pct >= 70 ? 2 : 1;
       const weak = {};

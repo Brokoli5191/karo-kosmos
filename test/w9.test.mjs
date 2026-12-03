@@ -259,6 +259,13 @@ test('Boss: Teil A–D, 37 Punkte, rund 20 % Wiederholung, Rechnungen stimmen, F
   const s = src('boss.js');
   assert.ok(s.includes('miss: Object.assign({}, miss)'), 'Fehlversuche je Aufgabe müssen im Zwischenstand stehen');
   assert.ok(s.includes('fmt(Math.floor(pct * 10) / 10, 1)'), 'Prozent dürfen nicht über eine Schwelle aufrunden');
+  // … und eine genau erreichte Schwelle nicht durch Gleitkomma-Rauschen verfehlen (33,3 von 37 = 90 %)
+  const m = s.match(/const pct = (.+);/);
+  assert.ok(m, 'Prozentrechnung nicht gefunden');
+  const pctOf = new Function('got', 'TOTAL', `return ${m[1]};`);
+  assert.equal(Math.floor(pctOf(33.3, 37) * 10) / 10, 90);
+  assert.equal(Math.floor(pctOf(32.3, 37) * 10) / 10, 87.2);
+  assert.equal(Math.floor(pctOf(18.5, 37) * 10) / 10, 50);
   assert.ok(s.includes("Progress.clearPart('w9', 'boss')"), 'Nach der Abgabe muss der Zwischenstand weg');
 });
 
