@@ -265,8 +265,9 @@
       const card = qcard({ q: M.text, label: 'Regler-Auftrag', ctx: { task: LC_SCENE + ' ' + plain(M.text) } });
       const check = h('button', { class: 'btn primary', type: 'button' }, 'Einstellung prüfen');
       const fb = h('div', { class: 'stack-s' });
-      // Kein Tipp vor dem ersten Versuch: M.hint kommt erst nach einer falschen Einstellung
-      card.add(h('p', { class: 'muted', html: rich('Beobachte $γ$, während du $v$ änderst. Mit $−0{,}001\\,c$ und $+0{,}001\\,c$ stellst du genau ein.') }),
+      // Kein Tipp vor dem ersten Versuch: M.hint kommt erst nach einer falschen Einstellung. Einzeiliger Hinweis,
+      // damit der Regler am Laptop (1366×768) wie bisher ins Bild ragt; die Feinknöpfe stehen direkt darunter.
+      card.add(h('p', { class: 'muted', html: rich('Beobachte $γ$, während du $v$ änderst.') }),
         h('p', { class: 'muted', html: rich('Kontrollfrage: **Relativ zu wem bewegt sich die Uhr? Der misst die längere Zeit.**') }),
         h('div', { class: 'row' }, check), fb);
       const solvedView = () => { check.disabled = true; fb.innerHTML = ''; fb.append(feedback(true, { title: solvedBefore ? 'Schon gelöst.' : 'Richtig eingestellt!', body: M.answer + ' ' + M.why })); };
