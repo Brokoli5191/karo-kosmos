@@ -104,17 +104,17 @@
       solution: '$Δt_0 = \\frac{Δt}{γ} = 5{,}25\\,\\text{Jahre}·\\frac{3}{5} = 3{,}15\\,\\text{Jahre}$.' }
   ];
 
-  /* Teil C: die Schlusskette (Wien-Rechnung reproduzieren, dann einordnen). Umrechnen und Umstellen dürfen tauschen. */
+  /* Teil C: die Schlusskette (Wien-Rechnung reproduzieren, dann einordnen). Die Kette beginnt (laut Aufgabe) mit dem Ablesen; Umrechnen und Umstellen dürfen danach tauschen. */
   const PRO = [
     { t: '**Ablesen:** Im Spektrum liegt das Maximum bei $λ_{max} = 725\\,\\text{nm}$.', need: '' },
     { t: '**Umrechnen:** $λ_{max} = 725\\,\\text{nm} = 7{,}25·10^{−7}\\,\\text{m}$.', need: 'Umrechnen kann man erst, wenn $λ_{max}$ aus dem Spektrum abgelesen ist.' },
-    { t: '**Umstellen:** Aus $λ_{max}·T = 2{,}9·10^{−3}\\,\\text{m·K}$ folgt $T = \\frac{2{,}9·10^{−3}\\,\\text{m·K}}{λ_{max}}$.', need: 'Zuerst muss klar sein, welche Wellenlänge im Spektrum das Maximum ist.' },
+    { t: '**Umstellen:** Aus $λ_{max}·T = 2{,}9·10^{−3}\\,\\text{m·K}$ folgt $T = \\frac{2{,}9·10^{−3}\\,\\text{m·K}}{λ_{max}}$.', need: 'Die Schlusskette beginnt beim Spektrum: erst ablesen, dann rechnen.' },
     { t: '**Einsetzen:** $T = \\frac{2{,}9·10^{−3}\\,\\text{m·K}}{7{,}25·10^{−7}\\,\\text{m}} = 4000\\,\\text{K}$.', need: 'Einsetzen geht erst, wenn die Formel umgestellt ist und $λ_{max}$ in Metern dasteht.' },
     { t: '**Ins HRD:** $T = 4000\\,\\text{K}$ (rechts, kühl) und $L ≈ 300\\,L_☉$ (weit über der Hauptreihe): ein Roter Riese.', need: 'Für die Lage im HRD braucht man zuerst die Temperatur.' },
     { t: '**Lebensabschnitt:** Im Kern ist der Wasserstoff verbraucht. Später stößt der Stern seine Hülle ab und endet als Weißer Zwerg.', need: 'Den Lebensabschnitt liest man erst aus der Lage im HRD ab.' }
   ];
   const PRO_FREE = [[1, 2]];
-  const PRO_TASK = 'Von einem Stern sind bekannt: Im Spektrum liegt das Strahlungsmaximum bei 725 nm, die Leuchtkraft ist ca. 300 Sonnen-Leuchtkräfte. Die Schritte vom Spektrum über das Wien’sche Gesetz (λmax·T = 2,9·10^−3 m·K) zur Temperatur, zur Lage im Hertzsprung-Russell-Diagramm und zum Lebensabschnitt sollen in die richtige Reihenfolge gebracht werden.';
+  const PRO_TASK = 'Von einem Stern sind bekannt: Im Spektrum liegt das Strahlungsmaximum bei 725 nm, die Leuchtkraft ist ca. 300 Sonnen-Leuchtkräfte. Die Schritte vom Spektrum über das Wien’sche Gesetz (λmax·T = 2,9·10^−3 m·K) zur Temperatur, zur Lage im Hertzsprung-Russell-Diagramm und zum Lebensabschnitt sollen in die richtige Reihenfolge gebracht werden. Die Kette beginnt mit dem Ablesen im Spektrum.';
   const proPts = m => (m === 0 ? 6 : m === 1 ? 4 : m === 2 ? 2 : 1);
 
   const EXPLAIN = [
@@ -212,16 +212,16 @@
     {
       let t;
       const card = orderq({
-        q: 'Ein Stern: Maximum im Spektrum bei $725\\,\\text{nm}$, Leuchtkraft $L ≈ 300\\,L_☉$. Bring die **6 Schritte** vom Spektrum bis zum Lebensabschnitt in die richtige Reihenfolge.',
+        q: 'Ein Stern: Maximum im Spektrum bei $725\\,\\text{nm}$, Leuchtkraft $L ≈ 300\\,L_☉$. Die Kette beginnt mit dem Ablesen im Spektrum. Bring die **6 Schritte** vom Spektrum bis zum Lebensabschnitt in die richtige Reihenfolge.',
         steps: PRO, free: PRO_FREE, task: PRO_TASK, done: was('p0'),
         okTitle: 'Schlusskette vollständig!', okText: () => `Richtig geordnet. ${proPts(missOf('p0'))} von 6 Punkten.`,
         needDefault: 'Jeder Schritt darf nur verwenden, was vorher schon dasteht. Beginn mit dem, was man im Spektrum abliest, und hör mit dem Lebensabschnitt auf.',
+        listLabel: 'Schritte der Schlusskette',
+        hintFirst: 'Womit fängt alles an? Mit dem, was man im Spektrum direkt abliest.',
+        hintLater: 'Welcher Schritt braucht **nur** das, was in den grün markierten Schritten schon dasteht?',
         onMiss: () => addMiss('p0')(1),
         onSolved: () => t.setPts(proPts(missOf('p0')))
       });
-      W7.orderHints(card, { listLabel: 'Schritte der Schlusskette',
-        first: 'Womit fängt alles an? Mit dem, was man im Spektrum direkt abliest.',
-        later: 'Welcher Schritt braucht **nur** das, was in den grün markierten Schritten schon dasteht?' });
       askCtx(card, { lab: false }, false);
       t = task('p0', 6, 'Teil C · Schlusskette ordnen', card, 'detektiv', 'w7');
     }

@@ -80,11 +80,10 @@
       ${pl(0.72 * AU, 48, '#e8cf92', 'Venus', 'verschluckt')}
       ${pl(AU, 34, '#3f8bcc', 'Erde', 'unsicher')}
       ${W7.txt(cx + 6, cy - 6, 'Sonne heute (winzig)', 'svt tiny')}
-      ${W7.txt(150, 22, 'Roter Riese: bis ca. 1,2 AE', 'svt tiny red')}
-      ${W7.txt(150, 36, '(≈ 250 Sonnenradien)', 'svt tiny red')}
+      ${W7.txt(cx, 194, 'Roter Riese: bis ca. 1,2 AE (≈ 250 Sonnenradien)', 'svt tiny red')}
       ${W7.txt(200, 162, 'maßstäblich: 1 AE', 'svt tiny')}
       <line x1="${cx}" y1="${cy + 4}" x2="${cx + AU}" y2="${cy + 4}" class="st-text thin"/>
-    `, '0 0 320 176');
+    `, '0 0 320 202');
   }
   const figure = () => h('figure', { class: 'w7-fig' }, h('div', { html: orbitSvg() }), h('figcaption', { class: 'muted', html: rich('Maßstäblich: Die Sonne heute (Radius 0,005 AE) ist nur ein Pünktchen. Als Roter Riese reicht sie bis etwa zur Erdbahn (Schröder & Smith 2008: bis ca. 1,2 AE). Weil sie dabei Masse verliert, rücken die Planetenbahnen etwas nach außen.') }));
 
@@ -93,10 +92,11 @@
     const card = orderq({ q: O.q, label: 'Ordnen', steps: O.steps, task: O.task,
       intro: 'Am Griff ⋮⋮ ziehen, oder einen Abschnitt antippen und dann die Stelle, an die er soll.',
       okTitle: 'Richtig geordnet!', okText: O.ok, needDefault: 'Ganz am Anfang steht die kalte Gaswolke, aus der alles entsteht.',
+      listLabel: 'Lebensabschnitte',
+      hintFirst: 'Womit fängt alles an? Mit dem Stoff, aus dem ein Stern entsteht.',
+      hintLater: 'Welcher Abschnitt braucht **nur** das, was in den grün markierten Abschnitten schon passiert ist?',
       done, onSolved: () => api.solved(card) });
-    return W7.orderHints(card, { listLabel: 'Lebensabschnitte',
-      first: 'Womit fängt alles an? Mit dem Stoff, aus dem ein Stern entsteht.',
-      later: 'Welcher Abschnitt braucht **nur** das, was in den grün markierten Abschnitten schon passiert ist?' });
+    return card;
   }
 
   registerMode('w7', 'sonne', (root, ctx) => {

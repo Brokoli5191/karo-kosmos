@@ -53,7 +53,7 @@
     else if (type === 'giant') { T = W7.between(r, 3700, 4700, 100); L = r2(Math.pow(10, 1.8 + r() * 1.15)); }
     else if (type === 'super') { T = W7.between(r, 3400, 4200, 100); L = r2(Math.pow(10, 4.5 + r() * 1)); }
     else { T = W7.between(r, 8000, 28000, 1000); L = r2(S.lumOf(T, 0.012)); }
-    const nm = +(B / T * 1e9).toPrecision(3);
+    const nm = Math.round(B / T * 1e9); // ganze nm: Das gezeigte λ ist genau das λ der Lösung
     const Tans = B / (nm * 1e-9);
     const pickR = W7.rng(seed * 7 + k * 31 + 5);
     const pool = POOL[type].slice(), dis = [];
@@ -65,7 +65,7 @@
     const { tChecks, solT } = W7.wienChecks;
     const lam = c.nm * 1e-9;
     const Lt = W7.fmtL(c.L);
-    const star = { id: 'x', name: 'Der Stern', T: c.Tans, L: c.L, group: c.group };
+    const star = { id: 'x', name: 'Der Stern', T: r2(c.Tans), L: c.L, group: c.group };
     const q1 = {
       kind: 'num',
       q: `Ein Stern hat sein Strahlungsmaximum bei $λ_{max} = ${fmt(c.nm, 0)}\\,\\text{nm}$; seine Leuchtkraft ist $L ≈ ${plain(Lt).replace(' L☉', '')}\\,L_☉$. Welche Oberflächentemperatur hat er? Gib $T$ in K an.`,
@@ -87,7 +87,7 @@
     const q3 = {
       kind: 'mc',
       q: `Der Stern ($T ≈$\u00a0${Tt}, $L ≈$\u00a0${Lt}) ${IN_GROUP[c.group]}. Welche Aussage über seinen Lebensabschnitt stimmt?`,
-      task: `Ein Stern hat eine Oberflächentemperatur von ca. ${plain(Tt)} und eine Leuchtkraft von ca. ${plain(Lt)}; im Hertzsprung-Russell-Diagramm ${IN_GROUP[c.group]}. Welche Aussage über seinen Lebensabschnitt stimmt?`,
+      task: `Ein Stern hat eine Oberflächentemperatur von ca. ${plain(Tt)} und eine Leuchtkraft von ca. ${plain(Lt)}; er ${IN_GROUP[c.group]} (im Hertzsprung-Russell-Diagramm). Welche Aussage über seinen Lebensabschnitt stimmt?`,
       opts: opts3,
       hint: c.group === 'ms' ? 'Auf der Hauptreihe entscheidet die Masse über den weiteren Weg: heiß und hell heißt massereich.' : 'Was ist im Kern schon verbraucht, und was kommt als Nächstes?'
     };

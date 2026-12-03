@@ -7,11 +7,20 @@
 
 const APP = {
   name: 'Karo & Kosmos',
-  version: '1.6.0',
+  version: '1.7.0',
   date: '03.12.2026'
 };
 
 const CHANGELOG = [
+  {
+    v: '1.7.0', date: '03.12.2026', items: [
+      '**Welt 7 komplett:** Wien’sches Verschiebungsgesetz, Hertzsprung-Russell-Diagramm und das Leben der Sterne. Comic, Schwarzer-Strahler-Labor, Wien-Rechner, HRD-Sortierspiel, Sternleben-Zeitreise, Zukunft der Sonne, Stern-Detektiv, Fehlerjagd, Schularbeit und Spickzettel.',
+      'Im Comic findest du heraus, warum glühendes Eisen erst rot und dann weiß leuchtet und wo es dabei am stärksten strahlt.',
+      'Im Labor drehst du an der Temperatur und siehst, wie das Maximum nach $λ_{max}·T = 2{,}9·10^{−3}\\,\\text{m·K}$ wandert. Der Wien-Rechner bringt jede Runde neue Zahlen und merkt, wenn du °C statt K einsetzt oder Nanometer falsch umrechnest.',
+      'Im HRD-Sortierspiel setzt du Sterne selbst ins Diagramm. In der Zeitreise verfolgst du, wie ein Stern je nach Masse als Weißer Zwerg, Neutronenstern oder Schwarzes Loch endet.',
+      'Die Schularbeit wiederholt auch Stoff aus Welt 1, 2 und 4, danach ist der Spickzettel frei.'
+    ]
+  },
   {
     v: '1.6.0', date: '03.12.2026', items: [
       '**Welt 5 komplett:** Der Dopplereffekt bei Schall und Licht. Comic, Wellenfronten-Labor, Herleitung, Schall gegen Licht, Rechen-Trainer, Spektrallinien-Detektiv, Grußkarten-Zähler, Fehlerjagd, Schularbeit und Spickzettel.',

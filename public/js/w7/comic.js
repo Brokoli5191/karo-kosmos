@@ -50,11 +50,11 @@
     return s;
   }
   /** Markierung des Maximums */
-  function peakMark(T, lamMax, norm, label, cls = 'st-ink') {
+  function peakMark(T, lamMax, norm, label, cls = 'st-ink', above = false) {
     const lam = S.B_EXACT / T, x = xOf(lam, lamMax);
     const v = S.peakHeight(T) / (norm || S.peakHeight(T));
     const y = BOX.y0 + BOX.h * (1 - v);
-    return `<line x1="${x}" y1="${y}" x2="${x}" y2="${BOX.y0 + BOX.h}" class="${cls} dash thin"/>` + (label ? txt(x + 4, Math.max(BOX.y0 + 10, y - 4), label, 'svm', 'font-size="13"') : '');
+    return `<line x1="${x}" y1="${y}" x2="${x}" y2="${BOX.y0 + BOX.h}" class="${cls} dash thin"/>` + (label ? txt(above ? x : x + 4, above ? y - 6 : Math.max(BOX.y0 + 10, y - 4), label, 'svm', `font-size="13"${above ? ' text-anchor="middle"' : ''}`) : '');
   }
   /** glühender Stab: berechnete Farbe, dazu ein heller Kern, der mit der Helligkeit wächst (Blendung) */
   function bar(x, y, w, hgt, T, glare = 0) {
@@ -117,9 +117,9 @@
     redglow: d => {
       const lm = 8e-6, T = 800;
       return wrap(`
-        ${axes(lm, [1, 2, 3, 4, 5, 6, 7])}
+        ${axes(lm, [1, 2, 3, 4, 5, 6])}
         ${curve(T, lm)}
-        ${peakMark(T, lm, null, '3,6 µm')}
+        ${peakMark(T, lm, null, '3,6 µm', 'st-ink', true)}
         ${d ? `<circle cx="${xOf(700e-9, lm)}" cy="${BOX.y0 + BOX.h - 3}" r="13" class="st-red" fill="none"/>
         <rect x="${xOf(640e-9, lm)}" y="${BOX.y0 + BOX.h - 3}" width="${xOf(780e-9, lm) - xOf(640e-9, lm)}" height="3" class="fl-red"/>
         ${arrow(xOf(1.6e-6, lm), BOX.y0 + 72, xOf(820e-9, lm) + 8, BOX.y0 + BOX.h - 12, 'st-red thin')}
@@ -217,13 +217,13 @@
       <rect x="48" y="40" width="10" height="100" class="fl-red"/>
       ${[[40, '1227 °C', d ? '1500 K' : '? K'], [128, '0 °C', '273 K']].map(([y, a, b]) => `<line x1="66" y1="${y}" x2="80" y2="${y}" class="st-text"/>` + txt(86, y + 5, a, 'svm') + txt(166, y + 5, b, 'svm red')).join('')}
       ${txt(86, 84, '+ 273', 'svt ink')}${arrow(134, 78, 160, 78, 'st-ink')}
-      ${txt(196, 110, '500 nm', 'svm')}
-      ${txt(196, 132, '= 5·10⁻⁷ m', 'svm red')}
-      ${txt(196, 158, 'nano = 10⁻⁹', 'svt tiny')}
+      ${txt(204, 68, '500 nm', 'svm')}
+      ${txt(204, 88, '= 5·10⁻⁷ m', 'svm red')}
+      ${txt(204, 106, 'nano = 10⁻⁹', 'svt tiny')}
     `),
     hrd: d => {
       const ids = ['sonne', 'beteigeuze', 'rigel', 'proxima'].concat(d ? ['siriusB'] : []);
-      return `<div class="w7-hrd-mini">${W7.hrdSvg({ compact: true, inner: ids.map(id => { const s = S.STARS.find(x => x.id === id); return W7.hrdStar(s.T, s.L, { r: 5, label: s.name, anchor: id === 'beteigeuze' || id === 'proxima' ? 'end' : 'start' }); }).join('') })}</div>`;
+      return `<div class="w7-hrd-mini">${W7.hrdSvg({ compact: true, inner: ids.map(id => { const s = S.STARS.find(x => x.id === id); return W7.hrdStar(s.T, s.L, { r: 5, label: s.name, anchor: id === 'beteigeuze' || id === 'proxima' || id === 'sonne' ? 'end' : 'start' }); }).join('') })}</div>`;
     },
     night: () => wrap(`
       <rect x="0" y="0" width="320" height="180" class="fl-space"/>

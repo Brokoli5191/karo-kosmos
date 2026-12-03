@@ -36,7 +36,7 @@
   /* typische Fehler bei T = b/λ, Antwort in K; lam in m, given = Einheit der Angabe */
   function tChecks(ans, lam, given) {
     const c = [chk(ans * 1000, 'Dein Ergebnis ist 1000-mal zu groß: Die Konstante ist $2{,}9·10^{−3}\\,\\text{m·K}$, nicht $2{,}9\\,\\text{m·K}$.'), chk(B * lam, 'Umstellen! $T = \\frac{2{,}9·10^{−3}\\,\\text{m·K}}{λ_{max}}$ – durch $λ_{max}$ teilen.')];
-    if (given === 'nm') c.unshift(chk(ans * 1e-9, `Du hast $λ_{max}$ in nm eingesetzt. Erst in Meter umrechnen: $${n0(lam * 1e9)}\\,\\text{nm} = ${sciTex(lam)}\\,\\text{m}$.`), chk(ans * 1e-6, 'Du hast $λ_{max}$ in µm eingesetzt. Erst in Meter umrechnen.'));
+    if (given === 'nm') c.unshift(chk(ans * 1e-9, `Du hast $λ_{max}$ in nm eingesetzt. Erst in Meter umrechnen: $${n0(lam * 1e9)}\\,\\text{nm} = ${sciTex(lam)}\\,\\text{m}$.`), chk(ans * 1e-6, 'Du hast $λ_{max}$ in µm umgerechnet, aber dann nicht in Meter. Erst in Meter umrechnen.'), chk(ans * 1e-3, 'Nano heißt $10^{−9}$, nicht $10^{−6}$: $λ_{max} = … \\,\\text{nm} = … ·10^{−7}\\,\\text{m}$. Mit dem falschen Faktor wird $T$ 1000-mal zu klein.'));
     if (given === 'µm') c.unshift(chk(ans * 1e-6, `Du hast $λ_{max}$ in µm eingesetzt. Erst in Meter umrechnen: $${fmt(lam * 1e6, 2)}\\,\\text{µm} = ${sciTex(lam)}\\,\\text{m}$.`));
     // nur, solange sich °C und K deutlich unterscheiden (bei sehr heißen Sternen liegt T − 273 innerhalb der Toleranz)
     if (ans < 6000) c.push(chk(ans - 273, 'Das ist die Temperatur in °C. Wien liefert direkt Kelvin – nichts abziehen.'));
@@ -136,7 +136,7 @@
         explain: `$\\frac{T_A}{T_B} = \\frac{λ_B}{λ_A} = ${k}$ – die Einheiten kürzen sich, Umrechnen ist hier nicht nötig.` };
     },
     color(r) {
-      const nm = W7.between(r, 500, 540, 5), T = B / (nm * 1e-9);
+      const nm = W7.between(r, 510, 540, 5), T = B / (nm * 1e-9);
       const opts = [
         { t: 'Weißlich – alle Farben kommen kräftig an.', ok: true, why: `Mit $T ≈ ${n0(T)}\\,\\text{K}$ ist die Kurve im ganzen Sichtbaren hoch: Rot, Grün und Blau mischen sich zu (gelblichem) Weiß – wie bei der Sonne.` },
         { t: 'Grün – dort kommt am meisten Strahlung an.', why: 'Das ist die Falle „Wien sagt die Farbe“. Das Maximum ist breit, links und rechts davon kommt fast gleich viel an. Grüne Sterne gibt es nicht.' },

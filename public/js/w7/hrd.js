@@ -78,7 +78,7 @@
     { q: 'Sirius B ist mit ca. 25 000 K viel heißer als die Sonne (ca. 5800 K), hat aber nur etwa 1/40 ihrer Leuchtkraft. Was folgt daraus?',
       opts: [
         { t: 'Sirius B ist viel kleiner als die Sonne.', ok: true, why: 'Heißer heißt: Jeder Quadratmeter strahlt viel mehr ab (bei 25 000 K rund 350-mal so viel wie bei 5800 K). Ist der Stern trotzdem lichtschwächer, muss seine Oberfläche winzig sein: ein Weißer Zwerg, etwa so groß wie die Erde. (Bonus: Mit $L ∼ R^2·T^4$ ergibt sich etwa 1/120 des Sonnenradius.)' },
-        { t: 'Sirius B ist viel weiter entfernt als die Sonne.', why: 'Die Leuchtkraft hängt nicht von der Entfernung ab – sie ist die gesamte Strahlungsleistung des Sterns. Wie hell er am Himmel erscheint, ist eine andere Größe.' },
+        { t: 'Seine Leuchtkraft ist nur klein, weil er weit weg ist.', why: 'Die Leuchtkraft ist die gesamte Strahlungsleistung des Sterns und hängt nicht von der Entfernung ab. Weit weg wirkt ein Stern nur am Himmel dunkler (scheinbare Helligkeit).' },
         { t: 'Sirius B strahlt vor allem im Infrarot ab.', why: 'Bei 25 000 K liegt das Maximum bei $λ_{max} = \\frac{2{,}9·10^{−3}\\,\\text{m·K}}{25\\,000\\,\\text{K}} ≈ 116\\,\\text{nm}$, also im Ultraviolett, nicht im Infrarot.' }
       ], hint: 'Heiß und trotzdem lichtschwach – was muss dann klein sein?' }
   ];
