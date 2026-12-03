@@ -3,7 +3,7 @@
    Welt 4 · Modus 5: Zwillings-Reise
    Einstein bleibt, Zweistein reist. Zeitleiste mit beiden Altersanzeigen,
    Umkehr mit animiertem Gleichzeitigkeitssprung, Regler für Entfernung
-   und v. Darunter eine Frage pro Screen; manche Regler sind je Frage fest.
+   und v. Daneben (Handy: darunter) eine Frage pro Screen; manche Regler sind je Frage fest.
    Bonus (freiwillig): Geburtstagsgrüße-Zähler, Teaser für Welt 5.
    ===================================================================== */
 (() => {
@@ -50,8 +50,9 @@
     const timeSlider = h('input', { type: 'range', min: 0, max: 1000, step: 1, value: 0, id: 'tw-t', 'aria-label': 'Erdzeit' });
     timeSlider.addEventListener('input', () => { playing = false; syncPlay(); T = +timeSlider.value / 1000 * tw.tEarth; jumpT = -1; jumpDone = T >= tw.halfEarth; });
     syncPlay();
-    const lSlider = slider({ id: 'tw-l', label: 'Entfernung $L$ des Sterns', min: 1, max: 20, step: .5, value: L, show: x => fmt(x, 1) + ' Lj', oninput: x => { L = x; recalc(); renderAll(); } });
-    const vSlider = slider({ id: 'tw-v', label: 'Geschwindigkeit $v$', min: .1, max: .99, step: .005, value: beta, show: b => fmt(b, 3) + ' c', oninput: b => { beta = b; recalc(); renderAll(); } });
+    let lFixed = false, vFixed = false; // gesperrte Regler: „(fest)“ neben dem Wert
+    const lSlider = slider({ id: 'tw-l', label: 'Entfernung $L$ des Sterns', min: 1, max: 20, step: .5, value: L, show: x => fmt(x, 1) + ' Lj' + (lFixed ? ' (fest)' : ''), oninput: x => { L = x; recalc(); renderAll(); } });
+    const vSlider = slider({ id: 'tw-v', label: 'Geschwindigkeit $v$', min: .1, max: .99, step: .005, value: beta, show: b => fmt(b, 3) + ' c' + (vFixed ? ' (fest)' : ''), oninput: b => { beta = b; recalc(); renderAll(); } });
     const greetBtn = h('button', { class: 'chip', type: 'button', 'aria-pressed': 'false' }, 'Bonus: Geburtstagsgrüße');
     greetBtn.addEventListener('click', () => { greet = !greet; greetBtn.setAttribute('aria-pressed', String(greet)); Sound.play('click'); renderAll(); });
     const lockNote = h('p', { class: 'muted' });
@@ -60,7 +61,7 @@
 
     root.append(
       profSays('Einstein bleibt auf der Erde, Zweistein fliegt zum Stern und zurück. Beide starten mit **20 Jahren**. Die rote Marke zeigt, welcher Moment auf der Erde für Zweistein gerade „**jetzt**“ ist. Pass bei der Umkehr gut auf!', { scale: 2 }),
-      tabBar, ages, h('div', { class: 'row' }, phaseEl, cake), stageWrap, greetBox, controls, missionBox, freeBox, valBox,
+      labSplit([tabBar, ages, h('div', { class: 'row' }, phaseEl, cake), stageWrap, greetBox], [controls, missionBox, freeBox, valBox]),
       why('**Bilanz aus Zweisteins Sicht** (8 Lj, $0,8\\,c$): Hinflug 6 Jahre Bordzeit, die Erduhr läuft für ihn langsam ⇒ $+\\frac{6}{γ} = +3,6$ J. Bei der Umkehr wechselt er das Inertialsystem, seine Gleichzeitigkeit kippt: „jetzt auf der Erde“ springt um 12,8 J. Rückflug wieder $+3,6$ J. Summe: **20 J** ✓ – genau, was Einstein erlebt. **Bonus-Formel:** Sprung $= \\frac{2·v·L}{c^2}$.<br>Mitschrift: „Während Zweistein beschleunigt, altert für ihn Einstein schneller. Fliegt er mit konstanter Geschwindigkeit, vergeht die Zeit auf der Erde langsamer.“', 'Die Bilanz'),
       why('**Nicht die Beschleunigung bremst die Uhr.** Uhren hängen nur von $v$ ab. Myonen im CERN-Speicherring spüren rund $10^{18}\\,g$ und leben trotzdem genau um den Faktor $γ$ länger. Die Umkehr ist hier sogar unendlich kurz gerechnet – das Ergebnis ändert sich praktisch nicht, wenn sie ein paar Tage dauert. Die Beschleunigung zeigt nur, dass Zweistein das Inertialsystem **wechselt**.', 'Und die Beschleunigung?'));
 
@@ -139,8 +140,10 @@
       c.strokeStyle = cols.pencil; c.lineWidth = 2;
       c.beginPath(); c.moveTo(tl0, yE); c.lineTo(TX(tw.tEarth), yE); c.stroke();
       c.beginPath(); c.moveTo(tl0, yZ); c.lineTo(TX(tw.tau), yZ); c.stroke();
-      const tickStep = tw.tEarth > 60 ? 20 : tw.tEarth > 30 ? 10 : tw.tEarth > 12 ? 5 : 2;
+      // Teilstriche: so weit auseinander, dass die längste Jahreszahl plus Luft dazwischen passt
       c.font = '11px "Pixelify Sans", monospace'; c.fillStyle = cols.pencil; c.textAlign = 'center';
+      const need = Math.max(28, c.measureText(fmt(tw.tEarth, 0)).width + 12) * tw.tEarth / (tl1 - tl0);
+      const tickStep = [2, 5, 10, 20, 50, 100, 200, 500].find(s => s >= need) || 1000;
       for (let t = 0; t <= tw.tEarth + 1e-9; t += tickStep) {
         c.beginPath(); c.moveTo(TX(t), yE - 4); c.lineTo(TX(t), yE + 4); c.stroke();
         c.fillText(fmt(t, 0), TX(t), yE + 16);
@@ -232,6 +235,10 @@
       if (lock.beta !== undefined && beta !== lock.beta) { beta = lock.beta; vSlider.set(beta); changed = true; }
       lSlider.input.disabled = lock.L !== undefined;
       vSlider.input.disabled = lock.beta !== undefined;
+      if (lFixed !== (lock.L !== undefined) || vFixed !== (lock.beta !== undefined)) {
+        lFixed = lock.L !== undefined; vFixed = lock.beta !== undefined;
+        lSlider.set(L); vSlider.set(beta); // Anzeige mit bzw. ohne „(fest)“
+      }
       lockNote.textContent = lock.L !== undefined || lock.beta !== undefined ? 'Für diese Frage sind manche Regler fest. Im freien Spiel ist alles frei.' : '';
       if (changed) recalc();
     }
@@ -287,13 +294,13 @@
       (done, next) => wrap(numq({ q: 'Die rote Marke auf Einsteins Leiste zeigt, welcher Moment auf der Erde für Zweistein gerade „jetzt“ ist. Um wie viele Jahre springt sie bei der Umkehr?', label: 'Der Sprung', unit: 'Jahre', answer: 12.8, tol: .13,
         task: TRIP8 + ' Für Zweistein geht die Erduhr auf Hin- und Rückflug langsam: In 6 Jahren Bordzeit vergehen laut ihm auf der Erde je 6/γ = 3,6 Jahre. Vor der Umkehr ist für ihn „jetzt auf der Erde“ 3,6 Jahre nach dem Start, gleich danach 16,4 Jahre. Um wie viele Jahre springt „jetzt auf der Erde“ für Zweistein bei der Umkehr?',
         checks: [{ test: v => Math.abs(v - 6.4) < .07, msg: 'Das ist nur die halbe Wahrheit: Bei der Umkehr kippt die Gleichzeitigkeit von der einen auf die andere Seite. Lies die Marke vor (3,6 J) und nach der Umkehr (16,4 J) ab.' }, { test: v => Math.abs(v - 16.4) < .1, msg: '16,4 J ist der Stand **nach** dem Sprung. Gefragt ist die Differenz zu vorher (3,6 J).' }, { test: v => Math.abs(v - 8) < .1, msg: '8 J ist der Altersunterschied, nicht der Sprung.' }, { test: v => Math.abs(v - 3.6) < .05, msg: '3,6 J ist der Stand **vor** dem Sprung. Gefragt ist, um wie viel er springt.' }],
-        hint: 'Lies die rote Marke vor der Umkehr (3,6 J) und gleich danach ab.', solution: '$16,4\\,\\text{J} − 3,6\\,\\text{J} = 12,8$ J. Bilanz: $3,6 + 12,8 + 3,6 = 20$ ✓.',
+        hint: 'Lies die rote Marke vor der Umkehr (3,6 J) und gleich danach ab.', solution: '$Δt_{Sprung} = 16,4\\,\\text{J} − 3,6\\,\\text{J} = 12,8$ J. Bilanz: $3,6 + 12,8 + 3,6 = 20$ ✓.',
         explain: 'Vorher ist für Zweistein „jetzt auf der Erde“ 3,6 J, danach 16,4 J. Bilanz: $3,6 + 12,8 + 3,6 = 20$ J ✓ – genau Einsteins 20 Jahre. **Bonus-Formel:** $\\frac{2·v·L}{c^2} = 2·0,8·8 = 12,8$ J.', done, onDone: (f, m) => { after(m); next(); } })),
       (done, next) => wrap(mcq({ q: 'In dieser Animation dauert die Umkehr 0 Sekunden. Was würde sich am Altersunterschied ändern, wenn die Umkehr ein paar Tage dauert?', label: 'Und die Beschleunigung?',
         task: TRIP8 + ' Die Umkehr ist hier sofort (ohne Dauer) gerechnet. Was würde sich am Altersunterschied von 8 Jahren ändern, wenn das Bremsen und Wenden ein paar Tage dauert?',
         opts: [
           { t: 'Praktisch nichts: Der Unterschied entsteht in den Flugphasen.', ok: true, why: 'Genau. Uhren hängen nur von $v$ ab (Myonen im Speicherring: riesige Beschleunigung, Lebensdauer genau um den Faktor $γ$ länger). Die 8 Jahre sammeln sich in den langen Flugphasen mit $0,8\\,c$. Die Umkehr zeigt nur, dass Zweistein das Inertialsystem wechselt.' },
-          { t: 'Viel: Erst die Beschleunigung macht Zweisteins Uhr langsam.', why: 'Das ist die klassische Fehlvorstellung. Beschleunigung bremst keine Uhr – sie zeigt nur an, wer das Inertialsystem wechselt.' },
+          { t: 'Viel: Erst die Beschleunigung bei der Umkehr macht Zweisteins Uhr langsam.', why: 'Das ist die klassische Fehlvorstellung. Beschleunigung bremst keine Uhr – sie zeigt nur an, wer das Inertialsystem wechselt.' },
           { t: 'Zweistein wäre älter, weil er länger beschleunigt wird.', why: 'Die Beschleunigung ändert den Gang einer Uhr nicht. Ein paar Tage Umkehr fallen gegen 20 Jahre Reise kaum ins Gewicht.' }
         ], hint: 'Denk an die Myonen im Speicherring: Was bestimmt, wie schnell eine Uhr geht?', done, onDone: (f, m) => { after(m); next(); } })),
       (done, next) => sliderCard({
@@ -325,7 +332,7 @@
     askCtx(bonusCard, { lab: false }, false);
     const bonusBox = h('div', { class: 'sheet stack-s w4-bonus-box', hidden: true }, W4.bonus('Bonus · Teaser Welt 5'),
       h('p', { class: 'muted' }, 'Freiwillig: zählt nicht für die Sterne und ist nicht nötig, um den Modus abzuschließen.'), bonusCard);
-    root.insertBefore(bonusBox, valBox.nextSibling);
+    valBox.after(bonusBox);
 
     F = qFlow({
       label: 'Frage', total: Q.length, solved: solvedN, at, make: (i, done, next) => Q[i](done, next),
@@ -337,7 +344,7 @@
           tabBar.markDone(0);
           Progress.clearPart('w4', 'zwillinge');
         }
-        last.add(h('div', { class: 'note', html: rich('**Alle Missionen geschafft!** Unter dem Bild stehen jetzt alle Werte. Freiwillig weiter: die Bonus-Frage zu den Geburtstagsgrüßen unten, oder das freie Spiel.') }));
+        last.add(h('div', { class: 'note', html: rich('**Alle Missionen geschafft!** Darunter stehen jetzt alle Werte. Freiwillig weiter: die Bonus-Frage zu den Geburtstagsgrüßen unten, oder das freie Spiel.') }));
         applyLock(); renderAll(false);
       }
     });

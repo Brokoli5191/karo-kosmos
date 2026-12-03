@@ -224,7 +224,7 @@
         ctx: 'Zwillinge Einstein und Zweistein, beide 20 Jahre alt: Zweistein fliegt mit v = 0,8 c zu einem Stern, der von der Erde 8 Lichtjahre entfernt ist (gemessen im Erdsystem), kehrt dort sofort um und fliegt mit 0,8 c zurück. Einstein bleibt auf der Erde. Wer von beiden ist beim Wiedersehen älter?',
         opts: [
           { t: 'Einstein, der die ganze Zeit auf der Erde bleibt.', ok: true, why: 'Genau das kommt heraus: Einstein altert 20 Jahre, Zweistein nur 12. Der Comic zeigt Schritt für Schritt, warum das kein Widerspruch ist.' },
-          { t: 'Beide gleich alt, denn Bewegung ist ja relativ.', why: 'Klingt fair, stimmt aber nicht: Die Lage ist **nicht symmetrisch**. Zweistein kehrt um und wechselt dabei das Inertialsystem, Einstein nicht. Mehr dazu gleich.' },
+          { t: 'Beide gleich alt, denn Bewegung ist ja immer relativ.', why: 'Klingt fair, stimmt aber nicht: Die Lage ist **nicht symmetrisch**. Zweistein kehrt um und wechselt dabei das Inertialsystem, Einstein nicht. Mehr dazu gleich.' },
           { t: 'Zweistein, denn für ihn fliegt ja Einsteins Uhr.', why: 'Das ist genau das Paradoxon, um das es hier geht. Es löst sich auf, sobald man beachtet, wer das Inertialsystem wechselt: Am Ende ist Zweistein der Jüngere.' }
         ], hint: 'Wer bleibt die ganze Zeit in **einem** Inertialsystem, wer nicht?' } },
     { s: 'systems', cap: '**Rezept, Schritt 1: Systeme festlegen.** Im **Erdsystem** ruhen Erde und Stern, das Schiff fliegt. Im **Schiffssystem** (Hinflug) ruht Zweistein, und Erde und Stern fliegen mit $0,8\\,c$ an ihm vorbei. **Schritt 2:** Eigenzeit und Eigenlänge finden.',
@@ -274,11 +274,11 @@
         ctx: TRIP + ' Im Erdsystem ist Zweistein beim Wiedersehen jünger. Zweistein argumentiert: Für mich bewegt sich die Erde, also müsste Einstein jünger sein. Warum darf Zweistein die Rollen nicht einfach tauschen?',
         opts: [
           { t: 'Nur Zweistein wechselt bei der Umkehr das Inertialsystem.', ok: true, why: 'Genau: Die Lage ist nicht symmetrisch. Die einfache Formel $τ = t/γ$ für die ganze Reise darf nur verwenden, wer die ganze Zeit in **einem** Inertialsystem bleibt – und das ist Einstein.' },
-          { t: 'Die Beschleunigung bei der Umkehr bremst Zweisteins Uhr.', why: 'Nein: Wie schnell eine Uhr geht, hängt nur von $v$ ab. Die Beschleunigung zeigt nur an, dass Zweistein das System **wechselt**; sie bremst keine Uhr. Den Beweis gibt es gleich.' },
+          { t: 'Die Beschleunigung bei der Umkehr bremst Zweisteins Borduhr.', why: 'Nein: Wie schnell eine Uhr geht, hängt nur von $v$ ab. Die Beschleunigung zeigt nur an, dass Zweistein das System **wechselt**; sie bremst keine Uhr. Den Beweis gibt es gleich.' },
           { t: 'Die Erde ist viel schwerer als Zweisteins Raumschiff.', why: 'Die Masse spielt in der speziellen Relativitätstheorie hier keine Rolle. Es geht darum, wer in einem Inertialsystem bleibt.' }
         ], hint: 'Wer bleibt die ganze Zeit in einem Inertialsystem, wer nicht?' } },
     { s: 'jump', cap: '**Schritt 6: Widerspruch? ⇒ nach der Gleichzeitigkeit suchen** (Welt 3). Zweistein rechnet in seinen Systemen: Auf dem Hinflug geht für ihn die Erduhr langsam. In seinen 6 Jahren vergehen „jetzt auf der Erde“ nur $\\frac{6}{γ} = 3,6$ Jahre, auf dem Rückflug wieder $3,6$. Zusammen $7,2$ Jahre – Einstein ist aber um 20 Jahre älter geworden.',
-      say: { who: 'Einstein', sprite: 'einstein', html: 'Mitschrift: „Während Zweistein beschleunigt, altert für ihn Einstein schneller. Fliegt er mit konstanter Geschwindigkeit, vergeht die Zeit auf der Erde langsamer.“' },
+      say: { who: 'Einstein', sprite: 'einstein', html: 'Mitschrift: „Während Zweistein beschleunigt, altert für ihn Einstein schneller. Fliegt er mit konstanter Geschwindigkeit, vergeht die Zeit auf der Erde langsamer.“' }, sayAfter: true,
       q: { q: 'Wo stecken die fehlenden $12,8$ Jahre in Zweisteins Rechnung?',
         ctx: TRIP + ' Zweisteins Borduhr zählt 6 Jahre pro Strecke, im Erdsystem vergehen insgesamt 20 Jahre. Zweistein rechnet in seinem jeweiligen Inertialsystem: Auf Hin- und Rückflug geht für ihn die Erduhr langsam, in seinen 6 Jahren vergehen auf der Erde jeweils nur 6/γ = 3,6 Jahre, zusammen 7,2 Jahre. Wo stecken die fehlenden 12,8 Jahre?',
         opts: [
@@ -316,7 +316,7 @@
         ctx: 'Hafele-Keating-Experiment 1971: Cäsium-Atomuhren flogen in Linienflugzeugen einmal ostwärts und einmal westwärts um die Erde und wurden danach mit einer Uhr am Boden verglichen. Gemessen: ostwärts etwa −59 ns, westwärts etwa +273 ns. Vorhergesagt war das aus Bewegung (spezielle Relativitätstheorie) und Gravitation (allgemeine Relativitätstheorie) zusammen. Was zeigt das Experiment?',
         opts: [
           { t: 'Bewegte Uhren gehen messbar anders, wie vorhergesagt.', ok: true, why: 'Richtig. Der Effekt ist winzig (Nanosekunden), aber mit Atomuhren eindeutig messbar und passt zur Vorhersage. Der Gravitationsanteil (allgemeine Relativitätstheorie) gehört mit hinein.' },
-          { t: 'Atomuhren gehen im Flugzeug falsch, weil es wackelt.', why: 'Atomuhren reagieren nicht auf Wackeln. Und der Unterschied hängt davon ab, ob man ost- oder westwärts fliegt – genau wie die Theorie sagt.' },
+          { t: 'Atomuhren gehen im Flugzeug falsch, weil es so stark wackelt.', why: 'Atomuhren reagieren nicht auf Wackeln. Und der Unterschied hängt davon ab, ob man ost- oder westwärts fliegt – genau wie die Theorie sagt.' },
           { t: 'Die Uhren lagen danach Sekunden auseinander.', why: 'Nein, nur Nanosekunden. Flugzeuge sind viel langsamer als $c$.' }
         ], hint: 'Größenordnung: Nanosekunden.' } }
   ];
@@ -353,11 +353,13 @@
       ctx.setHelp({ task: plain(P.cap), answer: '', feedback: '', values: {} });
       stage.innerHTML = '';
       const sceneEl = h('div', { class: 'scene', html: SCENES[P.s](solved.has(idx)) });
+      // sayAfter: Die Sprechblase verrät die Antwort der Vorhersage – sie erscheint erst, wenn die Frage gelöst ist
+      let sayLater = !!P.sayAfter && !!P.q && !solved.has(idx);
       const panel = h('article', { class: 'panel' + (dir ? (dir > 0 ? ' in-r' : ' in-l') : '') },
         P.bonus ? W4.bonus(P.bonus) : null,
         h('div', { class: 'cap', html: rich(P.cap) }),
         sceneEl,
-        sayEl(P.say));
+        sayLater ? null : sayEl(P.say));
       if (P.q) {
         // Gelöste Fragen bleiben als gelöste Karte stehen (auch nach dem Neuladen), mit eigenem Kontext
         const card = mcq({
@@ -367,6 +369,7 @@
             if (!P.bonus) mistakes += m; // Bonus zählt nicht für die Sterne
             solved.add(idx);
             sceneEl.innerHTML = SCENES[P.s](true);
+            if (sayLater) { sayLater = false; const b = sayEl(P.say); if (b) sceneEl.after(b); }
             persist(); updateNav();
           }
         });
@@ -387,7 +390,7 @@
     }
     function go(d) {
       if (d > 0) {
-        if (next.disabled || ended) return;
+        if (next.disabled) return;
         if (idx === PANELS.length - 1) {
           ended = true;
           ctx.finish(starsFrom(mistakes, 1, 3), `Comic geschafft! ${mistakes === 0 ? 'Alle Vorhersagen auf Anhieb richtig.' : `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'} bei den Vorhersagen.`} Zweistein ist 8 Jahre jünger – und niemand hat sich verrechnet.`);

@@ -28,7 +28,7 @@
       ], hint: 'Gleichzeitigkeit hängt vom System ab. Welchem Blitz fährt der Zug entgegen?' },
     { world: 'w4', mode: 'zwillinge', q: 'Zweistein fliegt zu einem Stern und zurück, sein Zwilling Einstein bleibt auf der Erde. Warum ist beim Wiedersehen Zweistein der Jüngere und nicht Einstein?',
       opts: [
-        { t: 'Zweistein wechselt bei der Umkehr das Inertialsystem, Einstein nicht.', ok: true, why: 'Genau: Die Lage ist nicht symmetrisch. Beschleunigung ist absolut – sie ist aber nicht die Ursache, sondern zeigt den Systemwechsel an.' },
+        { t: 'Nur Zweistein wechselt bei der Umkehr das Inertialsystem.', ok: true, why: 'Genau: Die Lage ist nicht symmetrisch. Beschleunigung ist absolut – sie ist aber nicht die Ursache, sondern zeigt den Systemwechsel an.' },
         { t: 'Die Beschleunigung bei der Umkehr hat Zweisteins Uhr gebremst.', why: 'Uhren hängen nur von $v$ ab (Myonen im Speicherring). Die Beschleunigung bremst keine Uhr.' },
         { t: 'Zweistein hat sich im Gegensatz zu Einstein „wirklich“ bewegt.', why: 'Gleichförmige Bewegung ist relativ. Entscheidend ist der Wechsel des Inertialsystems.' }
       ], hint: 'Wer spürt die Umkehr – und was bedeutet das?' },
@@ -41,7 +41,7 @@
     { world: 'w4', mode: 'raumschiff', q: 'Sternreise: Ein Stern ist im Erdsystem 8 Lj entfernt, ein Schiff fliegt mit $0,8\\,c$ hin. Welche Größe ist für die Besatzung **anders** als im Erdsystem?',
       opts: [
         { t: 'Die Länge der Strecke Erde–Stern: 4,8 Lj statt 8 Lj.', ok: true, why: 'Genau. Was die Borduhr bei der Ankunft zeigt (6 J), ist dagegen in beiden Systemen gleich.' },
-        { t: 'Die Anzeige der Borduhr bei der Ankunft am Stern.', why: 'Ein Uhrenstand bei einem Ereignis ist ein Messwert – gleich in allen Systemen.' },
+        { t: 'Die Anzeige der Borduhr bei der Ankunft des Schiffs am Stern.', why: 'Ein Uhrenstand bei einem Ereignis ist ein Messwert – gleich in allen Systemen.' },
         { t: 'Die Relativgeschwindigkeit von Schiff und Erde.', why: 'Die ist in beiden Systemen $0,8\\,c$.' }
       ], hint: 'Messwerte bei Ereignissen sind in allen Systemen gleich.' },
     { world: 'w4', mode: 'comic', q: 'Myonen in einem Speicherring spüren eine Beschleunigung von rund $10^{18}\\,g$ und leben trotzdem genau um den Faktor $γ$ länger. Was folgt daraus für das Zwillingsparadoxon?',
@@ -69,9 +69,9 @@
     { world: 'w4', mode: 'raumschiff', q: 'Ein Stern ist im Erdsystem 12 Lj entfernt, ein Raumschiff fliegt mit $0,6\\,c$ ($γ = 1,25$) hin. Wie lange dauert der Flug für die **Besatzung**, gemessen mit der Borduhr?', unit: 'Jahre', answer: 16, tol: .2,
       checks: [{ test: v => Math.abs(v - 20) < .2, msg: 'Das ist die Erdzeit. Die Bordzeit ist um den Faktor $γ = 1,25$ kürzer.' }, { test: v => Math.abs(v - 25) < .2, msg: 'Mal $γ$ ist die falsche Richtung.' }, { test: v => Math.abs(v - 9.6) < .1, msg: 'Das ist die Strecke für die Besatzung in Lj, nicht die Zeit.' }],
       hint: '$t_{Erde} = 12/0,6$, dann durch $γ$.', solution: '$t_{Erde} = 20$ J, $τ = 20/1,25 = 16$ J' },
-    { world: 'w4', mode: 'raumschiff', q: 'Gleiche Reise (12 Lj im Erdsystem, $0,6\\,c$, $γ = 1,25$): Wie lang ist die Strecke Erde–Stern für die **Besatzung**?', unit: 'Lj', answer: 9.6, tol: .1,
+    { world: 'w4', mode: 'raumschiff', q: 'Gleiche Reise (Strecke $s = 12$ Lj im Erdsystem, $0,6\\,c$, $γ = 1,25$): Wie lang ist die Strecke Erde–Stern für die **Besatzung**?', unit: 'Lj', answer: 9.6, tol: .1,
       checks: [{ test: v => Math.abs(v - 12) < .1, msg: 'Strecke für die Besatzung nicht kontrahiert! Für sie bewegen sich Erde und Stern.' }, { test: v => Math.abs(v - 15) < .1, msg: 'Durch $γ$, nicht mal $γ$.' }],
-      hint: '$s_{Schiff} = s/γ$', solution: '$12/1,25 = 9,6$ Lj; Gegenprobe $9,6/0,6 = 16$ J ✓' },
+      hint: '$s_{Schiff} = s/γ$', solution: '$s_{Schiff} = \\frac{12}{1,25} = 9,6$ Lj; Gegenprobe $\\frac{9,6}{0,6} = 16$ J ✓' },
     { world: 'w4', mode: 'zwillinge', q: 'Zweistein fliegt mit $0,8\\,c$ ($γ = \\frac{5}{3}$) zu einem Stern, der im Erdsystem 6 Lj entfernt ist, und sofort zurück. Um wie viele Jahre ist er beim Wiedersehen jünger als sein Zwilling auf der Erde?', unit: 'Jahre', answer: 6, tol: .1,
       checks: [{ test: v => Math.abs(v - 9) < .1, msg: '9 J ist Zweisteins Bordzeit. Gefragt ist der Unterschied.' }, { test: v => Math.abs(v - 15) < .1, msg: '15 J ist die Erdzeit. Gefragt ist der Unterschied.' }, { test: v => Math.abs(v - 10) < .1, msg: 'Das wäre $t_{Erde}·(γ − 1)$. Richtig: $t_{Erde}·(1 − 1/γ)$.' }],
       hint: '$t_{Erde} = 2·6/0,8$, dann $τ = t_{Erde}/γ$.', solution: '$t_{Erde} = 15$ J, $τ = 9$ J, Unterschied $6$ J' },
@@ -81,7 +81,7 @@
   ];
 
   /* Teil C: Verknüpfungsaufgabe nach Rezept, 8 Punkte auf fünf Schritte */
-  const RECIPE_SCENE = 'Ein Raumschiff fliegt mit $v = 0,6\\,c$ ($γ = 1,25$) zu einem Stern, der im Erdsystem 6 Lj entfernt ist. Erd- und Sternuhr sind im Erdsystem synchronisiert und zeigen beim Start 0, die Borduhr auch. Rechne in Lj und Jahren ($c = 1$ Lj pro Jahr).';
+  const RECIPE_SCENE = 'Ein Raumschiff fliegt mit $v = 0,6\\,c$ ($γ = 1,25$) von der Erde zu einem Stern; im Erdsystem ist die Strecke Erde–Stern $s = L_0 = 6$ Lj lang. Erd- und Sternuhr sind im Erdsystem synchronisiert und zeigen beim Start 0, die Borduhr auch. Rechne in Lj und Jahren ($c = 1$ Lj pro Jahr).';
   const RECIPE = [
     { type: 'mc', pts: 1, q: '**Rezept, Schritt 1 und 2:** Welche Uhr misst die Eigenzeit der Reise, und wo hat die Strecke Erde–Stern ihre Eigenlänge?',
       opts: [
@@ -97,10 +97,10 @@
       hint: '$τ = t_{Erde}/γ$', solution: '$τ = 10/1,25 = 8$ J' },
     { type: 'num', pts: 2, q: '**Schritt 5, Gegenprobe im Schiffssystem:** Wie lang ist die Strecke Erde–Stern für die Besatzung? (Prüf danach selbst: Strecke durch $0,6\\,c$ muss die Bordzeit ergeben.)', unit: 'Lj', answer: 4.8, tol: .05,
       checks: [{ test: v => Math.abs(v - 6) < .05, msg: 'Strecke für die Besatzung nicht kontrahiert!' }, { test: v => Math.abs(v - 7.5) < .05, msg: 'Durch $γ$, nicht mal $γ$.' }],
-      hint: '$s_{Schiff} = s/γ$', solution: '$6/1,25 = 4,8$ Lj; $4,8/0,6 = 8$ J ✓' },
+      hint: '$s_{Schiff} = s/γ$', solution: '$s_{Schiff} = \\frac{6}{1,25} = 4,8$ Lj; Gegenprobe $\\frac{4,8}{0,6} = 8$ J ✓' },
     { type: 'num', pts: 2, q: '**Schritt 6:** Laut Besatzung zeigt die Erduhr bei der Ankunft „jetzt“ $8/γ = 6,4$ J, die Sternuhr direkt neben dem Schiff aber 10 J. Um wie viele Jahre geht die Sternuhr laut Besatzung der Erduhr vor?', unit: 'Jahre', answer: 3.6, tol: .05,
       checks: [{ test: v => Math.abs(v - 7.2) < .05, msg: 'Ohne Umkehr gibt es keinen doppelten Sprung: Sternuhr minus Erduhr.' }, { test: v => Math.abs(v - 10) < .05, msg: '10 J zeigt die Sternuhr selbst. Gefragt ist ihr Vorsprung.' }, { test: v => Math.abs(v - 6.4) < .05, msg: '6,4 J zeigt die Erduhr „jetzt“. Gefragt ist der Unterschied.' }],
-      hint: 'Sternuhr minus Erduhr „jetzt“.', solution: '$10 − 6,4 = 3,6$ J; das ist der Vorlauf der hinteren Uhr (Bonus-Formel: $v·L_0/c^2 = 0,6·6 = 3,6$ J) ✓' }
+      hint: 'Sternuhr minus Erduhr „jetzt“.', solution: '$\\text{Sternuhr} − \\text{Erduhr} = 10 − 6,4 = 3,6$ J; das ist der Vorlauf der hinteren Uhr (Bonus-Formel: $v·L_0/c^2 = 0,6·6 = 3,6$ J) ✓' }
   ];
 
   const EXPLAIN = [
@@ -202,7 +202,8 @@
     RECIPE.forEach((r, i) => {
       let t;
       const key = 'c' + i;
-      const taskText = `${plain(RECIPE_SCENE)} ${plain(r.q)}`;
+      // Für Claude ohne die Spiel-Etiketten „Rezept, Schritt …“ (die sechs Schritte kennt Claude nicht); Systemwörter wie „Erdsystem“ bleiben
+      const taskText = `${plain(RECIPE_SCENE)} ${plain(r.q).replace(/^(?:Rezept, )?Schritte? \d+(?: und \d+)?(?:, |: )/, '')}`;
       const onDone = (first, mis, revealed) => t.setPts(revealed ? 0 : r.pts * (mis === 0 ? 1 : mis === 1 ? .5 : r.type === 'mc' ? 0 : .25));
       const card = r.type === 'mc'
         ? mcq({ q: r.q, opts: r.opts, hint: r.hint, task: taskText, done: was(key), onDone })

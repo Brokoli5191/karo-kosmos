@@ -2,14 +2,16 @@
 /* =====================================================================
    Welt 4 · Modus 4: Raumschiff-Reise (Standardbeispiel: Sternreise)
    Stern in 8 Lj, v = 0,8 c. Beide Sichten nebeneinander (Handy: unter-
-   einander), darunter eine Frage pro Screen: Bordzeit, Tabelle für beide
+   einander), daneben bzw. darunter eine Frage pro Screen: Bordzeit, Tabelle für beide
    Systeme, „Wie spät ist es auf der Erde, wenn ich ankomme?“ mit der
    Auflösung 3,6 + 6,4 = 10 (Vorlauf der hinteren Uhr, Formel als Bonus).
    ===================================================================== */
 (() => {
   const L0 = 8, B0 = .8;
   const jT = x => W4.yr(x, 2);
-  const SETUP = 'Sternreise: Ein Stern ist von der Erde 8 Lichtjahre entfernt (gemessen im Erdsystem, in dem Erde und Stern ruhen). Ein Raumschiff fliegt mit v = 0,8 c (γ = 5/3) von der Erde zum Stern. Erd- und Sternuhr sind im Erdsystem synchronisiert und zeigen beim Start 0, die Borduhr auch. Gerechnet wird in Lichtjahren und Jahren (c = 1 Lj pro Jahr).';
+  /* Situation für „Frag Claude“ (ohne Spielangaben), mit der Brücke s = L₀ zum Formelheft */
+  const tripText = (l, b, gTxt) => `Sternreise: Ein Stern ist von der Erde ${fmt(l, 1)} Lichtjahre entfernt. Im Erdsystem, in dem Erde und Stern ruhen, ist die Strecke Erde–Stern s = L₀ = ${fmt(l, 1)} Lj lang (Eigenlänge). Ein Raumschiff fliegt mit v = ${fmt(b, 2)} c (γ = ${gTxt}) von der Erde zum Stern. Erd- und Sternuhr sind im Erdsystem synchronisiert und zeigen beim Start 0, die Borduhr auch. Gerechnet wird in Lichtjahren und Jahren (c = 1 Lj pro Jahr).`;
+  const SETUP = tripText(L0, B0, '5/3');
 
   /* Tabelle: Zeile, Einheit, Erdsystem, Schiffssystem, typische Fehler je Spalte */
   const ROWS = [
@@ -63,9 +65,9 @@
       h('p', { class: 'muted', html: rich('Beide Bilder zeigen denselben Stand der **Borduhr**. Im Erdsystem ruhen Erde und Stern, im Schiffssystem ruht das Schiff.') }));
 
     root.append(
-      h('div', { class: 'row' }, h('span', { class: 'std-badge' }, 'Standardbeispiel'), h('span', { class: 'muted' }, 'Kein Buchfoto im Projekt – die bekannte Sternreise.')),
-      profSays('Ein Stern in **8 Lichtjahren** Entfernung (Erdsystem), das Schiff fliegt mit $v = 0,8\\,c$, also $γ = \\frac{5}{3}$. Oben bzw. links rechnet die **Erde**, daneben bzw. darunter die **Besatzung**. Rechne mit Lichtjahren und Jahren, dann ist $c = 1$.', { scale: 2 }),
-      tabBar, stageWrap, controls, missionBox, freeBox, valBox,
+      h('div', { class: 'row' }, h('span', { class: 'std-badge' }, 'Standardbeispiel'), h('span', { class: 'muted' }, 'Im Schulbuch können die Zahlen anders sein.')),
+      profSays('Ein Stern in **8 Lichtjahren** Entfernung: Im Erdsystem, in dem Erde und Stern ruhen, ist die Strecke $s = L_0 = 8$ Lj lang (Eigenlänge). Das Schiff fliegt mit $v = 0,8\\,c$, also $γ = \\frac{5}{3}$. Im Bild rechnet oben bzw. links die **Erde**, darunter bzw. rechts die **Besatzung**. Rechne mit Lichtjahren und Jahren, dann ist $c = 1$.', { scale: 2 }),
+      labSplit([tabBar, stageWrap], [controls, missionBox, freeBox, valBox]),
       why('**Zwei Wege, ein Ergebnis.** Erdsicht: Die Borduhr ist bewegt und geht langsam – **Zeitdilatation**: $τ = 10\\,\\text{J}/γ = 6$ J. Schiffssicht: Die Strecke Erde–Stern ist bewegt und verkürzt – **Längenkontraktion**: $8\\,\\text{Lj}/γ = 4,8$ Lj, bei $0,8\\,c$ also 6 J. Das messbare Ergebnis (die Borduhr zeigt bei der Ankunft 6 J) ist dasselbe.', 'Warum liefern beide dasselbe?'),
       why('**Wie spät ist es auf der Erde?** Für die Besatzung laufen die Erduhren langsam: Bei der Ankunft zeigt die Erduhr „jetzt“ erst $6/γ = 3,6$ J. Die Sternuhr direkt neben dem Schiff zeigt aber 10 J. Erd- und Sternuhr sind nur **im Erdsystem** synchronisiert. Vom Schiff aus geht die hintere Uhr – die Sternuhr, hinten in Bewegungsrichtung von Erde und Stern – um 6,4 J vor (**Bonus-Formel:** $\\frac{v·L_0}{c^2} = 0,8·8 = 6,4$ J). $3,6 + 6,4 = 10$ ✓', 'Warum zeigt die Sternuhr 10 Jahre?'));
 
@@ -118,11 +120,22 @@
       sprite('earth', xE, track, s);
       sprite('sun', xS, track, s);
       sprite('rocket', xShip, track - 20, s === 3 ? 2.5 : 1.5, Math.PI / 2);
-      if (which === 'ship' && xE < x0 + 4) label(x0 + 34, track + 4, '← Erde', '#c3d0ff', '600 12px "Pixelify Sans", monospace');
       const f = '600 12px "Pixelify Sans", monospace';
       label(xShip, track - 40, `Borduhr ${jT(tau)}`, '#ff9d97', f);
-      label(xE, track + 30, `Erde ${jT(readE)}`, '#c3d0ff', f);
-      label(xS, track + 30, `Stern ${jT(readS)}`, '#ffd34d', f);
+      // Erde und Stern in einer Zeile. Liegt die Erde links außerhalb, steht ihre Anzeige mit „←“ am Rand.
+      // Würden sich die Anzeigen überdecken, stehen sie als Paar nebeneinander (Erde links, Stern rechts).
+      const off = xE < x0 + 4;
+      const tE = `${off ? '← ' : ''}Erde ${jT(readE)}`, tS = `Stern ${jT(readS)}`;
+      c.font = f; c.textAlign = 'left';
+      const wE = c.measureText(tE).width, wS = c.measureText(tS).width, gap = 10;
+      const fit = (l, tw) => Math.max(x0 + 6, Math.min(x0 + w - 6 - tw, l));
+      let lE = fit(off ? x0 + 6 : xE - wE / 2, wE), lS = fit(xS - wS / 2, wS);
+      if (lE + wE + gap > lS) {
+        lE = off ? x0 + 6 : fit((xE + xS) / 2 - (wE + gap + wS) / 2, wE + gap + wS);
+        lS = lE + wE + gap;
+      }
+      c.fillStyle = '#c3d0ff'; c.fillText(tE, lE, track + 30);
+      c.fillStyle = '#ffd34d'; c.fillText(tS, lS, track + 30);
       const ry = track + 46;
       c.strokeStyle = accent; c.lineWidth = 1.5; c.setLineDash([5, 5]);
       c.beginPath(); c.moveTo(xE, ry); c.lineTo(xS, ry); c.stroke(); c.setLineDash([]);
@@ -151,8 +164,10 @@
       }
     }
 
+    /** Aufgabe für Claude: im freien Spiel mit den eingestellten Werten, sonst die Sternreise mit 8 Lj und 0,8 c */
+    const helpTask = () => (mode === 1 ? tripText(L, beta, fmt(T.gamma, 3)) + ' Simulation mit Reglern für Entfernung und Geschwindigkeit: beide Sichten vergleichen.' : SETUP);
     function renderValues() {
-      ctx.setHelp({ values: { 'L₀': fmt(L, 1) + ' Lj', 'v/c': fmt(beta, 2) } });
+      ctx.setHelp({ task: helpTask(), values: { 'L₀': fmt(L, 1) + ' Lj', 'v/c': fmt(beta, 2) } });
       if (mode === 0 && !finished && solvedN < 5) { valBox.hidden = true; return; }
       const rows = [
         ['$γ$', fmt(T.gamma, 3)],
@@ -261,7 +276,7 @@
         task: SETUP + ' Wie lange dauert der Flug für die Besatzung (Anzeige der Borduhr), und wie erklärt die Besatzung das in ihrem eigenen System?',
         opts: [
           { t: '6 Jahre: Für die Besatzung ist die Strecke auf 4,8 Lj kontrahiert.', ok: true, why: 'Genau. Die Erde sagt: Die Borduhr ist bewegt und geht langsam (Zeitdilatation). Die Besatzung sagt: Die Strecke Erde–Stern ist bewegt und kürzer (Längenkontraktion). Beides ergibt 6 Jahre.' },
-          { t: '6 Jahre: Für die Besatzung gehen die eigenen Uhren an Bord langsam.', why: 'Die eigenen Uhren gehen für niemanden langsam: Im Schiffssystem ruht die Borduhr. Die Besatzung erklärt die 6 Jahre mit der kürzeren Strecke.' },
+          { t: '6 Jahre: Für die Besatzung gehen die eigenen Uhren an Bord langsam.', why: 'Für die Besatzung selbst geht ihre Borduhr nicht langsam – im Schiffssystem ruht sie. (Im Erdsystem dagegen ist sie die bewegte Uhr und geht langsam.) Die Besatzung erklärt die 6 Jahre mit der kürzeren Strecke.' },
           { t: '10 Jahre: 8 Lj bei 0,8 c, die Strecke ist ja für alle gleich lang.', why: '10 Jahre dauert der Flug im Erdsystem. Für die Besatzung ist die Strecke kontrahiert, und ihre Borduhr zeigt 6 Jahre.' }
         ], hint: 'Im Schiffssystem ruht die Borduhr. Was bewegt sich dort?', done, onDone: (f, m) => { after(m); next(); } })),
       (done, next) => tableCard(done, next),
@@ -269,13 +284,13 @@
         task: SETUP + ' Laut Besatzung zeigt die Erduhr bei der Ankunft „jetzt“ 3,6 Jahre, die Sternuhr direkt neben dem Schiff 10 Jahre, obwohl Erd- und Sternuhr synchronisiert sind. Ist das ein Widerspruch?',
         opts: [
           { t: 'Nein: Synchron sind die beiden Uhren nur im Erdsystem.', ok: true, why: 'Genau – Relativität der Gleichzeitigkeit (Welt 3). Was im Erdsystem gleichzeitig ist (beide Uhren zeigen beim Start 0), ist im Schiffssystem nicht gleichzeitig. Für die Besatzung geht die Sternuhr vor.' },
-          { t: 'Ja: Die Besatzung hat sich verrechnet, es sind 10 J.', why: 'Die Besatzung rechnet in ihrem System richtig: Die Erduhr ist für sie bewegt und geht langsam, „jetzt auf der Erde“ ist für sie 3,6 J.' },
+          { t: 'Ja: Die Besatzung hat sich verrechnet, auf der Erde sind es 10 J.', why: 'Die Besatzung rechnet in ihrem System richtig: Die Erduhr ist für sie bewegt und geht langsam, „jetzt auf der Erde“ ist für sie 3,6 J.' },
           { t: 'Ja: Die Sternuhr ist kaputt und geht deshalb vor.', why: 'Die Sternuhr geht korrekt. Sie ist nur aus Sicht des Schiffs nicht mit der Erduhr synchron.' }
         ], hint: 'Scheinbarer Widerspruch ⇒ nach der Gleichzeitigkeit suchen.', done, onDone: (f, m) => { after(m); next(); } })),
       (done, next) => wrap(numq({ q: 'Um wie viele Jahre geht die Sternuhr laut Besatzung der Erduhr vor? (Bei der Ankunft: Sternuhr 10 J, Erduhr „jetzt“ 3,6 J)', label: 'Vorlauf der hinteren Uhr', unit: 'Jahre', answer: 6.4, tol: .1,
         task: SETUP + ' Laut Besatzung zeigt bei der Ankunft die Sternuhr 10 Jahre und die Erduhr „jetzt“ 3,6 Jahre. Um wie viele Jahre geht die Sternuhr laut Besatzung der Erduhr vor?',
         checks: [{ test: v => Math.abs(v - 12.8) < .1, msg: 'Doppelt so viel gibt es nur bei einer **Umkehr** (Zwillinge). Hier fliegt das Schiff nur hin: Sternuhr minus Erduhr.' }, { test: v => Math.abs(v - 3.84) < .06, msg: 'Nicht mit der kontrahierten Strecke rechnen. Am einfachsten: Sternuhr minus Erduhr „jetzt“.' }, { test: v => Math.abs(v - 10) < .1, msg: '10 J zeigt die Sternuhr selbst. Gefragt ist ihr Vorsprung gegenüber der Erduhr.' }, { test: v => Math.abs(v - 3.6) < .06, msg: '3,6 J zeigt die Erduhr „jetzt“. Gefragt ist der Unterschied zur Sternuhr.' }],
-        hint: 'Sternuhr minus Erduhr „jetzt“.', solution: '$10\\,\\text{J} − 3,6\\,\\text{J} = 6,4$ J.',
+        hint: 'Sternuhr minus Erduhr „jetzt“.', solution: '$\\text{Sternuhr} − \\text{Erduhr} = 10\\,\\text{J} − 3,6\\,\\text{J} = 6,4$ J.',
         explain: 'Das ist der Vorlauf der hinteren Uhr (Welt 3): Für die Besatzung bewegen sich Erde und Stern, die Sternuhr ist dabei die hintere Uhr. **Bonus-Formel:** $\\frac{v·L_0}{c^2} = 0,8·8 = 6,4$ J ✓', done, onDone: (f, m) => { after(m); next(); } })),
       (done, next) => wrap(mcq({ q: 'Also: „Wie spät ist es auf der Erde, wenn ich am Stern ankomme?“', label: 'Antwort',
         task: SETUP + ' Bei der Ankunft am Stern zeigt die Sternuhr 10 Jahre. Im Erdsystem zeigt die Erduhr in diesem Moment 10 Jahre, laut Besatzung zeigt die Erduhr „jetzt“ 3,6 Jahre. Was ist die Antwort auf „Wie spät ist es auf der Erde, wenn ich ankomme?“',
@@ -296,7 +311,7 @@
           tabBar.markDone(0);
           Progress.clearPart('w4', 'raumschiff');
         }
-        last.add(h('div', { class: 'note', html: rich('**Reise geschafft!** Zeitdilatation (Erdsicht) und Längenkontraktion (Schiffssicht) liefern dasselbe. Und „jetzt auf der Erde“ ist relativ: $3,6 + 6,4 = 10$. Unter dem Bild stehen jetzt alle Werte; im freien Spiel kannst du andere Reisen ausprobieren.') }));
+        last.add(h('div', { class: 'note', html: rich('**Reise geschafft!** Zeitdilatation (Erdsicht) und Längenkontraktion (Schiffssicht) liefern dasselbe. Und „jetzt auf der Erde“ ist relativ: $3,6 + 6,4 = 10$. Darunter stehen jetzt alle Werte; im freien Spiel kannst du andere Reisen ausprobieren.') }));
         renderValues();
       }
     });
@@ -308,8 +323,8 @@
       freeCtl.hidden = mode === 0;
       if (mode === 0 && (L !== L0 || beta !== B0)) { L = L0; beta = B0; lSlider.set(L0); vSlider.set(B0); T = trip(); }
       p = 0; playing = !reduceMotion(); syncPlay();
-      ctx.setHelp({ task: SETUP + (mode === 1 ? ' Freies Spiel mit Reglern für Entfernung und Geschwindigkeit: beide Sichten vergleichen.' : ''), answer: '', feedback: '' });
-      renderValues();
+      ctx.setHelp({ answer: '', feedback: '' });
+      renderValues(); // setzt auch die Aufgabe für Claude
     }
 
     const themeObs = new MutationObserver(readCols);

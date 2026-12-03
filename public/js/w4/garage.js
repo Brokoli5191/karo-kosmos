@@ -2,8 +2,8 @@
 /* =====================================================================
    Welt 4 · Modus 3: Garagen-Paradoxon (Standardbeispiel)
    Garage 4 m, Auto 5 m, v = 0,8 c. Animation mit Umschalter Garagen- /
-   Autosystem, Tore mit Uhren, E1/E2 mit Zeitstempeln. Oben die Bühne,
-   darunter eine Frage pro Screen: erst urteilen, dann löst das Spiel
+   Autosystem, Tore mit Uhren, E1/E2 mit Zeitstempeln. Neben der Bühne
+   (Handy: darunter) eine Frage pro Screen: erst urteilen, dann löst das Spiel
    über die Gleichzeitigkeit auf. Zum Schluss: v_min am Regler.
    ===================================================================== */
 (() => {
@@ -12,7 +12,8 @@
   const G0 = KKLink.garage({ Lg: LG, Lc: LC, beta: B0 });
 
   /* Situation für „Frag Claude“ (ohne Spielangaben) */
-  const SETUP = 'Garagen-Paradoxon: Eine Garage hat die Eigenlänge 4 m, mit einem Tor vorne (Einfahrt) und einem hinten (Ausfahrt). Ein Auto mit der Eigenlänge 5 m fährt mit v = 0,8 c hinein (γ = 5/3, c = 3·10^8 m/s). Ereignis E1: Das Heck passiert die Einfahrt, die Einfahrt schließt. Ereignis E2: Die Front erreicht die Ausfahrt, die Ausfahrt öffnet. Im Garagensystem ruht die Garage, im Autosystem ruht das Auto.';
+  const setupText = (vTxt, gTxt) => `Garagen-Paradoxon: Eine Garage hat die Eigenlänge 4 m, mit einem Tor vorne (Einfahrt) und einem hinten (Ausfahrt). Ein Auto mit der Eigenlänge 5 m fährt mit v = ${vTxt} c hinein (γ = ${gTxt}, c = 3·10^8 m/s). Ereignis E1: Das Heck passiert die Einfahrt, die Einfahrt schließt. Ereignis E2: Die Front erreicht die Ausfahrt, die Ausfahrt öffnet. Im Garagensystem ruht die Garage, im Autosystem ruht das Auto.`;
+  const SETUP = setupText('0,8', '5/3');
   const STAMPS_G = ` Zeitstempel im Garagensystem (t = 0, wenn die Front die Einfahrt passiert): E1 bei ${W4.ns(G0.garageFrame.E1.t)}, E2 bei ${W4.ns(G0.garageFrame.E2.t)}.`;
   const STAMPS_C = ` Zeitstempel im Autosystem (t′ = 0, wenn die Front die Einfahrt passiert): E1 bei ${W4.ns(G0.carFrame.E1.t)}, E2 bei ${W4.ns(G0.carFrame.E2.t)}.`;
   const VERDICTS = { ja: 'Ja, es passt hinein.', nein: 'Nein, es passt nie hinein.', system: 'Das hängt vom System ab.' };
@@ -47,7 +48,8 @@
       viewBtns[k] = b;
       viewSeg.append(b);
     });
-    const vSlider = slider({ id: 'gar-v', label: 'Geschwindigkeit $v$', min: .3, max: .95, step: .01, value: beta, show: b => `${fmt(b, 2)} c`, oninput: b => { beta = b; g = G(); p = 0; lastT = null; flash = { E1: 0, E2: 0 }; renderValues(); } });
+    let vFixed = false; // gesperrter Regler: „(fest)“ neben dem Wert
+    const vSlider = slider({ id: 'gar-v', label: 'Geschwindigkeit $v$', min: .3, max: .95, step: .01, value: beta, show: b => `${fmt(b, 2)} c${vFixed ? ' (fest)' : ''}`, oninput: b => { beta = b; g = G(); p = 0; lastT = null; flash = { E1: 0, E2: 0 }; renderValues(); } });
     const timeSlider = h('input', { type: 'range', min: 0, max: 1000, step: 1, value: 0, id: 'gar-t', 'aria-label': 'Zeit im gewählten System' });
     const playBtn = h('button', { class: 'btn small primary', type: 'button' });
     const syncPlay = () => { playBtn.textContent = playing ? 'Pause' : 'Abspielen'; };
@@ -63,9 +65,9 @@
       vSlider, lockNote);
 
     root.append(
-      h('div', { class: 'row' }, h('span', { class: 'std-badge' }, 'Standardbeispiel'), h('span', { class: 'muted' }, 'Kein Buchfoto im Projekt – Zahlen nach dem bekannten Garagen-Paradoxon.')),
+      h('div', { class: 'row' }, h('span', { class: 'std-badge' }, 'Standardbeispiel'), h('span', { class: 'muted' }, 'Im Schulbuch können die Zahlen anders sein.')),
       profSays('Eine Garage mit **4 m** Eigenlänge, Tor vorne (Einfahrt) und hinten (Ausfahrt). Ein Auto mit **5 m** Eigenlänge rast mit $v = 0,8\\,c$ hinein. **E1:** Das Heck passiert die Einfahrt – die Einfahrt schließt. **E2:** Die Front erreicht die Ausfahrt – die Ausfahrt öffnet. Passt das Auto hinein?', { scale: 2 }),
-      tabBar, stageWrap, controls, missionBox, freeBox, valBox,
+      labSplit([tabBar, stageWrap], [controls, missionBox, freeBox, valBox]),
       why('**Ereignis = Ort + Zeit.** E1 passiert an der Einfahrt, E2 an der Ausfahrt – 4 m auseinander. Die Tor-Uhren sind **im Garagensystem** synchronisiert. Für den Fahrer sind sie es nicht: Für ihn bewegt sich die Garage, und die Ausfahrt-Uhr (in Bewegungsrichtung der Garage hinten) geht vor („hintere Uhr geht vor“, Welt 3). **Bonus:** um $\\frac{v·L_0}{c^2} = \\frac{0,8·4\\,\\text{m}}{c} ≈ 10,7$ ns. Was eine Uhr **bei** einem Ereignis anzeigt, ist dagegen in beiden Systemen gleich – das ist ein Messwert.', 'Warum zeigen die Tor-Uhren so komische Zeiten?'),
       why('**Der Kern:** „Beide Tore sind gleichzeitig zu“ verknüpft zwei Ereignisse an verschiedenen Orten über das Wort **gleichzeitig**. Gleichzeitigkeit ist relativ (Welt 3). Darum ist „passt hinein“ eine Aussage, die nur im Garagensystem gilt. Messbar und in beiden Systemen gleich: Kein Tor trifft das Auto, das Auto fährt durch.', 'Fazit'));
 
@@ -107,9 +109,9 @@
       c.beginPath(); c.arc(cx, cy, 11, 0, Math.PI * 2); c.fill(); c.stroke();
       const a = -Math.PI / 2 + (ns(reading) / 40) * Math.PI * 2;
       c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + 8 * Math.cos(a), cy + 8 * Math.sin(a)); c.stroke();
-      c.font = '600 12px "Pixelify Sans", monospace'; c.fillStyle = col; c.textAlign = 'center';
-      c.fillText(W4.ns(reading), cx, cy - 15 - dy);
-      c.textAlign = 'left';
+      c.font = '600 12px "Pixelify Sans", monospace'; c.fillStyle = col; c.textAlign = 'left';
+      const t = W4.ns(reading), tw = c.measureText(t).width;
+      c.fillText(t, Math.max(4, Math.min(S.w - 4 - tw, cx - tw / 2)), cy - 15 - dy); // nie über den Rand
     }
 
     function draw(dt) {
@@ -163,9 +165,18 @@
       };
       gate(xe, entClosed, flash.E1);
       gate(xx, !exOpen, flash.E2);
-      c.font = '12px "Patrick Hand", cursive'; c.fillStyle = cols.pencil; c.textAlign = 'center';
-      c.fillText('Einfahrt', xe, road + 14); c.fillText('Ausfahrt', xx, road + 14);
-      c.textAlign = 'left';
+      /** Text ganz im Bild (align wie bei fillText); zurück kommen linker und rechter Rand */
+      const put = (t, x, y, align = 'center') => {
+        const tw = c.measureText(t).width;
+        const l = Math.max(4, Math.min(W - 4 - tw, align === 'center' ? x - tw / 2 : align === 'right' ? x - tw : x));
+        c.textAlign = 'left'; c.fillText(t, l, y);
+        return [l, l + tw];
+      };
+      // Schmale Garage (hohes v im Autosystem): Einfahrt links vom Tor, Ausfahrt rechts davon, nie ineinander
+      c.font = '12px "Patrick Hand", cursive'; c.fillStyle = cols.pencil;
+      const narrow = xx - xe < 70;
+      const [, entR] = put('Einfahrt', narrow ? xe + 3 : xe, road + 14, narrow ? 'right' : 'center');
+      put('Ausfahrt', Math.max(narrow ? xx - 3 : xx - c.measureText('Ausfahrt').width / 2, entR + 6), road + 14, 'left');
 
       // Auto
       const xr = X(sc.rear), xf = X(sc.front), ch = Math.min(30, gh * .45), cy = road - ch - 7;
@@ -177,20 +188,25 @@
       [xr + (xf - xr) * .2, xr + (xf - xr) * .8].forEach(wx => { c.beginPath(); c.arc(wx, road - 6, 6, 0, Math.PI * 2); c.fill(); });
       c.fillStyle = cols.red; c.fillRect(xr - 2, cy + 6, 4, 7);           // Rücklicht
       c.fillStyle = cols.beam; c.fillRect(xf - 2, cy + 6, 4, 7);          // Scheinwerfer
-      // Bewegungspfeil
-      c.strokeStyle = cols.red; c.fillStyle = cols.red; c.lineWidth = 2;
-      const arrow = (x1, x2, y) => { c.beginPath(); c.moveTo(x1, y); c.lineTo(x2, y); c.stroke(); const d = Math.sign(x2 - x1); c.beginPath(); c.moveTo(x2, y); c.lineTo(x2 - d * 7, y - 4); c.lineTo(x2 - d * 7, y + 4); c.closePath(); c.fill(); c.font = 'italic 14px "STIX Two Text", serif'; c.fillText('v', (x1 + x2) / 2 - 3, y - 6); };
-      if (view === 'garage') arrow(xf + 6, xf + 34, cy + ch / 2);
-      else arrow(xe - 6, xe - 34, top - 22);
-
       // Längen
       c.font = '13px "Patrick Hand", cursive';
       const lenTxt = (v, own) => (own ? `${W4.num(v, 2)} m (Eigenlänge)` : revealLen() ? `${W4.num(v, 2)} m` : '? m');
-      c.fillStyle = cols.ink; c.textAlign = 'center';
-      c.fillText('Auto: ' + lenTxt(sc.carLen, view === 'car'), Math.max(64, Math.min(W - 64, (xr + xf) / 2)), road + 30);
+      c.fillStyle = cols.ink;
+      put('Auto: ' + lenTxt(sc.carLen, view === 'car'), (xr + xf) / 2, road + 30);
       c.fillStyle = cols.pencil;
-      c.fillText('Garage: ' + lenTxt(sc.garLen, view === 'garage'), Math.max(70, Math.min(W - 70, (xe + xx) / 2)), top - 22);
-      c.textAlign = 'left';
+      const [gL, gR] = put('Garage: ' + lenTxt(sc.garLen, view === 'garage'), (xe + xx) / 2, top - 22);
+
+      // Bewegungspfeil: ganz im Bild, nie über der Garagen-Beschriftung
+      c.strokeStyle = cols.red; c.fillStyle = cols.red; c.lineWidth = 2;
+      const arrow = (x1, x2, y) => { c.beginPath(); c.moveTo(x1, y); c.lineTo(x2, y); c.stroke(); const d = Math.sign(x2 - x1); c.beginPath(); c.moveTo(x2, y); c.lineTo(x2 - d * 7, y - 4); c.lineTo(x2 - d * 7, y + 4); c.closePath(); c.fill(); c.font = 'italic 14px "STIX Two Text", serif'; c.fillText('v', (x1 + x2) / 2 - 3, y - 6); };
+      if (view === 'garage') {
+        if (xf + 34 <= W - 4) arrow(xf + 6, xf + 34, cy + ch / 2);
+        else arrow(xf - 32, xf - 4, cy - 10); // am rechten Rand: über dem Auto
+      } else {
+        const x1 = Math.min(xe, gL) - 6;
+        if (x1 - 28 >= 4) arrow(x1, x1 - 28, top - 22);
+        else { const x2 = Math.max(xx, gR) + 6; arrow(x2 + 28, x2, top - 22); } // am linken Rand: rechts neben der Garage
+      }
 
       // Tor-Uhren (bei schmaler Garage versetzt, damit sich die Anzeigen nicht überlappen)
       const tight = Math.abs(xx - xe) < 64;
@@ -235,8 +251,10 @@
     }
 
     /* ---------- Werte (erst nach dem Lösen oder im freien Spiel) ---------- */
+    /** Aufgabe für Claude: im freien Spiel mit dem eingestellten v, sonst der Fall mit 0,8 c */
+    const helpTask = () => (mode === 1 ? setupText(fmt(beta, 2), fmt(g.gamma, 3)) + ' Simulation mit einem Regler für v: Garagen- und Autosystem vergleichen, E1 und E2 beobachten.' : SETUP);
     function renderValues() {
-      ctx.setHelp({ values: { System: view === 'garage' ? 'Garagensystem' : 'Autosystem', 'v/c': fmt(beta, 2) } });
+      ctx.setHelp({ task: helpTask(), values: { System: view === 'garage' ? 'Garagensystem' : 'Autosystem', 'v/c': fmt(beta, 2) } });
       if (mode === 0 && !finished && solvedN < 10) { valBox.hidden = true; return; }
       const rows = [
         ['$γ$', fmt(g.gamma, 3)],
@@ -263,7 +281,9 @@
     function lockSlider(locked) {
       vSlider.input.disabled = locked;
       lockNote.hidden = !locked;
-      if (locked && beta !== B0) { beta = B0; vSlider.set(B0); g = G(); renderValues(); }
+      vFixed = locked;
+      if (locked && beta !== B0) { beta = B0; g = G(); renderValues(); }
+      vSlider.set(beta); // Anzeige mit bzw. ohne „(fest)“
     }
     const sliderLocked = () => mode === 0 && solvedN < 9 && !finished;
 
@@ -302,13 +322,13 @@
       (done, next) => wrap(numq({ q: '**Gegenprobe im Autosystem:** Dort ist die Garage 2,4 m lang, das Auto 5 m. Um wie viel früher öffnet die Ausfahrt (E2), als die Einfahrt schließt (E1)? $\\frac{5\\,\\text{m} − 2,4\\,\\text{m}}{0,8\\,c}$', label: 'Gegenprobe', unit: 'ns', answer: -ns(G0.dtCar), tol: .3,
         task: SETUP + ' Im Autosystem ist die Garage 2,4 m lang. Um wie viel früher öffnet im Autosystem die Ausfahrt (E2), als die Einfahrt schließt (E1)? Rechnung: (5 m − 2,4 m)/(0,8 c).',
         checks: [{ test: v => Math.abs(v - 4.17) < .1, msg: 'Das ist die Zeit im Garagensystem.' }, { test: v => Math.abs(v - 1.0833e-8) < 1e-9, msg: 'Das ist die Zeit in Sekunden ohne Einheit. Schreib „s“ dazu oder rechne in ns um (mal $10^9$).' }],
-        hint: '$0,8\\,c = 2,4·10^8$ m/s.', solution: '$\\frac{2,6\\,\\text{m}}{2,4·10^8\\,\\text{m/s}} ≈ 1,08·10^{−8}$ s $= 10,8$ ns – passt zu den Zeitstempeln $t′_{E2} = 10,0$ ns und $t′_{E1} = 20,8$ ns.',
+        hint: '$0,8\\,c = 2,4·10^8$ m/s.', solution: '$t′_{E1} − t′_{E2} = \\frac{5\\,\\text{m} − 2,4\\,\\text{m}}{0,8\\,c} = \\frac{2,6\\,\\text{m}}{2,4·10^8\\,\\text{m/s}} ≈ 1,08·10^{−8}$ s $= 10,8$ ns – passt zu den Zeitstempeln $t′_{E2} = 10,0$ ns und $t′_{E1} = 20,8$ ns.',
         explain: 'Gegenprobe bestanden: Die Rechnung im Autosystem passt zu den Zeitstempeln der Animation.', done, onDone: (f, m) => { after(f, m); next(); } })),
       (done, next) => wrap(mcq({ q: 'Im Garagensystem liegen E1 und E2 $Δx = 4$ m auseinander, aber nur $Δt ≈ 4,2$ ns. Licht schafft in dieser Zeit $c·Δt = 1,25$ m. Warum darf die Reihenfolge von E1 und E2 je nach System verschieden sein?', label: 'Rückbezug Gleichzeitigkeit',
         task: SETUP + ' Im Garagensystem liegen E1 und E2 Δx = 4 m auseinander und Δt ≈ 4,2 ns; Licht schafft in dieser Zeit c·Δt = 1,25 m. Im Autosystem kommt E2 vor E1. Warum darf die Reihenfolge von E1 und E2 je nach System verschieden sein?',
         opts: [
           { t: 'Weil $Δx > c·Δt$: Kein Signal verbindet E1 und E2.', ok: true, why: 'Genau. Nicht einmal Licht kommt von E1 rechtzeitig zu E2, also kann keines das andere verursachen. Dann hängt die zeitliche Reihenfolge vom System ab (Welt 3). Ursache und Wirkung behalten ihre Reihenfolge trotzdem überall – hier gibt es keine.' },
-          { t: 'Weil das Auto im Autosystem schneller als Licht ist.', why: '$0,8\\,c < c$ in jedem System. Entscheidend ist der Abstand der **Ereignisse** in Raum und Zeit.' },
+          { t: 'Weil das Licht von E1 länger zum Fahrer braucht.', why: 'Die Zeitstempel im Autosystem sind gemessen, nicht gesehen – die Lichtlaufzeit ist darin schon herausgerechnet. Entscheidend ist $Δx > c·Δt$.' },
           { t: 'Weil die Tor-Uhren im Garagensystem falsch gehen.', why: 'Die Tor-Uhren sind im Garagensystem korrekt synchronisiert. Nur im Autosystem sind sie nicht synchron – das ist kein Fehler, sondern Relativität der Gleichzeitigkeit.' }
         ], hint: 'Vergleiche $Δx$ mit der Strecke, die Licht in $Δt$ schafft.', done, onDone: (f, m) => { after(f, m); next(); } })),
       (done, next) => judgeCard(done, next),
@@ -333,7 +353,7 @@
         b.addEventListener('click', () => {
           if (card._ask.solved) return;
           verdict = k; mark(); Sound.play('stamp');
-          askCtx(card, { solved: true, feedback: `Meine Vorhersage: „${t}“ Hier gibt es noch kein Richtig oder Falsch; die Auflösung kommt in den nächsten Schritten.` });
+          askTry(card, t, null, { solved: true, feedback: 'Hier gibt es noch kein Richtig oder Falsch; die Auflösung kommt danach.' });
           fb.append(feedback(true, { title: 'Notiert!', body: 'Hier gibt es noch kein Richtig oder Falsch. Am Ende vergleichst du dein Urteil mit der Auflösung.' }));
           next();
         });
@@ -343,7 +363,7 @@
       card.add(opts, fb);
       if (done) {
         mark();
-        askCtx(card, { solved: true, feedback: verdict ? `Meine Vorhersage: „${VERDICTS[verdict]}“ Hier gibt es noch kein Richtig oder Falsch.` : 'Vorhersage notiert.' }, false);
+        askCtx(card, verdict ? { solved: true, tries: [{ t: VERDICTS[verdict], ok: null }], feedback: 'Hier gibt es noch kein Richtig oder Falsch; die Auflösung kommt danach.' } : { solved: true, feedback: 'Vorhersage notiert.' }, false);
         fb.append(feedback(true, { title: verdict ? 'Dein Urteil: ' + VERDICTS[verdict] : 'Schon beantwortet.' }));
       }
       return card;
@@ -405,7 +425,7 @@
           tabBar.markDone(0);
           Progress.clearPart('w4', 'garage');
         }
-        last.add(h('div', { class: 'note', html: rich('**Fall gelöst!** „Beide Tore gleichzeitig zu“ gilt **nur im Garagensystem**. Unter dem Bild stehen jetzt alle Werte, im freien Spiel kannst du weiter experimentieren.') }));
+        last.add(h('div', { class: 'note', html: rich('**Fall gelöst!** „Beide Tore gleichzeitig zu“ gilt **nur im Garagensystem**. Darunter stehen jetzt alle Werte, im freien Spiel kannst du weiter experimentieren.') }));
         renderValues();
       }
     });
@@ -415,8 +435,8 @@
       missionBox.hidden = mode === 1;
       freeBox.hidden = mode !== 1;
       lockSlider(sliderLocked());
-      ctx.setHelp({ task: SETUP + (mode === 1 ? ' Freies Spiel mit einem Regler für v: Garagen- und Autosystem vergleichen, E1 und E2 beobachten.' : ''), answer: '', feedback: '' });
-      renderValues();
+      ctx.setHelp({ answer: '', feedback: '' });
+      renderValues(); // setzt auch die Aufgabe für Claude
     }
 
     const onTheme = () => readCols();
