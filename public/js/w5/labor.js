@@ -8,8 +8,9 @@
    Beobachter bewegt sich / Quelle ziehen. Zeitlupe 1 : 100.
    Teil B „Vorbeifahrt“: Rettung mit 440 Hz, Ohr im Abstand d von der Straße,
    Tonhöhen- und Lautstärke-Schreiber in Echtzeit (Sendezeit exakt gelöst).
-   Layout: schmal eine Spalte; breit (Container ≥ 640 px) Aufträge links,
-   Werte und Steuerung rechts.
+   Layout (labSplit): Handy untereinander, Laptop Simulation links, Steuerung
+   und Aufträge rechts. Solange eine Rechenfrage offen ist, zeigt das Labor
+   den gesuchten Wert nicht an („?“); Vorhersagen kommen vor dem Abspielen.
    ===================================================================== */
 (() => {
   const D = KKDop, C = D.C_SOUND;
@@ -19,35 +20,115 @@
   const F_PASS = 440, T0_PASS = -4, T1_PASS = 4.6;
   const VMAX = 300;
   const MODES = [['quelle', 'Quelle bewegt sich'], ['beob', 'Beobachter bewegt sich'], ['ziehen', 'Quelle ziehen']];
-  const card = (title, val, sub, red = false) => `<div class="w5-val${red ? ' red' : ''}"><span class="pixel">${title}</span><div class="big-num">${val}</div><small>${sub}</small></div>`;
+  const valBox = (title, val, sub, red = false) => `<div class="w5-val${red ? ' red' : ''}"><span class="pixel">${title}</span><div class="big-num">${val}</div><small>${sub}</small></div>`;
   const fq = x => (Number.isFinite(x) ? fmtSig(x, 4) + ' Hz' : '–');
+  const vShow = x => `${fmt(x, 1)} m/s = ${fmt(x / C, 3)}·c`;
+  const vbShow = x => `${fmt(x, 1)} m/s = ${fmt(x * 3.6, 0)} km/h`;
+  const SITUATION_A = 'Eine Sirene mit f = 343 Hz in ruhender Luft (Schallgeschwindigkeit c = 343 m/s, also λ = 1 m). Ohr A steht rechts, Ohr B links.';
+
+  /* ---------- Aufträge (eine Frage pro Screen) ----------
+     tab = Teil des Labors, hide = Werte, die das Labor verbirgt, solange die Frage offen ist, und schon bei den
+     Fragen davor im selben Teil ('lam' Wellenlänge, 'fA' Frequenz am fahrenden Ohr A, 'fB' an Ohr B bei fahrender
+     Sirene), lockPlay = Vorhersage: erst antworten, dann abspielen (auch bei den Fragen davor gesperrt),
+     need = Einstellung, die zur Frage gehört (wird beim Zeigen der offenen Frage gesetzt). */
+  const STEPS = [
+    { kind: 'custom', tab: 0, label: 'Auftrag', slider: 'v', lab: true,
+      q: 'Die Sirene ($f = 343$ Hz) fährt mit $v$ durch ruhende Luft ($c = 343$ m/s) auf Ohr A zu. Stell $v$ so ein, dass Ohr A genau die **doppelte Frequenz** misst: $f\' = 686$ Hz.',
+      task: 'Eine Sirene (f = 343 Hz) fährt mit der Geschwindigkeit v durch ruhende Luft (Schallgeschwindigkeit c = 343 m/s) auf ein ruhendes Ohr zu. Bei welcher Geschwindigkeit v misst das Ohr genau die doppelte Frequenz, also 686 Hz?',
+      doneText: '$v = 171{,}5$ m/s $= \\frac{c}{2}$: $f\' = 343\\,\\text{Hz}·\\frac{343}{343 − 171{,}5} = 686$ Hz.',
+      hint: 'Kommt die Quelle auf dich zu, gilt $f\' = f·\\frac{c}{c − v}$. Doppelte Frequenz heißt $\\frac{c}{c − v} = 2$.' },
+    { kind: 'num', tab: 0, label: 'Auftrag', hide: ['lam'],
+      q: 'Die Sirene ($f = 343$ Hz) fährt mit $v = 171{,}5$ m/s (halbe Schallgeschwindigkeit, $c = 343$ m/s) durch ruhende Luft. Wie groß ist der Abstand der Wellenberge **vor** der Sirene? Rechne, das Labor zeigt den Wert erst danach.',
+      task: 'Eine Sirene (f = 343 Hz) fährt mit v = 171,5 m/s (halbe Schallgeschwindigkeit, c = 343 m/s) durch ruhende Luft. Wie groß ist der Abstand der Wellenberge (die Wellenlänge) vor der Sirene, in Fahrtrichtung?',
+      unit: 'm', answer: .5, rel: .02,
+      checks: [
+        { test: x => Math.abs(x - 1.5) < .03, msg: '1,5 m ist der Abstand **hinter** der Sirene: $λ\' = \\frac{c + v}{f}$. Vorne gilt $λ\' = \\frac{c − v}{f}$.' },
+        { test: x => Math.abs(x - 1) < .02, msg: '1 m ist die Wellenlänge, solange die Sirene steht. Sie fährt aber: Vorne startet jeder Wellenberg um $v·T$ näher am vorigen.' },
+        { test: x => Math.abs(x - 2) < .04, msg: '2 ist das Verhältnis $f\'/f$. Gefragt ist der Abstand in Metern: $λ\' = \\frac{c − v}{f}$.' }
+      ], hint: 'In einer Periode $T = \\frac{1}{f}$ läuft der Wellenberg $c·T$, die Sirene fährt $v·T$ hinterher.',
+      solution: '$λ\' = \\frac{c − v}{f} = \\frac{343 − 171{,}5}{343}\\,\\text{m} = 0{,}5\\,\\text{m}$',
+      after: 'Im Labor steht jetzt der Wert: vorne $0{,}5$ m, hinten $1{,}5$ m.' },
+    { kind: 'num', tab: 0, label: 'Auftrag', hide: ['fB'],
+      q: 'Gleiche Situation: Die Sirene ($f = 343$ Hz) fährt mit $171{,}5$ m/s durch ruhende Luft ($c = 343$ m/s). Ohr B steht **hinter** ihr, die Sirene fährt also von B weg. Welche Frequenz misst Ohr B?',
+      task: 'Eine Sirene (f = 343 Hz) fährt mit v = 171,5 m/s durch ruhende Luft (c = 343 m/s) von einem ruhenden Ohr weg. Welche Frequenz misst dieses Ohr?',
+      unit: 'Hz', answer: D.srcRecede(F, 171.5), rel: .005,
+      checks: [
+        { test: x => Math.abs(x - 171.5) < 1, msg: 'Das ist $f·\\frac{c − v}{c}$, die Formel für einen Beobachter, der sich entfernt. Hier bewegt sich aber die **Quelle**: $f\' = f·\\frac{c}{c + v}$.' },
+        { test: x => Math.abs(x - 686) < 3, msg: '686 Hz misst Ohr A vorne. Ohr B steht hinter der Sirene.' },
+        { test: x => Math.abs(x - 514.5) < 2, msg: '$f·\\frac{c + v}{c}$ wäre ein Beobachter, der sich nähert. Hier entfernt sich die Quelle.' },
+        { test: x => Math.abs(x - 343) < 1, msg: '343 Hz ist der Originalton der Sirene. Sie fährt aber von B weg.' }
+      ], hint: 'Hinter der Sirene ist $λ\' = \\frac{c + v}{f} = 1{,}5$ m, und $f\' = \\frac{c}{λ\'}$.',
+      solution: '$f\' = f·\\frac{c}{c + v} = 343\\,\\text{Hz}·\\frac{343}{514{,}5} ≈ 228{,}7\\,\\text{Hz}$' },
+    { kind: 'num', tab: 0, label: 'Auftrag', hide: ['fA'],
+      q: 'Jetzt ruht die Sirene ($f = 343$ Hz) in der Luft, und Ohr A fährt mit $v = 171{,}5$ m/s auf sie zu ($c = 343$ m/s). Welche Frequenz misst Ohr A? Rechne zuerst, nachmessen kannst du danach.',
+      task: 'Eine Sirene (f = 343 Hz) ruht in ruhender Luft (c = 343 m/s). Ein Ohr fährt mit v = 171,5 m/s auf sie zu. Welche Frequenz misst dieses Ohr?',
+      unit: 'Hz', answer: D.obsApproach(F, 171.5), rel: .005,
+      checks: [
+        { test: x => Math.abs(x - 686) < 3, msg: '686 Hz gilt, wenn die **Quelle** fährt. Hier fährt das Ohr, $λ$ bleibt 1 m: $f\' = f·\\frac{c + v}{c}$.' },
+        { test: x => Math.abs(x - 171.5) < 1, msg: '$f·\\frac{c − v}{c}$ wäre ein Ohr, das von der Sirene wegfährt.' },
+        { test: x => Math.abs(x - 228.67) < 1, msg: 'Das wäre eine Quelle, die sich entfernt. Hier fährt das Ohr auf die ruhende Sirene zu.' }
+      ], hint: 'Relativ zum Ohr kommen die Wellenberge mit $c + v$ an, ihr Abstand bleibt $λ = 1$ m.',
+      solution: '$f\' = f·\\frac{c + v}{c} = 343\\,\\text{Hz}·\\frac{514{,}5}{343} = 514{,}5\\,\\text{Hz}$',
+      after: 'Prüf es nach: Schalte auf **Beobachter bewegt sich** und stell $v = 171{,}5$ m/s ein.' },
+    { kind: 'mcq', tab: 0, label: 'Auftrag',
+      q: 'Bei derselben Geschwindigkeit $171{,}5$ m/s misst Ohr A 686 Hz, wenn die Sirene ($f = 343$ Hz) fährt, aber nur 514,5 Hz, wenn das Ohr fährt (Luft ruht). Woran liegt das?',
+      task: 'Eine Sirene (f = 343 Hz) und ein Ohr in ruhender Luft (c = 343 m/s): Fährt die Sirene mit 171,5 m/s auf das ruhende Ohr zu, misst es 686 Hz. Fährt das Ohr mit 171,5 m/s auf die ruhende Sirene zu, misst es nur 514,5 Hz. Woran liegt dieser Unterschied?',
+      opts: [
+        { t: 'Es zählt, wer sich gegenüber der Luft bewegt.', ok: true, why: 'Genau. Fährt die Quelle, ändert sich der Abstand der Wellenberge in der Luft ($λ\' = 0{,}5$ m). Fährt das Ohr, bleibt $λ = 1$ m, nur kommen die Wellenberge relativ zum Ohr mit $c + v$ an.' },
+        { t: 'Das fahrende Ohr misst wegen des Fahrtwinds zu wenig.', why: 'Fahrtwind ist nur die Luft, die am Ohr vorbeiströmt – genau das ist die Bewegung gegenüber der Luft. Die Messung ist exakt: Die Ohren zählen die ankommenden Wellenberge.' },
+        { t: 'Beim fahrenden Ohr wird $λ$ in der Luft weniger verkürzt.', why: 'Fährt das Ohr, wird $λ$ in der Luft gar nicht verkürzt: Die Wellenberge starten alle am selben Ort, $λ = 1$ m. Das Ohr trifft sie nur öfter, weil sie relativ zu ihm mit $c + v$ ankommen.' }
+      ], hint: 'In welchem Bezugssystem breitet sich Schall mit $c$ aus?' },
+    { kind: 'custom', tab: 1, label: 'Auftrag', slider: 'vB', lab: true,
+      q: 'Vorbeifahrt: Die Sirene der Rettung hat $f = 440$ Hz, Schall läuft mit $c = 343$ m/s. Stell die Geschwindigkeit der Rettung so ein, dass das Ohr beim Näherkommen (lange vor dem Vorbeifahren) **467 Hz** hört.',
+      task: 'Ein Rettungsauto mit Sirene (f = 440 Hz) fährt mit konstanter Geschwindigkeit v auf ein ruhendes Ohr zu, die Luft ruht (c = 343 m/s). Bei welcher Geschwindigkeit v hört das Ohr beim Näherkommen 467 Hz?',
+      doneText: '$v = 20$ m/s $= 72$ km/h: $f\' = 440\\,\\text{Hz}·\\frac{343}{323} ≈ 467{,}2$ Hz.',
+      hint: 'Umstellen: $v = c·(1 − \\frac{f}{f\'})$.' },
+    { kind: 'mcq', tab: 1, label: 'Vorhersage', lockPlay: true, need: { d: 0 },
+      q: 'Die Rettung (Sirene $f = 440$ Hz) fährt mit konstanter Geschwindigkeit geradlinig vorbei, das Ohr steht direkt an der Straße ($d = 0$ m). Was zeigen die beiden Kurven **vor** dem Vorbeifahren? Sag es vorher, abspielen kannst du danach.',
+      task: 'Ein Rettungsauto mit Sirene (f = 440 Hz) fährt mit konstanter Geschwindigkeit geradlinig an einem Ohr vorbei, das direkt an der Straße steht. Aufgezeichnet werden Tonhöhe und Lautstärke am Ohr über der Zeit. Wie verlaufen die beiden Kurven, solange die Rettung noch auf das Ohr zufährt?',
+      opts: [
+        { t: 'Lauter wird es, die Tonhöhe bleibt konstant über 440 Hz.', ok: true, why: 'Genau: lauter ist nicht höher. Die Tonhöhe $f\' = f·\\frac{c}{c − v}$ hängt nur von $v$ ab, die Lautstärke vom Abstand.' },
+        { t: 'Beide steigen an: Je lauter der Ton ist, desto höher ist er.', why: 'Das ist die typische Verwechslung. Die Tonhöhe bleibt konstant, bis die Rettung vorbei ist; nur die Lautstärke wächst.' },
+        { t: 'Die Tonhöhe steigt an, die Lautstärke bleibt dabei gleich.', why: 'Umgekehrt: Die Lautstärke wächst mit der Nähe, die Tonhöhe bleibt bei konstantem $v$ gleich.' }
+      ], hint: 'Wovon hängt die Tonhöhe ab, wovon die Lautstärke?',
+      after: 'Jetzt abspielen (rechts bzw. unter dem Bild) und deine Vorhersage prüfen.' },
+    { kind: 'mcq', tab: 1, label: 'Vorhersage', lockPlay: true, need: { d: 30 },
+      q: 'Jetzt steht das Ohr $d = 30$ m neben der Straße, und die Rettung (440 Hz) fährt wieder mit konstanter Geschwindigkeit vorbei. Wie unterscheidet sich der Tonverlauf vom Fall $d = 0$? Erst vorhersagen, dann abspielen.',
+      task: 'Ein Rettungsauto mit Sirene (f = 440 Hz) fährt mit konstanter Geschwindigkeit geradlinig vorbei. Das Ohr steht diesmal 30 m neben der Straße statt direkt am Straßenrand. Wie unterscheidet sich der Verlauf der Tonhöhe am Ohr vom Fall ohne seitlichen Abstand?',
+      opts: [
+        { t: 'Er fällt ums Vorbeifahren rasch, aber ohne Sprung.', ok: true, why: 'Es zählt nur die Geschwindigkeitskomponente zum Ohr hin, $v·\\cos θ$. Mit seitlichem Abstand ändert sie sich stetig. Weit vorher und weit nachher ist der Ton fast wie bei $d = 0$.' },
+        { t: 'Er bleibt bei 440 Hz, weil die Rettung nicht auf das Ohr zufährt.', why: 'Weit weg fährt die Rettung fast genau auf das Ohr zu ($\\cos θ ≈ 1$), dann hört man fast $f·\\frac{c}{c − v}$. Genau 440 Hz hat nur der Schall, der genau querab ausgesendet wurde.' },
+        { t: 'Er springt genauso plötzlich wie bei $d = 0$, nur leiser.', why: 'Mit seitlichem Abstand dreht sich die Richtung zum Ohr allmählich. Darum fällt der Ton stetig, nicht in einem Sprung.' }
+      ], hint: 'Wie ändert sich die Richtung von der Rettung zum Ohr, während sie vorbeifährt?',
+      after: 'Spiel die Fahrt jetzt ab und vergleiche mit $d = 0$.' }
+  ];
+  W5Data.labor = STEPS;
 
   registerMode('w5', 'labor', (root, ctx) => {
     const P0 = Store.data.parts['w5/labor'] || {};
-    const state = { i: P0.i || 0, m: P0.m || 0, view: P0.view };
     let tab = P0.tab === 1 ? 1 : 0;
     let mode = MODES.some(m => m[0] === P0.mode) ? P0.mode : 'quelle';
     let v = Number.isFinite(P0.v) ? clamp(P0.v, 0, VMAX) : 100;
     let vB = Number.isFinite(P0.vB) ? clamp(P0.vB, 5, 60) : 25;
     let d = Number.isFinite(P0.d) ? clamp(P0.d, 0, 60) : 0;
-    const save = () => { Store.data.parts['w5/labor'] = { i: state.i, m: state.m, view: state.view, tab, mode, v, vB, d }; Store.save(); };
+    let hide = [], locked = false, Fl = null, ready = false, curAt = 0;
+    // Zustand der Simulation (vor allem anderen, weil die Aufträge ihn beim Anzeigen schon brauchen)
+    let tA = 0, crests = [], kNext = 0;
+    const srcDrag = { x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, active: false };
+    const flash = { A: 0, B: 0 };
+    let tB = T0_PASS, playingB = false;
+    const histB = [];
+    let ac = null, osc = null, gain = null;
+    const save = () => { if (Fl) Fl.persist(); };
+    const hidden = k => hide.includes(k);
 
     /* ---------- Aufbau ---------- */
     const tabBar = tabs([{ label: 'Wellenfronten' }, { label: 'Vorbeifahrt' }], i => { setTab(i); save(); }, tab);
-    const slotA = h('div', { class: 'w5-g-steps' }), slotB = h('div', { class: 'w5-g-steps' });
-    const partA = h('div', { class: 'w5-lab' }), partB = h('div', { class: 'w5-lab b' });
-    const stepsWrap = h('div', { class: 'stack-s' });
-    root.append(
-      W5Kit.say(W5Kit.WHO.prof, 'Im Labor ist alles **exakt gerechnet**: Jeder Wellenberg startet dort, wo die Sirene gerade ist, und läuft als Kreis mit $c = 343$ m/s durch die **ruhende Luft**. Die Ohren zählen die ankommenden Wellenberge – daraus kommt die gemessene Frequenz.'),
-      tabBar, h('div', { class: 'w5-labwrap' }, partA, partB),
-      why('**So entsteht das Bild:** Die Sirene sendet alle $T = 1/f$ einen Wellenberg. Jeder Wellenberg ist ein Kreis um den Punkt, an dem die Sirene **beim Aussenden** war, mit Radius $c·(t − t_k)$. Fährt die Sirene mit $v$, startet der nächste Wellenberg um $v·T$ weiter vorne: vorne $λ\' = (c − v)·T$, hinten $λ\' = (c + v)·T$. Ein ruhendes Ohr zählt pro Sekunde $f\' = c/λ\'$ Wellenberge.<br>**Fährt das Ohr**, bleibt $λ$ in der Luft gleich, aber die Wellenberge kommen relativ zum Ohr mit $c ± v$ an.', 'Warum? (Wellenfronten)'),
-      why('**Bonus: Überschall.** Für $v → c$ drängen sich vorne alle Wellenberge auf einen Punkt: Das ist die „Schallmauer“. Ist die Quelle schneller als der Schall, bilden die Wellenberge einen Kegel (Machscher Kegel), am Boden hört man den Überschallknall. Die Formel $f\' = f·\\frac{c}{c − v}$ gilt dann nicht mehr. Darum geht der Regler hier nur bis $300$ m/s.', 'Bonus: Überschall'),
-      why('**Bonus: Wind.** Weht Wind, aber Sirene und Ohr stehen am Boden, ändert sich die Frequenz **nicht**: Gegenüber der Luft bewegen sich dann beide gleich, die Quelle weg vom Ohr und das Ohr auf die Quelle zu. Die Effekte heben sich genau auf: $f\' = f·\\frac{c + w}{c + w} = f$. Nur die Laufzeit und der Abstand der Wellenberge ändern sich.', 'Bonus: Wind'));
 
     /* ================= Teil A: Wellenfronten ================= */
     const stageA = h('div', { class: 'w5-stage' });
-    const SA = makeCanvas(stageA, .62, 380);
-    stageA.append(h('div', { class: 'w5-badge' }, 'Zeitlupe 1 : 100'));
+    const readA = h('div', { class: 'w5-read' });
+    const simA = h('div', { class: 'stack-s' }, stageA, readA);
     const modeSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Wer bewegt sich gegenüber der Luft?' });
     const modeBtns = MODES.map(([k, l]) => {
       const b = h('button', { class: 'chip', type: 'button', 'aria-pressed': String(mode === k) }, l);
@@ -55,23 +136,110 @@
       modeSeg.append(b);
       return b;
     });
-    const vShow = x => `${fmt(x, 1)} m/s = ${fmt(x / C, 3)}·c`;
     let vMission = null;     // Regler in der Auftragskarte (synchron)
-    const setV = (x, from) => { v = x; if (from !== 'main') vSlider.set(x); if (vMission && from !== 'mission') vMission.set(x); restartA(); renderReadA(); };
+    const setV = (x, from) => {
+      v = clamp(Math.round(x * 2) / 2, 0, VMAX);
+      if (from !== 'main') vSlider.set(v);
+      if (vMission && from !== 'mission') vMission.set(v);
+      restartA(); renderReadA();
+    };
     const vSlider = slider({ id: 'w5-v', label: 'Geschwindigkeit $v$ gegenüber der Luft', min: 0, max: VMAX, step: .5, value: v, show: vShow, oninput: x => setV(x, 'main') });
     vSlider.input.addEventListener('change', save);
     const zeroBtn = h('button', { class: 'btn small', type: 'button' }, 'v = 0');
     zeroBtn.addEventListener('click', () => { setV(0); save(); Sound.play('click'); });
     const dragNote = h('p', { class: 'muted', hidden: true }, 'Zieh die Sirene mit dem Finger oder der Maus. Sie kann höchstens 0,9-fache Schallgeschwindigkeit erreichen.');
-    const readA = h('div', { class: 'w5-read w5-g-read' });
-    partA.append(h('div', { class: 'w5-g-stage' }, stageA), readA, slotA,
-      h('div', { class: 'sheet w5-ctrl w5-g-ctrl' }, h('h3', {}, 'Steuerung'),
-        h('span', { class: 'pixel muted', style: { fontSize: '.8rem' } }, 'Wer bewegt sich gegenüber der Luft?'), modeSeg, vSlider, h('div', { class: 'row' }, zeroBtn), dragNote,
-        h('p', { class: 'muted', html: rich('Sirene: $f = 343$ Hz, in ruhender Luft also $λ = \\frac{c}{f} = 1$ m. Ohr A steht rechts, Ohr B links.') })));
+    const ctrlA = h('div', { class: 'sheet w5-ctrl' }, h('h3', {}, 'Steuerung'),
+      h('span', { class: 'pixel muted', style: { fontSize: '.8rem' } }, 'Wer bewegt sich gegenüber der Luft?'), modeSeg, vSlider, h('div', { class: 'row' }, zeroBtn), dragNote,
+      h('p', { class: 'muted', html: rich('Sirene: $f = 343$ Hz, in ruhender Luft also $λ = \\frac{c}{f} = 1$ m. Ohr A steht rechts, Ohr B links. Zeitlupe 1 : 100.') }));
 
-    let tA = 0, crests = [], kNext = 0;
-    const srcDrag = { x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, active: false };
-    const flash = { A: 0, B: 0 };
+    /* ================= Teil B: Vorbeifahrt ================= */
+    const stageB = h('div', { class: 'w5-stage' });
+    const plotB = h('div', { class: 'w5-plot', 'aria-label': 'Tonhöhe und Lautstärke am Ohr' });
+    const readB = h('div', { class: 'w5-read' });
+    const simB = h('div', { class: 'stack-s' }, stageB, plotB, readB);
+    const playB = h('button', { class: 'btn small primary', type: 'button' }, 'Abspielen');
+    const againB = h('button', { class: 'btn small', type: 'button' }, 'Von vorn');
+    const lockNote = h('p', { class: 'muted', hidden: true }, 'Erst die Vorhersage beantworten, dann abspielen.');
+    const soundNote = h('p', { class: 'muted' });
+    let vbMission = null;
+    const setVB = (x, from) => {
+      vB = clamp(Math.round(x * 2) / 2, 5, 60);
+      if (from !== 'main') vbSlider.set(vB);
+      if (vbMission && from !== 'mission') vbMission.set(vB);
+      resetB();
+    };
+    const vbSlider = slider({ id: 'w5-vb', label: 'Geschwindigkeit der Rettung', min: 5, max: 60, step: .5, value: vB, show: vbShow, oninput: x => setVB(x, 'main') });
+    vbSlider.input.addEventListener('change', save);
+    const setD = x => { d = clamp(Math.round(x), 0, 60); dSlider.set(d); resetB(); };
+    const dSlider = slider({ id: 'w5-d', label: 'Abstand $d$ des Ohrs zur Straße', min: 0, max: 60, step: 1, value: d, show: x => `${fmt(x, 0)} m`, oninput: x => { d = x; resetB(); } });
+    dSlider.input.addEventListener('change', save);
+    const ctrlB = h('div', { class: 'sheet w5-ctrl' }, h('h3', {}, 'Steuerung'), h('div', { class: 'row' }, playB, againB), lockNote, vbSlider, dSlider,
+      h('p', { class: 'muted', html: rich('Sirene $f = 440$ Hz, $c = 343$ m/s, Echtzeit. Die Ringe zeigen den Schall alle 0,1 s (nicht jeden Wellenberg). Realistisch für die Rettung: 15 bis 40 m/s.') }), soundNote);
+
+    /* ================= Aufträge ================= */
+    const fAform = () => D.srcApproach(F, v);
+    const fUp = () => D.srcApproach(F_PASS, vB), fDn = () => D.srcRecede(F_PASS, vB);
+    function make(S, done, next) {
+      if (S.slider === 'v') {
+        vMission = slider({ id: 'w5-v-m', label: 'Sirene fährt mit $v$', min: 0, max: VMAX, step: .5, value: v, show: vShow, oninput: x => { setMode('quelle'); setV(x, 'mission'); } });
+        vMission.input.addEventListener('change', save);
+        const fineRow = W5Kit.fine([-5, -.5, .5, 5], x => fmt(x, 1), () => v, x => { setMode('quelle'); setV(x); save(); });
+        return W5Kit.sliderCard({ q: S.q, label: S.label, task: S.task, extra: h('div', { class: 'stack-s' }, vMission, fineRow), done, doneText: S.doneText,
+          test: () => mode === 'quelle' && Math.abs(fAform() - 686) <= 6.86,
+          answer: () => `${MODES.find(m => m[0] === mode)[1]}, v = ${fmt(v, 1)} m/s`,
+          ok: () => `$v = ${fmt(v, 1)}$ m/s $≈ \\frac{c}{2}$: $f\' = 343\\,\\text{Hz}·\\frac{343}{343 − ${fmt(v, 1)}} ≈ ${fmt(fAform(), 1)}$ Hz.`,
+          bad: () => mode !== 'quelle' ? 'Schalte zuerst auf **Quelle bewegt sich**.' : `Bei $v = ${fmt(v, 1)}$ m/s misst Ohr A $${fmt(fAform(), 1)}$ Hz. Doppelte Frequenz heißt $\\frac{c}{c − v} = 2$.`,
+          hint: S.hint, onDone: next });
+      }
+      vbMission = slider({ id: 'w5-vb-m', label: 'Rettung fährt mit', min: 5, max: 60, step: .5, value: vB, show: vbShow, oninput: x => setVB(x, 'mission') });
+      vbMission.input.addEventListener('change', save);
+      const fineRow = W5Kit.fine([-1, -.5, .5, 1], x => fmt(x, 1), () => vB, x => { setVB(x); save(); });
+      return W5Kit.sliderCard({ q: S.q, label: S.label, task: S.task, extra: h('div', { class: 'stack-s' }, vbMission, fineRow), done, doneText: S.doneText,
+        test: () => Math.abs(fUp() - 467) <= 2,
+        answer: () => `v = ${fmt(vB, 1)} m/s`,
+        ok: () => `$v = ${fmt(vB, 1)}$ m/s $= ${fmt(vB * 3.6, 0)}$ km/h: $f\' = 440\\,\\text{Hz}·\\frac{343}{343 − ${fmt(vB, 1)}} ≈ ${fmt(fUp(), 1)}$ Hz. Nach dem Vorbeifahren hört man $${fmt(fDn(), 1)}$ Hz.`,
+        bad: () => `Bei $v = ${fmt(vB, 1)}$ m/s hört das Ohr beim Näherkommen $${fmt(fUp(), 1)}$ Hz.`,
+        hint: S.hint, onDone: next });
+    }
+    const steps = STEPS.map(S => (S.kind === 'custom' ? Object.assign({}, S, { make: (done, next) => make(S, done, next) }) : S));
+
+    Fl = W5Kit.flow({
+      ctx, mode: 'labor', steps, label: 'Auftrag', stars: [1, 3],
+      extra: () => ({ tab, mode, v, vB, d }),
+      msg: m => `Labor geschafft! ${m ? m + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Die vier Schallformeln stehen jetzt im Formelheft.`,
+      onShow: at => { curAt = at; if (ready) applyStep(); }
+    });
+    /** Labor passend zur Frage am Schirm: Teil, verborgene Werte, gesperrtes Abspielen, nötige Einstellung */
+    function applyStep() {
+      const S = STEPS[curAt];
+      if (!S) return;
+      const open = Fl.open(curAt);
+      // Verborgen bleibt, wonach eine noch offene Frage fragt, auch eine spätere
+      const keys = new Set();
+      STEPS.forEach((s, j) => { if (j >= curAt && Fl.open(j)) (s.hide || []).forEach(k => keys.add(k)); });
+      hide = [...keys];
+      // Abspielen erst nach der Vorhersage: gesperrt, solange sie offen ist oder noch kommt,
+      // auch wenn man schon vorher selbst zur Vorbeifahrt wechselt
+      const pred = STEPS.findIndex((s, j) => j >= curAt && s.lockPlay && Fl.open(j));
+      locked = pred === curAt || (pred > curAt && !S.lockPlay);
+      lockNote.textContent = pred === curAt ? 'Erst die Vorhersage beantworten, dann abspielen.'
+        : pred === curAt + 1 ? 'Abspielen geht nach deiner Vorhersage im nächsten Auftrag.' : 'Abspielen geht erst nach deiner Vorhersage in einem späteren Auftrag.';
+      if (S.tab !== tab) { setTab(S.tab); tabBar.select(S.tab); }
+      if (open && S.need && Number.isFinite(S.need.d) && d !== S.need.d) setD(S.need.d);
+      if (locked) resetB();
+      syncPlayB(); drawPlotB(); renderReadA(); renderReadB();
+    }
+
+    const lab = labSplit([tabBar, simA, simB], [ctrlA, ctrlB, Fl.tally, Fl.el]);
+    root.append(
+      W5Kit.say(W5Kit.WHO.prof, 'Im Labor ist alles **exakt gerechnet**: Jeder Wellenberg startet dort, wo die Sirene gerade ist, und läuft als Kreis mit $c = 343$ m/s durch die **ruhende Luft**. Die Ohren zählen die ankommenden Wellenberge – daraus kommt die gemessene Frequenz.'),
+      lab,
+      why('**So entsteht das Bild:** Die Sirene sendet alle $T = 1/f$ einen Wellenberg. Jeder Wellenberg ist ein Kreis um den Punkt, an dem die Sirene **beim Aussenden** war, mit Radius $c·(t − t_k)$. Fährt die Sirene, wandern die Startpunkte mit ihr mit. Ein ruhendes Ohr zählt pro Sekunde $f\' = c/λ\'$ Wellenberge.<br>**Fährt das Ohr**, bleibt $λ$ in der Luft gleich, aber die Wellenberge kommen relativ zum Ohr mit $c ± v$ an.', 'Warum? (Wellenfronten)'),
+      why('**Überschall:** Für $v → c$ drängen sich vorne alle Wellenberge auf einen Punkt: Das ist die „Schallmauer“. Ist die Quelle schneller als der Schall, bilden die Wellenberge einen Kegel (Machscher Kegel), am Boden hört man den Überschallknall. Die Formel $f\' = f·\\frac{c}{c − v}$ gilt dann nicht mehr. Darum geht der Regler hier nur bis $300$ m/s. Freiwillig, zählt nicht für die Sterne.', 'Bonus: Überschall'),
+      why('**Wind:** Weht Wind, aber Sirene und Ohr stehen am Boden, ändert sich die Frequenz **nicht**: Gegenüber der Luft bewegen sich dann beide gleich, die Quelle weg vom Ohr und das Ohr auf die Quelle zu. Die Effekte heben sich genau auf: $f\' = f·\\frac{c + w}{c + w} = f$. Nur die Laufzeit und der Abstand der Wellenberge ändern sich. Freiwillig, zählt nicht für die Sterne.', 'Bonus: Wind'));
+
+    /* ---------- Teil A: Rechnung ---------- */
+    const SA = makeCanvas(stageA, .62, () => (lab.clientWidth >= 820 ? 340 : 380));
     const T = 1 / F;
     const xStart = () => (v < 1 ? 0 : X0);
     const srcAt = t => (mode === 'quelle' ? { x: xStart() + v * t, y: 0 } : mode === 'beob' ? { x: 0, y: 0 } : { x: srcDrag.x, y: srcDrag.y });
@@ -129,7 +297,6 @@
       flash.A = Math.max(0, flash.A - dtReal); flash.B = Math.max(0, flash.B - dtReal);
     }
 
-    let K = W5Kit.colors();
     const imgs = { siren: Sprites.canvas('w5siren'), ear: Sprites.canvas('w5ear'), amb: Sprites.canvas('w5amb') };
     const viewA = () => { const W = SA.w, H = SA.h, s = W / 12.4; return { W, H, s, X: x => W / 2 + x * s, Y: y => H / 2 - y * s }; };
     function drawSprite(c, im, cx, cy, sc, flip = false) {
@@ -138,12 +305,13 @@
       c.drawImage(im, -im.width * sc / 2, -im.height * sc / 2, im.width * sc, im.height * sc);
       c.restore();
     }
-    function dim(c, x1, x2, y, text) {
+    function dim(c, K, x1, x2, y, text, W) {
       W5Kit.arrowCv(c, (x1 + x2) / 2, y, x1, y, K.red, 1.8);
       W5Kit.arrowCv(c, (x1 + x2) / 2, y, x2, y, K.red, 1.8);
-      W5Kit.label(c, text, clamp((x1 + x2) / 2, 64, SA.w - 64), y - 9, { font: '13px "STIX Two Text", serif', color: K.red, align: 'center', bg: K.paper });
+      W5Kit.label(c, text, clamp((x1 + x2) / 2, 64, W - 64), y - 9, { font: '13px "STIX Two Text", serif', color: K.red, align: 'center', bg: K.paper });
     }
     function drawA() {
+      const K = W5Kit.palette();
       const c = SA.ctx, { W, H, s, X, Y } = viewA();
       c.clearRect(0, 0, W, H);
       c.fillStyle = K.paper; c.fillRect(0, 0, W, H);
@@ -180,13 +348,15 @@
         const fronts = crests.map(cr => { const r = C * (tA - cr.t0); return { f: cr.x + r, b: cr.x - r, r }; }).filter(o => o.r > 0);
         const fr = fronts.map(o => o.f).filter(x => x > S.x + .2 && x < AX - .6).sort((a, b) => a - b);
         const bk = fronts.map(o => o.b).filter(x => x < S.x - .2 && x > -AX + .6).sort((a, b) => b - a);
-        if (fr.length >= 2) dim(c, X(fr[0]), X(fr[1]), Y(0) - 34, `λ vorne = ${fmt(D.lambdaFront(F, v), 2)} m`);
-        if (bk.length >= 2) dim(c, X(bk[1]), X(bk[0]), Y(0) - 34, `λ hinten = ${fmt(D.lambdaBack(F, v), 2)} m`);
+        const q = hidden('lam');
+        if (fr.length >= 2) dim(c, K, X(fr[0]), X(fr[1]), Y(0) - 34, `λ vorne = ${q ? '?' : fmt(D.lambdaFront(F, v), 2) + ' m'}`, W);
+        if (bk.length >= 2) dim(c, K, X(bk[1]), X(bk[0]), Y(0) - 34, `λ hinten = ${q ? '?' : fmt(D.lambdaBack(F, v), 2) + ' m'}`, W);
       } else if (mode !== 'ziehen') {
         const fr = crests.map(cr => cr.x + C * (tA - cr.t0)).filter(x => x > 1.2 && x < 4.4).sort((a, b) => a - b);
-        if (fr.length >= 2) dim(c, X(fr[0]), X(fr[1]), Y(0) - 34, 'λ = 1,00 m überall');
+        if (fr.length >= 2) dim(c, K, X(fr[0]), X(fr[1]), Y(0) - 34, 'λ = 1,00 m überall', W);
       }
       W5Kit.label(c, 'Luft ruht', W - 8, 18, { font: '12px "Patrick Hand", cursive', color: K.pencil, align: 'right' });
+      W5Kit.label(c, 'Zeitlupe 1 : 100', 8, 18, { font: '600 12px "Pixelify Sans", monospace', color: K.accent });
     }
 
     /* Ziehen (Maus und Touch) */
@@ -210,36 +380,25 @@
       vSlider.hidden = mode === 'ziehen'; zeroBtn.hidden = mode === 'ziehen'; dragNote.hidden = mode !== 'ziehen';
       stageA.classList.toggle('dragging', mode === 'ziehen');
       const vNow = mode === 'ziehen' ? Math.hypot(srcDrag.vx, srcDrag.vy) : v;
+      // 'fA' fragt nach dem fahrenden Ohr, 'fB' nach der fahrenden Sirene: nur dort verbergen
+      const qA = hidden('fA') && mode === 'beob', qB = hidden('fB') && mode !== 'beob', qL = hidden('lam');
+      const later = 'erst rechnen, dann nachmessen';
       readA.innerHTML =
-        card('Ohr A · gemessen', fq(fA), mode === 'ziehen' ? 'aus den letzten zwei Wellenbergen' : `Formel: ${fq(fa)} · ${mode === 'quelle' ? 'Quelle kommt' : 'Ohr fährt hin'}`) +
-        card('Ohr B · gemessen', fq(fB), mode === 'ziehen' ? 'aus den letzten zwei Wellenbergen' : `Formel: ${fq(fb)} · ${mode === 'quelle' ? 'Quelle fährt weg' : 'Ohr fährt weg'}`) +
-        card(mode === 'beob' ? 'Ohren fahren mit' : 'Sirene fährt mit', `${fmt(vNow, 1)} m/s`, `= ${fmt(vNow / C, 3)}·c, c = 343 m/s`, true) +
-        card('Wellenlänge in der Luft', mode === 'quelle' ? `${fmt(D.lambdaFront(F, v), 2)} / ${fmt(D.lambdaBack(F, v), 2)} m` : mode === 'beob' ? '1,00 m' : '–', mode === 'quelle' ? 'vorne / hinten' : mode === 'beob' ? 'überall gleich, die Sirene ruht' : 'hängt von der Bewegung ab');
-      if (tab === 0) ctx.setHelp({ task: 'Wellenfronten-Labor: Sirene mit f = 343 Hz in ruhender Luft (c = 343 m/s), zwei Ohren A (rechts) und B (links) messen die Frequenz.', values: { Modus: MODES.find(m => m[0] === mode)[1], v: fmt(vNow, 1) + ' m/s', 'f′ Ohr A': fq(fA), 'f′ Ohr B': fq(fB) } });
+        valBox('Ohr A · gemessen', qA ? '?' : fq(fA), qA ? later : mode === 'ziehen' ? 'aus den letzten zwei Wellenbergen' : `Formel: ${fq(fa)} · ${mode === 'quelle' ? 'Quelle kommt' : 'Ohr fährt hin'}`) +
+        valBox('Ohr B · gemessen', qB ? '?' : fq(fB), qB ? later : mode === 'ziehen' ? 'aus den letzten zwei Wellenbergen' : `Formel: ${fq(fb)} · ${mode === 'quelle' ? 'Quelle fährt weg' : 'Ohr fährt weg'}`) +
+        valBox(mode === 'beob' ? 'Ohren fahren mit' : 'Sirene fährt mit', `${fmt(vNow, 1)} m/s`, `= ${fmt(vNow / C, 3)}·c, c = 343 m/s`, true) +
+        valBox('Wellenlänge in der Luft', mode === 'quelle' ? (qL ? '?' : `${fmt(D.lambdaFront(F, v), 2)} / ${fmt(D.lambdaBack(F, v), 2)} m`) : mode === 'beob' ? '1,00 m' : '–',
+          mode === 'quelle' ? (qL ? 'erst rechnen' : 'vorne / hinten') : mode === 'beob' ? 'überall gleich, die Sirene ruht' : 'hängt von der Bewegung ab');
+      if (tab === 0) {
+        const values = { 'Wer bewegt sich gegenüber der Luft': MODES.find(m => m[0] === mode)[1], 'Geschwindigkeit v': fmt(vNow, 1) + ' m/s' };
+        if (!qA) values['f′ an Ohr A (rechts)'] = fq(fA);
+        if (!qB) values['f′ an Ohr B (links)'] = fq(fB);
+        ctx.setHelp({ task: SITUATION_A, values });
+      }
     }
 
-    /* ================= Teil B: Vorbeifahrt ================= */
-    const stageB = h('div', { class: 'w5-stage' });
-    const SB = makeCanvas(stageB, .56, 300);
-    const plotB = h('div', { class: 'w5-plot w5-g-plot', 'aria-label': 'Tonhöhe und Lautstärke am Ohr' });
-    const readB = h('div', { class: 'w5-read w5-g-read' });
-    const playB = h('button', { class: 'btn small primary', type: 'button' }, '▶ Abspielen');
-    const againB = h('button', { class: 'btn small', type: 'button' }, '↺ Von vorn');
-    const soundNote = h('p', { class: 'muted' });
-    let vbMission = null;
-    const setVB = (x, from) => { vB = x; if (from !== 'main') vbSlider.set(x); if (vbMission && from !== 'mission') vbMission.set(x); resetB(); };
-    const vbShow = x => `${fmt(x, 1)} m/s = ${fmt(x * 3.6, 0)} km/h`;
-    const vbSlider = slider({ id: 'w5-vb', label: 'Geschwindigkeit der Rettung', min: 5, max: 60, step: .5, value: vB, show: vbShow, oninput: x => setVB(x, 'main') });
-    vbSlider.input.addEventListener('change', save);
-    const dSlider = slider({ id: 'w5-d', label: 'Abstand $d$ des Ohrs zur Straße', min: 0, max: 60, step: 1, value: d, show: x => `${fmt(x, 0)} m`, oninput: x => { d = x; resetB(); } });
-    dSlider.input.addEventListener('change', save);
-    partB.append(h('div', { class: 'w5-g-stage' }, stageB), plotB, readB, slotB,
-      h('div', { class: 'sheet w5-ctrl w5-g-ctrl' }, h('h3', {}, 'Steuerung'), h('div', { class: 'row' }, playB, againB), vbSlider, dSlider,
-        h('p', { class: 'muted', html: rich('Sirene $f = 440$ Hz, $c = 343$ m/s, Echtzeit. Die Ringe zeigen den Schall alle 0,1 s (nicht jeden Wellenberg). Realistisch für die Rettung: 15 bis 40 m/s.') }), soundNote));
-
-    let tB = T0_PASS, playingB = false;
-    const histB = [];
-    const fUp = () => D.srcApproach(F_PASS, vB), fDn = () => D.srcRecede(F_PASS, vB);
+    /* ---------- Teil B: Rechnung ---------- */
+    const SB = makeCanvas(stageB, .56, () => (lab.clientWidth >= 820 ? 230 : 300));
     const rRef = () => Math.max(d, 3);
     const LB = () => Math.max(60, 4.9 * vB + 12);
     function sampleB(tr) {
@@ -248,16 +407,20 @@
       return { tr, f: p.f, a: Math.min(1, rRef() / Math.max(.5, p.r)), te: p.te, xs: p.xs, cos: p.cos };
     }
     function resetB() { tB = T0_PASS; histB.length = 0; playingB = false; syncPlayB(); stopTone(); drawPlotB(); renderReadB(); }
-    function syncPlayB() { playB.textContent = playingB ? '❚❚ Pause' : '▶ Abspielen'; }
+    function syncPlayB() {
+      playB.textContent = playingB ? 'Pause' : 'Abspielen';
+      playB.disabled = againB.disabled = locked;
+      lockNote.hidden = !locked;
+    }
     playB.addEventListener('click', () => {
+      if (locked) return;
       if (!playingB && tB >= T1_PASS) { tB = T0_PASS; histB.length = 0; }
       playingB = !playingB; syncPlayB(); Sound.play('click');
       if (playingB) startTone(); else stopTone();
     });
-    againB.addEventListener('click', () => { resetB(); playingB = true; syncPlayB(); startTone(); Sound.play('click'); });
+    againB.addEventListener('click', () => { if (locked) return; resetB(); playingB = true; syncPlayB(); startTone(); Sound.play('click'); });
 
     /* Hörprobe: eigener Oszillator, nur wenn der Ton im Spiel an ist */
-    let ac = null, osc = null, gain = null;
     function startTone() {
       if (!Store.data.settings.sound) return;
       try {
@@ -288,6 +451,7 @@
       if (tB >= T1_PASS) { playingB = false; syncPlayB(); stopTone(); }
     }
     function drawB() {
+      const K = W5Kit.palette();
       const c = SB.ctx, W = SB.w, H = SB.h;
       c.clearRect(0, 0, W, H);
       c.fillStyle = K.paper; c.fillRect(0, 0, W, H);
@@ -327,7 +491,8 @@
       plotB.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tonhöhe oben, Lautstärke unten, über der Zeit">
         <line x1="${x0}" y1="96" x2="${x1}" y2="96" class="ax"/><line x1="${x0}" y1="12" x2="${x0}" y2="96" class="ax"/>
         <line x1="${x0}" y1="${FY(F_PASS).toFixed(1)}" x2="${x1}" y2="${FY(F_PASS).toFixed(1)}" class="gridl" stroke-dasharray="4 4"/>
-        <text x="4" y="${(FY(fUp()) + 4).toFixed(1)}" class="num">${fmt(fUp(), 0)}</text><text x="4" y="${(FY(F_PASS) + 4).toFixed(1)}" class="num">440</text><text x="4" y="${(FY(fDn()) + 4).toFixed(1)}" class="num">${fmt(fDn(), 0)}</text>
+        <text x="4" y="${(FY(F_PASS) + 4).toFixed(1)}" class="num">440</text>
+        ${locked ? '' : `<text x="4" y="${(FY(fUp()) + 4).toFixed(1)}" class="num">${fmt(fUp(), 0)}</text><text x="4" y="${(FY(fDn()) + 4).toFixed(1)}" class="num">${fmt(fDn(), 0)}</text>`}
         <text x="${x0 + 6}" y="22" class="lab">Tonhöhe f′ in Hz</text>
         <line x1="${TX(0).toFixed(1)}" y1="12" x2="${TX(0).toFixed(1)}" y2="190" class="gridl" stroke-dasharray="3 3"/>
         <text x="${(TX(0) + 4).toFixed(1)}" y="110" class="num">vorbei (t = 0)</text>
@@ -335,105 +500,24 @@
         <line x1="${x0}" y1="190" x2="${x1}" y2="190" class="ax"/><line x1="${x0}" y1="124" x2="${x0}" y2="190" class="ax"/>
         <text x="${x0 + 6}" y="136" class="lab">Lautstärke (relativ)</text>
         <polyline points="${pa}" fill="none" stroke="var(--ink)" stroke-width="2.6"/>
+        ${locked ? `<text x="${(x0 + x1) / 2}" y="70" class="lab" text-anchor="middle">erst vorhersagen</text>` : ''}
         <text x="${x1 - 46}" y="186" class="num">Zeit in s</text>
       </svg>`;
     }
     function renderReadB() {
       const sm = histB.length ? histB[histB.length - 1] : null;
       readB.innerHTML =
-        card('f′ am Ohr jetzt', sm ? fmt(sm.f, 1) + ' Hz' : '–', sm ? (sm.cos > .02 ? 'Rettung kommt (Schall von früher)' : sm.cos < -.02 ? 'Rettung fährt weg' : 'Schall von genau querab') : 'noch kein Schall angekommen', true) +
-        card('Weit vorher · nachher', `${fmt(fUp(), 1)} · ${fmt(fDn(), 1)} Hz`, 'f·c/(c − v) · f·c/(c + v)');
+        valBox('f′ am Ohr jetzt', sm ? fmt(sm.f, 1) + ' Hz' : '–', sm ? (sm.cos > .02 ? 'Rettung kommt (Schall von früher)' : sm.cos < -.02 ? 'Rettung fährt weg' : 'Schall von genau querab') : 'noch kein Schall angekommen', true) +
+        valBox('Weit vorher · nachher', `${fmt(fUp(), 1)} · ${fmt(fDn(), 1)} Hz`, 'f·c/(c − v) · f·c/(c + v)');
       soundNote.textContent = Store.data.settings.sound ? 'Ton ist an: Beim Abspielen hörst du die Vorbeifahrt (440 Hz, verschoben).' : 'Tipp: Schalte auf der Weltkarte „Ton: an“, dann hörst du die Vorbeifahrt.';
-      if (tab === 1) ctx.setHelp({ task: 'Vorbeifahrt: Rettung mit Sirene f = 440 Hz fährt mit konstanter Geschwindigkeit geradlinig vorbei, Ohr im Abstand d von der Straße, c = 343 m/s.', values: { v: `${fmt(vB, 1)} m/s`, d: `${fmt(d, 0)} m`, 'f′ jetzt': sm ? fmt(sm.f, 1) + ' Hz' : '–' } });
+      if (tab === 1) ctx.setHelp({ task: 'Simulation: Ein Rettungsauto mit Sirene (f = 440 Hz) fährt mit konstanter Geschwindigkeit geradlinig an einem Ohr vorbei, das im Abstand d neben der Straße steht. Die Luft ruht, c = 343 m/s.', values: { 'Geschwindigkeit der Rettung': `${fmt(vB, 1)} m/s`, 'Abstand des Ohrs zur Straße': `${fmt(d, 0)} m`, 'f′ am Ohr gerade': sm ? fmt(sm.f, 1) + ' Hz' : '–' } });
     }
-
-    /* ================= Aufträge ================= */
-    const fAform = () => D.srcApproach(F, v);
-    const STEPS = [
-      { kind: 'custom', tab: 0, label: 'Auftrag', q: 'Die Sirene ($f = 343$ Hz) fährt im Labor mit $v$ durch ruhende Luft ($c = 343$ m/s) auf Ohr A zu. Stell $v$ so ein, dass Ohr A genau die **doppelte Frequenz** misst: $f\' = 686$ Hz.',
-        done: '$v = 171{,}5$ m/s $= \\frac{c}{2}$: $f\' = 343\\,\\text{Hz}·\\frac{343}{343 − 171{,}5} = 686$ Hz.', answerText: 'v = 171,5 m/s (Quelle bewegt sich)',
-        make: done => {
-          vMission = slider({ id: 'w5-v-m', label: 'Sirene fährt mit $v$', min: 0, max: VMAX, step: .5, value: v, show: vShow, oninput: x => { setMode('quelle'); setV(x, 'mission'); } });
-          vMission.input.addEventListener('change', save);
-          return W5Kit.sliderCard({ q: STEPS[0].q, label: 'Auftrag', extra: vMission,
-            test: () => mode === 'quelle' && Math.abs(fAform() - 686) <= 6.86,
-            answer: () => `${MODES.find(m => m[0] === mode)[1]}, v = ${fmt(v, 1)} m/s`,
-            ok: () => `$v = ${fmt(v, 1)}$ m/s $≈ \\frac{c}{2}$: $f\' = 343\\,\\text{Hz}·\\frac{343}{343 − ${fmt(v, 1)}} ≈ ${fmt(fAform(), 1)}$ Hz. Vorne ist jetzt $λ\' = ${fmt(D.lambdaFront(F, v), 2)}$ m.`,
-            bad: () => mode !== 'quelle' ? 'Schalte zuerst auf **Quelle bewegt sich**.' : `Bei $v = ${fmt(v, 1)}$ m/s misst Ohr A $${fmt(fAform(), 1)}$ Hz. Doppelte Frequenz heißt $\\frac{c}{c − v} = 2$.`,
-            hint: 'Doppelte Frequenz heißt halber Abstand der Wellenberge: $c − v = \\frac{c}{2}$.', onDone: done });
-        } },
-      { kind: 'num', tab: 0, label: 'Auftrag', q: 'Die Sirene ($f = 343$ Hz) fährt mit $v = 171{,}5$ m/s (halbe Schallgeschwindigkeit, $c = 343$ m/s) durch ruhende Luft. Wie groß ist der Abstand der Wellenberge **vor** der Sirene?',
-        unit: 'm', answer: .5, rel: .02,
-        checks: [
-          { test: x => Math.abs(x - 1.5) < .03, msg: '1,5 m ist der Abstand **hinter** der Sirene: $λ\' = \\frac{c + v}{f}$. Vorne gilt $λ\' = \\frac{c − v}{f}$.' },
-          { test: x => Math.abs(x - 1) < .02, msg: '1 m ist die Wellenlänge, solange die Sirene steht. Sie fährt aber: Vorne startet jeder Wellenberg um $v·T$ näher am vorigen.' },
-          { test: x => Math.abs(x - 2) < .04, msg: '2 ist das Verhältnis $f\'/f$. Gefragt ist der Abstand in Metern: $λ\' = \\frac{c − v}{f}$.' }
-        ], hint: '$λ\' = \\frac{c − v}{f}$ – oder lies den roten Pfeil im Labor ab.', solution: '$λ\' = \\frac{c − v}{f} = \\frac{343 − 171{,}5}{343}\\,\\text{m} = 0{,}5\\,\\text{m}$' },
-      { kind: 'num', tab: 0, label: 'Auftrag', q: 'Gleiche Situation: Die Sirene ($f = 343$ Hz) fährt mit $171{,}5$ m/s durch ruhende Luft ($c = 343$ m/s). Ohr B steht **hinter** ihr, die Sirene fährt also von B weg. Welche Frequenz misst Ohr B?',
-        unit: 'Hz', answer: D.srcRecede(F, 171.5), rel: .005,
-        checks: [
-          { test: x => Math.abs(x - 171.5) < 1, msg: 'Das ist $f·\\frac{c − v}{c}$, die Formel für einen Beobachter, der sich entfernt. Hier bewegt sich aber die **Quelle**: $f\' = f·\\frac{c}{c + v}$.' },
-          { test: x => Math.abs(x - 686) < 3, msg: '686 Hz misst Ohr A vorne. Ohr B steht hinter der Sirene.' },
-          { test: x => Math.abs(x - 514.5) < 2, msg: '$f·\\frac{c + v}{c}$ wäre ein Beobachter, der sich nähert. Hier entfernt sich die Quelle.' },
-          { test: x => Math.abs(x - 343) < 1, msg: '343 Hz ist der Originalton der Sirene. Sie fährt aber von B weg.' }
-        ], hint: 'Hinter der Sirene ist $λ\' = \\frac{c + v}{f} = 1{,}5$ m, und $f\' = \\frac{c}{λ\'}$.', solution: '$f\' = f·\\frac{c}{c + v} = 343\\,\\text{Hz}·\\frac{343}{514{,}5} ≈ 228{,}7\\,\\text{Hz}$' },
-      { kind: 'num', tab: 0, label: 'Auftrag', q: 'Jetzt ruht die Sirene ($f = 343$ Hz) in der Luft, und Ohr A fährt mit $v = 171{,}5$ m/s auf sie zu ($c = 343$ m/s). Welche Frequenz misst Ohr A? Schalte im Labor auf **Beobachter bewegt sich** – oder rechne.',
-        unit: 'Hz', answer: D.obsApproach(F, 171.5), rel: .005,
-        checks: [
-          { test: x => Math.abs(x - 686) < 3, msg: '686 Hz gilt, wenn die **Quelle** fährt. Hier fährt das Ohr, $λ$ bleibt 1 m: $f\' = f·\\frac{c + v}{c}$.' },
-          { test: x => Math.abs(x - 171.5) < 1, msg: '$f·\\frac{c − v}{c}$ wäre ein Ohr, das von der Sirene wegfährt.' },
-          { test: x => Math.abs(x - 228.67) < 1, msg: 'Das wäre eine Quelle, die sich entfernt. Hier fährt das Ohr auf die ruhende Sirene zu.' }
-        ], hint: 'Relativ zum Ohr kommen die Wellenberge mit $c + v$ an, ihr Abstand bleibt $λ = 1$ m.', solution: '$f\' = f·\\frac{c + v}{c} = 343\\,\\text{Hz}·\\frac{514{,}5}{343} = 514{,}5\\,\\text{Hz}$' },
-      { kind: 'mcq', tab: 0, label: 'Auftrag', q: 'Bei derselben Geschwindigkeit $171{,}5$ m/s misst Ohr A 686 Hz, wenn die Sirene ($f = 343$ Hz) fährt, aber nur 514,5 Hz, wenn das Ohr fährt (Luft ruht). Woran liegt das?',
-        opts: [
-          { t: 'Schall läuft in der Luft: Es zählt, wer sich gegenüber der Luft bewegt.', ok: true, why: 'Genau. Fährt die Quelle, ändert sich der Abstand der Wellenberge in der Luft ($λ\' = 0{,}5$ m). Fährt das Ohr, bleibt $λ = 1$ m, nur kommen die Wellenberge relativ zum Ohr mit $c + v$ an.' },
-          { t: 'Ein Ohr, das selbst fährt, misst die Frequenz einfach ungenau.', why: 'Beide Messungen sind exakt – im Labor zählen die Ohren die Wellenberge. Der Unterschied ist echte Physik.' },
-          { t: 'Die Sirene ist schneller als das Ohr, obwohl beide 171,5 m/s haben.', why: 'Beide bewegen sich mit 171,5 m/s gegenüber der Luft. Der Unterschied liegt darin, **wer** sich bewegt, nicht wie schnell.' }
-        ], hint: 'In welchem Bezugssystem breitet sich Schall mit $c$ aus?' },
-      { kind: 'custom', tab: 1, label: 'Auftrag', q: 'Vorbeifahrt: Die Sirene der Rettung hat $f = 440$ Hz, Schall läuft mit $c = 343$ m/s. Stell die Geschwindigkeit der Rettung so ein, dass das Ohr beim Näherkommen (lange vor dem Vorbeifahren) **467 Hz** hört.',
-        done: '$v = 20$ m/s $= 72$ km/h: $f\' = 440\\,\\text{Hz}·\\frac{343}{323} ≈ 467{,}2$ Hz.', answerText: 'v = 20 m/s',
-        make: done => {
-          vbMission = slider({ id: 'w5-vb-m', label: 'Rettung fährt mit', min: 5, max: 60, step: .5, value: vB, show: vbShow, oninput: x => setVB(x, 'mission') });
-          vbMission.input.addEventListener('change', save);
-          return W5Kit.sliderCard({ q: STEPS[5].q, label: 'Auftrag', extra: vbMission,
-            test: () => Math.abs(fUp() - 467) <= 1,
-            answer: () => `v = ${fmt(vB, 1)} m/s`,
-            ok: () => `$v = ${fmt(vB, 1)}$ m/s $= ${fmt(vB * 3.6, 0)}$ km/h: $f\' = 440\\,\\text{Hz}·\\frac{343}{343 − ${fmt(vB, 1)}} ≈ ${fmt(fUp(), 1)}$ Hz. Nach dem Vorbeifahren hört man $${fmt(fDn(), 1)}$ Hz.`,
-            bad: () => `Bei $v = ${fmt(vB, 1)}$ m/s hört das Ohr beim Näherkommen $${fmt(fUp(), 1)}$ Hz.`,
-            hint: 'Umstellen: $v = c·(1 − \\frac{f}{f\'})$.', onDone: done });
-        } },
-      { kind: 'mcq', tab: 1, label: 'Auftrag', q: 'Die Rettung (Sirene $f = 440$ Hz) fährt mit konstanter Geschwindigkeit geradlinig vorbei, das Ohr steht direkt an der Straße ($d = 0$ m). Was zeigen die beiden Kurven **vor** dem Vorbeifahren? Stell $d = 0$ ein und spiel die Fahrt ab.',
-        opts: [
-          { t: 'Die Lautstärke steigt, die Tonhöhe bleibt gleich hoch über 440 Hz.', ok: true, why: 'Genau: lauter ist nicht höher. Die Tonhöhe $f\' = f·\\frac{c}{c − v}$ hängt nur von $v$ ab, die Lautstärke vom Abstand.' },
-          { t: 'Beides steigt an: Je lauter der Ton ist, desto höher ist er.', why: 'Das ist die typische Verwechslung. Die Tonhöhe bleibt konstant, bis die Rettung vorbei ist; nur die Lautstärke wächst.' },
-          { t: 'Die Tonhöhe steigt an, die Lautstärke bleibt dabei gleich.', why: 'Umgekehrt: Die Lautstärke wächst mit der Nähe, die Tonhöhe bleibt bei konstantem $v$ gleich.' }
-        ], hint: 'Schau dir beide Kurven links vom Vorbeifahrpunkt an.' },
-      { kind: 'mcq', tab: 1, label: 'Auftrag', q: 'Jetzt steht das Ohr $d = 30$ m neben der Straße, und die Rettung (440 Hz) fährt wieder mit konstanter Geschwindigkeit vorbei. Wie unterscheidet sich der Tonverlauf vom Fall $d = 0$?',
-        opts: [
-          { t: 'Der Ton fällt nicht schlagartig, sondern rasch und stetig ums Vorbeifahren.', ok: true, why: 'Es zählt nur die Geschwindigkeitskomponente zum Ohr hin, $v·\\cos θ$. Mit seitlichem Abstand ändert sie sich stetig. Weit vorher und weit nachher ist der Ton fast wie bei $d = 0$.' },
-          { t: 'Der Ton bleibt bei 440 Hz, weil die Rettung nicht auf das Ohr zufährt.', why: 'Weit weg fährt die Rettung fast genau auf das Ohr zu ($\\cos θ ≈ 1$), dann hört man fast $f·\\frac{c}{c − v}$. Genau 440 Hz hat nur der Schall, der genau querab ausgesendet wurde.' },
-          { t: 'Der Ton springt genauso plötzlich wie bei $d = 0$, er ist nur leiser.', why: 'Mit seitlichem Abstand dreht sich die Richtung zum Ohr allmählich. Darum fällt der Ton stetig, nicht in einem Sprung.' }
-        ], hint: 'Wie ändert sich die Richtung von der Rettung zum Ohr, während sie vorbeifährt?' }
-    ];
-    W5Data.labor = STEPS;
-
-    stepsWrap.append(h('h3', { class: 'ink' }, 'Aufträge'));
-    if (ctx.done()) stepsWrap.append(h('p', { class: 'muted' }, 'Alle Aufträge hast du schon geschafft. Hier kannst du sie wiederholen.'));
-    const showTab = k => { const t = STEPS[k] ? STEPS[k].tab : tab; if (t !== tab) { setTab(t); tabBar.select(t); save(); } };
-    const st = W5Kit.sequence({ label: 'Auftrag', steps: STEPS, state, save,
-      onLive: (S, k) => { if (k === state.i && k > 0 && S.tab !== tab) showTab(k); },
-      onShow: showTab,
-      onComplete: () => {
-        ctx.finish(starsFrom(state.m, 1, 3), `Labor geschafft! ${state.m ? state.m + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Die vier Schallformeln stehen jetzt im Formelheft.`);
-        Progress.clearPart('w5', 'labor');
-      } });
-    stepsWrap.append(st.el);
 
     /* ---------- Umschalten ---------- */
     function setTab(i) {
       tab = i;
-      partA.hidden = i !== 0; partB.hidden = i !== 1;
-      (i === 0 ? slotA : slotB).append(stepsWrap);
+      simA.hidden = ctrlA.hidden = i !== 0;
+      simB.hidden = ctrlB.hidden = i !== 1;
       if (i === 1) { drawPlotB(); renderReadB(); } else { playingB = false; syncPlayB(); stopTone(); renderReadA(); }
     }
 
@@ -444,14 +528,14 @@
       acc += dt;
       if (acc >= .2) { acc = 0; if (tab === 0) renderReadA(); else { renderReadB(); if (playingB) drawPlotB(); } }
     });
-    const mo = new MutationObserver(() => { K = W5Kit.colors(); });
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
     restartA();
     setTab(tab);
-    renderReadA(); renderReadB(); drawPlotB();
+    ready = true;
+    applyStep();
+    syncPlayB(); renderReadA(); renderReadB(); drawPlotB();
     return () => {
-      stopLoop(); SA.dispose(); SB.dispose(); mo.disconnect(); stopTone();
+      stopLoop(); SA.dispose(); SB.dispose(); stopTone();
       SA.cv.removeEventListener('pointerdown', onDown); SA.cv.removeEventListener('pointermove', onMove);
       SA.cv.removeEventListener('pointerup', onUp); SA.cv.removeEventListener('pointercancel', onUp);
       if (ac) { try { ac.close(); } catch (e) { /* egal */ } ac = null; }

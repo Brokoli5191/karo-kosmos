@@ -1,8 +1,9 @@
 'use strict';
 /* =====================================================================
    Welt 5 · gemeinsame Bausteine
-   SVG- und Canvas-Hilfen, Spektralfarben und Fragen-Bausteine auf Basis
-   von qcard/qSteps (eine Frage pro Screen, jede mit eigenem Kontext).
+   SVG- und Canvas-Hilfen, Spektralfarben, Frage-Karten aus Beschreibungen
+   und die Fragen-Folge eines Modus (eine Frage pro Screen, Zwischenstand,
+   Fehlversuche sofort gezählt, Abschluss) auf Basis von qFlow und liveMiss.
    Beim Laden wird nichts gezeichnet (Node-Tests laden die Datei ohne DOM).
    ===================================================================== */
 const W5Data = (typeof globalThis !== 'undefined' ? globalThis : this).W5Data = {};
@@ -16,6 +17,8 @@ const W5Kit = (() => {
     toni: { who: 'Sanitäter Toni', sprite: 'w5sani' }
   };
   const say = (w, html, scale = 2) => profSays(html, { scale, who: w.who, sprite: w.sprite, over: w.over || null });
+  /** Bonus-Schild: Bonus ist sichtbar markiert und nie Pflicht */
+  const bonus = (text = 'Bonus') => h('span', { class: 'w5-bonus' }, text);
 
   /* ---------------- SVG ---------------- */
   const spr = (name, x, y, s = 3, extra = '', over = null) => {
@@ -40,15 +43,25 @@ const W5Kit = (() => {
   }
 
   /* ---------------- Canvas ---------------- */
-  /** Weltakzent steht auf #app (nicht auf :root), darum eigens auslesen */
-  const accentVar = () => { const a = document.getElementById('app'); return (a && getComputedStyle(a).getPropertyValue('--w-accent').trim()) || cssVar('--ink'); };
+  /** Farben fürs Canvas. Der Weltakzent steht auf #app (nicht auf :root), darum eigens auslesen. */
   function colors() {
+    const r = getComputedStyle(document.documentElement), app = document.getElementById('app');
+    const v = n => r.getPropertyValue(n).trim() || '#000';
     return {
-      text: cssVar('--text'), ink: cssVar('--ink'), red: cssVar('--red'), pencil: cssVar('--pencil'), sheet: cssVar('--sheet'),
-      paper: cssVar('--paper'), grid: cssVar('--grid'), ok: cssVar('--ok'), beam: cssVar('--beam'), water: cssVar('--water'),
-      note: cssVar('--note'), inkWash: cssVar('--ink-wash'), redWash: cssVar('--red-wash'), accent: accentVar(),
-      dark: Theme.isDark()
+      text: v('--text'), ink: v('--ink'), red: v('--red'), pencil: v('--pencil'), sheet: v('--sheet'),
+      paper: v('--paper'), grid: v('--grid'), ok: v('--ok'), beam: v('--beam'), water: v('--water'),
+      note: v('--note'), inkWash: v('--ink-wash'), redWash: v('--red-wash'),
+      accent: (app && getComputedStyle(app).getPropertyValue('--w-accent').trim()) || v('--ink'),
+      dark: typeof Theme !== 'undefined' && Theme.isDark ? Theme.isDark() : false
     };
+  }
+  /** In jedem draw() holen: neu gelesen, sobald das Thema wechselt (auch „automatisch“ mit dem System). */
+  let palKey = '', pal = null;
+  function palette() {
+    const dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const key = (document.documentElement.getAttribute('data-theme') || '') + (dark ? '|dunkel' : '|hell');
+    if (!pal || key !== palKey) { pal = colors(); palKey = key; }
+    return pal;
   }
   function rr(c, x, y, w, hh, r) {
     c.beginPath();
@@ -92,7 +105,7 @@ const W5Kit = (() => {
 
   /**
    * Spektrum als SVG-Streifen von lo bis hi (nm) mit dunklen Absorptionslinien.
-   * lines: [{ nm, name, cls }]. Gibt { svg-Teil, x(nm) } zurück.
+   * lines: [{ nm, name }]. Gibt { svg, X(nm) } zurück.
    */
   function specStrip({ x, y, w, hgt, lo, hi, lines = [], id = 'g', labels = true, labelAbove = false }) {
     const X = nm => x + (nm - lo) / (hi - lo) * w;
@@ -113,235 +126,152 @@ const W5Kit = (() => {
     return { svg: out, X };
   }
 
-  /* ---------------- Fragen ---------------- */
-  /** Gelöste Ansicht einer Frage (nach Zurück oder Neuladen): gleicher Text, gleicher Kontext für Frag Claude */
-  function solvedView(S) {
-    if (S.solvedCard) {
-      // eigene, gesperrte Karte (Puzzle, Lückentext) mit demselben Fragetext
-      const c = S.solvedCard();
-      askCtx(c, Object.assign({ solved: true }, S.answerText ? { tries: [{ t: S.answerText, ok: true }] } : {}, S.values ? { values: S.values } : {}), false);
-      return c;
+  /* ---------------- Regler ---------------- */
+  /**
+   * Feinknöpfe unter einem Regler: Am Handy ist ein Zielwert mit dem Regler allein kaum zu treffen.
+   * fine([schritt…], betrag → Text, () => aktueller Wert, neuerWert => setzen)
+   */
+  function fine(steps, show, get, set) {
+    const row = h('div', { class: 'row w5-fine' });
+    for (const s of steps) {
+      const b = h('button', { class: 'btn small', type: 'button', 'aria-label': (s < 0 ? 'um ' : 'um +') + show(Math.abs(s)) + (s < 0 ? ' weniger' : ' mehr') }, (s < 0 ? '−' : '+') + show(Math.abs(s)));
+      b.addEventListener('click', () => { set(get() + s); Sound.play('click'); });
+      row.append(b);
     }
-    const card = qcard({ q: S.q, label: S.label || '' });
-    if (S.pre) card.add(S.pre());
+    return row;
+  }
+
+  /* ---------------- Frage-Karten ---------------- */
+  /** Notiz unter einer gelösten Frage (z. B. „Und umgekehrt?“): erscheint erst nach dem Lösen. */
+  const afterNote = html => h('div', { class: 'note w5-after', html: rich(html) });
+  /**
+   * Frage-Karte aus einer Beschreibung S (eine Frage pro Screen):
+   * S.kind 'mcq' (opts, hint, more, grid) · 'num' (unit, answer, tol, rel, hint, explain, solution, checks, doneValue)
+   * · 'order' (steps, free, okText) · 'gap' (text, gaps) · 'custom' (make(done, next) → Karte).
+   * Gemeinsam: q, label, task (eigenständige Aufgabe für Claude, ohne Spielangaben), values (Werte für Claude),
+   * lab (true: die Regler-Werte aus ctx.setHelp gehören dazu), pre() (Szene nach dem Fragetext),
+   * after (Notiz, die erst nach dem Lösen erscheint).
+   * next() wird genau einmal gerufen, sobald die Frage gelöst ist.
+   */
+  function card(S, done, next) {
+    let fired = false, c = null;
+    const solved = () => {
+      if (fired) return;
+      fired = true;
+      if (S.after && c) c.add(afterNote(S.after));
+      if (next) next();
+    };
+    const common = { q: S.q, label: S.label || '', task: S.task || '', done };
     if (S.kind === 'mcq') {
-      const right = S.opts.find(o => o.ok);
-      card.add(feedback(true, { title: 'Gelöst: ' + plain(right.t), reason: right.why }));
-      askCtx(card, { task: S.task || S.q, options: S.opts.map(o => o.t), tries: [{ t: right.t, ok: true }], solved: true, feedback: right.why, values: S.values }, false);
+      c = mcq(Object.assign(common, { opts: S.opts, hint: S.hint || '', more: S.more || '', grid: !!S.grid, onDone: solved }));
     } else if (S.kind === 'num') {
-      const res = S.shown || (fmtSig(S.answer, 4) + (S.unit ? ' ' + plain(S.unit) : ''));
-      card.add(feedback(true, { title: 'Gelöst: ' + res, body: S.solution || '', reason: S.explain || '' }));
-      askCtx(card, { task: (S.task || S.q) + (S.unit ? ` (Antwort in ${plain(S.unit)})` : ''), tries: [{ t: res, ok: true }], solved: true, feedback: plain(S.solution || S.explain || ''), values: S.values }, false);
+      c = numq(Object.assign(common, {
+        unit: S.unit || '', answer: S.answer, tol: S.tol == null ? null : S.tol, rel: S.rel || .02, hint: S.hint || '',
+        explain: S.explain || '', solution: S.solution || '', checks: S.checks || [], placeholder: S.placeholder || 'Zahl',
+        doneValue: S.doneValue || (Number.isFinite(S.answer) ? fmtSig(S.answer, 4) : ''), onDone: solved
+      }));
+    } else if (S.kind === 'order') {
+      c = orderq(Object.assign(common, { steps: S.steps, free: S.free || [], okText: S.okText || 'Jeder Schritt folgt aus dem vorherigen.', onSolved: solved }));
+    } else if (S.kind === 'gap') {
+      c = gapq(Object.assign(common, { text: S.text, gaps: S.gaps, onSolved: solved }));
     } else {
-      const v = S.solved ? S.solved() : null;
-      if (v) card.add(v);
-      else card.add(feedback(true, { title: 'Gelöst.', body: S.done || '' }));
-      askCtx(card, { task: S.task || S.q, tries: S.answerText ? [{ t: S.answerText, ok: true }] : [], solved: true, feedback: plain(S.done || ''), values: S.values }, false);
+      c = S.make(done, solved);
     }
-    return card;
-  }
-  /** Live-Karte einer Frage. done(fehler) wird genau einmal gerufen. */
-  function liveCard(S, done) {
-    let card;
-    if (S.kind === 'mcq') {
-      card = mcq({ q: S.q, label: S.label || '', opts: S.opts, hint: S.hint || '', more: S.more || '', compact: !!S.compact, onDone: (first, m) => done(m) });
-    } else if (S.kind === 'num') {
-      card = numq({ q: S.q, label: S.label || '', unit: S.unit || '', answer: S.answer, tol: S.tol == null ? null : S.tol, rel: S.rel || .02, hint: S.hint || '', explain: S.explain || '', solution: S.solution || '', checks: S.checks || [], placeholder: S.placeholder || 'Zahl', onDone: (first, m) => done(m) });
-    } else card = S.make(done);
-    if (S.pre && S.kind !== 'custom') card.insertBefore(S.pre(), card.children[1] || null);
-    const extra = {};
-    if (S.task) extra.task = S.task + (S.kind === 'num' && S.unit ? ` (Antwort in ${plain(S.unit)})` : '');
-    if (S.values) extra.values = S.values;
-    if (Object.keys(extra).length) askCtx(card, extra, false);
-    return card;
-  }
-  /**
-   * Fragen nacheinander, eine pro Screen (qSteps). state = { i: gelöst, m: Fehler, view } wird
-   * mitgespeichert (save()). Gelöste Fragen erscheinen nach dem Neuladen als gelöste Ansicht.
-   */
-  function sequence({ label = 'Frage', steps, state, save, onComplete, onLive, onShow }) {
-    const st = qSteps({ label, total: steps.length });
-    state.i = Math.max(0, Math.min(state.i || 0, steps.length));
-    state.m = state.m || 0;
-    const live = k => {
-      const S = steps[k];
-      let fired = false;
-      const card = liveCard(S, (mis = 0) => {
-        if (fired) return;
-        fired = true;
-        state.m += mis; state.i = k + 1; state.view = k; save();
-        if (k + 1 < steps.length) { st.add(live(k + 1), { go: !!S.autoNext }); if (S.autoNext && onShow) onShow(st.index); }
-        else if (onComplete) onComplete();
-      });
-      if (onLive) onLive(S, k, card);
-      return card;
-    };
-    for (let k = 0; k < state.i; k++) st.add(solvedView(steps[k]));
-    if (state.i < steps.length) st.add(live(state.i));
-    if (Number.isInteger(state.view) && state.view >= 0 && state.view < st.count) st.show(state.view, false);
-    st.el.addEventListener('click', e => { if (e.target.closest('.qsteps-nav')) { state.view = st.index; save(); if (onShow) onShow(st.index); } });
-    return st;
+    if (S.pre) c.insertBefore(S.pre(), c.children[1] || null);
+    askCtx(c, Object.assign({ lab: !!S.lab }, S.values ? { values: S.values } : {}), false);
+    if (done && S.after) c.add(afterNote(S.after));
+    return c;
   }
 
   /**
-   * Reihenfolge-Puzzle als Frage-Karte: Griff ziehen oder antippen + Ziel antippen.
-   * steps: [{ t, need }] in richtiger Reihenfolge, free: Gruppen vertauschbarer Positionen.
+   * Fragen-Folge eines Modus mit Zwischenstand in parts['w5/<mode>'] = { n, at, mistakes, …extra() }.
+   * steps = Beschreibungen für card(). Fehlversuche in offenen Karten zählt liveMiss sofort (F.miss) und speichert sie.
+   * onShow(i, F) meldet, welche Frage gerade am Schirm steht (auch nach jeder gelösten Frage), z. B. damit ein Labor
+   * mitschaltet oder Werte erst nach dem Lösen zeigt. F.open(i) = Frage i ist noch nicht gelöst.
+   * Nach „Fertig“: ctx.finish, Progress.clearPart, danach wird nichts mehr gespeichert.
+   * Kommt man nach dem Abschluss ohne Zwischenstand zurück, stehen alle Fragen gelöst da (readOnly, nichts wird
+   * gespeichert) und „Nochmal von vorne“ startet frisch. review: false (Zufallsaufgaben): Dann beginnt der Modus mit
+   * neuen Zahlen, der beste Stern-Stand bleibt.
    */
-  function orderCard({ q, label = 'Herleitung', steps, free = [], intro = 'Am Griff ⋮⋮ ziehen, oder einen Schritt antippen und dann die Stelle, an die er soll.', onDone, done = false }) {
-    const card = qcard({ q, label });
-    askCtx(card, { task: plain(q) + ' Die Schritte (in richtiger Reihenfolge zu bringen): ' + steps.map(s => plain(s.t)).join(' | ') }, false);
-    const list = h('ol', { class: 'sort-list', 'aria-label': 'Rechenschritte' });
-    const order = shuffle(steps.map((s, i) => i));
-    if (orderBad(order, free) === -1) order.reverse();
-    if (orderBad(order, free) === -1) [order[0], order[order.length - 1]] = [order[order.length - 1], order[0]];
-    order.forEach(si => list.append(h('li', { class: 'sort-item', 'data-i': si },
-      h('span', { class: 'grip', 'aria-label': 'Ziehen zum Verschieben', title: 'ziehen' }, '⋮⋮'),
-      h('span', { class: 'num' }), h('div', { class: 'body', html: rich(steps[si].t) }))));
-    const fb = h('div', { class: 'stack-s' });
-    const check = h('button', { class: 'btn primary', type: 'button' }, 'Reihenfolge prüfen');
-    card.add(h('p', { class: 'muted' }, intro), list, h('div', { class: 'row' }, check), fb);
-    sortable(list, { onChange: () => { $$('.sort-item', list).forEach(x => x.classList.remove('ok', 'bad')); } });
-    const lock = () => {
-      const items = $$('.sort-item', list).sort((a, b) => a.dataset.i - b.dataset.i);
-      items.forEach(it => { list.append(it); it.classList.add('ok'); });
-      list.classList.add('locked');
-      $$('.num', list).forEach((n, k) => { n.textContent = (k + 1) + '.'; });
-      check.disabled = true;
+  function flow({ ctx, mode, steps, label = 'Frage', stars = [1, 3], msg, extra = null, review = true, fresh = false, onShow = null }) {
+    const total = steps.length;
+    const key = 'w5/' + mode;
+    const saved = fresh ? {} : (Store.data.parts[key] || {});
+    const has = Number.isInteger(saved.n);
+    const F = { saved, has, mistakes: has ? Math.max(0, +saved.mistakes || 0) : 0, ended: false, n: 0, at: null, steps };
+    F.readOnly = !has && !fresh && review && ctx.done();
+    F.tally = h('p', { class: 'muted w5-tally', 'aria-live': 'polite' });
+    const showTally = () => { F.tally.textContent = F.readOnly ? 'Schon geschafft: alle Fragen gelöst.' : F.mistakes ? `${F.mistakes} Fehlversuch${F.mistakes === 1 ? '' : 'e'}` : 'Noch kein Fehler.'; };
+    F.persist = () => {
+      if (F.ended || F.readOnly) return;
+      Store.data.parts[key] = Object.assign({}, extra ? extra() : {}, { n: F.n, at: Number.isInteger(F.at) ? F.at : 0, mistakes: F.mistakes });
+      Store.save();
     };
-    if (done) { lock(); fb.append(feedback(true, { title: 'Gelöst.', body: 'So sieht die fertige Herleitung aus.' })); askCtx(card, { solved: true }, false); return card; }
-    let mistakes = 0;
-    check.addEventListener('click', () => {
-      const items = $$('.sort-item', list);
-      const cur = items.map(it => +it.dataset.i);
-      items.forEach(x => x.classList.remove('ok', 'bad'));
-      fb.innerHTML = '';
-      const bad = orderBad(cur, free);
-      const tryText = cur.map((si, k) => `${k + 1}. ${plain(steps[si].t)}`).join(' | ');
-      if (bad === -1) {
-        card._ask.tries.push({ t: tryText, ok: true });
-        askCtx(card, { solved: true, feedback: 'Richtige Reihenfolge.' });
-        lock();
-        stamp(card, true); Sound.play('ok');
-        fb.append(feedback(true, { title: mistakes ? 'Jetzt stimmt’s!' : 'Richtig hergeleitet!', body: 'Jeder Schritt folgt aus den vorherigen.' }));
-        if (onDone) onDone(mistakes);
-        return;
-      }
-      mistakes++;
-      for (let i = 0; i < bad; i++) items[i].classList.add('ok');
-      items[bad].classList.add('bad');
-      const need = steps[cur[bad]].need || 'Dieser Schritt braucht etwas, das erst später dasteht.';
-      card._ask.tries.push({ t: tryText, ok: false });
-      askCtx(card, { feedback: `Schritt ${bad + 1} passt hier noch nicht. ${plain(need)}` });
-      fb.append(feedback(false, {
-        title: bad === 0 ? 'Der Anfang stimmt noch nicht.' : `Bis Schritt ${bad} passt alles. Schritt ${bad + 1} noch nicht.`,
-        body: 'Der rot markierte Schritt kann hier noch nicht kommen.', reason: need,
-        hint: bad === 0 ? 'Womit fängt alles an? Mit der Ausgangssituation, nicht mit einem Rechenschritt.' : 'Welcher Schritt braucht **nur** das, was in den blauen Schritten schon dasteht?'
-      }));
-      stamp(card, false); Sound.play('no');
-      fb.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
-    });
-    return card;
-  }
-
-  /**
-   * Lückentext als Frage-Karte. text mit [0], [1] …; gaps: [{ opts, ok, why }].
-   * In jeder Lücke ergibt genau eine Option einen wahren Satz.
-   */
-  function gapCard({ q, label = 'Lückentext', text, gaps, onDone, done = false }) {
-    const card = qcard({ q, label });
-    const fill = arr => plain(text.replace(/\[(\d+)\]/g, (_, d) => arr ? `[${plain(gaps[+d].opts[arr[+d]])}]` : `[Lücke ${+d + 1}: ${gaps[+d].opts.map(plain).join(' / ')}]`));
-    askCtx(card, { task: plain(q) + ' Text: ' + fill(null) }, false);
-    const chosen = gaps.map(() => -1);
-    const optOrder = gaps.map(g => shuffle(g.opts.map((_, i) => i)));
-    let active = 0;
-    const para = h('p', { class: 'gap-text' });
-    const bank = h('div', { class: 'bank' });
-    const fb = h('div', { class: 'stack-s' });
-    const check = h('button', { class: 'btn primary', type: 'button' }, 'Lückentext prüfen');
-    card.add(h('p', { class: 'muted' }, 'Tipp eine Lücke an und wähl unten im Wortkasten. Danach prüfen.'), para, bank, h('div', { class: 'row' }, check), fb);
-    const gapBtns = [];
-    text.split(/\[(\d+)\]/).forEach((p, k) => {
-      if (k % 2 === 0) { if (p) para.append(h('span', { html: rich(p) })); return; }
-      const gi = +p;
-      const b = h('button', { class: 'gap', type: 'button', 'aria-label': `Lücke ${gi + 1}` }, '…');
-      b.addEventListener('click', () => { active = gi; render(); Sound.play('click'); });
-      gapBtns[gi] = b;
-      para.append(b);
-    });
-    function render() {
-      gapBtns.forEach((b, i) => { b.innerHTML = chosen[i] < 0 ? '…' : rich(gaps[i].opts[chosen[i]]); b.classList.toggle('active', i === active); });
-      bank.innerHTML = '';
-      if (check.disabled) return;
-      bank.append(h('span', { class: 'pixel muted' }, `Lücke ${active + 1}:`));
-      optOrder[active].forEach(oi => {
-        const o = h('button', { class: 'chip', type: 'button', html: rich(gaps[active].opts[oi]), 'aria-pressed': String(chosen[active] === oi) });
-        o.addEventListener('click', () => {
-          chosen[active] = oi;
-          gapBtns[active].classList.remove('bad', 'ok');
-          const nxt = chosen.findIndex((c, i) => c < 0 && i > active), any = chosen.findIndex(c => c < 0);
-          if (nxt >= 0) active = nxt; else if (any >= 0) active = any;
-          render(); Sound.play('click');
+    F.miss = m => { if (!m || F.ended) return; F.mistakes += m; showTally(); F.persist(); };
+    F.open = i => i >= F.n;
+    F.n = has ? clamp(Math.floor(saved.n), 0, total) : F.readOnly ? total : 0;
+    F.at = has ? saved.at : null;
+    const shown = i => { if (onShow) onShow(i, F); };
+    const Q = qFlow({
+      label, total, solved: F.n, at: F.at,
+      make: (j, done, next) => { const el = card(steps[j], done, next); if (!done) liveMiss(el, F.miss); return el; },
+      save: s => { F.n = s.n; F.at = s.at; F.persist(); shown(s.at); },
+      onAll: (last, isFresh) => {
+        if (F.readOnly && !isFresh) {
+          last.add(h('div', { class: 'note stack-s' }, h('div', { html: rich('**Alles gelöst.** Du kannst jede Frage mit „Zurück“ nochmal ansehen und dazu Claude fragen.') }),
+            h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', onclick: () => { Sound.play('click'); Store.data.parts[key] = { n: 0, at: 0, mistakes: 0 }; Store.save(); Router.render(); } }, 'Nochmal von vorne'))));
+          return;
+        }
+        const fin = h('button', { class: 'btn primary', type: 'button' }, 'Fertig');
+        fin.addEventListener('click', () => {
+          if (F.ended) return;
+          F.ended = true;
+          fin.disabled = true;
+          ctx.finish(starsFrom(F.mistakes, stars[0], stars[1]), msg(F.mistakes));
+          Progress.clearPart('w5', mode);
         });
-        bank.append(o);
-      });
-    }
-    const finish = () => { $$('.gap', para).forEach(b => { b.disabled = true; b.classList.add('ok'); b.classList.remove('active'); }); check.disabled = true; bank.innerHTML = ''; };
-    if (done) { gaps.forEach((g, i) => { chosen[i] = g.ok; }); render(); finish(); fb.append(feedback(true, { title: 'Gelöst.' })); askCtx(card, { solved: true, tries: [{ t: fill(chosen), ok: true }] }, false); return card; }
-    let mistakes = 0;
-    check.addEventListener('click', () => {
-      fb.innerHTML = '';
-      if (chosen.some(c => c < 0)) { fb.append(feedback(false, { title: 'Da fehlt noch was.', body: 'Füll zuerst alle Lücken aus.' })); return; }
-      const wrong = [];
-      gaps.forEach((g, i) => { gapBtns[i].classList.remove('ok', 'bad'); if (chosen[i] === g.ok) gapBtns[i].classList.add('ok'); else { gapBtns[i].classList.add('bad'); wrong.push(i); } });
-      card._ask.tries.push({ t: fill(chosen), ok: !wrong.length });
-      if (!wrong.length) {
-        finish();
-        askCtx(card, { solved: true, feedback: 'Alle Lücken richtig.' });
-        stamp(card, true); Sound.play('ok');
-        fb.append(feedback(true, { title: mistakes ? 'Jetzt stimmt’s!' : 'Alles richtig!' }));
-        if (onDone) onDone(mistakes);
-        return;
+        last.add(h('div', { class: 'row' }, fin));
+        if (isFresh) setTimeout(() => fin.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' }), 60);
       }
-      mistakes += wrong.length;
-      askCtx(card, { feedback: wrong.map(k => `Lücke ${k + 1}: ${plain(gaps[k].why)}`).join(' ') });
-      stamp(card, false); Sound.play('no');
-      fb.append(feedback(false, {
-        title: `${wrong.length} Lücke${wrong.length === 1 ? '' : 'n'} noch falsch (rot).`,
-        reason: wrong.map(i => `**Lücke ${i + 1}:** ${gaps[i].why}`).join('<br>'),
-        hint: 'Ändere nur die roten Lücken und prüf nochmal.'
-      }));
-      active = wrong[0]; render();
     });
-    render();
-    return card;
+    F.el = Q.el; F.st = Q.st; F.q = Q;
+    showTally();
+    shown(Q.st.index);
+    return F;
   }
 
   /**
    * Auftrag am Regler („Stell … so ein“): Karte mit Prüfknopf.
-   * test() → true/false, ok() / bad() → Text, answer() → kurze Beschreibung der Einstellung.
+   * test() → true/false, ok() / bad() → Text, answer() → kurze Beschreibung der Einstellung (für Claude),
+   * extra = Regler in der Karte, done = schon gelöst (doneText zeigt das Ergebnis).
    */
-  function sliderCard({ q, label = 'Auftrag', task, test, ok, bad, hint = '', answer, onDone, extra = null }) {
+  function sliderCard({ q, label = 'Auftrag', task, test, ok, bad, hint = '', answer, onDone, extra = null, done = false, doneText = '' }) {
     const card = qcard({ q, label, ctx: task ? { task } : {} });
     const res = h('div', { class: 'stack-s' });
     const btn = h('button', { class: 'btn primary', type: 'button' }, 'Einstellung prüfen');
     if (extra) card.add(extra);
     card.add(h('div', { class: 'row' }, btn), res);
-    let mistakes = 0, solvedNow = false;
+    let solvedNow = false;
+    if (done) {
+      solvedNow = true; btn.disabled = true;
+      askCtx(card, { tries: [{ t: plain(doneText), ok: true }], solved: true, feedback: plain(doneText) }, false);
+      res.append(feedback(true, { title: 'Schon gelöst.', body: doneText }));
+      return card;
+    }
+    let mistakes = 0;
     btn.addEventListener('click', () => {
       if (solvedNow) return;
       res.innerHTML = '';
       const a = answer ? answer() : '';
       if (test()) {
         solvedNow = true; btn.disabled = true;
-        card._ask.tries.push({ t: a, ok: true });
-        askCtx(card, { solved: true, feedback: plain(ok()) });
+        askTry(card, a, true, { solved: true, feedback: plain(ok()) });
         res.append(feedback(true, { title: mistakes ? 'Jetzt stimmt’s!' : 'Richtig eingestellt!', body: ok() }));
         stamp(card, true); Sound.play('ok');
         if (onDone) onDone(mistakes);
       } else {
         mistakes++;
-        card._ask.tries.push({ t: a, ok: false });
-        askCtx(card, { feedback: plain(bad()) + (hint ? ' Tipp: ' + plain(hint) : '') });
+        askTry(card, a, false, { feedback: plain(bad()) + (hint ? ' Tipp: ' + plain(hint) : '') });
         res.append(feedback(false, { title: 'Noch nicht.', reason: bad(), hint }));
         stamp(card, false); Sound.play('no');
       }
@@ -349,5 +279,5 @@ const W5Kit = (() => {
     return card;
   }
 
-  return { ZW_OVER, WHO, say, spr, txt, arrow, wrap, crestsSvg, colors, rr, arrowCv, label, NUM, nmRGB, nmColor, specStrip, solvedView, liveCard, sequence, orderCard, gapCard, sliderCard };
+  return { ZW_OVER, WHO, say, bonus, spr, txt, arrow, wrap, crestsSvg, colors, palette, rr, arrowCv, label, NUM, nmRGB, nmColor, specStrip, fine, afterNote, card, flow, sliderCard };
 })();

@@ -59,7 +59,7 @@
     /* Fall 1: Stern */
     {
       const lo = 654.3, hi = 658.3;
-      const t1 = `Fall 1 – Stern: Im Spektrum eines Sterns liegt die Wasserstofflinie Hα bei $λ' = ${n2(S1.lamObs)}$ nm. Im Labor (ruhende Quelle) liegt sie bei $λ = 656{,}3$ nm.`;
+      const t1 = `Im Spektrum eines Sterns liegt die Wasserstofflinie Hα bei $λ' = ${n2(S1.lamObs)}$ nm. Im Labor (ruhende Quelle) liegt sie bei $λ = 656{,}3$ nm.`;
       const pre = () => fig(
         specSvg({ lo: 400, hi: 700, rows: [{ title: 'Labor (Quelle ruht)', lines: LAB_LINES.filter(l => l.nm > 400) }, { title: 'Stern (Übersicht)', lines: LAB_LINES.filter(l => l.nm > 400).map(l => ({ nm: l.nm * (1 + S1.dl / 656.3) })) }] }),
         specSvg({ lo, hi, zoom: true, ticks: 1, rows: [{ title: 'Lupe: Labor, Hα', lines: [{ nm: 656.3 }] }, { title: 'Lupe: Stern, Hα', lines: [{ nm: S1.lamObs }] }], arrows: [{ from: 656.3, to: S1.lamObs, y: 56 }] }));
@@ -68,41 +68,41 @@
         checks: [
           { test: x => Math.abs(x + S1.answer) <= S1.answer * .02, msg: 'Gefragt ist der Betrag. Die Richtung hast du schon bestimmt.' },
           { test: x => Math.abs(x - Math.abs(S1.dl) * CK) <= Math.abs(S1.dl) * CK * .03, msg: 'Die Division durch $λ = 656{,}3$ nm fehlt: $z = \\frac{Δλ}{λ}$.' },
-          { test: x => Math.abs(x - S1.answer * 1000) <= S1.answer * 20, msg: 'Das ist m/s. Gefragt ist km/s – oder schreib „m/s“ dazu.' }
-        ], hint: '$|z| = \\frac{|Δλ|}{λ}$, dann $|v| ≈ |z|·c$.',
-        solution: `$Δλ = ${n2(S1.lamObs)} − 656{,}3 = ${n2(S1.dl)}$ nm, $|z| = \\frac{${n2(Math.abs(S1.dl))}}{656{,}3} ≈ ${fmtSig(Math.abs(S1.dl) / 656.3, 3)}$, $|v| ≈ |z|·c ≈ ${fmt(S1.answer, 0)}$ km/s.` });
+          { test: x => Math.abs(x - S1.answer * 1000) <= S1.answer * 20, msg: 'Das ist m/s. Gefragt ist km/s, oder schreib „m/s“ dazu.' }
+        ], hint: '$|z| = \\frac{|Δλ|}{λ}$ mit $Δλ = λ\' − λ$, dann $|v| ≈ |z|·c$.',
+        solution: `$Δλ = ${n2(S1.lamObs)}\\,\\text{nm} − 656{,}3\\,\\text{nm} = ${n2(S1.dl).replace('-', '−')}$ nm. $|v| ≈ \\frac{|Δλ|}{λ}·c = \\frac{${n2(Math.abs(S1.dl))}}{656{,}3}·3·10^5\\,\\text{km/s} ≈ ${fmt(S1.answer, 0)}\\,\\text{km/s}$` });
     }
     /* Fall 2: Galaxie */
     {
-      const K = L.CaK.nm;
-      const t2 = `Fall 2 – Galaxie: Im Spektrum einer Galaxie liegt die Calciumlinie Ca II K bei $λ' = ${n2(S2.lamK)}$ nm, im Labor bei $λ = 393{,}4$ nm. Auch die anderen Linien sind verschoben.`;
+      const t2 = `Im Spektrum einer Galaxie liegt die Calciumlinie Ca II K bei $λ' = ${n2(S2.lamK)}$ nm, im Labor bei $λ = 393{,}4$ nm. Auch die anderen Linien sind verschoben.`;
       const pre = () => fig(specSvg({ lo: 380, hi: 700, rows: [
         { title: 'Labor (Quelle ruht)', lines: LAB_LINES, labels: true },
         { title: 'Galaxie', lines: LAB_LINES.map(l => ({ nm: l.nm * (1 + S2.z) })) }], ticks: 50 }));
       steps.push({ kind: 'num', label: 'Fall 2 · Rotverschiebung', q: `${t2} Berechne die Rotverschiebung $z = \\frac{Δλ}{λ}$ aus der Ca-II-K-Linie.`, pre, unit: '', answer: S2.z, rel: .02,
         checks: [
           { test: x => Math.abs(x - S2.dlK) <= S2.dlK * .03, msg: 'Das ist $Δλ$ in nm. $z$ ist $Δλ$ geteilt durch die Laborwellenlänge $393{,}4$ nm.' },
-          { test: x => Math.abs(x - S2.dlK / S2.lamK) <= S2.z * .015, msg: 'Fast: Geteilt wird durch die Laborwellenlänge $λ = 393{,}4$ nm, nicht durch $λ\'$.' },
+          { test: x => x < S2.z * .98 && Math.abs(x - S2.dlK / S2.lamK) <= S2.z * .015, msg: 'Fast: Geteilt wird durch die Laborwellenlänge $λ = 393{,}4$ nm, nicht durch $λ\'$.' },
           { test: x => x > 1, msg: 'Viel zu groß: $z = \\frac{Δλ}{λ}$ ist hier eine kleine Zahl.' }
-        ], hint: '$Δλ = λ\' − λ$, dann durch $λ = 393{,}4$ nm teilen.',
-        solution: `$Δλ = ${n2(S2.lamK)} − 393{,}4 = ${n2(S2.dlK)}$ nm, $z = \\frac{${n2(S2.dlK)}}{393{,}4} ≈ ${fmtSig(S2.z, 3)}$.` });
-      steps.push({ kind: 'num', label: 'Fall 2 · Andere Linie', q: `${t2} Um wie viele nm ist die rote Wasserstofflinie Hα (Labor: $656{,}3$ nm) im Spektrum dieser Galaxie verschoben?`, pre, unit: 'nm', answer: S2.dlHa, rel: .02,
+        ], hint: '$Δλ = λ\' − λ$, dann durch die Laborwellenlänge $λ = 393{,}4$ nm teilen.',
+        solution: `$Δλ = ${n2(S2.lamK)}\\,\\text{nm} − 393{,}4\\,\\text{nm} = ${n2(S2.dlK)}$ nm. $z = \\frac{Δλ}{λ} = \\frac{${n2(S2.dlK)}}{393{,}4} ≈ ${fmtSig(S2.z, 3)}$` });
+      steps.push({ kind: 'num', label: 'Fall 2 · Andere Linie', q: `${t2} Die Rotverschiebung ist $z ≈ ${fmtSig(S2.z, 3)}$. Um wie viele nm ist die rote Wasserstofflinie Hα (Labor: $656{,}3$ nm) im Spektrum dieser Galaxie verschoben?`, pre, unit: 'nm', answer: S2.dlHa, rel: .02,
         checks: [
-          { test: x => Math.abs(x - S2.dlK) <= .05, msg: `Das ist die Verschiebung der Ca-Linie. Alle Linien werden um **denselben Faktor** $1 + z$ gestreckt, nicht um gleich viele nm: $Δλ = z·λ$, bei Hα also mehr.` },
+          { test: x => Math.abs(x - S2.dlK) <= .05, msg: 'Das ist die Verschiebung der Ca-Linie. Alle Linien werden um **denselben Faktor** $1 + z$ gestreckt, nicht um gleich viele nm: $Δλ = z·λ$, bei Hα also mehr.' },
           { test: x => Math.abs(x - (656.3 + S2.dlHa)) <= 1, msg: 'Das ist die neue Lage der Linie. Gefragt ist nur die Verschiebung $Δλ$.' }
-        ], hint: '$Δλ = z·λ$ mit demselben $z$ wie eben, aber $λ = 656{,}3$ nm.',
-        solution: `$Δλ = z·λ ≈ ${fmtSig(S2.z, 3)}·656{,}3\\,\\text{nm} ≈ ${n2(S2.dlHa)}$ nm. Rote Linien wandern in nm weiter als blaue.` });
-      steps.push({ kind: 'num', label: 'Fall 2 · Geschwindigkeit', q: `${t2} Mit welcher Geschwindigkeit entfernt sich die Galaxie von uns? Rechne mit $v ≈ z·c$ ($c = 3·10^5$ km/s) und gib $v$ in km/s an.`, pre, unit: 'km/s', answer: S2.v, rel: .02,
+        ], hint: '$Δλ = z·λ$ mit demselben $z$, aber $λ = 656{,}3$ nm.',
+        solution: `$Δλ = z·λ ≈ ${fmtSig(S2.z, 3)}·656{,}3\\,\\text{nm} ≈ ${n2(S2.dlHa)}\\,\\text{nm}$`,
+        explain: '**Alle Linien um denselben Faktor:** $λ\' = λ·(1 + z)$. Darum wandert eine rote Linie in nm weiter als eine blaue.' });
+      steps.push({ kind: 'num', label: 'Fall 2 · Geschwindigkeit', q: `${t2} Die Rotverschiebung ist $z ≈ ${fmtSig(S2.z, 3)}$. Mit welcher Geschwindigkeit entfernt sich die Galaxie von uns? Rechne mit $v ≈ z·c$ ($c = 3·10^5$ km/s) und gib $v$ in km/s an.`, pre, unit: 'km/s', answer: S2.v, rel: .02,
         checks: [
-          { test: x => Math.abs(x - S2.v * 1000) <= S2.v * 20, msg: 'Das ist m/s. Gefragt ist km/s – oder schreib „m/s“ dazu.' },
+          { test: x => Math.abs(x - S2.v * 1000) <= S2.v * 20, msg: 'Das ist m/s. Gefragt ist km/s, oder schreib „m/s“ dazu.' },
           { test: x => x > 0 && x < 1, msg: 'Das ist $z$. Gesucht ist $v ≈ z·c$.' }
         ], hint: '$v ≈ z·c$ mit $c = 3·10^5$ km/s.',
-        solution: `$v ≈ z·c ≈ ${fmtSig(S2.z, 3)}·3·10^5\\,\\text{km/s} ≈ ${fmt(S2.v, 0)}$ km/s.`,
+        solution: `$v ≈ z·c ≈ ${fmtSig(S2.z, 3)}·3·10^5\\,\\text{km/s} ≈ ${fmt(S2.v, 0)}\\,\\text{km/s}$`,
         explain: '**Bonus:** Bei Galaxien kommt die Rotverschiebung von der **Ausdehnung des Raums**: Während das Licht unterwegs ist, wird seine Wellenlänge mit dem Raum gestreckt. Für kleine $z$ rechnet man trotzdem $v ≈ z·c$ (Fluchtgeschwindigkeit, Hubble: $v = H_0·d$ mit $H_0 ≈ 70$ km/s pro Megaparsec).' });
     }
     /* Fall 3: Doppelstern */
     {
-      const t3 = `Fall 3 – Doppelstern: Die Hα-Linie (Labor: $656{,}3$ nm) eines Sterns pendelt mit einer Periode von ${S3.P} Tagen hin und her, zwischen $${n2(S3.lmin)}$ nm und $${n2(S3.lmax)}$ nm.`;
+      const t3 = `Die Hα-Linie (Labor: $656{,}3$ nm) eines Sterns pendelt mit einer Periode von ${S3.P} Tagen hin und her, zwischen $${n2(S3.lmin)}$ nm und $${n2(S3.lmax)}$ nm.`;
       const pre = () => fig(specSvg({ lo: 654.8, hi: 657.8, zoom: true, ticks: .5, rows: [
         { title: 'Labor, Hα', lines: [{ nm: 656.3 }] },
         { title: 'Stern, Messung 1', lines: [{ nm: S3.lmax }] },
@@ -117,70 +117,69 @@
         checks: [
           { test: x => Math.abs(x - S3.full) <= S3.full * .02, msg: 'Das ist der Unterschied zwischen „ganz weg“ und „ganz her“, also $2·v$. Die größte Verschiebung von der Mitte ist nur die Hälfte.' },
           { test: x => Math.abs(x - S3.answer * 1000) <= S3.answer * 20, msg: 'Das ist m/s. Gefragt ist km/s.' }
-        ], hint: `Größte Verschiebung von der Mitte: $Δλ = ${n2(S3.lmax)} − 656{,}3$ nm.`,
-        solution: `$Δλ = \\frac{${n2(S3.lmax)} − ${n2(S3.lmin)}}{2}\\,\\text{nm} = ${fmt((S3.lmax - S3.lmin) / 2, 3)}$ nm, $v ≈ \\frac{Δλ}{λ}·c ≈ ${fmt(S3.answer, 0)}$ km/s.`,
+        ], hint: 'Größte Verschiebung von der Mitte: $Δλ = λ_{max} − 656{,}3$ nm, dann $v ≈ \\frac{Δλ}{λ}·c$.',
+        solution: `$Δλ = \\frac{λ_{max} − λ_{min}}{2} = \\frac{${n2(S3.lmax)} − ${n2(S3.lmin)}}{2}\\,\\text{nm} = ${fmt((S3.lmax - S3.lmin) / 2, 3)}$ nm. $v ≈ \\frac{Δλ}{λ}·c ≈ ${fmt(S3.answer, 0)}\\,\\text{km/s}$`,
         explain: '**Bonus:** Mit derselben Methode findet man Planeten bei anderen Sternen: Der Stern wackelt durch den Planeten nur mit einigen m/s hin und her. So wurde 1995 der erste Planet bei einem sonnenähnlichen Stern entdeckt (51 Pegasi b, Nobelpreis 2019 für Mayor und Queloz).' });
     }
     /* Fall 4: Andromeda */
     {
-      const t4 = `Fall 4 – Andromeda: Im Spektrum der Andromeda-Galaxie liegt die Hα-Linie bei $λ' = ${n2(S4.lamObs)}$ nm, im Labor bei $656{,}3$ nm.`;
+      const t4 = `Im Spektrum der Andromeda-Galaxie liegt die Hα-Linie bei $λ' = ${n2(S4.lamObs)}$ nm, im Labor bei $656{,}3$ nm.`;
       const pre = () => fig(specSvg({ lo: 654.8, hi: 657.8, zoom: true, ticks: .5, rows: [{ title: 'Labor, Hα', lines: [{ nm: 656.3 }] }, { title: 'Andromeda, Hα', lines: [{ nm: S4.lamObs }] }], arrows: [{ from: 656.3, to: S4.lamObs, y: 56 }] }));
       steps.push({ kind: 'mcq', label: 'Fall 4 · Richtung', q: `${t4} Kommt Andromeda auf uns zu, oder entfernt sie sich?`, pre, opts: dirOpts(false, 'Andromeda'), hint: 'Ist $λ\'$ größer oder kleiner als im Labor?' });
-      steps.push({ kind: 'num', label: 'Fall 4 · Geschwindigkeit', q: `${t4} Wie schnell kommt Andromeda auf uns zu? Gib den Betrag in km/s an ($c = 3·10^5$ km/s).`, pre, unit: 'km/s', answer: S4.answer, rel: .02,
+      steps.push({ kind: 'num', label: 'Fall 4 · Geschwindigkeit', q: `${t4} Andromeda kommt auf uns zu. Wie schnell? Gib den Betrag in km/s an ($c = 3·10^5$ km/s).`, pre, unit: 'km/s', answer: S4.answer, rel: .02,
         checks: [
           { test: x => Math.abs(x + S4.answer) <= S4.answer * .02, msg: 'Gefragt ist der Betrag. Die Richtung (auf uns zu) steckt im negativen $Δλ$.' },
           { test: x => Math.abs(x - .66 * CK) <= 4000, msg: 'Die Division durch $λ = 656{,}3$ nm fehlt.' }
-        ], hint: '$Δλ = 655{,}64 − 656{,}3 = −0{,}66$ nm.',
-        solution: `$|z| = \\frac{0{,}66}{656{,}3} ≈ 1{,}01·10^{−3}$, $|v| ≈ |z|·c ≈ ${fmt(S4.answer, 0)}$ km/s.`,
+        ], hint: '$Δλ = λ\' − λ$, dann $|v| ≈ \\frac{|Δλ|}{λ}·c$.',
+        solution: `$Δλ = 655{,}64\\,\\text{nm} − 656{,}3\\,\\text{nm} = −0{,}66$ nm. $|v| ≈ \\frac{|Δλ|}{λ}·c = \\frac{0{,}66}{656{,}3}·3·10^5\\,\\text{km/s} ≈ ${fmt(S4.answer, 0)}\\,\\text{km/s}$`,
         explain: 'Andromeda ist eine der wenigen Galaxien mit **Blauverschiebung**: Sie kommt mit rund 300 km/s auf uns zu. **Bonus:** In einigen Milliarden Jahren werden Milchstraße und Andromeda wohl verschmelzen.' });
     }
     /* Fall 5: Zweisteins Laser, großes v */
     {
       const k = S5.k, lam = S5.lam0, lamO = S5.lamObs;
-      const t5 = `Fall 5 – Zweisteins Raumschiff (Gedankenexperiment): Zweistein entfernt sich von der Erde und sendet Laserlicht, das im Raumschiff $λ = ${lam}$ nm hat. Einstein misst auf der Erde $λ' = ${fmt(lamO, 1)}$ nm.`;
+      const t5 = `Zweistein entfernt sich mit seinem Raumschiff (Gedankenexperiment) von der Erde und sendet Laserlicht, das im Raumschiff $λ = ${lam}$ nm hat. Einstein misst auf der Erde $λ' = ${fmt(lamO, 1)}$ nm.`;
       const pre = () => fig(specSvg({ lo: 300, hi: 1700, ticks: 200, band: [380, 750], rows: [{ title: 'Laserlinie im Raumschiff', lines: [{ nm: lam }] }, { title: 'bei Einstein gemessen', lines: [{ nm: lamO }] }], arrows: [{ from: lam, to: lamO, y: 48 }] }));
-      const vApprox = S5.z;
       steps.push({ kind: 'num', label: 'Fall 5 · Rotverschiebung', q: `${t5} Wie groß ist die Rotverschiebung $z = \\frac{Δλ}{λ}$?`, pre, unit: '', answer: S5.z, rel: .01,
         checks: [
-          { test: x => Math.abs(x - k) <= k * .01, msg: `Das ist $\\frac{λ'}{λ} = 1 + z$. Gefragt ist $z = \\frac{λ' − λ}{λ}$.` },
+          { test: x => Math.abs(x - k) <= k * .01, msg: 'Das ist $\\frac{λ\'}{λ} = 1 + z$. Gefragt ist $z = \\frac{λ\' − λ}{λ}$.' },
           { test: x => Math.abs(x - (lamO - lam)) <= 2, msg: 'Das ist $Δλ$ in nm. Noch durch $λ$ teilen.' }
-        ], hint: '$z = \\frac{λ\' − λ}{λ}$.', solution: `$z = \\frac{${fmt(lamO, 1)} − ${lam}}{${lam}} = ${fmt(S5.z, 2)}$.` });
+        ], hint: '$z = \\frac{λ\' − λ}{λ}$.', solution: `$z = \\frac{λ' − λ}{λ} = \\frac{${fmt(lamO, 1)} − ${lam}}{${lam}} = ${fmt(S5.z, 2)}$` });
       steps.push({ kind: 'mcq', label: 'Fall 5 · Näherung?', q: `${t5} Die Rotverschiebung ist $z = ${fmt(S5.z, 2)}$. Darf man hier die Geschwindigkeit mit $v ≈ z·c$ ausrechnen?`, pre,
         opts: [
-          { t: `Nein: $z ≈ v/c$ gilt nur für $v ≪ c$, das gäbe hier $${fmt(vApprox, 2)}·c$.`, ok: true, why: `Die Näherung $z ≈ v/c$ stammt aus kleinen Geschwindigkeiten. Exakt gilt $1 + z = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$${vApprox >= 1 ? ' – und schneller als Licht geht ohnehin nicht' : ''}.` },
-          { t: 'Ja: $z ≈ v/c$ gilt bei jeder Geschwindigkeit genau genug.', why: 'Schon bei $v = 0{,}5·c$ ist exakt $z ≈ 0{,}73$, nicht $0{,}5$. Für große $v$ braucht man die exakte Formel.' },
-          { t: 'Ja, aber man muss $c = 343$ m/s einsetzen.', why: 'Das ist Licht: $c = 3·10^8$ m/s. Und die Näherung bleibt für große $v$ trotzdem falsch.' }
-        ], hint: 'Wofür steht das „≈“ in $z ≈ v/c$?' });
+          { t: 'Nein, $z ≈ v/c$ gilt nur, solange $v ≪ c$ ist.', ok: true, why: `Die Näherung $z ≈ v/c$ stammt aus kleinen Geschwindigkeiten. Hier gäbe sie $v ≈ ${fmt(S5.z, 2)}·c$${S5.z >= 1 ? ', schneller als Licht' : ''}. Exakt gilt $1 + z = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$.` },
+          { t: 'Ja, $z ≈ v/c$ gilt bei jeder Geschwindigkeit.', why: 'Schon bei $v = 0{,}5·c$ ist exakt $z ≈ 0{,}73$, nicht $0{,}5$. Für große $v$ braucht man die exakte Formel.' },
+          { t: 'Ja, aber nur, wenn sich die Quelle entfernt.', why: 'Die Richtung ist nicht das Problem: Die Näherung gilt beim Nähern und beim Entfernen, aber nur für $v ≪ c$.' }
+        ], hint: 'Wofür steht das „≈“ in $z ≈ v/c$?',
+        after: 'Exakt gilt $1 + z = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$. Für $v ≪ c$ ist das ungefähr $1 + \\frac{v}{c}$. Bei Sternen (einige 10 bis 100 km/s) ist der Unterschied winzig.' });
       steps.push({ kind: 'num', label: 'Fall 5 · Geschwindigkeit', q: `${t5} Umgestellt gilt für Licht exakt: $\\frac{v}{c} = \\frac{k^2 − 1}{k^2 + 1}$ mit $k = \\frac{λ'}{λ}$. Wie schnell entfernt sich Zweistein? Gib $v$ als Vielfaches von $c$ an.`, pre, unit: '$c$', answer: S5.beta, rel: .01,
         checks: [
-          { test: x => Math.abs(x - S5.z) <= .01, msg: 'Das ist $z$ – die Näherung $v ≈ z·c$ gilt hier nicht. Nimm die exakte Formel.' },
-          { test: x => Math.abs(x - k) <= .01, msg: `Das ist $k = \\frac{λ'}{λ}$. Setz es in $\\frac{k^2 − 1}{k^2 + 1}$ ein.` },
+          { test: x => Math.abs(x - S5.z) <= .01, msg: 'Das ist $z$, die Näherung $v ≈ z·c$ gilt hier nicht. Nimm die exakte Formel.' },
+          { test: x => Math.abs(x - k) <= .01, msg: 'Das ist $k = \\frac{λ\'}{λ}$. Setz es in $\\frac{k^2 − 1}{k^2 + 1}$ ein.' },
           { test: x => Math.abs(x - (k - 1) / (k + 1)) <= .005, msg: 'Die Quadrate fehlen: $\\frac{k^2 − 1}{k^2 + 1}$.' }
-        ], hint: `$k = \\frac{${fmt(lamO, 1)}}{${lam}} = ${fmt(k, 2)}$, also $k^2 = ${fmt(k * k, 2)}$.`,
-        solution: `$k = ${fmt(k, 2)}$, $\\frac{v}{c} = \\frac{${fmt(k * k, 2)} − 1}{${fmt(k * k, 2)} + 1} ≈ ${fmt(S5.beta, 3)}$, also $v ≈ ${fmt(S5.beta, 3)}·c$.${k === 3 ? ' Das ist genau die Reise der Zwillinge aus Welt 4.' : ''}` });
+        ], hint: 'Erst $k = \\frac{λ\'}{λ}$ ausrechnen, dann $k^2$ in $\\frac{k^2 − 1}{k^2 + 1}$ einsetzen.',
+        solution: `$k = \\frac{λ'}{λ} = ${fmt(k, 2)}$. $\\frac{v}{c} = \\frac{k^2 − 1}{k^2 + 1} = \\frac{${fmt(k * k, 2)} − 1}{${fmt(k * k, 2)} + 1} ≈ ${fmt(S5.beta, 3)}$` });
     }
     return steps;
   }
   W5Data.spektrumBuild = build;
 
   registerMode('w5', 'spektrum', (root, ctx) => {
-    const P0 = Store.data.parts['w5/spektrum'] || {};
-    const state = { i: P0.i || 0, m: P0.m || 0, view: P0.view, seed: Number.isInteger(P0.seed) ? P0.seed : Math.floor(Math.random() * 1e9) };
-    const save = () => { Store.data.parts['w5/spektrum'] = { i: state.i, m: state.m, view: state.view, seed: state.seed }; Store.save(); };
-    save();
-    const steps = build(D.spectrumCases(state.seed));
-    ctx.setHelp({ task: 'Spektrallinien-Detektiv: verschobene Spektrallinien von Sternen und Galaxien lesen (Rotverschiebung: entfernt sich, Blauverschiebung: kommt näher), z = Δλ/λ ≈ v/c.' });
-    const st = W5Kit.sequence({ label: 'Frage', steps, state, save,
-      onComplete: () => {
-        ctx.finish(starsFrom(state.m, 2, 5), `Detektiv-Arbeit erledigt! ${state.m ? state.m + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Die Formel für die Rotverschiebung steht jetzt im Formelheft.`);
-        Progress.clearPart('w5', 'spektrum');
-      } });
-    root.append(
-      W5Kit.say(W5Kit.WHO.prof, 'Jedes Atom hat seine eigenen Linien, wie ein Fingerabdruck: Wasserstoff zum Beispiel Hα bei **656,3 nm**. Vergleiche das Labor mit dem Stern. Liegt die Linie weiter rechts (rot), entfernt er sich, weiter links (blau), kommt er näher. Die **Lupe** zeigt kleine Verschiebungen. Für $v ≪ c$ gilt $z = \\frac{Δλ}{λ} ≈ \\frac{v}{c}$.'),
-      st.el,
-      why('**Ruhewellenlängen (in Luft):** Hα 656,3 nm · Hβ 486,1 nm · Hγ 434,0 nm (Wasserstoff), Na-D 589,0 nm (Natrium), Ca II K 393,4 nm und Ca II H 396,8 nm (Calcium).<br>**Alle Linien um denselben Faktor:** $λ\' = λ·(1 + z)$. Darum wandert eine rote Linie in nm weiter als eine blaue.', 'Linien und Faktor'),
-      why('**Warum stimmt $z ≈ v/c$ nur für kleine $v$?** Exakt gilt $1 + z = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$. Für $v ≪ c$ ist das ungefähr $1 + \\frac{v}{c}$. Schon bei $v = 0{,}5·c$ ist $z ≈ 0{,}73$ statt $0{,}5$. Bei Sternen (einige 10 bis 100 km/s) ist der Unterschied winzig.', 'Näherung z ≈ v/c'),
-      why('**Bonus: kosmologische Rotverschiebung.** Weit entfernte Galaxien zeigen große $z$. Das ist keine Bewegung **durch** den Raum: Der Raum selbst dehnt sich aus, und die Wellenlänge des Lichts wird während der Reise mitgestreckt. Für kleine $z$ gilt näherungsweise das Hubble-Gesetz $v = H_0·d$ mit $H_0 ≈ 70$ km/s pro Megaparsec (gemessen werden je nach Methode etwa 67 bis 73).', 'Bonus: Kosmologie'),
-      h('p', { class: 'muted', html: rich('Historisch: Christian Doppler (Salzburg) wollte 1842 die **Farben** von Doppelsternen mit Bewegung erklären. Das war falsch – die Farben kommen von der Temperatur (Welt 7). Die Verschiebung der **Linien** aber gibt es wirklich.') }));
+    const sv = Store.data.parts['w5/spektrum'] || {};
+    const seed = Number.isInteger(sv.n) && Number.isInteger(sv.seed) ? sv.seed : Math.floor(Math.random() * 1e9);
+    const again = !Number.isInteger(sv.n) && ctx.done();
+    const steps = build(D.spectrumCases(seed));
+    ctx.setHelp({ task: 'Verschobene Spektrallinien von Sternen und Galaxien lesen: Laborspektrum (ruhende Quelle) im Vergleich zum gemessenen Spektrum, z = Δλ/λ, für v ≪ c gilt z ≈ v/c (c = 3·10^5 km/s).' });
+    const F = W5Kit.flow({
+      ctx, mode: 'spektrum', steps, label: 'Frage', stars: [2, 5], review: false,
+      extra: () => ({ seed }),
+      msg: m => `Detektiv-Arbeit erledigt! ${m ? m + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Die Formel für die Rotverschiebung steht jetzt im Formelheft.`
+    });
+    root.append(...[
+      W5Kit.say(W5Kit.WHO.prof, 'Jedes Atom hat seine eigenen Linien, wie ein Fingerabdruck: Wasserstoff zum Beispiel Hα bei **656,3 nm**. Vergleiche das Labor mit dem Stern: Wohin ist die Linie gewandert, und wie weit? Die **Lupe** zeigt kleine Verschiebungen. Für $v ≪ c$ gilt $z = \\frac{Δλ}{λ} ≈ \\frac{v}{c}$.'),
+      again ? h('div', { class: 'note', html: rich('**Schon geschafft.** Hier sind neue Zahlen zum Üben.') }) : null,
+      F.tally, F.el,
+      why('**Ruhewellenlängen (in Luft):** Hα 656,3 nm · Hβ 486,1 nm · Hγ 434,0 nm (Wasserstoff), Na-D 589,0 nm (Natrium), Ca II K 393,4 nm und Ca II H 396,8 nm (Calcium).', 'Ruhewellenlängen'),
+      why('**Kosmologische Rotverschiebung.** Weit entfernte Galaxien zeigen große $z$. Das ist keine Bewegung **durch** den Raum: Der Raum selbst dehnt sich aus, und die Wellenlänge des Lichts wird während der Reise mitgestreckt. Für kleine $z$ gilt näherungsweise das Hubble-Gesetz $v = H_0·d$ mit $H_0 ≈ 70$ km/s pro Megaparsec (gemessen werden je nach Methode etwa 67 bis 73). Freiwillig, zählt nicht für die Sterne.', 'Bonus: Kosmologie'),
+      h('p', { class: 'muted', html: rich('Historisch: Christian Doppler (Salzburg) wollte 1842 die **Farben** von Doppelsternen mit Bewegung erklären. Das war falsch, die Farben kommen von der Temperatur. Die Verschiebung der **Linien** aber gibt es wirklich.') })].filter(Boolean));
   });
 })();

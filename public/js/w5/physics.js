@@ -173,13 +173,18 @@
   /* ---------------- Aufgaben-Generatoren (nur Zahlen; Texte baut der Modus) ----------------
      Jede Aufgabe: { type, kind, given…, answer, unit, rel, wrong: [{ id, value }] }.
      Angezeigte Werte sind schon gerundet; answer wird aus genau diesen Werten gerechnet. */
-  const REL_SOUND = 0.003; // Schall-Varianten unterscheiden sich bei 30 m/s nur um (v/c)² ≈ 0,8 %
+  /* Schall: Toleranz 1 %. Quell- und Beobachterformel unterscheiden sich um den Faktor 1/(1 − (v/c)²);
+     mit v ≥ 60 m/s sind das mindestens 3,2 %, die falsche Formel liegt also sicher außerhalb (eigene Rückmeldung). */
+  const REL_SOUND = 0.01;
+  /** Schnelle Züge: km/h-Werte mit ganzzahligem m/s-Wert (216 km/h = 60 m/s … 324 km/h = 90 m/s) */
+  const FAST_KMH = [216, 234, 252, 270, 288, 306, 324];
+  const msOf = kmh => Math.round(kmh / 3.6);
 
   function genSoundSource(rng) {
     const kind = rng() < .5 ? 'srcA' : 'srcR';
-    const f = stepIn(rng, 420, 600, 20);
-    const kmh = pick(rng, [108, 110, 115, 120, 125, 130, 135, 140]);
-    const v = kmh / 3.6;
+    const f = stepIn(rng, 300, 700, 20);
+    const kmh = pick(rng, FAST_KMH);
+    const v = msOf(kmh);
     const answer = FORMULA[kind](f, v);
     const other = kind === 'srcA' ? 'srcR' : 'srcA';
     return {
@@ -194,9 +199,9 @@
   }
   function genSoundObserver(rng) {
     const kind = rng() < .5 ? 'obsA' : 'obsR';
-    const f = stepIn(rng, 300, 900, 50);
-    const kmh = pick(rng, [160, 170, 180, 190, 200, 210, 220, 230]);
-    const v = kmh / 3.6;
+    const f = stepIn(rng, 300, 700, 50);
+    const kmh = pick(rng, FAST_KMH);
+    const v = msOf(kmh);
     const answer = FORMULA[kind](f, v);
     return {
       type: 'soundObs', kind, f, kmh, v, answer, unit: 'Hz', rel: REL_SOUND,
@@ -210,11 +215,13 @@
   }
   function genSoundInverse(rng) {
     const f = stepIn(rng, 400, 600, 20);
-    const vTrue = stepIn(rng, 15, 40, .5);
+    const vTrue = stepIn(rng, 20, 40, .5); // Beobachterformel gäbe hier ≥ 6 % mehr
     const fHeard = roundTo(srcApproach(f, vTrue), 1); // angezeigt mit einer Nachkommastelle
     const answer = C_SOUND * (1 - f / fHeard);
+    // v = c·(1 − f/f′) ist eine kleine Differenz: Wer f/f′ auf 3 Stellen rundet, liegt bis zu 0,9 % daneben. Darum 1,5 %;
+    // die Beobachterformel liegt um den Faktor f′/f ≥ 1,06 daneben und bleibt sicher außerhalb.
     return {
-      type: 'soundInv', kind: 'srcA', f, fHeard, answer, unit: 'm/s', rel: .02,
+      type: 'soundInv', kind: 'srcA', f, fHeard, answer, unit: 'm/s', rel: .015,
       wrong: [
         { id: 'obs', value: C_SOUND * (fHeard / f - 1) },
         { id: 'light', value: C_LIGHT * (1 - f / fHeard) },
@@ -259,7 +266,7 @@
     const v = kmh / 3.6, f = fGHz * 1e9;
     const answer = radarShiftApprox(f, v);
     return {
-      type: 'radar', kind: 'radar', fGHz, kmh, v, answer, unit: 'Hz', rel: .02,
+      type: 'radar', kind: 'radar', fGHz, kmh, v, answer, unit: 'Hz', rel: .01,
       wrong: [
         { id: 'half', value: answer / 2 },
         { id: 'kmh', value: radarShiftApprox(f, kmh) },
@@ -302,7 +309,7 @@
   }
 
   root.KKDop = {
-    C_LIGHT, C_SOUND, C_KMS, LINES, REL_SOUND,
+    C_LIGHT, C_SOUND, C_KMS, LINES, REL_SOUND, FAST_KMH,
     sound, srcApproach, srcRecede, obsApproach, obsRecede, FORMULA, lambdaFront, lambdaBack,
     crests, arrival, measured, passAt,
     gammaB, kFactor, lightRecede, lightApproach, lightFreqRecede, lightFreqApproach, viaSource, viaObserver, transverse,

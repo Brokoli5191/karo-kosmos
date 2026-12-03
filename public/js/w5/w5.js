@@ -16,7 +16,7 @@ registerWorld({
     { id: 'labor', title: 'Wellen­fronten-Labor', icon: 'w5waves', stars: true,
       desc: 'Wellenberge sehen und am Ohr zählen: Quelle oder Beobachter bewegt sich gegenüber der Luft? Dazu die Vorbeifahrt mit Tonhöhen-Schreiber.' },
     { id: 'herleitung', title: 'Herleitungs-Puzzle', icon: 'iPuzzle', stars: true,
-      desc: 'Die Schallformeln Schritt für Schritt: $λ\' = λ − v·T$ für die Quelle, $c + v$ für den Beobachter. Dazu ein Lückentext.' },
+      desc: 'Die Schallformeln Schritt für Schritt aus Wellenlänge und Periode: für die bewegte Quelle und für den bewegten Beobachter. Dazu kurze Lückentexte.' },
     { id: 'licht', title: 'Schall gegen Licht', icon: 'w5sl', stars: true,
       desc: 'Gleiche Situation, Medium an oder aus. Warum die Lichtformel symmetrisch ist und die Zeitdilatation enthält.' },
     { id: 'trainer', title: 'Rechen-Trainer', icon: 'w5calc', stars: true,
@@ -24,7 +24,7 @@ registerWorld({
     { id: 'spektrum', title: 'Spektral­linien-Detektiv', icon: 'w5spec', stars: true,
       desc: 'Verschobene Spektren lesen: Kommt der Stern näher oder entfernt er sich, und wie schnell? Galaxien, Doppelsterne, Andromeda.' },
     { id: 'gruss', title: 'Gruß­karten-Zähler', icon: 'w5card', stars: true,
-      desc: 'Die Geburtstagsgrüße der Zwillinge aus Welt 4: $2 + 18 = 20$ und $6 + 6 = 12$ – jetzt mit dem Dopplerfaktor erklärt.' },
+      desc: 'Die Geburtstagsgrüße der Zwillinge aus Welt 4: Wer bekommt wann wie viele? Jetzt mit dem Dopplerfaktor nachgezählt.' },
     { id: 'errors', title: 'Fehlerjagd', icon: 'error', stars: true,
       desc: 'Lichtgeschwindigkeit in der Schallformel, falsches Vorzeichen, „lauter ist höher“ – finde die Fehler und begründe.' },
     { id: 'boss', title: 'Boss: Schularbeit', icon: 'iBoss', stars: true,
@@ -48,12 +48,12 @@ registerWorld({
       note: '$c$ = **Schallgeschwindigkeit** $≈ 343$ m/s (Luft, 20 °C). Bei gleichem $v$ ist das Ergebnis ein anderes als bei der Quelle: Beim Schall zählt, wer sich gegenüber der Luft bewegt.' },
     { id: 'w5-light-r', unlock: 'licht', title: 'Licht: Quelle entfernt sich',
       tex: 'λ\' = λ·\\sqrt{\\frac{1 + v/c}{1 − v/c}}',
-      note: '$c = 3·10^8$ m/s. Kein Medium: Nur die Relativgeschwindigkeit $v$ zählt, die Formel enthält die Zeitdilatation. **Rotverschiebung**. Als Frequenz: $f\' = f·\\sqrt{\\frac{1 − v/c}{1 + v/c}}$. Beispiel: $v = 0{,}6\\,c$ ⇒ $λ\' = 2·λ$.' },
+      note: '$c = 3·10^8$ m/s. Kein Medium: Nur die Relativgeschwindigkeit $v$ zählt, die Formel enthält die Zeitdilatation. **Rotverschiebung**. Als Frequenz: $f\' = f·\\sqrt{\\frac{1 − v/c}{1 + v/c}}$. Beispiel: $v = 0{,}28\\,c$ ⇒ $λ\' = \\frac{4}{3}·λ$.' },
     { id: 'w5-light-a', unlock: 'licht', title: 'Licht: Quelle nähert sich',
       tex: 'λ\' = λ·\\sqrt{\\frac{1 − v/c}{1 + v/c}}',
-      note: '**Blauverschiebung**. Als Frequenz: $f\' = f·\\sqrt{\\frac{1 + v/c}{1 − v/c}}$. Ob sich Quelle oder Beobachter bewegt, ist beim Licht egal. Bei $0{,}8\\,c$ ist der Faktor genau 3 (Geburtstagsgrüße).' },
+      note: '**Blauverschiebung**. Als Frequenz: $f\' = f·\\sqrt{\\frac{1 + v/c}{1 − v/c}}$. Ob sich Quelle oder Beobachter bewegt, ist beim Licht egal. Beispiel: $v = 0{,}28\\,c$ ⇒ $λ\' = \\frac{3}{4}·λ$.' },
     { id: 'w5-z', unlock: 'spektrum', title: 'Rotverschiebung',
       tex: 'z = \\frac{Δλ}{λ} ≈ \\frac{v}{c}',
-      note: '$Δλ = λ\' − λ$, $λ$ = Wellenlänge im Labor. $z > 0$: Rotverschiebung (entfernt sich), $z < 0$: Blauverschiebung (nähert sich). $z ≈ v/c$ gilt nur für $v ≪ c$. Exakt: $1 + z = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$, bei $v = 0{,}5\\,c$ ist $z ≈ 0{,}73$ statt $0{,}5$.' }
+      note: '$Δλ = λ\' − λ$, $λ$ = Wellenlänge im Labor. $z > 0$: Rotverschiebung (entfernt sich), $z < 0$: Blauverschiebung (nähert sich). $z ≈ v/c$ gilt nur für $v ≪ c$. Exakt: $1 + z = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$, bei $v = 0{,}28\\,c$ ist $z = \\frac{1}{3} ≈ 0{,}33$ statt $0{,}28$.' }
   ]
 });
