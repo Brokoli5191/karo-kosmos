@@ -25,6 +25,9 @@
     return `<g transform="translate(${f(cx)} ${f(cy)}) rotate(${f(rot)})"><circle r="${r}" class="w9-fl-night st-text" stroke-width="1"/><path d="${lit}" class="w9-fl-venus"/></g>`;
   }
 
+  /* Beschriftung für Screenreader: vor der Antwort neutral, danach das Ergebnis */
+  const lab = (rv, solved, neutral) => (rv ? solved : neutral);
+
   const SCENES = {
     title: () => wrap(`
       <path d="M30 140 Q160 -20 290 140" class="st-beam dash" fill="none"/>
@@ -38,7 +41,7 @@
       ${txt(96, 172, 'Wer kreist um wen?', 'svt ink')}
     `, '0 0 320 180', 'Die Sonne zieht scheinbar von Osten nach Westen über den Himmel'),
 
-    eclipse: () => wrap(`
+    eclipse: rv => wrap(`
       ${sunSvg(24, 58, 14)}
       <line x1="38" y1="44" x2="300" y2="44" class="st-beam thin dash"/>
       <line x1="38" y1="72" x2="300" y2="72" class="st-beam thin dash"/>
@@ -46,7 +49,7 @@
       <polygon points="128,39 306,52 306,64 128,77" class="w9-fl-shadow"/>
       <circle cx="128" cy="58" r="19" class="w9-fl-earth st-text" stroke-width="1.4"/>
       ${txt(112, 92, 'Erde', 'svt tiny')}${txt(236, 84, 'Mond', 'svt tiny')}${txt(196, 34, 'Erdschatten', 'svt tiny')}
-      <clipPath id="w9c-m1"><circle cx="78" cy="136" r="23"/></clipPath>
+      ${rv ? `<clipPath id="w9c-m1"><circle cx="78" cy="136" r="23"/></clipPath>
       <circle cx="78" cy="136" r="23" class="w9-fl-moon st-text" stroke-width="1.2"/>
       <circle cx="40" cy="136" r="42" class="w9-fl-shadow2" clip-path="url(#w9c-m1)"/>
       ${txt(24, 174, 'Kugel: immer ein Kreisbogen', 'svt tiny ink')}
@@ -54,10 +57,10 @@
       <circle cx="238" cy="136" r="23" class="w9-fl-moon st-text" stroke-width="1.2"/>
       <ellipse cx="214" cy="136" rx="16" ry="44" class="w9-fl-shadow2" clip-path="url(#w9c-m2)" transform="rotate(25 214 136)"/>
       <line x1="210" y1="110" x2="266" y2="162" class="st-red"/><line x1="266" y1="110" x2="210" y2="162" class="st-red"/>
-      ${txt(176, 174, 'Scheibe schräg: Ellipse', 'svt tiny red')}
-    `, '0 0 320 180', 'Mondfinsternis: der Erdschatten auf dem Mond ist immer kreisrund'),
+      ${txt(176, 174, 'Scheibe schräg: Ellipse', 'svt tiny red')}` : ''}
+    `, '0 0 320 180', lab(rv, 'Mondfinsternis: der Erdschatten auf dem Mond ist immer kreisrund', 'Mondfinsternis: Sonne, Erde und Mond stehen auf einer Linie, der Erdschatten fällt auf den Mond')),
 
-    ship: () => {
+    ship: rv => {
       // Stark übertriebene Wölbung: Kreis um C mit Radius R, Auge bei P, Tangente PT verdeckt alles darunter
       const C = [160, 520], R = 390, P = [22, 143];
       const dx = P[0] - C[0], dy = P[1] - C[1], d = Math.hypot(dx, dy);
@@ -77,16 +80,16 @@
       return wrap(`
         <polygon points="${pts(sea)} 320,180 0,180" class="w9-fl-sea"/>
         <polyline points="${pts(sea)}" class="st-ink" fill="none"/>
-        ${shipAt(80, 'w9c-s1')}${shipAt(190, 'w9c-s2')}${shipAt(266, 'w9c-s3')}
-        <line x1="${P[0]}" y1="${P[1]}" x2="320" y2="${f(lineY(320))}" class="st-red dash thin"/>
+        ${rv ? shipAt(80, 'w9c-s1') + shipAt(190, 'w9c-s2') + shipAt(266, 'w9c-s3') : shipAt(80, 'w9c-s1')}
+        ${rv ? `<line x1="${P[0]}" y1="${P[1]}" x2="320" y2="${f(lineY(320))}" class="st-red dash thin"/>` : ''}
         <circle cx="${P[0]}" cy="${P[1]}" r="4" class="fl-ink"/>
         ${txt(6, 132, 'Auge', 'svt tiny')}
-        ${txt(54, 92, 'ganz', 'svt tiny')}${txt(168, 74, 'Rumpf weg', 'svt tiny red')}${txt(222, 94, 'nur Mastspitze', 'svt tiny red')}
+        ${rv ? txt(54, 92, 'ganz', 'svt tiny') + txt(168, 74, 'Rumpf weg', 'svt tiny red') + txt(222, 94, 'nur Mastspitze', 'svt tiny red') : txt(60, 92, 'Hafen', 'svt tiny') + txt(190, 74, 'offenes Meer', 'svt tiny')}
         ${txt(8, 18, 'Wölbung stark übertrieben gezeichnet', 'svt tiny')}
-      `, '0 0 320 180', 'Schiff verschwindet von unten her hinter dem gewölbten Horizont');
+      `, '0 0 320 180', lab(rv, 'Schiff verschwindet von unten her hinter dem gewölbten Horizont', 'Ein Beobachter am Ufer blickt auf das Meer, ein Schiff liegt im Hafen'));
     },
 
-    aristarch: () => wrap(`
+    aristarch: rv => wrap(`
       ${Array.from({ length: 22 }, (_, k) => `<circle cx="${8 + k * 14.5}" cy="${10 + (k * 7) % 9}" r="1.5" class="w9-fl-dot"/>`).join('')}
       <circle cx="160" cy="112" r="42" class="st-ink2 dash" fill="none"/>
       ${sunSvg(160, 112, 9)}
@@ -98,9 +101,9 @@
       ${txt(172, 56, 'naher Stern', 'svt tiny')}
       ${txt(80, 132, 'Jänner', 'svt tiny')}${txt(206, 132, 'Juli', 'svt tiny')}
       ${txt(6, 30, 'ferne Sterne', 'svt tiny')}
-      ${txt(114, 168, 'Erdbahn', 'svt tiny ink')}
-      ${txt(6, 176, 'Parallaxe stark übertrieben – in echt winzig', 'svt tiny red')}
-    `, '0 0 320 180', 'Fixsternparallaxe: Ein naher Stern verschiebt sich vor den fernen Sternen'),
+      ${txt(114, 164, 'Erdbahn', 'svt tiny ink')}
+      ${rv ? txt(6, 178, 'Parallaxe stark übertrieben – in echt winzig', 'svt tiny red') : ''}
+    `, '0 0 320 180', lab(rv, 'Fixsternparallaxe: Ein naher Stern verschiebt sich vor den fernen Sternen', 'Die Erde im Jänner und im Juli, ein naher Stern und viele ferne Sterne')),
 
     erato: () => {
       // Winkel übertrieben (20° statt 7,2°), damit man ihn sieht
@@ -128,12 +131,12 @@
         ${txt(146, 46, 'Syene', 'svt tiny')}${txt(20, 64, 'Alexandria', 'svt tiny')}
         ${txt(112, 42, 's', 'svm ink')}
         ${spr('w9erato', 238, 70, 3)}
-        ${txt(200, 26, 'parallele Sonnenstrahlen', 'svt tiny')}
+        ${txt(196, 48, 'parallele Sonnenstrahlen', 'svt tiny')}
         ${txt(182, 168, 'Winkel übertrieben', 'svt tiny')}
       `, '0 0 320 180', 'Eratosthenes: Schattenwinkel in Alexandria gleich Mittelpunktswinkel');
     },
 
-    ptolemy: () => {
+    ptolemy: rv => {
       // Erde in der Mitte, Deferent 1,524, Epizykel 1 (Maßstab 1 AE = 30 px). Bahnspur über zwei Oppositionen.
       const s = 26, E = [86, 100];
       const tr = [];
@@ -144,7 +147,7 @@
       const sky = [];
       for (let d = -110; d <= 110; d += 4) { const q = K.sky(d / 365.25, { lambda0: 100 }); sky.push([253 - 2.6 * K.wrap180(q.lam - 100), 108 - 3 * 2.6 * q.beta]); }
       return wrap(`
-        <polyline points="${pts(tr)}" class="w9-st-mars thin" fill="none"/>
+        ${rv ? `<polyline points="${pts(tr)}" class="w9-st-mars thin" fill="none"/>` : ''}
         <circle cx="${E[0]}" cy="${E[1]}" r="${f(s * 1.524)}" class="st-ink2 dash" fill="none"/>
         <circle cx="${f(D[0])}" cy="${f(D[1])}" r="${s}" class="st-ink thin" fill="none"/>
         <line x1="${E[0]}" y1="${E[1]}" x2="${f(D[0])}" y2="${f(D[1])}" class="st-ink thin"/>
@@ -152,16 +155,16 @@
         ${sunSvg(f(Sun[0]), f(Sun[1]), 5, false)}
         <circle cx="${f(Pp[0])}" cy="${f(Pp[1])}" r="4.5" class="w9-fl-mars st-text" stroke-width="1"/>
         <circle cx="${E[0]}" cy="${E[1]}" r="6" class="w9-fl-earth st-text" stroke-width="1.2"/>
-        ${txt(E[0] - 14, E[1] + 20, 'Erde', 'svt tiny')}
+        ${txt(E[0] - 34, E[1] - 10, 'Erde', 'svt tiny')}
         ${txt(f(Pp[0] + 6), f(Pp[1] - 4), 'Mars', 'svt tiny red')}
         ${txt(4, 16, 'Deferent + Epizykel', 'svt tiny ink')}
         <rect x="186" y="40" width="130" height="104" rx="4" class="w9-fl-skybox"/>
         ${[[198, 56], [232, 120], [300, 60], [276, 132], [210, 100], [292, 104], [250, 50]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.3" class="fl-star"/>`).join('')}
-        <polyline points="${pts(sky)}" class="w9-st-loop" fill="none"/>
+        ${rv ? `<polyline points="${pts(sky)}" class="w9-st-loop" fill="none"/>` : ''}
         ${txt(192, 36, 'Mars am Himmel', 'svt tiny')}
         ${txt(190, 158, 'Osten', 'svt tiny')}${txt(276, 158, 'Westen', 'svt tiny')}
         ${txt(186, 174, 'Höhe 3-fach überhöht', 'svt tiny')}
-      `, '0 0 320 180', 'Geozentrisches Modell mit Epizykel und die beobachtete Schleife');
+      `, '0 0 320 180', lab(rv, 'Geozentrisches Modell mit Epizykel und die beobachtete Schleife', 'Geozentrisches Modell: Deferent, Epizykel und Mars; daneben ein Himmelsausschnitt mit Sternen'));
     },
 
     myth: () => wrap(`
@@ -181,7 +184,7 @@
       ${txt(14, 170, 'Gebildete wussten: Die Erde ist eine Kugel.', 'svt tiny')}
     `, '0 0 320 180', 'Mittelalterliches Lehrbuch De sphaera zeigt die Erde als Kugel'),
 
-    copernicus: () => {
+    copernicus: rv => {
       // Sonne unten, Opposition nach oben, sieben Zeitpunkte im Abstand von 20 Tagen.
       // Pfeile: echte Blickrichtung Erde → Mars. Oben: dieselben Richtungen als Himmelsausschnitt (Winkel vergrößert).
       const s = 26, Sx = 160, Sy = 136;
@@ -202,12 +205,12 @@
         <circle cx="${Sx}" cy="${Sy}" r="${s}" class="st-ink2 dash" fill="none"/>
         <circle cx="${Sx}" cy="${Sy}" r="${f(s * 1.524)}" class="st-ink2 dash" fill="none"/>
         ${sunSvg(Sx, Sy, 5, false)}
-        ${P.map((p, i) => arrow(f(p.E[0]), f(p.E[1]), f(p.A[0]), f(p.A[1]), i === 3 ? 'st-red thin' : 'st-ink thin', 5)).join('')}
+        ${rv ? P.map((p, i) => arrow(f(p.E[0]), f(p.E[1]), f(p.A[0]), f(p.A[1]), i === 3 ? 'st-red thin' : 'st-ink thin', 5)).join('') : ''}
         ${P.map(p => `<circle cx="${f(p.E[0])}" cy="${f(p.E[1])}" r="2.6" class="w9-fl-earth"/><circle cx="${f(p.M[0])}" cy="${f(p.M[1])}" r="2.6" class="w9-fl-mars"/>`).join('')}
         ${txt(f(P[0].E[0] + 6), f(P[0].E[1] + 4), '1', 'svt tiny')}${txt(f(P[6].E[0] - 12), f(P[6].E[1] + 4), '7', 'svt tiny')}
         ${txt(6, 128, 'Erde innen,', 'svt tiny ink')}${txt(6, 142, 'Mars außen,', 'svt tiny red')}${txt(6, 156, 'je 20 Tage', 'svt tiny')}
-        ${txt(222, 128, 'von 2 bis 6:', 'svt tiny red')}${txt(222, 142, 'scheinbar zurück', 'svt tiny red')}
-      `, '0 0 320 180', 'Heliozentrisch: Die Erde überholt Mars, die Blickrichtung schwenkt zurück');
+        ${rv ? txt(222, 128, 'von 2 bis 6:', 'svt tiny red') + txt(222, 142, 'scheinbar zurück', 'svt tiny red') : ''}
+      `, '0 0 320 180', lab(rv, 'Heliozentrisch: Die Erde überholt Mars, die Blickrichtung schwenkt zurück', 'Sonne in der Mitte, Erde innen und Mars außen auf Kreisbahnen, oben der Weg von Mars vor den Sternen'));
     },
 
     tycho: () => wrap(`
@@ -226,7 +229,7 @@
       ${txt(232, 92, 'Erde', 'svt tiny')}
     `, '0 0 320 180', 'Tycho Brahe mit Mauerquadrant und sein Weltmodell'),
 
-    kepler1: () => {
+    kepler1: rv => {
       const cx = 172, cy = 92, a = 100, e = 0.6, b = a * Math.sqrt(1 - e * e), c = a * e;
       const F1 = [cx - c, cy], F2 = [cx + c, cy];
       const tP = 1.15, Pp = [cx + a * Math.cos(tP), cy - b * Math.sin(tP)];
@@ -235,19 +238,19 @@
         <line x1="${F1[0]}" y1="${F1[1]}" x2="${f(Pp[0])}" y2="${f(Pp[1])}" class="w9-st-string"/>
         <line x1="${F2[0]}" y1="${F2[1]}" x2="${f(Pp[0])}" y2="${f(Pp[1])}" class="w9-st-string"/>
         <circle cx="${f(Pp[0])}" cy="${f(Pp[1])}" r="4" class="fl-red"/>
-        ${sunSvg(F1[0], F1[1], 9)}
+        ${rv ? sunSvg(F1[0], F1[1], 9) : `<circle cx="${F1[0]}" cy="${F1[1]}" r="3.5" class="fl-ink"/>`}
         <circle cx="${F2[0]}" cy="${F2[1]}" r="3.5" class="fl-ink"/>
         <circle cx="${cx}" cy="${cy}" r="2" class="fl-pencil"/>
-        ${txt(F1[0] - 34, F1[1] + 30, 'Sonne im Brennpunkt', 'svt tiny ink')}
-        ${txt(F2[0] - 30, F2[1] + 22, 'leerer Brennpunkt', 'svt tiny')}
-        ${txt(cx - 14, cy + 12, 'Mitte', 'svt tiny')}
+        ${rv ? txt(F1[0] - 24, F1[1] + 30, 'Sonne im Brennpunkt', 'svt tiny ink') + txt(F2[0] - 8, F2[1] + 22, 'leerer Brennpunkt', 'svt tiny', 'text-anchor="middle"')
+          : txt(F1[0], F1[1] + 20, 'Nadel', 'svt tiny', 'text-anchor="middle"') + txt(F2[0], F2[1] + 20, 'Nadel', 'svt tiny', 'text-anchor="middle"')}
+        ${txt(cx, cy + 12, 'Mitte', 'svt tiny', 'text-anchor="middle"')}
         ${txt(f(Pp[0] + 8), f(Pp[1] - 6), 'r₁ + r₂ = 2a', 'svm red')}
         ${spr('w9kepler', 6, 120, 3)}
         ${txt(4, 16, 'Tycho: 8′ zu viel für Kreise', 'svt tiny red')}
-      `, '0 0 320 180', 'Erstes Kepler-Gesetz: Ellipse, Sonne in einem Brennpunkt');
+      `, '0 0 320 180', lab(rv, 'Erstes Kepler-Gesetz: Ellipse, Sonne in einem Brennpunkt', 'Eine Ellipse mit zwei Nadeln, einem Faden und einem Stift'));
     },
 
-    kepler2: () => {
+    kepler2: rv => {
       const a = 96, e = 0.6, Fx = 112, Fy = 86;
       const P = (fr) => { const o = K.orbitAt(a, e, fr); return [Fx - o.x, Fy - o.y]; };
       const sector = (f1, f2) => { const arr = [[Fx, Fy]]; for (let k = 0; k <= 24; k++) arr.push(P(f1 + (f2 - f1) * k / 24)); return pts(arr); };
@@ -258,13 +261,13 @@
         <polygon points="${sector(0.455, 0.545)}" class="w9-fl-sector"/>
         ${sunSvg(Fx, Fy, 8)}
         ${arrow(f(P(0.03)[0]), f(P(0.03)[1]), f(P(0.06)[0]), f(P(0.06)[1]), 'st-red')}
-        ${txt(8, 40, 'schnell', 'svt red')}${txt(272, 40, 'langsam', 'svt ink')}
-        ${txt(f(P(0)[0] - 10), 108, 'Perihel', 'svt tiny')}${txt(268, 108, 'Aphel', 'svt tiny')}
+        ${rv ? txt(8, 40, 'schnell', 'svt red') + txt(272, 40, 'langsam', 'svt ink') : ''}
+        ${txt(f(P(0)[0] - 8), 90, 'Perihel', 'svt tiny', 'text-anchor="end"')}${txt(f(P(0.5)[0] + 8), 90, 'Aphel', 'svt tiny')}
         ${txt(84, 176, 'gleiche Zeit ⇒ gleiche Fläche', 'svt ink')}
-      `, '0 0 320 180', 'Zweites Kepler-Gesetz: gleiche Flächen in gleichen Zeiten');
+      `, '0 0 320 180', lab(rv, 'Zweites Kepler-Gesetz: gleiche Flächen in gleichen Zeiten', 'Eine Ellipsenbahn mit der Sonne und zwei gleich großen Flächenstücken'));
     },
 
-    galilei: () => {
+    galilei: rv => {
       // Venus auf ihrer Bahn um die Sonne, Erde darunter (Abstände maßstäblich: 0,723 : 1)
       const S = [250, 62], Ea = [250, 132], rE = Ea[1] - S[1], rV = 0.723 * rE;
       const disc = [-60, -20, 30, 90].map(ang => {
@@ -275,33 +278,33 @@
         return { V, k: (1 + cosPhi) / 2, r: 520 / Math.hypot(...toE), toSun: [V[0] > S[0] + .5 ? -1 : 1, 0] };
       });
       return wrap(`
-        <circle cx="${S[0]}" cy="${S[1]}" r="${f(rV)}" class="st-ink2 dash" fill="none"/>
+        ${rv ? `<circle cx="${S[0]}" cy="${S[1]}" r="${f(rV)}" class="st-ink2 dash" fill="none"/>
         ${sunSvg(S[0], S[1], 7, false)}
         <circle cx="${Ea[0]}" cy="${Ea[1]}" r="5" class="w9-fl-earth st-text" stroke-width="1"/>
         ${txt(Ea[0] + 9, Ea[1] + 4, 'Erde', 'svt tiny')}
         ${disc.map((d, i) => `<circle cx="${f(d.V[0])}" cy="${f(d.V[1])}" r="3" class="w9-fl-venus st-text" stroke-width=".8"/>${txt(f(d.V[0] + 5), f(d.V[1] - 4), i + 1, 'svt tiny')}`).join('')}
         ${disc.map((d, i) => phaseDisc(112 + i * 36, 156, Math.max(4, Math.min(15, d.r)), d.toSun, d.k) + txt(108 + i * 36, 178, i + 1, 'svt tiny')).join('')}
-        ${txt(104, 136, 'im Fernrohr:', 'svt tiny')}
+        ${txt(104, 136, 'im Fernrohr:', 'svt tiny')}` : ''}
         <circle cx="46" cy="34" r="9" class="w9-fl-jupiter st-text" stroke-width="1"/>
         ${[[14, 34], [26, 35], [70, 33], [88, 34]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2" class="fl-ink"/>`).join('')}
         ${txt(4, 16, 'Jupiter + 4 Monde', 'svt tiny ink')}
         ${spr('w9galilei', 14, 98, 3)}
         <line x1="50" y1="116" x2="88" y2="90" class="w9-st-scope"/>
-        ${txt(150, 14, 'Venus-Bahn', 'svt tiny ink')}
-      `, '0 0 320 180', 'Galilei: Jupitermonde und Venusphasen');
+        ${rv ? txt(150, 14, 'Venus-Bahn', 'svt tiny ink') : ''}
+      `, '0 0 320 180', lab(rv, 'Galilei: Jupitermonde und Venusphasen', 'Galilei mit Fernrohr, daneben Jupiter mit vier Monden'));
     },
 
-    kepler3: () => {
+    kepler3: rv => {
       const rows = K.PLANETS.filter(p => ['erde', 'mars', 'jupiter', 'saturn'].includes(p.id));
       return wrap(`
         <rect x="96" y="14" width="216" height="118" rx="3" class="w9-fl-parch st-text" stroke-width="1.4"/>
         ${txt(104, 34, 'Planet', 'svt tiny ink')}${txt(166, 34, 'a in AE', 'svt tiny ink')}${txt(214, 34, 'T in a', 'svt tiny ink')}${txt(262, 34, 'T²/a³', 'svt tiny ink')}
         <line x1="100" y1="40" x2="308" y2="40" class="st-text thin"/>
-        ${rows.map((p, i) => `${txt(104, 60 + i * 20, p.name, 'svt tiny')}${txt(168, 60 + i * 20, fmt(p.a, 3), 'svm')}${txt(214, 60 + i * 20, fmt(p.T, 2), 'svm')}${txt(266, 60 + i * 20, fmtFix(K.keplerConst(p.T, p.a), 2), 'svm red')}`).join('')}
+        ${rows.map((p, i) => { const hide = !rv && p.id === 'jupiter'; return `${txt(104, 60 + i * 20, p.name, 'svt tiny')}${txt(168, 60 + i * 20, fmt(p.a, 3), 'svm')}${txt(214, 60 + i * 20, hide ? '?' : fmt(p.T, 2), 'svm')}${txt(266, 60 + i * 20, hide ? '?' : fmtFix(K.keplerConst(p.T, p.a), 2), 'svm red')}`; }).join('')}
         ${spr('w9kepler', 20, 70, 3)}
         ${txt(8, 160, 'Graz · Prag · Linz: 3. Gesetz 1618 entdeckt,', 'svt tiny')}
         ${txt(8, 174, '1619 in „Harmonices mundi“ gedruckt', 'svt tiny')}
-      `, '0 0 320 180', 'Drittes Kepler-Gesetz: T²/a³ ist für alle Planeten gleich');
+      `, '0 0 320 180', lab(rv, 'Drittes Kepler-Gesetz: T²/a³ ist für alle Planeten gleich', 'Tabelle mit Halbachse und Umlaufzeit einiger Planeten, die Umlaufzeit von Jupiter fehlt'));
     },
 
     outlook: () => wrap(`
@@ -395,19 +398,20 @@
       say: { w: 'TYC', html: 'Messen, messen, messen. Zwanzig Jahre lang, Nacht für Nacht.' },
       q: { q: 'Kepler arbeitete jahrelang mit Tychos Marsdaten. Warum waren sie für ihn so wertvoll?',
         opts: [
-          { t: 'Sie waren genau genug, um 8 Bogenminuten ernst zu nehmen.', ok: true, why: 'Genau. Keplers bestes Kreismodell lag bei Mars bis zu 8′ daneben. Tycho maß auf etwa 2′ genau, also musste das Modell falsch sein, nicht die Daten.' },
+          { t: 'Sie waren so genau, dass schon kleine Abweichungen vom Kreismodell auffielen.', ok: true, why: 'Genau. Keplers bestes Kreismodell lag bei Mars bis zu 8′ daneben. Tycho maß auf etwa 2′ genau, also musste das Modell falsch sein, nicht die Daten.' },
           { t: 'Sie waren die ersten Messungen mit einem Fernrohr.', why: 'Tycho beobachtete ohne Fernrohr. Galilei richtete das Fernrohr erst 1609/1610 an den Himmel.' },
           { t: 'Tycho hatte darin schon vermerkt, dass die Bahnen Ellipsen sind.', why: 'Die Daten waren nur Messwerte. Tycho hielt an Kreisen fest, die Ellipse hat erst Kepler aus seinen Daten errechnet.' }
         ],
-        hint: 'Wie genau müssen Messungen sein, damit man eine Abweichung von 8′ ernst nehmen muss?' } },
-    { s: 'kepler1', date: '1609', cap: '**Johannes Kepler** veröffentlicht die „Astronomia nova“. Nach jahrelangem Rechnen mit Tychos Marsdaten steht fest: Die Bahn ist eine **Ellipse**. **1. Kepler’sches Gesetz:** Die Planeten laufen auf Ellipsen, die Sonne steht in **einem der beiden Brennpunkte**. Zeichnen kann man eine Ellipse mit einem Faden um zwei Nadeln.',
+        hint: 'Wie genau muss man messen, um zu merken, dass ein Modell ein wenig danebenliegt?' } },
+    { s: 'kepler1', date: '1609', cap: '**Johannes Kepler** veröffentlicht die „Astronomia nova“. Nach jahrelangem Rechnen mit Tychos Marsdaten steht fest: Die Bahn ist eine **Ellipse**. Zeichnen kann man eine Ellipse mit einem Faden, der an zwei Nadeln befestigt ist.',
+      post: '**1. Kepler’sches Gesetz:** Die Planeten laufen auf Ellipsen, die Sonne steht in **einem der beiden Brennpunkte**.',
       q: { q: 'Eine Ellipse hat einen Mittelpunkt und zwei Brennpunkte. Wo steht die Sonne in Keplers Planetenbahn?',
         opts: [
           { t: 'In einem Brennpunkt; der andere bleibt leer.', ok: true, why: 'Genau, der andere Brennpunkt bleibt leer. Darum hat jede Bahn genau einen sonnennächsten Punkt (Perihel) und einen sonnenfernsten (Aphel).' },
           { t: 'Genau im Mittelpunkt, gleich weit von beiden Brennpunkten.', why: 'Das ist die klassische Falle. Mit der Sonne in der Mitte käme der Planet der Sonne pro Umlauf zweimal am nächsten. Beobachtet wird genau ein Perihel pro Umlauf.' },
           { t: 'Auf der Bahn selbst, wie ein Planet.', why: 'Dann liefe der Planet einmal pro Umlauf durch die Sonne. Die Sonne steht innerhalb der Bahn, in einem Brennpunkt.' }
         ],
-        hint: 'Die Ellipse zeichnet man mit einem Faden um zwei Nadeln. An einer der Nadeln steht die Sonne.' } },
+        hint: 'Die Ellipse zeichnet man mit einem Faden, der an zwei Nadeln befestigt ist. An einer der Nadeln steht die Sonne.' } },
     { s: 'kepler2', date: '1609', cap: 'Im selben Buch steht das **2. Kepler’sche Gesetz (Flächensatz):** Die Verbindungslinie Sonne–Planet, der **Fahrstrahl**, überstreicht in gleichen Zeiten gleiche Flächen.',
       q: { q: 'Der Fahrstrahl eines Planeten überstreicht in jedem Monat die gleiche Fläche. Wo auf seiner Ellipsenbahn läuft der Planet am schnellsten?',
         opts: [
@@ -424,8 +428,8 @@
           { t: 'Venus leuchtet selbst, wie ein Stern.', why: 'Phasen entstehen, weil Venus von der Sonne beleuchtet wird und wir ihre beleuchtete Hälfte aus verschiedenen Richtungen sehen.' },
           { t: 'Venus kreist um die Erde und bleibt immer zwischen Erde und Sonne.', why: 'Dann sähe man immer nur Sicheln, nie eine fast volle Venus. Genau das widerlegt Galileis Beobachtung.' }
         ],
-        hint: 'Fast voll beleuchtet sieht man eine Kugel nur, wenn die Lichtquelle ungefähr hinter dir steht oder hinter der Kugel.' } },
-    { s: 'kepler3', date: '1619', cap: '**In Linz** schreibt Kepler „Harmonices mundi“ mit dem **3. Kepler’schen Gesetz**: $\\frac{T_1^2}{T_2^2} = \\frac{a_1^3}{a_2^3}$. $T$ ist die Umlaufzeit, $a$ die große Halbachse. Für alle Planeten ist $T^2/a^3$ gleich, in Jahren und AE etwa 1. Kepler lebte übrigens in Österreich: Graz (1594–1600), dann Prag, dann Linz (1612–1626).',
+        hint: 'Fast voll beleuchtet sieht man eine Kugel, wenn das Licht von deiner Seite kommt: die Lampe hinter dir oder zwischen dir und der Kugel. Wo muss Venus dann im Vergleich zur Sonne stehen?' } },
+    { s: 'kepler3', date: '1619', cap: '**In Linz** schreibt Kepler „Harmonices mundi“ mit dem **3. Kepler’schen Gesetz**: $\\frac{T_1^2}{T_2^2} = \\frac{a_1^3}{a_2^3}$. $T$ ist die Umlaufzeit, $a$ die große Halbachse. Für alle Planeten ist $T^2/a^3$ gleich, in Jahren und AE etwa 1. Kepler hat übrigens lange in Österreich gelebt: in Graz (1594–1600) und in Linz (1612–1626). Dazwischen war er in Prag (1600–1612) Tychos Mitarbeiter und kaiserlicher Mathematiker.',
       say: { w: 'KEP', html: 'Gefunden am 15. Mai 1618 – nach Jahren voller Irrwege.' },
       q: { q: 'Jupiter ist etwa 5,2-mal so weit von der Sonne entfernt wie die Erde ($a = 5{,}2$ AE). Wie lange braucht Jupiter für einen Umlauf um die Sonne, wenn die Erde 1 Jahr braucht?',
         opts: [
@@ -434,14 +438,7 @@
           { t: 'Etwa 140 Jahre', why: '$a^3 ≈ 141$ ist erst $T^2$. Du musst noch die Wurzel ziehen.' }
         ],
         hint: 'In Jahren und AE gilt $T^2 = a^3$. Erst hoch 3, dann die Wurzel.' } },
-    { s: 'outlook', date: 'danach', cap: 'Der Rest der Geschichte: **1687** erklärt Isaac Newton die drei Gesetze mit der **Gravitation** (Bonus). **1838** misst Friedrich Wilhelm Bessel endlich eine Fixsternparallaxe: 0,3 Bogensekunden beim Stern 61 Cygni (Bonus). Und **1851** zeigt Léon Foucault mit einem Pendel in Paris, dass sich die Erde dreht (Welt 8).',
-      q: { q: 'Aristarch sagte die Fixsternparallaxe schon um 280 v. Chr. voraus. Warum wurde sie erst 1838 gemessen?',
-        opts: [
-          { t: 'Sie ist winzig, weil die Sterne so weit weg sind.', ok: true, why: 'Genau. Selbst beim nahen Stern 61 Cygni sind es nur 0,3″, etwa so viel wie eine Ein-Euro-Münze aus 15 km Entfernung. Erst sehr genaue Fernrohr-Messungen schafften das.' },
-          { t: 'Vor 1838 hat niemand ernsthaft nach ihr gesucht.', why: 'Im Gegenteil: Viele suchten sie, auch Tycho Brahe. Sie war nur zu klein für ihre Instrumente.' },
-          { t: 'Sie tritt nur alle paar hundert Jahre einmal deutlich auf.', why: 'Die Parallaxe wiederholt sich jedes Jahr, weil die Erde jedes Jahr um die Sonne läuft. Sie war nur zu klein, um sie zu messen.' }
-        ],
-        hint: 'Was passiert mit der Verschiebung, wenn ein Stern sehr weit weg ist?' } }
+    { s: 'outlook', date: 'danach', cap: 'Der Rest der Geschichte: **1687** erklärt Isaac Newton die drei Gesetze mit der **Gravitation** (Bonus). **1838** misst Friedrich Wilhelm Bessel endlich eine Fixsternparallaxe: 0,3 Bogensekunden beim Stern 61 Cygni (Bonus). Und **1851** zeigt Léon Foucault mit einem Pendel in Paris, dass sich die Erde dreht (Welt 8).' }
   ];
 
   (globalThis.W9Q = globalThis.W9Q || {}).comic = PANELS;
@@ -470,20 +467,24 @@
     const sayEl = s => (s ? W9Draw.say(W9Draw[s.w], s.html) : null);
 
     function show(dir = 0) {
-      const P = PANELS[idx];
+      const P = PANELS[idx], here = idx, isSolved = !P.q || solved.has(idx);
       // Ohne Frage-Karte bekommt Claude nur den Bildtext (mit Zeitangabe, ohne Bildnummer)
       ctx.setHelp({ task: (/\d/.test(P.date) ? P.date + ': ' : '') + plain(P.cap), answer: '', feedback: '', values: {} });
       stage.innerHTML = '';
+      // Vor der Antwort zeigt die Szene nur den Aufbau, erst danach das Ergebnis
+      const scene = h('div', { class: 'scene', html: SCENES[P.s](isSolved) });
+      const after = h('div');
+      const post = () => { after.innerHTML = ''; if (P.post) after.append(h('div', { class: 'note', html: rich(P.post) })); };
       const panel = h('article', { class: 'panel w9-panel' + (dir ? (dir > 0 ? ' in-r' : ' in-l') : '') },
         h('span', { class: 'w9-date pixel' }, P.date),
         h('div', { class: 'cap', html: rich(P.cap) }),
-        h('div', { class: 'scene', html: SCENES[P.s]() }),
-        sayEl(P.say));
+        scene, sayEl(P.say), after);
+      if (isSolved) post();
       if (P.q) {
         // Gelöste Fragen bleiben als gelöste Karte stehen (auch nach dem Neuladen), mit eigenem Kontext
         const card = W9Draw.mc({ q: P.q.q, label: 'Vorhersage', opts: P.q.opts, hint: P.q.hint, compact: true,
           task: P.q.task || P.q.q, done: solved.has(idx),
-          onDone: () => { solved.add(idx); persist(); updateNav(); } });
+          onDone: () => { solved.add(here); persist(); updateNav(); scene.innerHTML = SCENES[P.s](true); post(); } });
         W9Draw.own(card);
         if (!solved.has(idx)) liveMiss(card, d => { mistakes += d; persist(); });
         panel.append(h('div', { class: 'cq' }, card));

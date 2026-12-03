@@ -304,3 +304,6 @@ table.w9-tab tr.trap td { color: var(--red); }
   /* kurze Antworten nebeneinander */
   .w9-optgrid .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
 }
+
+/* Beschriftungen in den Comic-Szenen: schmaler Rand in Papierfarbe, damit Linien die Schrift nicht zerschneiden */
+.w9-panel .scene-svg .svt:not(.stampy):not(.w9-sky-text) { paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
