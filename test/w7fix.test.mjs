@@ -39,3 +39,35 @@ test('Boss Teil C: orderBad nimmt genau die Reihenfolgen an, die die Abhängigke
   // Umstellen nennt keine falsche Abhängigkeit mehr
   assert.ok(!/welche Wellenlänge im Spektrum das Maximum ist/.test(Bo.PRO[2].need));
 });
+
+/* ---------- Fix-Runde: Stern-Detektiv und Wien-Rechner ---------- */
+test('Detektiv: gezeigtes λ = λ der Lösung, Schritt-3-Text hat ein Subjekt, "Nano wie Mikro" bekommt eine eigene Rückmeldung', () => {
+  const DT = D.detektiv, B = S.B_HEFT;
+  for (let seed = 1; seed <= 400; seed++) for (let k = 0; k < DT.N_CASES; k++) {
+    const c = DT.makeCase(seed, k);
+    assert.ok(Number.isInteger(c.nm), `λ ganzzahlig ${seed}/${k}`);
+    near(c.Tans * c.nm * 1e-9, B, 1e-12);
+    const [q1, , q3] = DT.questions(c);
+    assert.ok(q1.q.includes(`${c.nm}\\,\\text{nm}`), 'gezeigtes λ');
+    assert.ok(plainOf(q1.solution).includes(String(c.nm)), 'Lösung nennt dasselbe λ');
+    assert.ok(!/Diagramm (liegt|gehört)/.test(q3.task), q3.task);
+    assert.ok(/ er (liegt|gehört)/.test(q3.task), q3.task);
+    const hit = q1.checks.find(ch => ch.test(c.Tans * 1e-3));
+    assert.ok(hit && /Nano heißt/.test(hit.msg), `Nano/Mikro ${seed}/${k}`);
+  }
+});
+
+test('Wien-Rechner: 500 nm heißt nie "im Grünen"; Auftrag 6 der Zeitreise sagt nichts Falsches über Supernovae', () => {
+  for (let seed = 1; seed <= 300; seed++) {
+    const t = D.wien.GEN.color(W7.rng(seed));
+    assert.ok(t.given.nm >= 510 && t.given.nm <= 540, `nm ${t.given.nm}`);
+  }
+  const txt = JSON.stringify(D.leben.TASKS);
+  assert.ok(!/Supernovae gibt es nur/.test(txt));
+  assert.ok(/Ein einzelner Stern explodiert nur dann als Supernova/.test(txt));
+});
+
+test('HRD-Sirius-B-Frage: kein Ablenker ist eine wahre Aussage über die Entfernung', () => {
+  const src = read('../public/js/w7/hrd.js');
+  assert.ok(!src.includes("'Sirius B ist viel weiter entfernt als die Sonne.'"));
+});
