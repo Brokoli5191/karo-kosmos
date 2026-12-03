@@ -8,28 +8,34 @@
 const APP = {
   name: 'Karo & Kosmos',
   version: '1.4.0',
-  date: '02.12.2026'
+  date: '03.12.2026'
 };
 
 const CHANGELOG = [
   {
-    v: '1.4.0', date: '02.12.2026', items: [
+    v: '1.4.0', date: '03.12.2026', items: [
       '**Welt 4 komplett:** Verknüpfung relativistischer Effekte – Garagen-Paradoxon, Sternreise und Zwillingsparadoxon. Einstein bleibt auf der Erde, Zweistein reist.',
       'Neun Modi: Comic „Zweistein reist, Einstein wartet“, Rezept-Trainer, Garagen-Paradoxon, Raumschiff-Reise, Zwillings-Reise, Paradox-Gericht, Fehlerjagd, Boss „Generalprobe Relativität“ (Welt 1–4) und Spickzettel.',
       'Das **Rezept** für Verknüpfungsaufgaben zieht sich durch alle Modi; der Rezept-Trainer prüft jeden Schritt einzeln, mit Zufallszahlen.',
       'Garage mit Umschalter Garagen- / Autosystem, Tor-Uhren, E1/E2 mit Zeitstempeln und Aufgabe $v_{min}$. Sternreise mit beiden Sichten nebeneinander und der Auflösung $3{,}6 + 6{,}4 = 10$.',
       'Zwillings-Reise mit Altersanzeigen, animiertem Gleichzeitigkeitssprung, Reglern für Entfernung und $v$ sowie Geburtstagsgrüße-Zähler (Teaser für Welt 5).',
-      'Garage und Raumschiff sind als **Standardbeispiel** gekennzeichnet (keine Buchseiten im Projekt).',
-      'Drei neue Formelheft-Einträge: Reise, Altersunterschied der Zwillinge, Gleichzeitigkeitssprung (Bonus).'
+      'Garage und Raumschiff sind als **Standardbeispiel** gekennzeichnet.',
+      'Drei neue Formelheft-Einträge: Reise, Altersunterschied der Zwillinge, Gleichzeitigkeitssprung (Bonus).',
+      '**Labore am Laptop:** Simulation links, Regler und Frage rechts daneben – auch mit aufgeklapptem Formelheft musst du nicht mehr zwischen Bild und Aufgabe scrollen. Am Handy bleibt alles untereinander.',
+      '**Hinweise verraten nichts:** Der Rechenhinweis zeigt den Ansatz, nie das Ergebnis.',
+      '**Frag Claude:** Formeln kommen als lesbarer Text an statt als Formel-Code.',
+      '**Ziehen und Ordnen:** Zeilen lassen sich am Handy und mit der Maus über mehrere Plätze auf einmal ziehen.',
+      '**Kleinigkeiten:** „Jahre“ und „Tage“ statt „a“ und „d“ in Hinweisen, die Seite wackelt am Handy nicht mehr seitwärts, eine wiederholte Schularbeit startet mit leeren Erklärfeldern, gesperrte Regler sehen gesperrt aus, der Tastatur-Fokus ist gut sichtbar.',
+      'Welt 2, Herleitungs-Puzzle: Lorentz-FitzGerald ist ein freiwilliger Bonus, der Modus ist auch ohne ihn fertig.'
     ]
   },
   {
-    v: '1.3.0', date: '02.12.2026', items: [
+    v: '1.3.0', date: '03.12.2026', items: [
       '**Welt 3 komplett:** Relativität der Gleichzeitigkeit – mit Einstein am Bahnsteig und Zweistein im Zug.',
       'Neun Modi: Comic „Zwei Blitze, ein Zug“, Lampen-Labor, Sehen oder Passieren?, Uhrenkette, Reihenfolge-Richter, Zuglänge: Die Auflösung, Fehlerjagd, Boss und Spickzettel.',
       'Lampen-Labor mit Regler $v$, Umschalter Zug/Bahnsteig, Zeitstempeln, Zuguhren an beiden Enden und Stempel GLEICHZEITIG / NICHT GLEICHZEITIG.',
       'Das Zuglängen-Rätsel aus Welt 2 ist aufgelöst: beide Markier-Versionen aus beiden Systemen (80/64 m und 100/125 m).',
-      'Beide Merksätze der Mitschrift (IMG_45846) werden in korrigierter Form gelehrt; die Originalform steckt in der Fehlerjagd.',
+      'Beide Merksätze der Mitschrift zur Gleichzeitigkeit werden in korrigierter Form gelehrt; die Originalform steckt in der Fehlerjagd.',
       'Drei neue Formelheft-Einträge: Gleichzeitigkeit, Vorsprung der hinteren Uhr (Bonus), Bedingung für kippende Reihenfolge.',
       'Abschluss-Dialog zeigt jetzt auch Formelheft-Einträge ohne Formel (z. B. Postulate, Gleichzeitigkeit).'
     ]
