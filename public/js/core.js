@@ -226,6 +226,8 @@ const UNIT_ALIAS = {
 /* Einheiten mit Sonderzeichen, die am Ende einer Eingabe stehen dürfen (längere zuerst prüfen) */
 const UNIT_TAILS = ['m/s²', 'm/s^2', 'km/h', 'km/s', 'rad/s', 'm/s', '1/s', 's^-1', 's⁻¹', '°C', '°'];
 const DIM_NAME = { L: 'eine Länge', T: 'eine Zeit', F: 'eine Frequenz', 'Θ': 'eine Temperatur', 'Θc': 'eine Temperatur', V: 'eine Geschwindigkeit', Acc: 'eine Beschleunigung', W: 'eine Winkelgeschwindigkeit', A: 'einen Winkel', N: 'eine Kraft', M: 'eine Masse' };
+/** Dasselbe im Nominativ, für „gefragt ist …“ (nur der Winkel unterscheidet sich). */
+const DIM_NOM = Object.assign({}, DIM_NAME, { A: 'ein Winkel' });
 /* Anzeige-Namen für Rückmeldungen („Jahre“ statt „a“) und die Form nach „in“ („Antwort in Jahren“) */
 const UNIT_SHOW = { a: 'Jahre', d: 'Tage', streifen: 'Streifen' };
 const UNIT_DAT = { a: 'Jahren', d: 'Tagen', streifen: 'Streifen', Lj: 'Lichtjahren' };
@@ -294,7 +296,7 @@ function toUnit(qty, want) {
   if (w === '°C' && U && U[1] === 'Θ') return { error: 'Gefragt ist °C. Umrechnen: Temperatur in °C = T in K − 273,15.' };
   if (W && U && W[1] === U[1] && W[0] && U[0]) return { value: qty.value * U[0] / W[0] };
   if (u === w || u.toLowerCase() === w.toLowerCase()) return { value: qty.value };
-  const what = U && W && DIM_NAME[U[1]] && DIM_NAME[W[1]] ? ` Du hast ${DIM_NAME[U[1]]} eingegeben, gefragt ist ${DIM_NAME[W[1]]}.` : '';
+  const what = U && W && DIM_NAME[U[1]] && DIM_NAME[W[1]] ? ` Du hast ${DIM_NAME[U[1]]} eingegeben, gefragt ist ${DIM_NOM[W[1]]}.` : '';
   return { error: `Einheit passt nicht, gefragt ist eine Angabe in ${unitDat(w)}.${what}` };
 }
 
