@@ -473,12 +473,12 @@
       stage.innerHTML = '';
       // Vor der Antwort zeigt die Szene nur den Aufbau, erst danach das Ergebnis
       const scene = h('div', { class: 'scene', html: SCENES[P.s](isSolved) });
-      const after = h('div');
+      const after = h('div', { class: 'w9-after' });
       const post = () => { after.innerHTML = ''; if (P.post) after.append(h('div', { class: 'note', html: rich(P.post) })); };
       const panel = h('article', { class: 'panel w9-panel' + (dir ? (dir > 0 ? ' in-r' : ' in-l') : '') },
         h('span', { class: 'w9-date pixel' }, P.date),
         h('div', { class: 'cap', html: rich(P.cap) }),
-        scene, sayEl(P.say), after);
+        scene, sayEl(P.say));
       if (isSolved) post();
       if (P.q) {
         // Gelöste Fragen bleiben als gelöste Karte stehen (auch nach dem Neuladen), mit eigenem Kontext
@@ -489,6 +489,7 @@
         if (!solved.has(idx)) liveMiss(card, d => { mistakes += d; persist(); });
         panel.append(h('div', { class: 'cq' }, card));
       }
+      panel.append(after);
       stage.append(panel);
       updateNav();
       persist();

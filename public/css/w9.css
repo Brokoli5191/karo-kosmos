@@ -296,11 +296,7 @@ table.w9-tab tr.trap td { color: var(--red); }
   .w9-panel > .scene { grid-area: scene; }
   .w9-panel > .prof { grid-area: say; }
   .w9-panel > .cq { grid-area: q; }
-  /* Fragen mit Bild: Bild links, Antworten rechts */
-  .w9-scene-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; row-gap: 12px; align-items: start; }
-  .w9-scene-card > .q-text, .w9-scene-card > .q-foot { grid-column: 1 / -1; }
-  .w9-scene-card > .w9-scene { grid-column: 1; grid-row: 2 / span 2; }
-  .w9-scene-card > .opts, .w9-scene-card > div:not([class]) { grid-column: 2; }
+  .w9-panel > .w9-after { grid-column: 1 / -1; }
   /* kurze Antworten nebeneinander */
   .w9-optgrid .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
 }

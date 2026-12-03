@@ -38,7 +38,7 @@
     polaris: () => {
       // Erde als Kreis, zwei Beobachter bei 42° und 71° Breite; Polarstern in Richtung der Erdachse (sehr weit weg)
       const C = [98, 118], R = 74;
-      const obs = (lat, lab) => {
+      const obs = (lat, lab, side) => {
         const a = lat * Math.PI / 180, P = [C[0] + R * Math.cos(a), C[1] - R * Math.sin(a)];
         const tx = -Math.sin(a), ty = -Math.cos(a); // Horizont (Tangente) in Richtung Norden
         const H1 = [P[0] - 38 * tx, P[1] - 38 * ty], H2 = [P[0] + 30 * tx, P[1] + 30 * ty];
@@ -47,12 +47,12 @@
           <line x1="${f(P[0])}" y1="${f(P[1])}" x2="${f(P[0])}" y2="${f(P[1] - 44)}" class="st-beam"/>
           <path d="${W9Draw.arcPath(P[0], P[1], 16, 90, ang)}" class="st-red" fill="none"/>
           <circle cx="${f(P[0])}" cy="${f(P[1])}" r="3.5" class="fl-ink"/>
-          ${txt(f(P[0] + 8), f(P[1] + 14), lab, 'svt tiny')}`;
+          ${side === 'left' ? txt(f(P[0] - 36), f(P[1] - 14), lab, 'svt tiny', 'text-anchor="end"') : txt(f(P[0] + 14), f(P[1] + 4), lab, 'svt tiny')}`;
       };
       return wrap(`
         <path d="${W9Draw.arcPath(C[0], C[1], R, -10, 120)}" class="st-ink" fill="none"/>
         <line x1="${C[0]}" y1="${C[1]}" x2="${C[0]}" y2="${C[1] - R - 10}" class="st-ink2 dash thin"/>
-        ${obs(42, 'Rom 42°')}${obs(71, 'Nordkap 71°')}
+        ${obs(42, 'Rom 42°', 'right')}${obs(71, 'Nordkap 71°', 'left')}
         <polygon points="276,10 279,16 285,17 280,21 282,27 276,24 270,27 272,21 267,17 273,16" class="fl-beam st-text" stroke-width="1"/>
         ${txt(208, 40, 'Polarstern (sehr weit,', 'svt tiny')}${txt(208, 54, 'Licht kommt parallel)', 'svt tiny')}
         ${txt(176, 128, 'roter Winkel = Höhe', 'svt tiny red')}
@@ -61,12 +61,12 @@
     sticks: () => {
       const C = [160, 280], R = 240;
       const P = a => [C[0] + R * Math.cos(a * Math.PI / 180), C[1] - R * Math.sin(a * Math.PI / 180)];
-      const stick = (a, lab) => { const p = P(a), q = [p[0] + 22 * Math.cos(a * Math.PI / 180), p[1] - 22 * Math.sin(a * Math.PI / 180)]; return `<line x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}" class="st-text" stroke-width="3"/>${txt(f(p[0] - 20), f(p[1] + 16), lab, 'svt tiny')}`; };
+      const stick = (a, lab, side) => { const p = P(a), q = [p[0] + 22 * Math.cos(a * Math.PI / 180), p[1] - 22 * Math.sin(a * Math.PI / 180)]; return `<line x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}" class="st-text" stroke-width="3"/>${side === 'left' ? txt(f(p[0] - 8), f(p[1] - 4), lab, 'svt tiny', 'text-anchor="end"') : txt(f(p[0] + 8), f(p[1] - 4), lab, 'svt tiny')}`; };
       return wrap(`
         <path d="M${f(P(120)[0])} ${f(P(120)[1])} A${R} ${R} 0 0 1 ${f(P(60)[0])} ${f(P(60)[1])}" class="st-ink" fill="none" stroke-width="2.2"/>
         ${[70, 130, 190, 250].map(x => `<line x1="${x}" y1="0" x2="${x}" y2="26" class="st-beam thin"/>`).join('')}
-        ${stick(90, 'Syene')}${stick(98, 'Alexandria')}
-        ${txt(210, 72, 'gleiche Mittagszeit', 'svt tiny')}${txt(4, 16, 'parallele Strahlen', 'svt tiny')}
+        ${stick(90, 'Syene', 'right')}${stick(98, 'Alexandria', 'left')}
+        ${txt(160, 86, 'gleiche Mittagszeit', 'svt tiny', 'text-anchor="middle"')}${txt(4, 16, 'parallele Strahlen', 'svt tiny')}
       `, '0 0 320 100', 'Zwei senkrechte Stäbe auf der gekrümmten Erde zur selben Zeit');
     }
   };
@@ -102,7 +102,7 @@
         { t: 'Kein Beleg: Diese Sterne gehen in Griechenland nur zu später Stunde auf.', why: 'Es geht nicht um die Uhrzeit: Diese Sterne kommen in Griechenland in keiner Nacht des Jahres über den Horizont.' }
       ], hint: 'Auf einer flachen Erde sähen alle denselben Himmel. Was ändert sich auf einer Kugel beim Reisen?' },
     { id: 'sticks', short: 'Schatten an zwei Orten', yes: true, scene: 'sticks',
-      text: 'Am selben Tag, zur selben Mittagszeit, wirft ein senkrechter Stab in Syene keinen Schatten, ein gleicher Stab in Alexandria (weiter nördlich) aber schon.',
+      text: 'Am selben Tag, zur selben Mittagszeit, wirft ein senkrechter Stab in Syene keinen Schatten, ein gleicher Stab in Alexandria (weiter nördlich) aber schon. Die Sonne ist so weit weg, dass ihre Strahlen an beiden Orten parallel ankommen.',
       opts: [
         { t: 'Beleg: Bei parallelen Strahlen zeigen die Stäbe in verschiedene Richtungen.', ok: true, why: 'Genau. Die Sonne ist so weit weg, dass ihre Strahlen an beiden Orten parallel einfallen. Wenn die Schatten trotzdem verschieden sind, zeigen die beiden senkrechten Stäbe in verschiedene Richtungen: Die Oberfläche ist gekrümmt. Eratosthenes hat damit sogar den Erdumfang bestimmt.' },
         { t: 'Beleg: Die Sonne ist von Syene aus deutlich näher als von Alexandria aus.', why: 'Die Entfernung zur Sonne ist an beiden Orten praktisch gleich (rund 150 Millionen km). Der Unterschied liegt in der Neigung des Bodens.' },
@@ -216,9 +216,11 @@
       const onDone = () => { next(); drawFolder(); };
       if (s.type === 'clue') {
         const c = s.c;
-        const card = mcq({ q: `**Indiz:** ${c.text} ${Q}`, label: 'Indiz', opts: c.opts, hint: c.hint, done, onDone });
-        const sc = sceneEl(c);
-        if (sc) { card.insertBefore(sc, card.querySelector('.opts')); card.classList.add('w9-scene-card'); }
+        // Die Zeichnung zeigt schon, was die richtige Antwort sagt: erst nach der Antwort einblenden
+        let card = null;
+        const showScene = () => { const sc = sceneEl(c); if (sc) card.add(sc); };
+        card = mcq({ q: `**Indiz:** ${c.text} ${Q}`, label: 'Indiz', opts: c.opts, hint: c.hint, done, onDone: () => { showScene(); onDone(); } });
+        if (done) showScene();
         return W9Draw.own(card);
       }
       const n = s.n;
