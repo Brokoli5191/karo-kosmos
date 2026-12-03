@@ -141,7 +141,7 @@
       c.fillStyle = k.text; c.textAlign = 'center';
       c.fillText('sichtbar', (xa + xb) / 2 > m.l + 26 ? (xa + xb) / 2 : m.l + 26, m.t - 9);
       c.textAlign = 'right'; c.fillText('Infrarot →', m.l + pw, m.t - 9);
-      if (xa - m.l > 34) { c.textAlign = 'center'; c.fillText('UV', (m.l + xa) / 2, m.t + ph - 8); }
+      if (xa - m.l > 34) { c.textAlign = 'center'; c.fillText('UV', (m.l + xa) / 2, m.t - 9); }
       // Vergleichskurve
       const path = (TT, col, dash) => {
         c.save(); c.strokeStyle = col; c.lineWidth = dash ? 2 : 2.6; if (dash) c.setLineDash([6, 5]);
@@ -175,7 +175,9 @@
       } else {
         lmaxLabel(c, k, m.l + pw, m.t + ph / 2, ` = ${W7.fmtLam(lp)} →`, 'right');
         c.font = '12px "Patrick Hand", cursive'; c.fillStyle = k.pencil; c.textAlign = 'right';
-        c.fillText('(außerhalb: Bereich umschalten)', m.l + pw, m.t + ph / 2 + 18);
+        // oben rechts, unter dem Zeilenkopf: dort läuft die Kurve nie (sie ist bei 1,06 · Maximum gekappt, das Maximum liegt außerhalb)
+        c.save(); c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = k.paper; c.strokeText('(außerhalb: Bereich umschalten)', m.l + pw, m.t + 14); c.restore();
+        c.fillText('(außerhalb: Bereich umschalten)', m.l + pw, m.t + 14);
       }
       c.textAlign = 'left';
     }
@@ -225,7 +227,7 @@
     function makeSet(Tk, done, api) {
       const answer = `T ≈ ${fmt(Math.round(S.wienT(Tk.lam) / 100) * 100, 0)} K`;
       if (done) return W7.solvedCard({ q: Tk.q, label: 'Auftrag', answer, why: Tk.done, tries: api.log || [], task: Tk.task });
-      const card = qcard({ q: Tk.q, label: 'Auftrag', ctx: { task: Tk.task } });
+      const card = qcard({ q: Tk.q, label: 'Auftrag', ctx: { task: Tk.task, lab: false } });
       card._ownMiss = true;
       const fb = h('div', { class: 'stack-s' });
       const btn = h('button', { class: 'btn primary', type: 'button' }, 'Einstellung prüfen');
@@ -263,6 +265,7 @@
         const Tk = TASKS[i];
         if (Tk.type === 'set') return makeSet(Tk, done, api);
         const card = mcq({ q: Tk.q, label: 'Auftrag', opts: Tk.opts, hint: Tk.hint, task: Tk.task, done, onDone: () => api.solved(card) });
+        askCtx(card, { lab: false }, false);
         return card;
       }
     });

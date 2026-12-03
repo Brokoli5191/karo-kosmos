@@ -108,7 +108,7 @@ const W7 = (() => {
   const REG = regionPaths();
   const REG_LABEL = {
     ms: { x: hx(4450), y: hy(Math.pow(10, S.msLogL(Math.log10(4450)))) + 4, rot: 40, t: 'Hauptreihe' },
-    giant: { x: hx(4300), y: hy(400), rot: 0, t: 'Riesen' },
+    giant: { x: hx(4300), y: hy(12), rot: 0, t: 'Riesen' },
     super: { x: hx(9000), y: hy(3e5), rot: 0, t: 'Überriesen' },
     wd: { x: hx(20000), y: hy(1.2e-3), rot: 24, t: 'Weiße Zwerge' }
   };
