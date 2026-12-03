@@ -2,6 +2,51 @@
    Welt 4 – Garage, Raumschiff, Zwillinge, Rezept-Trainer, Gericht
    ===================================================================== */
 
+/* Farbakzent der Welt: Petrol (Meeresgrün) – klar getrennt von Tinte (Blau), Korrektur (Rot) und „richtig“ (Grün) */
+#app[data-world="w4"] { --w-accent: #0a6f7d; --w-wash: rgba(10, 111, 125, .09); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #app[data-world="w4"] { --w-accent: #57d0d6; --w-wash: rgba(87, 208, 214, .13); }
+}
+:root[data-theme="dark"] #app[data-world="w4"] { --w-accent: #57d0d6; --w-wash: rgba(87, 208, 214, .13); }
+
+/* Welt-Seite: Kalender und Geburtstagskuchen der Zwillinge als Randskizze */
+#app[data-world="w4"] .world-head { position: relative; }
+#app[data-world="w4"] .world-title { padding-right: 64px; }
+#app[data-world="w4"] .world-head::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  width: 58px;
+  height: 52px;
+  background: var(--w-accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 52' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='9' width='24' height='22' rx='2'/%3E%3Cpath d='M3 15h24M9 5v7M21 5v7M9 21h3M15 21h3M9 26h3M15 26h3'/%3E%3Cpath d='M31 50h24M33 50V38h20v12M33 43c3 2 5 2 7 0s5-2 7 0 4 2 6 0'/%3E%3Cpath d='M38 38v-5M43 38v-5M48 38v-5M38 30c-1-1 0-3 0-3s1 2 0 3M43 30c-1-1 0-3 0-3s1 2 0 3M48 30c-1-1 0-3 0-3s1 2 0 3'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 52' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='9' width='24' height='22' rx='2'/%3E%3Cpath d='M3 15h24M9 5v7M21 5v7M9 21h3M15 21h3M9 26h3M15 26h3'/%3E%3Cpath d='M31 50h24M33 50V38h20v12M33 43c3 2 5 2 7 0s5-2 7 0 4 2 6 0'/%3E%3Cpath d='M38 38v-5M43 38v-5M48 38v-5M38 30c-1-1 0-3 0-3s1 2 0 3M43 30c-1-1 0-3 0-3s1 2 0 3M48 30c-1-1 0-3 0-3s1 2 0 3'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: .8;
+  transform: rotate(4deg);
+  pointer-events: none;
+}
+
+/* Bonus-Schild: Bonus ist sichtbar und nie Pflicht */
+.w4-bonus {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 1px 8px;
+  font-family: var(--font-pixel);
+  font-size: .74rem;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--w-accent);
+  border: 2px dashed var(--w-accent);
+  border-radius: 4px;
+  background: var(--w-wash);
+}
+/* Kopfzeile eines Modus: Fortschritt + Fehlversuche */
+.w4-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.w4-head .pixel { color: var(--w-accent); }
+.mission.w4-mission { border-left: 4px solid var(--w-accent); }
+.mission.w4-mission h3 { color: var(--w-accent); }
+
 /* Canvas-Bühnen: gleiche Optik wie Welt 1/2 */
 .garage-wrap, .ship-wrap, .twin-wrap {
   position: relative;
@@ -30,30 +75,43 @@
 }
 
 /* ---------- Rezept-Trainer ---------- */
-.recipe-layout { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
+.recipe-layout { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
+.recipe-layout > * { min-width: 0; }
+.recipe-card h3 { margin-bottom: 6px; color: var(--w-accent); }
+.recipe-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; font-size: 1rem; line-height: 1.25; }
+.recipe-steps li { display: flex; align-items: baseline; gap: 8px; color: var(--pencil); }
+.recipe-steps .rn {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.55em;
+  height: 1.55em;
+  font-family: var(--font-pixel);
+  font-size: .8rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.recipe-steps li.now { color: var(--text); font-weight: 700; }
+.recipe-steps li.now .rn { color: var(--w-accent); background: var(--w-wash); }
+.recipe-steps li.done { color: var(--ok); }
+.recipe-steps li.done .rt::after { content: " ✓"; }
+/* Handy: nur Nummern, der aktuelle Schritt mit Namen (spart Platz über der Frage) */
+@media (max-width: 699px) {
+  .recipe-card { padding: 8px 12px; }
+  .recipe-card h3 { display: none; }
+  .recipe-steps { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .recipe-steps li .rt { display: none; }
+  .recipe-steps li.now .rt { display: inline; }
+}
 @media (min-width: 700px) {
-  .recipe-layout { grid-template-columns: 230px 1fr; }
+  .recipe-layout { grid-template-columns: 220px minmax(0, 1fr); gap: 18px; }
   .recipe-card { position: sticky; top: 76px; }
 }
-.recipe-card h3 { margin-bottom: 6px; }
-.recipe-steps { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 6px; font-size: 1rem; line-height: 1.25; }
-.recipe-steps li { color: var(--pencil); }
-.recipe-steps li.now { color: var(--text); font-weight: 700; }
-.recipe-steps li.now::marker { color: var(--red); }
-.recipe-steps li.done { color: var(--ok); }
-.recipe-steps li.done::after { content: " ✓"; }
-.recipe-log:empty { display: none; }
-.recipe-done {
-  display: flex;
-  gap: 8px;
-  align-items: baseline;
-  padding: 6px 10px;
-  background: var(--ink-wash);
-  border-left: 4px solid var(--ok);
-  border-radius: 4px;
-  font-size: 1rem;
-}
-.recipe-done .pixel { flex: none; }
+
+/* Bekannte Ergebnisse in der Aufgabenbox: eins pro Zeile */
+.q-scene .w4-known-h { display: block; margin-top: 6px; font-weight: 700; }
+.q-scene .w4-known { margin: 2px 0 0; padding-left: 1.3em; }
+.q-scene .w4-known li { margin: 1px 0; }
 
 /* ---------- Tabelle zum Ausfüllen (Raumschiff) ---------- */
 table.fill { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
@@ -63,7 +121,7 @@ table.fill td.k { font-size: 1rem; line-height: 1.2; }
 .fill-cell { display: flex; align-items: center; gap: 4px; }
 .fill-cell input {
   width: 5.2em;
-  min-height: 40px;
+  min-height: 44px;
   padding: 4px 6px;
   font-family: var(--font-math);
   font-size: 1.08rem;
@@ -96,7 +154,8 @@ table.fill td.k { font-size: 1rem; line-height: 1.2; }
 }
 .court-claim .who { display: block; font-family: var(--font-pixel); font-size: .8rem; color: var(--red); margin-bottom: 2px; }
 .court-verdict { position: relative; min-height: 70px; }
-.court-verdict .stamp { position: absolute; right: 8px; top: -6px; }
+.court-verdict .stamp { position: absolute; right: 8px; top: 4px; font-size: 1.05rem; padding: 4px 10px 2px; }
+.court-verdict > .pixel.ink { display: block; min-height: 34px; } /* Platz für den Stempel neben der Überschrift */
 .effect-row { display: grid; grid-template-columns: 1fr; gap: 8px; }
 @media (min-width: 560px) { .effect-row { grid-template-columns: 1fr 1fr 1fr; } }
 
@@ -111,3 +170,16 @@ table.fill td.k { font-size: 1rem; line-height: 1.2; }
   .recipe-done { font-size: .95rem; }
   .court-claim { font-size: 1rem; }
 }
+
+/* Vorhersage ohne Richtig/Falsch (Garage): die gewählte Antwort bleibt markiert */
+.opt.picked { opacity: 1 !important; background: var(--w-wash); box-shadow: inset 0 0 0 3px var(--w-accent); }
+.opt.picked .key { background: var(--w-accent); color: var(--sheet); border-color: var(--w-accent); }
+
+/* Zwillinge: Kalender in den Alterskarten, Kuchen beim Wiedersehen, Bonus-Kasten */
+.age-card .pixel img { vertical-align: -6px; margin-right: 4px; }
+.w4-cake img { display: block; }
+.w4-bonus-box { border-left: 4px dashed var(--w-accent); }
+
+/* Spickzettel: Motivleiste (Kalender, Raumschiff, Garage, Kuchen) */
+.w4-spick-motif { justify-content: center; gap: 18px; margin: 4px 0 2px; }
+.w4-spick-motif img { image-rendering: pixelated; }

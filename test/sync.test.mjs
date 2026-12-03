@@ -142,6 +142,20 @@ test('(c) Schularbeit, Comic und Fehlerjagd sind angemeldet wiederholbar', async
   assert.ok(A.modes().includes('w1/boss'), 'Abschluss bleibt erhalten');
 });
 
+test('parts: ein unverändert zurückgeschriebener Zwischenstand behält seinen Zeitstempel', () => {
+  const A = device(makeEnv());
+  A.Store.data.parts['w2/gamma'] = { tab: 2, solved: [1] };
+  A.Store.save();
+  const t = A.Store.data.parts['w2/gamma'].t;
+  assert.ok(Number.isFinite(t) && t > 0);
+  A.Store.data.parts['w2/gamma'] = { tab: 2, solved: [1] }; // neues Objekt, gleicher Inhalt, ohne t
+  A.Store.save();
+  assert.equal(A.Store.data.parts['w2/gamma'].t, t, 'Zeitstempel bleibt');
+  A.Store.data.parts['w2/gamma'] = { tab: 3, solved: [1] }; // echte Änderung: neuer Zeitstempel
+  A.Store.save();
+  assert.ok(A.Store.data.parts['w2/gamma'].t > t, 'Änderung stempelt neu');
+});
+
 test('Altstand bis 1.2.0: pendingReset wird zur Epoch, resetAt verschwindet', async () => {
   const env = makeEnv();
   const A = device(env);

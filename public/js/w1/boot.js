@@ -37,7 +37,7 @@
 
   const MISSIONS = [
     { title: 'Ruhiges Wasser', c: 5, v: 0,
-      q: 'Kein Strom: $v = 0$, $c = 5$ m/s. Wer ist zuerst zurück?',
+      q: 'Keine Strömung: $v = 0$, beide Boote fahren mit $c = 5$ m/s. Welches Boot ist zuerst wieder am Start?',
       why: {
         quer: 'Ohne Strömung muss das Quer-Boot gar nicht schräg halten. Beide fahren $2d$ mit $c$. Kein Vorteil für quer.',
         laengs: 'Ohne Strömung gibt es kein „mit“ und „gegen“. Beide fahren $2d$ mit $c$.',
@@ -46,7 +46,7 @@
       hint: 'Ohne Strömung fahren beide dieselbe Strecke $2d$ mit derselben Geschwindigkeit $c$.',
       after: 'Beide brauchen $Δt = 2d/c = 40$ s. Mit $v = 0$ ist $γ = 1$, also $Δt_{quer} = Δt_{längs}$.' },
     { title: 'Normale Strömung', c: 5, v: 3,
-      q: '$c = 5$ m/s, Strömung $v = 3$ m/s. Wer ist zuerst zurück?',
+      q: 'Die Boote fahren mit $c = 5$ m/s, die Strömung hat $v = 3$ m/s. Welches Boot ist zuerst wieder am Start?',
       why: {
         laengs: 'Hin ist das Längs-Boot mit 8 m/s schnell, zurück aber nur mit 2 m/s, und das **viel länger**: 12,5 s hin, 50 s zurück. Der Rückweg kostet mehr, als der Hinweg spart.',
         tie: 'Gleich wären sie nur ohne Strömung. Hier verliert das Längs-Boot auf dem Rückweg viel Zeit.',
@@ -55,7 +55,7 @@
       hint: 'Rechne längs: hin $100/8$ s, zurück $100/2$ s. Quer: $c_{eff} = \\sqrt{25 − 9} = 4$ m/s.',
       after: 'Quer: $c_{eff} = \\sqrt{c^2 − v^2} = 4$ m/s, also $Δt_{quer} = 200/4 = 50$ s. Längs: $100/8 + 100/2 = 12{,}5 + 50 = 62{,}5$ s. Verhältnis $50 : 62{,}5 = 0{,}8 = \\sqrt{1 − v^2/c^2}$.' },
     { title: 'Starke Strömung', c: 5, v: 4.5,
-      q: 'Jetzt $v = 4{,}5$ m/s $= 0{,}9\\,c$. Wer ist zuerst zurück?',
+      q: 'Starke Strömung: $v = 4{,}5$ m/s $= 0{,}9\\,c$, die Boote fahren weiter mit $c = 5$ m/s. Welches Boot ist zuerst wieder am Start?',
       why: {
         laengs: 'Je stärker die Strömung, desto schlimmer der Rückweg: zurück nur noch mit 0,5 m/s!',
         tie: 'Mit Strömung nie gleich: Der Unterschied wird mit wachsendem $v$ sogar größer.',
@@ -64,7 +64,8 @@
       hint: 'Längs zurück: $c − v = 0{,}5$ m/s. Das dauert 200 s für 100 m.',
       after: 'Quer: $Δt_{quer} = \\frac{2d}{c}·γ ≈ 40·2{,}29 ≈ 91{,}8$ s. Längs: $Δt_{längs} = \\frac{2d}{c}·γ^2 ≈ 40·5{,}26 ≈ 210{,}5$ s.',
       follow: {
-        q: 'Um welchen Faktor braucht das Längs-Boot länger als das Quer-Boot?',
+        q: 'Um welchen Faktor braucht das Längs-Boot bei $v = 0{,}9\\,c$ länger als das Quer-Boot? (Hier ist $γ = \\frac{1}{\\sqrt{1 − v^2/c^2}} ≈ 2{,}29$.)',
+        ctx: 'Boot-Analogie: Zwei Boote fahren mit c = 5 m/s relativ zum Wasser je d = 100 m hin und zurück, Strömung v = 4,5 m/s = 0,9c. Quer: Δt_quer = (2d/c)·γ ≈ 91,8 s. Längs: Δt_längs = (2d/c)·γ² ≈ 210,5 s. Dabei ist γ = 1/√(1 − v²/c²) ≈ 2,29. Um welchen Faktor braucht das Längs-Boot länger als das Quer-Boot?',
         opts: [
           { t: 'um den Faktor $γ$', ok: true, why: '$\\frac{Δt_{längs}}{Δt_{quer}} = \\frac{(2d/c)·γ^2}{(2d/c)·γ} = γ ≈ 2{,}29$.' },
           { t: 'um den Faktor $γ^2$', why: '$γ^2$ steckt in $Δt_{längs}$ selbst. Beim **Verhältnis** kürzt sich ein $γ$ mit dem $γ$ von $Δt_{quer}$ weg.' },
@@ -74,7 +75,7 @@
         hint: 'Schreib beide Zeiten mit $γ$ an und dividiere.'
       } },
     { title: 'Grenzfall v = c', c: 5, v: 5,
-      q: 'Die Strömung ist so schnell wie das Boot: $v = c = 5$ m/s. Was passiert?',
+      q: 'Die Strömung ist so schnell wie die Boote: $v = c = 5$ m/s. Welches Boot ist zuerst wieder am Start?',
       why: {
         quer: 'Das Quer-Boot müsste so schräg halten, dass $c·\\sin α = v = c$, also $α = 90°$: Es zeigt genau gegen die Strömung und kommt keinen Meter quer voran ($c_{eff} = 0$).',
         laengs: 'Hin fliegt das Längs-Boot mit $2c$ davon, aber zurück hat es $c − v = 0$: Es steht still. In der Formel: Division durch 0.',
@@ -84,21 +85,38 @@
       after: 'Bei $v = c$: Längs zurück mit $c − v = 0$ → Division durch 0, es kommt **nie** zurück. Quer: $\\sqrt{c^2 − v^2} = 0$, auch das Quer-Boot kommt nicht hinüber. Für $v > c$ wird die Wurzel negativ: keine reelle Lösung.' }
   ];
 
+  /* Ohne Spielangaben: die Situation, die jede Missionsfrage voraussetzt (für „Frag Claude“) */
+  const SCENE = 'Boot-Analogie zum Michelson-Morley-Experiment: Ein Fluss strömt mit v. Zwei Boote fahren mit derselben Geschwindigkeit c relativ zum Wasser je d = 100 m hin und zurück und starten gleichzeitig: eines quer über den Fluss (es hält schräg gegen die Strömung, damit es genau gegenüber ankommt), eines längs zum Fluss (hin mit der Strömung, zurück gegen die Strömung).';
+  (globalThis.W1Q = globalThis.W1Q || {}).boot = { D, physics, MISSIONS, SCENE }; // für die Tests
+
   registerMode('w1', 'boot', (root, ctx) => {
     let c = 5, v = 3;
-    let missionIdx = 0, mistakes = 0, mode = 'mission';
+    let mistakes = 0, mode = 'mission', solvedN = 0, finished = false;
     let race = null;           // aktives Rennen
     let lastResult = null;
+    // Eine Frage pro Screen: je Mission die Vorhersage, Mission 3 hat dazu eine Zusatzfrage
+    const STEPS = [];
+    MISSIONS.forEach((M, k) => { STEPS.push({ k, kind: 'pick' }); if (M.follow) STEPS.push({ k, kind: 'follow' }); });
     const savedM = Store.data.parts['w1/boot'] || {};
-    if (Number.isInteger(savedM.m) && savedM.m < MISSIONS.length && !ctx.done()) { missionIdx = savedM.m; mistakes = savedM.mistakes || 0; }
+    if (Number.isInteger(savedM.n)) solvedN = clamp(savedM.n, 0, STEPS.length);
+    else if (Number.isInteger(savedM.m)) solvedN = clamp(savedM.m + (savedM.m >= 3 ? 1 : 0), 0, STEPS.length); // bis 1.2.2: Missionsnummer
+    if (Number.isInteger(savedM.n) || Number.isInteger(savedM.m)) mistakes = savedM.mistakes || 0;
 
     const tabBar = tabs([{ label: 'Missionen', done: ctx.done() }, { label: 'Freies Spiel' }], i => { mode = i ? 'free' : 'mission'; setupMode(); });
-    const missionBox = h('div', { class: 'sheet lined mission stack-s' });
+    const st = qSteps({ label: 'Frage', total: STEPS.length, onShow: i => { if (!race && mode === 'mission') applyStep(i); if (ready) persist(); } });
+    let ready = false; // erst nach dem Wiederherstellen speichern
+    const missionBox = h('div', { class: 'sheet lined mission stack-s' },
+      h('p', { class: 'muted', html: rich('Zwei Boote fahren mit $c$ relativ zum Wasser je $d = 100$ m hin und zurück: blau **quer** über den Fluss, rot **längs**. Beide starten gleichzeitig.') }),
+      st.el);
+    const freeBox = h('div', { class: 'sheet lined mission stack-s', hidden: true },
+      h('h3', {}, 'Freies Spiel'), h('p', { html: rich('Stell $c$ und $v$ ein und starte das Rennen. Probier auch die Grenzfälle $v → c$ und $v > c$!') }));
     const stageWrap = h('div', { class: 'river-wrap' });
     const ctrl = h('div', { class: 'sheet stack-s' });
     const resultBox = h('div', { class: 'stack-s' });
     const valBox = h('div', { class: 'sheet stack-s' });
-    root.append(tabBar, missionBox, stageWrap, resultBox, ctrl, valBox,
+    // Laptop: Fluss mit Ergebnis links, rechts Reiter, Fragen und Regler. Die Werte-Tabelle steht darunter in Textbreite.
+    const lab = w1Lab([stageWrap, resultBox], [tabBar, missionBox, freeBox, ctrl], [tabBar, missionBox, freeBox, stageWrap, resultBox, ctrl], { gap18: true });
+    root.append(lab, valBox,
       why('**Warum ist das Quer-Boot schneller?** Das Längs-Boot fährt hin mit $c + v$, zurück mit $c − v$. Klingt ausgeglichen, ist es aber nicht: Gegen die Strömung ist es **länger** unterwegs, darum zählt die langsame Geschwindigkeit länger. Rechnerisch: $Δt_{längs} = \\frac{d}{c+v} + \\frac{d}{c−v} = \\frac{2dc}{c^2 − v^2} = \\frac{2d}{c}·γ^2$.<br>Das Quer-Boot muss zwar schräg gegen die Strömung halten (Pythagoras: $c^2 = v^2 + c_{eff}^2$), verliert dadurch aber weniger: $Δt_{quer} = \\frac{2d}{\\sqrt{c^2 − v^2}} = \\frac{2d}{c}·γ$. Weil $γ ≥ 1$, ist $γ ≤ γ^2$.'),
       why('**Grenzfälle:** Bei $v = c$ ist $c − v = 0$: Das Längs-Boot kommt nie zurück (Division durch 0). Auch $\\sqrt{c^2 − v^2} = 0$: Das Quer-Boot kommt nicht mehr hinüber. Bei $v > c$ wird $c^2 − v^2$ negativ, die Wurzel hat keine reelle Lösung. Übertragen aufs Licht hieße das: Der Ätherwind dürfte nie schneller als das Licht sein. Mit 30 km/s gegenüber 300 000 km/s war man davon aber weit entfernt.', 'Warum? (Grenzfälle)'));
 
@@ -113,7 +131,7 @@
     });
     const startBtn = h('button', { class: 'btn primary', type: 'button' }, 'Rennen starten');
     const fastBtn = h('button', { class: 'btn small', type: 'button', disabled: true }, 'Vorspulen ×4');
-    startBtn.addEventListener('click', () => startRace());
+    startBtn.addEventListener('click', () => { if (!pickOpen()) startRace(); });
     fastBtn.addEventListener('click', () => { if (race) { race.speed = race.speed === 1 ? 4 : 1; fastBtn.textContent = race.speed === 1 ? 'Vorspulen ×4' : 'Normal'; } });
     ctrl.append(h('h3', {}, 'Regler'), sc, sv, h('div', { class: 'stack-s' }, h('span', { class: 'muted' }, 'Schnell einstellen:'), presets), h('div', { class: 'row' }, startBtn, fastBtn));
 
@@ -121,12 +139,25 @@
       [sc.input, sv.input].forEach(i => i.disabled = lock);
       $$('button', presets).forEach(b => b.disabled = lock);
     }
+    /**
+     * Missionen: Ist die Vorhersage der gezeigten Mission noch offen? Dann bleiben Laufzeiten, Ergebnis und
+     * „Rennen starten“ gesperrt, sonst ließe sich die Antwort ablesen. Die richtige Vorhersage startet das Rennen selbst.
+     */
+    const pickOpen = () => mode === 'mission' && st.index >= solvedN && !!STEPS[st.index] && STEPS[st.index].kind === 'pick';
+    function syncStart() {
+      const wait = pickOpen();
+      startBtn.disabled = !!race || wait;
+      startBtn.textContent = wait ? 'Erst vorhersagen' : 'Rennen starten';
+    }
 
     /* ---------- Werte-Tabelle ---------- */
     function renderValues() {
       const p = physics(c, v);
       const ok = v < c;
-      ctx.setHelp({ values: { d: '100 m', c: fmt(c, 1) + ' m/s', v: fmtFix(v, 2) + ' m/s', 'v/c': fmt(p.b, 3), 'γ': ok ? fmt(p.gamma, 3) : 'nicht definiert', 'Δt_quer': ok ? fmt(p.tq, 1) + ' s' : (v === c ? '∞' : 'nicht reell'), 'Δt_längs': ok ? fmt(p.tl, 1) + ' s' : (v === c ? '∞' : 'kommt nie zurück') } });
+      const hide = pickOpen();
+      const vals = { d: '100 m', c: fmt(c, 1) + ' m/s', v: fmtFix(v, 2) + ' m/s', 'v/c': fmt(p.b, 3), 'γ': ok ? fmt(p.gamma, 3) : 'nicht definiert' };
+      if (!hide) Object.assign(vals, { 'Δt_quer': ok ? fmt(p.tq, 1) + ' s' : (v === c ? '∞' : 'nicht reell'), 'Δt_längs': ok ? fmt(p.tl, 1) + ' s' : (v === c ? '∞' : 'kommt nie zurück') });
+      ctx.setHelp({ values: vals });
       const row = (k, val, note = '') => `<tr><td>${rich(k)}${note ? `<br><small class="muted">${note}</small>` : ''}</td><td class="v">${val}</td></tr>`;
       valBox.innerHTML = `<h3>Live-Werte <small class="muted">(d = 100 m)</small></h3>
         <div class="tbl-wrap"><table class="vals"><tbody>
@@ -135,89 +166,118 @@
         ${row('$γ^2$', ok ? fmt(p.g2, 3) : (v === c ? '∞' : 'negativ, ohne Sinn'))}
         ${row('quer: $c_{eff} = \\sqrt{c^2 − v^2}$', ok ? fmt(p.ceff, 2) + ' m/s' : (v === c ? '0 m/s' : 'nicht reell'))}
         ${row('längs: $c + v$ / $c − v$', `${fmt(c + v, 2)} / ${fmt(c - v, 2)} m/s`)}
-        ${row('$Δt_{quer} = \\frac{2d}{c}·γ$', ok ? fmt(p.tq, 1) + ' s' : (v === c ? '∞' : 'nicht reell'))}
-        ${row('$Δt_{längs} = \\frac{2d}{c}·γ^2$', ok ? fmt(p.tl, 1) + ' s' : (v === c ? '∞' : 'kommt nie zurück'))}
-        ${row('$\\frac{Δt_{quer}}{Δt_{längs}} = \\sqrt{1 − v^2/c^2}$', ok ? fmt(p.ratio, 3) : '–')}
+        ${row('$Δt_{quer} = \\frac{2d}{c}·γ$', hide ? '?' : ok ? fmt(p.tq, 1) + ' s' : (v === c ? '∞' : 'nicht reell'))}
+        ${row('$Δt_{längs} = \\frac{2d}{c}·γ^2$', hide ? '?' : ok ? fmt(p.tl, 1) + ' s' : (v === c ? '∞' : 'kommt nie zurück'))}
+        ${row('$\\frac{Δt_{quer}}{Δt_{längs}} = \\sqrt{1 − v^2/c^2}$', hide ? '?' : ok ? fmt(p.ratio, 3) : '–')}
         </tbody></table></div>
-        ${v > c ? `<div class="fb bad"><div class="fb-h">v > c</div><div>${rich('$c^2 − v^2 < 0$: Unter der Wurzel steht eine negative Zahl. Das Quer-Boot kann nicht mehr gerade hinüber, das Längs-Boot wird flussabwärts abgetrieben.')}</div></div>` : ''}
-        ${v === c ? `<div class="fb bad"><div class="fb-h">v = c</div><div>${rich('$c − v = 0$: Division durch 0. Das Längs-Boot kommt nie zurück, das Quer-Boot kommt nicht hinüber.')}</div></div>` : ''}`;
+        ${hide ? '<p class="muted">Die Laufzeiten erscheinen, sobald du vorhergesagt hast.</p>' : ''}
+        ${!hide && v > c ? `<div class="fb bad"><div class="fb-h">v > c</div><div>${rich('$c^2 − v^2 < 0$: Unter der Wurzel steht eine negative Zahl. Das Quer-Boot kann nicht mehr gerade hinüber, das Längs-Boot wird flussabwärts abgetrieben.')}</div></div>` : ''}
+        ${!hide && v === c ? `<div class="fb bad"><div class="fb-h">v = c</div><div>${rich('$c − v = 0$: Division durch 0. Das Längs-Boot kommt nie zurück, das Quer-Boot kommt nicht hinüber.')}</div></div>` : ''}`;
+      syncStart();
     }
 
-    /* ---------- Missionen ---------- */
-    function renderMission() {
-      missionBox.innerHTML = '';
-      if (mode === 'free') {
-        ctx.setHelp({ task: 'Boot-Rennen, freies Spiel: c und v einstellen und das Rennen quer gegen längs beobachten.', answer: '', feedback: '' });
-        missionBox.append(h('h3', {}, 'Freies Spiel'), h('p', { html: rich('Stell $c$ und $v$ ein und starte das Rennen. Probier auch die Grenzfälle $v → c$ und $v > c$!') }));
-        return;
-      }
-      if (missionIdx >= MISSIONS.length) {
-        missionBox.append(h('h3', {}, 'Alle Missionen geschafft!'), h('p', {}, 'Im freien Spiel kannst du weiter experimentieren.'));
-        return;
-      }
-      const M = MISSIONS[missionIdx];
-      ctx.setHelp({ task: `Mission ${missionIdx + 1}: ${M.q}`, answer: '', feedback: '' });
-      const head = h('div', { class: 'row' }, h('span', { class: 'pixel red' }, `Mission ${missionIdx + 1}/${MISSIONS.length}`), h('h3', {}, M.title));
-      const q = h('div', { class: 'q-text', html: rich(M.q) });
+    /* ---------- Missionen: eine Frage pro Screen ---------- */
+    function persist() {
+      if (finished) return; // nach dem Abschluss: beim nächsten Mal geht es frisch los
+      Store.data.parts['w1/boot'] = { n: solvedN, mistakes, at: Math.max(0, st.index) };
+      Store.save();
+    }
+    /** Regler auf die Werte der Mission der gezeigten Frage stellen (auch beim Zurückblättern) */
+    function applyStep(i) {
+      const S = STEPS[clamp(i, 0, STEPS.length - 1)];
+      const M = MISSIONS[S.k];
+      c = M.c; v = M.v; sc.set(c); sv.set(v);
+      lockSliders(true);
+      changed(); // altes Rennergebnis gehört zur vorigen Mission
+    }
+    function pickCard(k, solvedBefore) {
+      const M = MISSIONS[k];
+      const right = physics(M.c, M.v).winner;
+      const card = qcard({ q: M.q, label: `Mission ${k + 1}: ${M.title}`, ctx: { task: SCENE + ' ' + plain(M.q), options: PICKS.map(p => p.t) } });
       const opts = h('div', { class: 'pick-grid' });
-      const fb = h('div');
-      const card = h('div', { class: 'q-card' }, q, opts, fb);
-      PICKS.forEach(pk => {
+      const fb = h('div', { class: 'stack-s' });
+      card.add(opts, fb);
+      const btns = PICKS.map(pk => {
         const b = h('button', { class: 'opt', type: 'button' }, h('span', { html: pk.t }));
         b.addEventListener('click', () => {
           if (race || b.classList.contains('wrong') || card.dataset.done) return;
           fb.innerHTML = '';
-          const right = physics(M.c, M.v).winner;
           if (pk.id === right) {
             card.dataset.done = '1';
             b.classList.add('right');
-            $$('.opt', opts).forEach(x => x.disabled = true);
+            btns.forEach(x => { x.disabled = true; });
             stamp(card, true); Sound.play('ok');
+            askTry(card, pk.t, true, { solved: true, feedback: M.after });
+            solvedN++; persist();
+            renderValues(); // Vorhersage steht: Laufzeiten jetzt zeigen
             fb.append(feedback(true, { title: 'Richtig vorhergesagt! Schau zu …' }));
-            startRace(() => missionAfterRace(M, fb));
+            stageWrap.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
+            startRace(() => {
+              fb.innerHTML = '';
+              fb.append(feedback(true, { title: 'Auswertung', body: M.after }));
+              nextStep();
+            });
           } else {
             mistakes++;
             b.classList.add('wrong'); b.disabled = true;
             stamp(card, false); Sound.play('no');
-            ctx.setHelp({ answer: pk.t, feedback: 'Falsch. ' + (M.why[pk.id] || '') + ' Tipp: ' + M.hint });
+            askTry(card, pk.t, false, { feedback: plain(M.why[pk.id] || '') + ' Tipp: ' + plain(M.hint) });
             fb.append(feedback(false, { title: 'Nicht ganz – nochmal!', reason: M.why[pk.id] || '', hint: M.hint }));
             persist();
           }
         });
         opts.append(b);
+        return b;
       });
-      missionBox.append(head, card);
-      c = M.c; v = M.v; sc.set(c); sv.set(v); changed(true);
+      if (solvedBefore) {
+        card.dataset.done = '1';
+        btns.forEach((x, j) => { x.disabled = true; if (PICKS[j].id === right) x.classList.add('right'); });
+        askCtx(card, { tries: [{ t: PICKS.find(p => p.id === right).t, ok: true }], solved: true, feedback: M.after }, false);
+        fb.append(feedback(true, { title: 'Auswertung', body: M.after }));
+      }
+      return card;
     }
-    function missionAfterRace(M, fb) {
-      fb.innerHTML = '';
-      fb.append(feedback(true, { title: 'Auswertung', body: M.after }));
-      const nextBtn = h('button', { class: 'btn primary', type: 'button' }, missionIdx === MISSIONS.length - 1 ? 'Missionen abschließen' : 'Nächste Mission');
-      nextBtn.addEventListener('click', () => {
-        missionIdx++;
-        persist();
-        if (missionIdx >= MISSIONS.length) {
-          ctx.finish(starsFrom(mistakes, 1, 3), `Boot-Rennen geschafft! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alles auf Anhieb richtig.'} Im freien Spiel kannst du weiter experimentieren.`);
-          tabBar.markDone(0);
-          Progress.clearPart('w1', 'boot');
-        }
-        renderMission();
-        missionBox.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
+    function followCard(k, solvedBefore) {
+      const F = MISSIONS[k].follow;
+      const card = mcq({ q: F.q, label: `Mission ${k + 1}: Zusatzfrage`, opts: F.opts, hint: F.hint, task: F.ctx, done: solvedBefore,
+        onDone: () => { solvedN++; persist(); nextStep(); } });
+      // Fehlversuche sofort zählen und speichern (Neuladen vor dem Lösen löscht sie nicht)
+      if (!solvedBefore) liveMiss(card, d => { mistakes += d; persist(); });
+      return card;
+    }
+    const makeStep = j => (STEPS[j].kind === 'pick' ? pickCard(STEPS[j].k, j < solvedN) : followCard(STEPS[j].k, j < solvedN));
+    /** Nach einer gelösten Frage: nächste Frage anhängen (Weiter leuchtet) oder Abschluss anbieten */
+    function nextStep() {
+      if (solvedN < STEPS.length) { st.add(makeStep(solvedN)); return; }
+      if (finished) return;
+      const last = st.cards[st.count - 1];
+      const done = h('button', { class: 'btn primary', type: 'button' }, 'Missionen abschließen');
+      done.addEventListener('click', () => {
+        if (finished) return;
+        finished = true;
+        done.disabled = true;
+        ctx.finish(starsFrom(mistakes, 1, 3), `Boot-Rennen geschafft! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alles auf Anhieb richtig.'} Im freien Spiel kannst du weiter experimentieren.`);
+        tabBar.markDone(0);
+        Progress.clearPart('w1', 'boot');
       });
-      if (M.follow) {
-        fb.append(mcq({ q: M.follow.q, label: 'Zusatzfrage', opts: M.follow.opts, hint: M.follow.hint,
-          onDone: (first, m) => { mistakes += m; persist(); fb.append(nextBtn); } }));
-      } else fb.append(nextBtn);
+      last.add(h('div', { class: 'row' }, done));
     }
-    function persist() {
-      if (ctx.done() && mode === 'free') return;
-      Store.data.parts['w1/boot'] = { m: missionIdx, mistakes };
-      Store.save();
-    }
+    // Wiederherstellen: gelöste Fragen gelöst, dazu die offene; gezeigt wird die Frage, bei der du warst
+    for (let j = 0; j <= Math.min(solvedN, STEPS.length - 1); j++) st.add(makeStep(j));
+    st.show(Number.isInteger(savedM.at) ? clamp(savedM.at, 0, st.count - 1) : st.count - 1, false);
+    if (solvedN >= STEPS.length) nextStep();
+    ready = true;
+
     function setupMode() {
       stopRace();
-      lockSliders(mode === 'mission' && missionIdx < MISSIONS.length);
-      renderMission();
+      missionBox.hidden = mode !== 'mission';
+      freeBox.hidden = mode === 'mission';
+      if (mode === 'mission') applyStep(st.index);
+      else {
+        lockSliders(false);
+        ctx.setHelp({ task: SCENE + ' Ich stelle c und v selbst ein und beobachte, welches Boot zuerst zurück ist, auch für v → c und v > c.', answer: '', feedback: '' });
+      }
+      resultBox.innerHTML = ''; lastResult = null;
       changed(true);
     }
 
@@ -241,27 +301,42 @@
       const p = physics(c, v);
       let k; // reale Sekunden pro simulierter Sekunde
       if (v < c) k = 3.6 / p.tq; else k = 1.6 / p.t1;
-      race = { p, k, t: 0, speed: 1, onEnd, ended: false, tEnd: v < c ? Math.max(p.tq, p.tl) : p.t1 + 3 / k };
+      // mission: zu welcher Mission das Rennen gehört (bestimmt, was das Ergebnis verraten darf)
+      const mission = mode === 'mission' && STEPS[st.index] ? STEPS[st.index].k : null;
+      race = { p, k, t: 0, speed: 1, onEnd, mission, tEnd: v < c ? Math.max(p.tq, p.tl) : p.t1 + 3 / k };
       lastResult = null;
       resultBox.innerHTML = '';
-      startBtn.disabled = true; fastBtn.disabled = false; fastBtn.textContent = 'Vorspulen ×4';
+      fastBtn.disabled = false; fastBtn.textContent = 'Vorspulen ×4';
+      syncStart();
       lockSliders(true);
     }
-    function stopRace() { race = null; startBtn.disabled = false; fastBtn.disabled = true; }
+    /**
+     * Rennen abbrechen (Reiterwechsel, neues Rennen). Ein abgebrochenes Missionsrennen holt seinen Abschluss nach:
+     * Auswertung und nächste Frage gehen sonst verloren, und die Mission hinge bis zum Neuladen.
+     */
+    function stopRace() {
+      const r = race; race = null;
+      fastBtn.disabled = true;
+      syncStart();
+      if (r && r.onEnd) r.onEnd();
+    }
     function endRace() {
       const r = race; race = null;
-      startBtn.disabled = false; fastBtn.disabled = true;
-      lockSliders(mode === 'mission' && missionIdx < MISSIONS.length);
+      fastBtn.disabled = true;
+      syncStart();
+      lockSliders(mode === 'mission');
       lastResult = r.p;
-      showResult(r.p);
+      showResult(r.p, r.mission);
       if (r.onEnd) r.onEnd();
     }
-    function showResult(p) {
+    function showResult(p, mission = null) {
       resultBox.innerHTML = '';
+      // Den Faktor γ nicht verraten, solange die Zusatzfrage dieser Mission (um welchen Faktor?) offen ist
+      const followOpen = mission != null && STEPS.some((s, j) => s.k === mission && s.kind === 'follow' && j >= solvedN);
       let body;
       if (p.winner === 'none') body = v === c ? 'Bei $v = c$ kommt **keines** zurück: Längs steht auf dem Rückweg still, quer kommt nicht hinüber.' : 'Bei $v > c$ kommt **keines** zurück: Beide werden flussabwärts abgetrieben.';
       else if (p.winner === 'tie') body = `Gleichstand: beide ${fmt(p.tq, 1)} s.`;
-      else body = `Quer: **${fmt(p.tq, 1)} s** · Längs: **${fmt(p.tl, 1)} s**. Quer gewinnt mit dem Faktor $γ = ${fmt(p.gamma, 3)}$.`;
+      else body = `Quer: **${fmt(p.tq, 1)} s** · Längs: **${fmt(p.tl, 1)} s**. ` + (followOpen ? 'Quer gewinnt.' : `Quer gewinnt mit dem Faktor $γ = ${fmt(p.gamma, 3)}$.`);
       resultBox.append(h('div', { class: 'note result-note', html: `<span class="pixel ink">Ergebnis</span><br>${rich(body)}` }));
     }
     function changed(silent) {

@@ -12,8 +12,14 @@
   registerMode('w2', 'train', (root, ctx) => {
     let beta = .8, L0 = 200, view = 'station', marked = false, riddleDone = false, mistakes = 0, frozen = false, phase = .5;
     const saved = Store.data.parts['w2/train'] || {};
-    if (!ctx.done() && Number.isFinite(saved.beta)) { beta = Math.max(.1, saved.beta); L0 = saved.L0 || L0; marked = !!saved.marked; riddleDone = !!saved.riddleDone; mistakes = saved.mistakes || 0; view = saved.view || 'station'; }
-    if (ctx.done()) { marked = true; riddleDone = true; }
+    // Zwischenstand (auch bei einer Wiederholung). Ein gelöstes Rätsel ist kein Zwischenstand (alte Spielstände).
+    const hasSaved = Number.isFinite(saved.beta) && !saved.riddleDone;
+    if (hasSaved) { beta = clamp(saved.beta, .1, .9); L0 = clamp(saved.L0 || L0, 100, 300); marked = !!saved.marked; mistakes = saved.mistakes || 0; view = saved.view === 'train' ? 'train' : 'station'; }
+    // Nach dem Abschluss ohne Zwischenstand: Rätsel gelöst zum Nachlesen, dabei wird nichts gespeichert.
+    // „Nochmal von vorne“ startet eine echte Wiederholung.
+    const review = !hasSaved && ctx.done();
+    if (review) { marked = true; riddleDone = true; }
+    let ended = false; // nach dem Abschluss nichts mehr speichern
     frozen = marked;
 
     const g = () => KKRel.gammaBeta(beta);
@@ -44,16 +50,16 @@
 
     root.append(
       profSays('Anfang und Ende eines bewegten Zuges müssen **gleichzeitig** markiert werden. Am Bahnhof stehen deshalb viele Uhren, die synchron gehen, und daneben Männchen (Idee 1 der Mitschrift). Drück auf „Gleichzeitig markieren“ und schau, was der Zug davon hält.', { scale: 2 }),
-      stageWrap, resultBox, controls, riddleBox,
+      // Laptop: Bahnhof mit dem Messergebnis links, rechts die Einstellungen und darunter das Rätsel
+      w2Lab([stageWrap, resultBox], [controls, riddleBox], [stageWrap, resultBox, controls, riddleBox]),
       why('**Wie misst man eine bewegte Länge?** Man braucht zwei Markierungen **zur selben Zeit** im eigenen System: vorne und hinten. Am Bahnhof geht das mit einer Kette synchronisierter Uhren. Die Strecke zwischen den beiden Markierungen ist die gemessene Zuglänge $L$.<br>**Warum ist das schwierig?** „Gleichzeitig“ ist relativ. Die beiden Markierungen sind im Bahnhofssystem gleichzeitig, im Zugsystem aber um $Δt_{Zug} = \\frac{v·L_0}{c^2}$ versetzt. Darum misst der Zug eine andere Länge – und beide Messungen sind richtig.', 'Warum gleichzeitig?'),
       why('**Idee 2 aus der Mitschrift:** Zwei Mitreisende sitzen vorne und hinten im Zug und schießen mit Spritzpistolen Farbe auf den Bahnsteig – gleichzeitig in **Zugzeit**. Am Bahnhof misst man danach den Abstand der Farbflecken. Problem: Für den Bahnhof sind die beiden Schüsse **nicht** gleichzeitig. Der Schuss am Zuganfang kommt zu spät, der am Zugende zu früh. Die Flecken liegen darum $γ·L_0$ auseinander – das ist nicht die Zuglänge im Bahnhofssystem. Wieder steckt die Relativität der Gleichzeitigkeit dahinter (Welt 3).', 'Idee 2: Spritzpistolen im Zug')
     );
 
     /* ---------- Canvas ---------- */
     const S = makeCanvas(stageWrap, .56, 440);
-    let cols = {};
-    const readCols = () => { cols = { text: cssVar('--text'), ink: cssVar('--ink'), red: cssVar('--red'), pencil: cssVar('--pencil'), sheet: cssVar('--sheet'), paper: cssVar('--paper'), grid: cssVar('--grid'), ok: cssVar('--ok'), beam: cssVar('--beam'), water: cssVar('--water') }; };
-    readCols();
+    const pal = w2Palette();
+    let cols = pal();
 
     function drawTrain(x, y, w, h, ghost = false) {
       const c = S.ctx;
@@ -166,10 +172,14 @@
         });
         c.fillStyle = cols.red;
         c.font = '600 14px "Pixelify Sans", monospace';
-        const labelY = Math.max(58, clockY - 26);
-        // Der Zug fährt nach rechts: vorne = rechtes Ende
-        c.fillText('hinten', tx - 6, labelY);
-        c.fillText('vorne', tx + trainW - 30, labelY);
+        // Über den Männchen nur auf einer hohen Bühne, sonst (Handy) unter dem Lineal
+        const above = clockY - 26 >= 58 && clockY - 26 <= ty - 6;
+        const labelY = above ? clockY - 26 : ground + 40;
+        // Der Zug fährt nach rechts: vorne = rechtes Ende. Je Marke ein Wort; ist der Zug zu kurz, stehen die Wörter außen.
+        const roomy = trainW >= (c.measureText('hinten').width + c.measureText('vorne').width) / 2 + 10;
+        c.textAlign = roomy ? 'center' : 'right'; c.fillText('hinten', roomy ? tx : tx + 6, labelY);
+        c.textAlign = roomy ? 'center' : 'left'; c.fillText('vorne', roomy ? tx + trainW : tx + trainW - 6, labelY);
+        c.textAlign = 'left';
         c.fillStyle = 'rgba(207,36,48,.8)';
         c.beginPath(); c.arc(tx, ty + 14, 5, 0, Math.PI * 2); c.fill();
         c.beginPath(); c.arc(tx + trainW, ty + 14, 5, 0, Math.PI * 2); c.fill();
@@ -185,41 +195,44 @@
     function drawTrainView(W, H) {
       const c = S.ctx;
       c.fillStyle = cols.paper; c.fillRect(0, 0, W, H);
+      // Kleine Bühne (Handy): flacherer Zug, die Uhren direkt darunter – sonst überdecken sich Texte, Zug und Uhren
+      const small = H < 260;
+      const th = small ? 40 : 58, r = small ? 9 : 11;
       const trainW = Math.min(W - 90, Math.max(120, L() * (W - 90) / 300));
-      const tx = (W - trainW) / 2, ty = H * .42;
-      drawTrain(tx, ty, trainW, 58);
+      const tx = (W - trainW) / 2, ty = small ? 82 : H * .42;
+      const cy = small ? ty + th + 21 : H - 62;
+      drawTrain(tx, ty, trainW, th);
       c.fillStyle = cols.ink; c.font = '600 13px "Pixelify Sans", monospace';
-      c.fillText('Sicht Zug: Der Bahnhof fliegt vorbei', 14, 22);
+      c.fillText('Sicht Zug: Der Bahnhof fliegt vorbei', 14, small ? 18 : 22);
+      c.fillStyle = cols.red; c.font = `600 ${small ? 13 : 14}px "Pixelify Sans", monospace`;
+      c.fillText(`Versatz: Δt (Zug) = v·L₀/c² ≈ ${fmt(dtTrain() * 1e9, 0)} ns`, 14, small ? 35 : 40);
       // Zwei Markierungen mit unterschiedlichen Zeiten
       c.strokeStyle = cols.red; c.lineWidth = 3;
-      c.beginPath(); c.moveTo(tx, ty - 10); c.lineTo(tx, ty + 70); c.stroke();
-      c.beginPath(); c.moveTo(tx + trainW, ty - 10); c.lineTo(tx + trainW, ty + 70); c.stroke();
-      c.fillStyle = cols.red; c.font = '600 13px "Pixelify Sans", monospace';
+      c.beginPath(); c.moveTo(tx, ty - 10); c.lineTo(tx, ty + th + 12); c.stroke();
+      c.beginPath(); c.moveTo(tx + trainW, ty - 10); c.lineTo(tx + trainW, ty + th + 12); c.stroke();
+      c.font = '600 13px "Pixelify Sans", monospace';
       // Zug fährt relativ zum Bahnhof nach rechts: vorne = rechtes Ende, dort früher markiert
       c.fillText('hinten: t′ = ' + fmt(dtTrain() * 1e9, 0) + ' ns', tx, ty - 26);
       c.textAlign = 'right';
       c.fillText('vorne: t′ = 0', tx + trainW, ty - 10);
       c.textAlign = 'left';
-      drawVArrow(Math.min(W - 46, tx + trainW + 6), ty + 29, 'v');
-      // Platform-Uhren mit Zeitunterschied
+      drawVArrow(Math.min(W - 46, tx + trainW + 6), ty + th / 2, 'v');
+      // Bahnhofsuhren mit Zeitunterschied
       const n = 5;
       for (let i = 0; i < n; i++) {
         const cx = 40 + i * (W - 80) / (n - 1);
-        const cy = H - 62;
         c.strokeStyle = cols.text; c.lineWidth = 2;
-        c.beginPath(); c.arc(cx, cy, 11, 0, Math.PI * 2); c.stroke();
+        c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke();
         const ang = -Math.PI / 2 + (i / (n - 1)) * Math.PI * .8;
-        c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + 7 * Math.cos(ang), cy + 7 * Math.sin(ang)); c.stroke();
+        c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + (r - 4) * Math.cos(ang), cy + (r - 4) * Math.sin(ang)); c.stroke();
       }
       c.fillStyle = cols.pencil; c.font = '12px "Patrick Hand", cursive';
-      c.fillText('Die Bahnhofsuhren sind im Zug nicht mehr synchron.', 14, H - 16);
-      c.fillStyle = cols.note || cols.beam;
-      c.fillStyle = cols.red; c.font = '600 14px "Pixelify Sans", monospace';
-      c.fillText(`Versatz: Δt_Zug = v·L₀/c² ≈ ${fmt(dtTrain() * 1e9, 0)} ns`, 14, 40);
+      c.fillText('Die Bahnhofsuhren sind im Zug nicht mehr synchron.', 14, small ? Math.min(H - 5, cy + r + 18) : H - 16);
     }
 
     function drawNow() {
       const W = S.w, H = S.h;
+      cols = pal(); // neu, sobald hell/dunkel wechselt
       if (view === 'station') drawStation(W, H); else drawTrainView(W, H);
       updateValues();
     }
@@ -230,7 +243,8 @@
     }
 
     function resetMark() {
-      marked = false; riddleDone = false; frozen = false; phase = .5;
+      marked = false; frozen = false; phase = .5;
+      if (!review && !ended) riddleDone = false; // Nachlesen bzw. abgeschlossen: das Rätsel bleibt gelöst
       resultBox.innerHTML = ''; riddleBox.innerHTML = '';
       persist();
     }
@@ -247,42 +261,59 @@
       Sound.play('stamp');
       persist();
       const d = dtTrain();
-      ctx.setHelp({ task: `Zuglänge messen: L₀ = ${fmt(L0, 0)} m, v = ${fmt(beta, 2)} c. Gleichzeitig im Bahnhof markiert.`, answer: `L = ${fmt(L(), 1)} m`, feedback: `Im Zug sind die Markierungen um ${fmt(d * 1e9, 0)} ns versetzt.` });
+      ctx.setHelp({ task: `Zuglänge messen: Ein Zug mit Eigenlänge L0 = ${fmt(L0, 0)} m fährt mit v = ${fmt(beta, 2)}c an einem Bahnhof vorbei. Zuganfang und Zugende wurden gleichzeitig nach Bahnhofszeit markiert, der Abstand der Marken ist L = ${fmt(L(), 1)} m. Im Zug sind die Markierungen um ${fmt(d * 1e9, 0)} ns versetzt.`, answer: '', feedback: '' });
       resultBox.innerHTML = '';
       resultBox.append(markNote());
       showRiddle();
       updateValues();
       drawNow();
+      riddleBox.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
     }
 
+    /* Für „Frag Claude“: die ganze Situation mit den eingestellten Werten (ohne Spielangaben) */
+    const riddleTask = () => `Ein Zug mit der Eigenlänge L0 = ${fmt(L0, 0)} m fährt mit v = ${fmt(beta, 2)}c (γ ≈ ${fmt(g(), 3)}) an einem Bahnhof vorbei. Am Bahnsteig steht eine Kette synchronisierter Uhren mit Männchen. Die beiden Männchen beim Zuganfang und beim Zugende markieren die Stelle genau gleichzeitig nach Bahnhofszeit; der Abstand der Marken ist die im Bahnhof gemessene Zuglänge L = L0/γ ≈ ${fmt(L(), 1)} m. Im Zugsystem finden die beiden Markierungen aber nicht gleichzeitig statt (Versatz v·L0/c² ≈ ${fmt(dtTrain() * 1e9, 0)} ns). Warum sind die beiden Markierungen im Zugsystem nicht gleichzeitig?`;
     function showRiddle() {
       riddleBox.innerHTML = '';
-      if (riddleDone) {
-        riddleBox.append(h('div', { class: 'note stack-s' }, h('div', { html: rich('**Rätsel gelöst:** Gleichzeitigkeit ist relativ. Die beiden Markierungen sind im Bahnhof gleichzeitig, im Zug nicht. Wie das genau zusammenhängt, zeigt **Welt 3** mit Zahlen: $80/64\\,\\text{m}$ und $100/125\\,\\text{m}$.') }), h('div', { class: 'row' }, h('button', { class: 'btn small', onclick: () => Router.go('w3-length') }, 'Zur Auflösung in Welt 3'))));
-        return;
-      }
-      riddleBox.append(mcq({
-        q: 'Warum misst der Zug die beiden Markierungen **nicht** als gleichzeitig?',
-        label: 'Das Rätsel',
+      const card = mcq({
+        q: 'Im Bahnhof wurden Zuganfang und Zugende **gleichzeitig** markiert. Warum sind die beiden Markierungen im Zugsystem **nicht** gleichzeitig?',
+        label: 'Das Rätsel', task: riddleTask(), done: riddleDone,
         opts: [
-          { t: 'Weil Gleichzeitigkeit relativ ist: Was an verschiedenen Orten längs der Fahrtrichtung im Bahnhof gleichzeitig ist, ist es im Zug nicht.', ok: true, why: 'Richtig. Die beiden Schüsse liegen im Bahnhof bei derselben Zeit $t$. Im Zugsystem ist der vordere Schuss um $Δt_{Zug} = v·L_0/c^2$ früher. Das ist die **Relativität der Gleichzeitigkeit** – Stoff von Welt 3.' },
+          { t: 'Weil Gleichzeitigkeit relativ ist: Was an verschiedenen Orten längs der Fahrtrichtung im Bahnhof gleichzeitig ist, ist es im Zug nicht.', ok: true, why: 'Richtig. Die beiden Markierungen liegen im Bahnhof bei derselben Zeit $t$. Im Zugsystem ist die vordere Markierung um $Δt_{Zug} = v·L_0/c^2$ früher. Das ist die **Relativität der Gleichzeitigkeit** – Stoff von Welt 3.' },
           { t: 'Weil die Männchen zu langsam reagieren: Bis das Startsignal beim hinteren Männchen ankommt, ist der Zug schon ein Stück weitergefahren.', why: 'Die Männchen brauchen kein Signal: Jedes schaut auf seine eigene, synchronisierte Bahnhofsuhr und handelt genau zur selben Bahnhofszeit. Eine Signal-Laufzeit spielt keine Rolle – entscheidend ist, **wann** die Ereignisse in welchem System stattfinden.' },
-          { t: 'Weil der Zug kürzer ist.', why: 'Die Verkürzung erklärt nicht, warum die Markierungen im Zug nicht gleichzeitig sind. Das liegt daran, dass Gleichzeitigkeit vom Bezugssystem abhängt. Verkürzung und Zeitdilatation sind gleichwertige Folgen der Postulate.' },
-          { t: 'Weil das Licht im Zug langsamer ist.', why: 'Nein: $c$ ist in beiden Systemen gleich. Die Zeitordnung der Ereignisse ändert sich, nicht die Lichtgeschwindigkeit.' }
+          { t: 'Weil der Zug im Bahnhofssystem verkürzt ist und diese Verkürzung die Zeitpunkte der beiden Markierungen verschiebt.', why: 'Die Verkürzung erklärt nicht, warum die Markierungen im Zug nicht gleichzeitig sind. Das liegt daran, dass Gleichzeitigkeit vom Bezugssystem abhängt. Verkürzung und Zeitdilatation sind gleichwertige Folgen der Postulate.' },
+          { t: 'Weil das Licht im fahrenden Zug langsamer ist als am Bahnsteig und die Nachricht deshalb später ankommt.', why: 'Nein: $c$ ist in beiden Systemen gleich. Die Zeitordnung der Ereignisse ändert sich, nicht die Lichtgeschwindigkeit.' }
         ],
         hint: 'Im Bahnhof haben alle Uhren dieselbe Zeit. Im Zug nicht.',
-        onDone: (first, m) => {
-          mistakes += m; riddleDone = true; persist();
-          if (!ctx.done()) {
-            ctx.finish(starsFrom(mistakes, 0, 1), `Zuglänge gemessen! ${mistakes ? mistakes + ' Fehlversuch.' : 'Das Rätsel auf Anhieb geknackt.'} Die Auflösung der Gleichzeitigkeit kommt in Welt 3.`);
-            Progress.clearPart('w2', 'train');
-          }
-          showRiddle();
+        onDone: () => {
+          riddleDone = true; ended = true;
+          ctx.finish(starsFrom(mistakes, 0, 1), `Zuglänge gemessen! ${mistakes ? `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'}.` : 'Das Rätsel auf Anhieb geknackt.'} Die Auflösung der Gleichzeitigkeit kommt in Welt 3.`);
+          Progress.clearPart('w2', 'train');
+          riddleBox.append(solvedNote());
         }
-      }));
+      });
+      // Fehlversuche zählen sofort (auch nach dem Neuladen), nicht erst beim Lösen
+      if (!riddleDone) liveMiss(card, d => { mistakes += d; persist(); });
+      riddleBox.append(card);
+      Help.touch(card); // die Frage am Schirm, auch wenn oben noch die Regler zu sehen sind
+      if (riddleDone) riddleBox.append(solvedNote());
+    }
+    function solvedNote() {
+      return h('div', { class: 'note stack-s' },
+        h('div', { html: rich('**Rätsel gelöst:** Gleichzeitigkeit ist relativ. Die beiden Markierungen sind im Bahnhof gleichzeitig, im Zug nicht. Wie das genau zusammenhängt, rechnet **Welt 3** an einem Zug mit $L_0 = 100\\,\\text{m}$ bei $v = 0{,}6\\,c$ vor: Der Bahnhof misst $L = 80\\,\\text{m}$, im Zugsystem liegen die beiden Marken am Bahnsteig sogar nur $64\\,\\text{m}$ auseinander. Spritzen die Mitreisenden an den Zugenden gleichzeitig nach Zugzeit (Idee 2), liegen die Farbflecken am Bahnsteig $125\\,\\text{m}$ auseinander.') }),
+        h('div', { class: 'row' },
+          h('button', { class: 'btn small', type: 'button', onclick: () => Router.go('w3-length') }, 'Zur Auflösung in Welt 3'),
+          h('button', { class: 'btn small ghost', type: 'button', onclick: replay }, 'Nochmal von vorne')));
+    }
+    /** Echte Wiederholung: frischer Zwischenstand, Modus neu aufbauen */
+    function replay() {
+      Sound.play('click');
+      Store.data.parts['w2/train'] = { beta: .8, L0: 200, marked: false, riddleDone: false, mistakes: 0, view: 'station' };
+      Store.save();
+      Router.render();
     }
 
     function persist() {
+      if (review || ended) return; // Nachlesen bzw. nach dem Abschluss: nichts mehr speichern
       Store.data.parts['w2/train'] = { beta, L0, marked, riddleDone, mistakes, view };
       Store.save();
     }
@@ -291,7 +322,7 @@
       if (!frozen && !marked) phase += dt / 7;
       drawNow();
     });
-    ctx.setHelp({ task: 'Zuglänge messen: Stelle v und L₀ ein und markiere Anfang und Ende gleichzeitig im Bahnhofssystem.', answer: '', feedback: '' });
+    ctx.setHelp({ task: 'Wie misst man die Länge eines vorbeifahrenden Zuges? Ein Zug mit Eigenlänge L0 fährt mit v an einem Bahnhof vorbei; am Bahnsteig markieren Männchen mit synchronisierten Uhren Zuganfang und Zugende gleichzeitig nach Bahnhofszeit.', answer: '', feedback: '' });
     drawNow();
     if (marked) { resultBox.innerHTML = ''; resultBox.append(markNote()); showRiddle(); }
     return () => { stopLoop(); S.dispose(); };

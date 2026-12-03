@@ -49,7 +49,7 @@
   ];
 
   registerMode('w1', 'spick', (root, ctx) => {
-    ctx.setHelp({ task: 'Spickzettel zu Welt 1 (Michelson-Morley-Experiment & Postulate der sRT) lesen.' });
+    ctx.setHelp({ task: 'Zusammenfassung zum Michelson-Morley-Experiment und zu den Postulaten der speziellen Relativitätstheorie: Äther und Ätherwind, Boot-Analogie mit den Laufzeiten quer und längs, Interferometer, Erwartung und Nullresultat 1887, Rettungsversuche, Einsteins Postulate.' });
     root.append(
       profSays('Dein Spickzettel für Welt 1. Alles Wichtige auf einen Blick. (Nur zum Lernen, nicht für die echte Schularbeit!)', { scale: 2 }),
       h('div', { class: 'spick-grid' }, ...NOTES.map((n, i) => h('section', { class: `note spick ${i % 2 ? 'tilt-r' : ''} ${i % 3 === 0 ? 'tape' : ''}` },

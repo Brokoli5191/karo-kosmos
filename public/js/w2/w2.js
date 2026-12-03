@@ -46,3 +46,33 @@ registerWorld({
       note: '$L_0$ = Eigenlänge (im Ruhesystem des Objekts gemessen) = immer die größte Länge. Nur in Bewegungsrichtung; quer zur Bewegung bleibt alles gleich.' }
   ]
 });
+
+/**
+ * Labor-Layout der Welt 2: labSplit mit der bisherigen Handy-Reihenfolge.
+ * sim = Bühne und ihre Anzeigen (Laptop links), side = Umschalter, Regler und Fragen (Laptop rechts),
+ * phone = dieselben Teile in der Reihenfolge, in der sie am Handy untereinander stehen (wie bisher, Abstand 18 px).
+ */
+function w2Lab(sim, side, phone) {
+  phone.forEach((el, i) => el.style.setProperty('--ph', i));
+  const el = labSplit(sim, side);
+  el.classList.add('w2-split');
+  return el;
+}
+
+/**
+ * Canvas-Farben der Welt-2-Labore: const pal = w2Palette(); in jedem draw() cols = pal().
+ * Neu gelesen wird nur, wenn das Farbschema wechselt (auch „wie System“, wenn das Gerät hell/dunkel umschaltet).
+ */
+function w2Palette() {
+  const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  let key = '', cols = null;
+  return () => {
+    const k = (document.documentElement.getAttribute('data-theme') || '') + (mq && mq.matches ? '|dunkel' : '|hell');
+    if (!cols || k !== key) {
+      key = k;
+      cols = {};
+      for (const n of ['text', 'ink', 'red', 'pencil', 'sheet', 'paper', 'grid', 'ok', 'beam', 'water']) cols[n] = cssVar('--' + n);
+    }
+    return cols;
+  };
+}

@@ -21,7 +21,7 @@
         { t: '$Δt_{längs} = \\frac{d}{c + v} + \\frac{d}{c − v}$', need: 'Die Zeiten kannst du erst aufschreiben, wenn du die beiden Geschwindigkeiten kennst.' },
         { t: '$= \\frac{d(c − v) + d(c + v)}{(c + v)(c − v)}$ (gemeinsamer Nenner)', need: 'Einen gemeinsamen Nenner bildest du aus den **zwei Brüchen**, die müssen zuerst dastehen.' },
         { t: '$= \\frac{2dc}{c^2 − v^2}$', need: 'Das entsteht erst durch Ausmultiplizieren nach dem gemeinsamen Nenner: $d(c − v) + d(c + v) = 2dc$ und $(c + v)(c − v) = c^2 − v^2$.' },
-        { t: '$= \\frac{2dc}{c^2·(1 − v^2/c^2)} = \\frac{2d}{c}·\\frac{1}{1 − v^2/c^2}$ ($c^2$ herausheben)', need: '$c^2$ herausheben geht erst, wenn $c^2 − v^2$ im Nenner steht.' },
+        { t: '$= \\frac{2dc}{c^2·(1 − v^2/c^2)}$ $= \\frac{2d}{c}·\\frac{1}{1 − v^2/c^2}$ ($c^2$ herausheben)', need: '$c^2$ herausheben geht erst, wenn $c^2 − v^2$ im Nenner steht.' },
         { t: '$Δt_{längs} = \\frac{2d}{c}·γ^2$', need: '$\\frac{1}{1 − v^2/c^2} = γ^2$ siehst du erst nach dem Herausheben.' }
       ] },
     { key: 'ratio', label: 'Verhältnis', title: 'Verhältnis $Δt_{quer} : Δt_{längs}$',
@@ -33,182 +33,102 @@
       ] }
   ];
 
-  const GAPS = {
-    text: 'Für das Quer-Boot gilt nach Pythagoras $c^2 = v^2 +$ [0]. Also ist $c_{eff} =$ [1]. Das Längs-Boot fährt hin mit [2] und zurück mit [3]. Das Verhältnis $Δt_{quer}/Δt_{längs}$ ist [4], also für $0 < v < c$ immer [5] als 1. Der Rückweg gegen die Strömung kostet mehr Zeit, als der Hinweg gegenüber stillem Wasser [6]. Bei $v = c$ kommt das Längs-Boot [7] zurück, denn $c − v = 0$.',
-    gaps: [
-      { opts: ['$c_{eff}^2$', '$c^2$', '$2cv$'], ok: 0, why: '$c$ (relativ zum Wasser) ist die Hypotenuse. Die Katheten sind $v$ und $c_{eff}$, also $c^2 = v^2 + c_{eff}^2$.' },
-      { opts: ['$\\sqrt{c^2 + v^2}$', '$\\sqrt{c^2 − v^2}$', '$c − v$'], ok: 1, why: 'Auflösen: $c_{eff}^2 = c^2 − v^2$. Mit Plus wäre das Boot schneller als ganz ohne Strömung, das kann nicht sein.' },
-      { opts: ['$c − v$', '$c$', '$c + v$'], ok: 2, why: 'Hin geht es **mit** der Strömung: Die Geschwindigkeiten addieren sich.' },
-      { opts: ['$c + v$', '$c − v$', '$c$'], ok: 1, why: 'Zurück geht es **gegen** die Strömung: $c − v$.' },
-      { opts: ['$γ$', '$γ^2$', '$\\sqrt{1 − v^2/c^2}$'], ok: 2, why: 'Quer durch längs: $\\frac{γ}{γ^2} = \\frac{1}{γ} = \\sqrt{1 − v^2/c^2}$.' },
-      { opts: ['größer', 'kleiner', 'gleich'], ok: 1, why: 'Unter der Wurzel steht $1 − v^2/c^2 < 1$, also ist auch die Wurzel kleiner als 1.' },
-      { opts: ['spart', 'kostet', 'verliert'], ok: 0, why: 'Gegenüber stillem Wasser geht der Hinweg mit der Strömung schneller, er **spart** Zeit. Der Rückweg kostet aber mehr, als gespart wurde.' },
-      { opts: ['sofort', 'nie', 'gleichzeitig'], ok: 1, why: 'Mit $c − v = 0$ steht das Boot auf dem Rückweg still: Division durch 0, es kommt **nie** zurück.' }
-    ]
+  /* Lückentext als einzelne Sätze: eine Frage pro Screen. Jeder Satz hat seine eigenen Lücken. */
+  const GAP_SCENE = 'Boot-Analogie zum Michelson-Morley-Experiment: Ein Fluss strömt mit v. Zwei Boote fahren mit c relativ zum Wasser (v < c) je die Strecke d hin und zurück: eines quer über den Fluss (es hält schräg gegen die Strömung; c_eff ist seine Geschwindigkeit quer übers Wasser), eines längs zum Fluss (hin mit, zurück gegen die Strömung). Δt_quer und Δt_längs sind die Zeiten für hin und zurück.';
+  const GAP_SENTENCES = [
+    { text: 'Für das Quer-Boot gilt nach Pythagoras $c^2 = v^2 +$ [0].',
+      gaps: [{ opts: ['$c_{eff}^2$', '$c^2$', '$2cv$'], ok: 0, why: '$c$ (relativ zum Wasser) ist die Hypotenuse. Die Katheten sind $v$ und $c_{eff}$, also $c^2 = v^2 + c_{eff}^2$.' }] },
+    { text: 'Aus $c^2 = v^2 + c_{eff}^2$ folgt für die Geschwindigkeit des Quer-Boots über den Fluss: $c_{eff} =$ [0].',
+      gaps: [{ opts: ['$\\sqrt{c^2 + v^2}$', '$\\sqrt{c^2 − v^2}$', '$c − v$'], ok: 1, why: 'Auflösen: $c_{eff}^2 = c^2 − v^2$. Mit Plus wäre das Boot schneller als ganz ohne Strömung, das kann nicht sein.' }] },
+    { text: 'Das Längs-Boot fährt hin (mit der Strömung) mit [0] und zurück (gegen die Strömung) mit [1].',
+      gaps: [{ opts: ['$c − v$', '$c$', '$c + v$'], ok: 2, why: 'Hin geht es **mit** der Strömung: Die Geschwindigkeiten addieren sich.' },
+        { opts: ['$c + v$', '$c − v$', '$c$'], ok: 1, why: 'Zurück geht es **gegen** die Strömung: $c − v$.' }] },
+    { text: 'Das Verhältnis $Δt_{quer}/Δt_{längs}$ ist [0], also für $0 < v < c$ immer [1] 1.',
+      gaps: [{ opts: ['$γ$', '$γ^2$', '$\\sqrt{1 − v^2/c^2}$'], ok: 2, why: 'Quer durch längs: $\\frac{γ}{γ^2} = \\frac{1}{γ} = \\sqrt{1 − v^2/c^2}$.' },
+        { opts: ['größer als', 'kleiner als', 'gleich'], ok: 1, why: 'Unter der Wurzel steht $1 − v^2/c^2 < 1$, also ist auch die Wurzel kleiner als 1.' }] },
+    { text: 'Der Rückweg gegen die Strömung kostet mehr Zeit, als der Hinweg gegenüber stillem Wasser [0].',
+      gaps: [{ opts: ['spart', 'kostet', 'verliert'], ok: 0, why: 'Gegenüber stillem Wasser geht der Hinweg mit der Strömung schneller, er **spart** Zeit. Der Rückweg kostet aber mehr, als gespart wurde.' }] },
+    { text: 'Bei $v = c$ kommt das Längs-Boot [0] zurück, denn $c − v = 0$.',
+      gaps: [{ opts: ['sofort', 'nie', 'gleichzeitig'], ok: 1, why: 'Mit $c − v = 0$ steht das Boot auf dem Rückweg still: Division durch 0, es kommt **nie** zurück.' }] }
+  ];
+  /* Situation zu jeder Herleitung (für „Frag Claude“, ohne Spielangaben) */
+  const ORDER_TASK = {
+    quer: 'Boot-Analogie zum Michelson-Morley-Experiment: Ein Fluss strömt mit v, ein Boot fährt mit c relativ zum Wasser (v < c) die Strecke d quer über den Fluss und wieder zurück. Es hält dabei schräg gegen die Strömung, damit es genau gegenüber ankommt. Bringe die Schritte der Herleitung der Laufzeit Δt_quer (hin und zurück) in die richtige Reihenfolge.',
+    laengs: 'Boot-Analogie zum Michelson-Morley-Experiment: Ein Fluss strömt mit v, ein Boot fährt mit c relativ zum Wasser (v < c) die Strecke d flussabwärts (mit der Strömung) und wieder zurück (gegen die Strömung). Bringe die Schritte der Herleitung der Laufzeit Δt_längs (hin und zurück) in die richtige Reihenfolge.',
+    ratio: 'Boot-Analogie zum Michelson-Morley-Experiment: Δt_quer = (2d/c)·γ und Δt_längs = (2d/c)·γ² mit γ = 1/√(1 − v²/c²). Bringe die Schritte zur Berechnung des Verhältnisses Δt_quer/Δt_längs in die richtige Reihenfolge.'
+  };
+  const ORDER_Q = {
+    quer: 'Wie lange braucht das **Quer-Boot** hin und zurück? Bring die Rechenschritte für $Δt_{quer}$ in die richtige Reihenfolge.',
+    laengs: 'Wie lange braucht das **Längs-Boot** hin und zurück? Bring die Rechenschritte für $Δt_{längs}$ in die richtige Reihenfolge.',
+    ratio: 'Wie verhalten sich die beiden Zeiten zueinander? Bring die Rechenschritte für $Δt_{quer} : Δt_{längs}$ in die richtige Reihenfolge.'
   };
 
   registerMode('w1', 'puzzle', (root, ctx) => {
-    const st = Store.data.parts['w1/puzzle'] || {};
-    let mistakes = st.mistakes || 0;
-    const save = () => { Store.data.parts['w1/puzzle'] = Object.assign({}, Store.data.parts['w1/puzzle'], { mistakes }); Store.save(); };
-    const isDone = k => !!(Store.data.parts['w1/puzzle'] || {})[k];
+    const KEY = 'w1/puzzle';
+    const ALL = ['quer', 'laengs', 'ratio', 'gaps'];
+    // Stand aus 1.4.0: eine fertige Wiederholung blieb gelöst stehen. Dann frisch beginnen.
+    if (ctx.done() && ALL.every(k => (Store.data.parts[KEY] || {})[k])) Progress.clearPart('w1', 'puzzle');
+    // Nach dem Abschluss nichts mehr speichern (beim nächsten Mal geht es frisch los);
+    // bis zum Verlassen zeigen die Tabs den gelösten Stand (kept).
+    let ended = false, kept = null;
+    const st = () => kept || Store.data.parts[KEY] || {};
+    let mistakes = st().mistakes || 0;
+    const setP = o => { if (ended) return; Store.data.parts[KEY] = Object.assign({}, Store.data.parts[KEY], o); Store.save(); };
+    const save = () => setP({ mistakes });
+    const isDone = k => !!st()[k];
     function markDone(k, i) {
-      Store.data.parts['w1/puzzle'] = Object.assign({}, Store.data.parts['w1/puzzle'], { [k]: true, mistakes });
-      Store.save();
+      setP({ [k]: true, mistakes });
       tabBar.markDone(i);
-      if (['quer', 'laengs', 'ratio', 'gaps'].every(isDone) && !ctx.done()) {
-        ctx.finish(starsFrom(mistakes, 1, 4), 'Herleitungen sitzen! Die drei Laufzeit-Formeln sind jetzt im Formelheft.');
+      if (ALL.every(isDone) && !ended) {
+        ended = true; kept = Object.assign({}, st());
+        ctx.finish(starsFrom(mistakes, 1, 4), 'Herleitungen sitzen! Die drei Laufzeit-Formeln stehen im Formelheft.');
         Progress.clearPart('w1', 'puzzle');
       }
     }
-    const tabBar = tabs([...ORDERS.map(o => ({ label: o.label, done: isDone(o.key) })), { label: 'Lückentext', done: isDone('gaps') }], i => show(i));
+    const tab0 = clamp(Math.floor(+st().tab || 0), 0, ORDERS.length);
+    const tabBar = tabs([...ORDERS.map(o => ({ label: o.label, done: isDone(o.key) })), { label: 'Lückentext', done: isDone('gaps') }], i => show(i), tab0);
     const body = h('div', { class: 'stack' });
     root.append(h('div', { class: 'note', html: rich('**Hinweis zur Mitschrift:** Im Heft (IMG_45842) heißt $Δt_{quer}$ einfach $Δt\'$ (Boot 1) und $Δt_{längs}$ heißt $Δt\'\'$ (Boot 2). **Achtung:** In Welt 2 bei der Lichtuhr bekommen dieselben Striche eine andere Bedeutung. Merk dir hier lieber „quer“ und „längs“.') }), tabBar, body);
 
     function show(i) {
       body.innerHTML = '';
+      setP({ tab: i });
+      ctx.setHelp({ task: GAP_SCENE, answer: '', feedback: '', values: {} });
       if (i < ORDERS.length) orderPuzzle(ORDERS[i], i); else gapText(i);
     }
+    const goTab = i => h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { tabBar.select(i); show(i); } }, i < ORDERS.length ? 'Weiter: ' + ORDERS[i].label : 'Weiter: Lückentext'));
 
     function orderPuzzle(O, tabIdx) {
-      ctx.setHelp({ task: 'Herleitungs-Puzzle: Rechenschritte für ' + plain(O.title) + ' in die richtige Reihenfolge bringen.', answer: '', feedback: '' });
-      const list = h('ol', { class: 'sort-list', 'aria-label': 'Rechenschritte' });
-      const order = shuffle(O.steps.map((s, i) => i));
-      if (order.every((v, i) => v === i)) order.reverse();
-      order.forEach(si => list.append(h('li', { class: 'sort-item', 'data-i': si },
-        h('span', { class: 'grip', 'aria-label': 'Ziehen zum Verschieben', title: 'ziehen' }, '⋮⋮'),
-        h('span', { class: 'num' }), h('div', { class: 'body', html: rich(O.steps[si].t) }))));
-      const fb = h('div');
-      const check = h('button', { class: 'btn primary' }, 'Reihenfolge prüfen');
-      const card = h('div', { class: 'sheet lined stack', style: { position: 'relative' } },
-        h('h2', { class: 'ink', html: rich(O.title) }),
-        h('p', { class: 'muted' }, 'Bring die Schritte in die richtige Reihenfolge: am Griff ⋮⋮ ziehen, oder einen Schritt antippen und dann die Stelle, an die er soll.'),
-        list, h('div', { class: 'row' }, check), fb);
-      body.append(card, why('**Tipp zum Vorgehen:** Jeder Schritt darf nur verwenden, was vorher schon dasteht. Frag dich bei jedem Schritt: Woraus folgt er?'));
-      sortable(list, { onChange: () => { $$('.sort-item', list).forEach(x => x.classList.remove('ok', 'bad')); } });
-      if (isDone(O.key)) {
-        // schon gelöst: richtige Reihenfolge zeigen
-        const items = $$('.sort-item', list).sort((a, b) => a.dataset.i - b.dataset.i);
-        items.forEach(it => { list.append(it); it.classList.add('ok'); });
-        list.classList.add('locked');
-        $$('.num', list).forEach((n, k) => n.textContent = (k + 1) + '.');
-        check.disabled = true;
-        fb.append(feedback(true, { title: 'Schon gelöst.', body: 'So sieht die fertige Herleitung aus.' }));
-        return;
-      }
-      check.addEventListener('click', () => {
-        const items = $$('.sort-item', list);
-        const cur = items.map(it => +it.dataset.i);
-        items.forEach(x => x.classList.remove('ok', 'bad'));
-        fb.innerHTML = '';
-        const bad = cur.findIndex((v, i) => v !== i);
-        if (bad === -1) {
-          items.forEach(x => x.classList.add('ok'));
-          list.classList.add('locked');
-          check.disabled = true;
-          stamp(card, true); Sound.play('ok');
-          fb.append(feedback(true, { title: 'Richtig hergeleitet!', body: O.key === 'ratio' ? 'Quer braucht nur das $\\sqrt{1 − v^2/c^2}$-Fache der Zeit für längs; längs dauert um den Faktor $γ$ länger als quer.' : 'Jeder Schritt folgt aus dem vorherigen.' }));
-          const nextI = tabIdx + 1;
-          fb.append(h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { tabBar.select(nextI); show(nextI); } }, nextI < ORDERS.length ? 'Weiter: ' + ORDERS[nextI].label : 'Weiter: Lückentext')));
-          markDone(O.key, tabIdx);
-          return;
-        }
-        mistakes++; save();
-        for (let i = 0; i < bad; i++) items[i].classList.add('ok');
-        items[bad].classList.add('bad');
-        const wrongStep = O.steps[cur[bad]];
-        ctx.setHelp({ answer: 'Meine Reihenfolge: ' + cur.map((si, k) => `${k + 1}. ${plain(O.steps[si].t)}`).join(' | '), feedback: `Falsch: Schritt ${bad + 1} passt hier noch nicht. ${plain(wrongStep.need)}` });
-        fb.append(feedback(false, {
-          title: bad === 0 ? 'Der Anfang stimmt noch nicht.' : `Bis Schritt ${bad} passt alles. Schritt ${bad + 1} noch nicht.`,
-          body: "Der rot markierte Schritt kann hier noch nicht kommen.", reason: wrongStep.need,
-          hint: bad === 0 ? 'Womit fängt alles an? Mit der Idee bzw. der Ausgangsgleichung, nicht mit einem Rechenschritt.' : 'Welcher Schritt braucht **nur** das, was in den blauen Schritten schon dasteht?'
-        }));
-        stamp(card, false); Sound.play('no');
-        fb.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
+      const card = orderq({
+        q: ORDER_Q[O.key], steps: O.steps, task: ORDER_TASK[O.key], done: isDone(O.key),
+        okText: O.key === 'ratio' ? 'Quer braucht nur das $\\sqrt{1 − v^2/c^2}$-Fache der Zeit für längs; längs dauert um den Faktor $γ$ länger als quer.' : 'Jeder Schritt folgt aus dem vorherigen.',
+        onMiss: () => { mistakes++; save(); },
+        onSolved: () => { card.add(goTab(tabIdx + 1)); markDone(O.key, tabIdx); }
       });
+      if (isDone(O.key)) card.add(goTab(tabIdx + 1));
+      body.append(h('div', { class: 'sheet lined stack', style: { position: 'relative' } }, h('h2', { class: 'ink', html: rich(O.title) }), card),
+        why('**Tipp zum Vorgehen:** Jeder Schritt darf nur verwenden, was vorher schon dasteht. Frag dich bei jedem Schritt: Woraus folgt er?'));
     }
 
     function gapText(tabIdx) {
-      const chosen = GAPS.gaps.map(() => -1);
-      ctx.setHelp({ task: 'Lückentext zur Boot-Analogie: ' + plain(GAPS.text.replace(/\[(\d)\]/g, (_, d) => `[Lücke ${+d + 1}]`)), answer: '', feedback: '' });
-      const optOrder = GAPS.gaps.map(g => shuffle(g.opts.map((_, i) => i)));
-      let active = 0;
-      const para = h('p', { class: 'gap-text' });
-      const bank = h('div', { class: 'bank' });
-      const fb = h('div', { class: 'stack-s' });
-      const check = h('button', { class: 'btn primary' }, 'Lückentext prüfen');
-      const card = h('div', { class: 'sheet lined stack', style: { position: 'relative' } },
-        h('h2', { class: 'ink' }, 'Lückentext'),
-        h('p', { class: 'muted' }, 'Tipp eine Lücke an und wähl unten im Wortkasten. Danach prüfen.'),
-        para, bank, h('div', { class: 'row' }, check), fb);
-      body.append(card);
-      const parts = GAPS.text.split(/\[(\d)\]/);
-      const gapBtns = [];
-      parts.forEach((p, k) => {
-        if (k % 2 === 0) { if (p) para.append(h('span', { html: rich(p) })); return; }
-        const gi = +p;
-        const b = h('button', { class: 'gap', type: 'button', 'aria-label': `Lücke ${gi + 1}` }, '…');
-        b.addEventListener('click', () => { active = gi; render(); Sound.play('click'); });
-        gapBtns[gi] = b;
-        para.append(b);
-      });
-      if (isDone('gaps')) {
-        GAPS.gaps.forEach((g, i) => { chosen[i] = g.ok; });
-        render(); check.disabled = true; bank.innerHTML = '';
-        $$('.gap', para).forEach(b => { b.disabled = true; b.classList.add('ok'); });
-        fb.append(feedback(true, { title: 'Schon gelöst.' }));
-        return;
-      }
-      function render() {
-        gapBtns.forEach((b, i) => {
-          b.innerHTML = chosen[i] < 0 ? '…' : rich(GAPS.gaps[i].opts[chosen[i]]);
-          b.classList.toggle('active', i === active);
-        });
-        bank.innerHTML = '';
-        bank.append(h('span', { class: 'pixel muted' }, `Lücke ${active + 1}:`));
-        optOrder[active].forEach(oi => {
-          const o = h('button', { class: 'chip', type: 'button', html: rich(GAPS.gaps[active].opts[oi]), 'aria-pressed': String(chosen[active] === oi) });
-          o.addEventListener('click', () => {
-            chosen[active] = oi;
-            gapBtns[active].classList.remove('bad', 'ok');
-            const nxt = chosen.findIndex((c, i) => c < 0 && i > active);
-            const any = chosen.findIndex(c => c < 0);
-            if (nxt >= 0) active = nxt; else if (any >= 0) active = any;
-            render(); Sound.play('click');
-          });
-          bank.append(o);
-        });
-      }
-      check.addEventListener('click', () => {
-        fb.innerHTML = '';
-        if (chosen.some(c => c < 0)) { fb.append(feedback(false, { title: 'Da fehlt noch was.', body: 'Füll zuerst alle Lücken aus.' })); return; }
-        const wrong = [];
-        GAPS.gaps.forEach((g, i) => {
-          gapBtns[i].classList.remove('ok', 'bad');
-          if (chosen[i] === g.ok) gapBtns[i].classList.add('ok'); else { gapBtns[i].classList.add('bad'); wrong.push(i); }
-        });
-        if (!wrong.length) {
-          $$('.gap', para).forEach(b => b.disabled = true);
-          bank.innerHTML = '';
-          check.disabled = true;
-          stamp(card, true); Sound.play('ok');
-          fb.append(feedback(true, { title: 'Alles richtig!', body: 'Damit hast du die ganze Boot-Analogie in Worten und Formeln beisammen.' }));
-          markDone('gaps', tabIdx);
-          return;
+      const s = st();
+      const F = qFlow({
+        label: 'Satz', total: GAP_SENTENCES.length,
+        solved: isDone('gaps') ? GAP_SENTENCES.length : s.gn, at: s.gat,
+        save: ({ n, at }) => setP({ gn: n, gat: at }),
+        make: (i, done, next) => gapq({ q: 'Ergänze die Lücke im Satz.', label: '', text: GAP_SENTENCES[i].text, gaps: GAP_SENTENCES[i].gaps, task: GAP_SCENE, done,
+          onMiss: (m, add) => { mistakes += add; save(); }, onSolved: () => next() }),
+        onAll: (last, fresh) => {
+          last.add(h('div', { class: 'note', html: rich('**Alles richtig!** Damit hast du die ganze Boot-Analogie in Worten und Formeln beisammen.') }));
+          if (fresh) markDone('gaps', tabIdx);
         }
-        mistakes += wrong.length; save();
-        ctx.setHelp({ answer: GAPS.gaps.map((g, k) => `Lücke ${k + 1}: ${plain(g.opts[chosen[k]])}`).join(', '), feedback: 'Falsch: ' + wrong.map(k => `Lücke ${k + 1}: ${plain(GAPS.gaps[k].why)}`).join(' ') });
-        stamp(card, false); Sound.play('no');
-        fb.append(feedback(false, {
-          title: `${wrong.length} Lücke${wrong.length === 1 ? '' : 'n'} noch falsch (rot).`,
-          reason: wrong.map(i => `**Lücke ${i + 1}:** ${GAPS.gaps[i].why}`).join('<br>'),
-          hint: 'Ändere nur die roten Lücken und prüf nochmal.'
-        }));
-        active = wrong[0]; render();
       });
-      render();
+      body.append(h('div', { class: 'sheet lined stack' }, h('h2', { class: 'ink' }, 'Lückentext'), h('p', { class: 'muted' }, 'Satz für Satz: Lücke antippen, im Wortkasten wählen, dann prüfen.'), F.el));
     }
 
-    show(0);
+    show(tab0);
   });
+
+  // Für die Schularbeit (Teil C) und die Tests
+  (globalThis.W1Q = globalThis.W1Q || {}).puzzle = { ORDERS, ORDER_Q, ORDER_TASK, GAP_SENTENCES, GAP_SCENE };
 })();

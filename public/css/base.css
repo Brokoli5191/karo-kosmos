@@ -130,6 +130,9 @@ body {
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-block: 0 48px;
+  /* Schräg gestellte Zettel, Klebestreifen & Co. dürfen die Seite nie seitlich verschiebbar machen (360 px).
+     clip statt hidden: kein Scroll-Container, die klebende Kopfzeile bleibt klebend. */
+  overflow-x: clip;
 }
 #app.wide { max-width: 1120px; }
 
@@ -248,7 +251,7 @@ body::before {
   pointer-events: none;
 }
 .btn:active { transform: translate(1px, 2px); box-shadow: 0 1px 0 var(--shade); }
-.btn:focus-visible { outline: 3px solid var(--hl); outline-offset: 3px; }
+.btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .btn[disabled] { opacity: .45; cursor: not-allowed; box-shadow: none; }
 .btn.primary { background: var(--ink); color: var(--sheet); }
 .btn.primary::before { border-color: var(--ink); }
@@ -383,13 +386,13 @@ img.px { display: inline-block; vertical-align: middle; }
 .m sub { font-style: normal; }
 
 /* Fokus und Bewegung */
-:focus-visible { outline: 3px solid var(--hl); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
 .screen-in { animation: screenIn .28s ease-out both; }
 @keyframes screenIn {
-  from { opacity: 0; transform: translateY(8px) rotate(-.3deg); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
