@@ -113,7 +113,9 @@
     const ctrl = h('div', { class: 'sheet stack-s' });
     const resultBox = h('div', { class: 'stack-s' });
     const valBox = h('div', { class: 'sheet stack-s' });
-    root.append(tabBar, missionBox, freeBox, stageWrap, resultBox, ctrl, valBox,
+    // Laptop: Fluss mit Ergebnis links, rechts Reiter, Fragen und Regler. Die Werte-Tabelle steht darunter in Textbreite.
+    const lab = w1Lab([stageWrap, resultBox], [tabBar, missionBox, freeBox, ctrl], [tabBar, missionBox, freeBox, stageWrap, resultBox, ctrl], { gap18: true });
+    root.append(lab, valBox,
       why('**Warum ist das Quer-Boot schneller?** Das Längs-Boot fährt hin mit $c + v$, zurück mit $c − v$. Klingt ausgeglichen, ist es aber nicht: Gegen die Strömung ist es **länger** unterwegs, darum zählt die langsame Geschwindigkeit länger. Rechnerisch: $Δt_{längs} = \\frac{d}{c+v} + \\frac{d}{c−v} = \\frac{2dc}{c^2 − v^2} = \\frac{2d}{c}·γ^2$.<br>Das Quer-Boot muss zwar schräg gegen die Strömung halten (Pythagoras: $c^2 = v^2 + c_{eff}^2$), verliert dadurch aber weniger: $Δt_{quer} = \\frac{2d}{\\sqrt{c^2 − v^2}} = \\frac{2d}{c}·γ$. Weil $γ ≥ 1$, ist $γ ≤ γ^2$.'),
       why('**Grenzfälle:** Bei $v = c$ ist $c − v = 0$: Das Längs-Boot kommt nie zurück (Division durch 0). Auch $\\sqrt{c^2 − v^2} = 0$: Das Quer-Boot kommt nicht mehr hinüber. Bei $v > c$ wird $c^2 − v^2$ negativ, die Wurzel hat keine reelle Lösung. Übertragen aufs Licht hieße das: Der Ätherwind dürfte nie schneller als das Licht sein. Mit 30 km/s gegenüber 300 000 km/s war man davon aber weit entfernt.', 'Warum? (Grenzfälle)'));
 

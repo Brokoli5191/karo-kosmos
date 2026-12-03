@@ -146,7 +146,7 @@
       { label: 'b) Spiegel', done: ctx.part('b') },
       { label: 'c) Drehen', done: ctx.part('c') }
     ], i => show(i), tab0);
-    const body = h('div', { class: 'stack' });
+    const body = h('div', { class: 'stack w1-lab-body' });
     root.append(tabBar, body);
 
     function clear() { while (cleanups.length) { try { cleanups.pop()(); } catch (e) { /* weiter */ } } body.innerHTML = ''; }
@@ -168,15 +168,19 @@
       ctx.setHelp({ task: 'Michelson-Interferometer: aufbauen und verstehen, wie die Interferenzstreifen entstehen.', answer: '', feedback: '', values: {} });
       body.append(profSays('Bau das **Michelson-Interferometer** auf. Sobald es steht, läuft das Licht, und am Schirm siehst du die Interferenzstreifen.', { scale: 2 }));
       const sim = h('div', { class: 'stack' });
-      body.append(sim);
+      // Laptop: Bühne links, Aufträge rechts. Bis das Gerät steht, gibt es keine Bühne (w1-wait: eine Spalte wie bisher).
+      const lab = w1Lab([sim], [], [sim]);
+      lab.classList.add('w1-wait');
+      body.append(lab);
       let simOn = false;
       function startSim() {
         if (simOn) return;
         simOn = true;
+        lab.classList.remove('w1-wait');
         const stage = h('div', { class: 'ifo-stage' });
         const fr = h('div', { class: 'fringe-wrap' });
         sim.append(stage, fr);
-        const S = makeCanvas(stage, .95, 420);
+        const S = makeCanvas(stage, .95, lab.maxH(360, 420));
         const F = makeCanvas(fr, .26, 110);
         let t = 0;
         const stop = loop(dt => { t += dt; drawApparatus(S, { beams: true, time: t, armLabels: true }); drawFringes(F, 0, LAM[550].rgb, 'Schirm'); });
@@ -258,7 +262,7 @@
           trayWrap.remove();
           const why = 'Lampe → Strahlteiler → zwei senkrechte Arme → Spiegel → zurück zum Strahlteiler → gemeinsam zum Schirm. Dort überlagern sich die beiden Teilstrahlen: **Interferenzstreifen**.';
           askCtx(card, { solved: true, feedback: 'Richtig aufgebaut: Strahlteiler in der Mitte, Spiegel rechts und oben, Schirm unten. ' + plain(why) }, fresh);
-          fb.append(feedback(true, { title: fresh ? 'Aufgebaut! Das Licht läuft (oben).' : 'Schon aufgebaut.', body: why }));
+          fb.append(feedback(true, { title: fresh ? 'Aufgebaut! Das Licht läuft (in der Simulation).' : 'Schon aufgebaut.', body: why }));
           startSim();
           if (fresh) next();
         }
@@ -293,8 +297,8 @@
         last.add(nextBtn('Weiter zu b) Spiegel', 1));
         if (fresh) partDone('a', 0);
       });
-      body.append(F.el,
-        why('**Warum ist das Gerät so empfindlich?** Die Streifen hängen vom Gangunterschied in Bruchteilen einer Wellenlänge ab. Bei $λ ≈ 550$ nm reicht ein Bruchteil eines Mikrometers, um die Streifen merklich zu verschieben.'));
+      lab.addQ(F.el, 1);
+      body.append(why('**Warum ist das Gerät so empfindlich?** Die Streifen hängen vom Gangunterschied in Bruchteilen einer Wellenlänge ab. Bei $λ ≈ 550$ nm reicht ein Bruchteil eines Mikrometers, um die Streifen merklich zu verschieben.'));
     }
 
     /* ================= b) Spiegel verschieben ================= */
@@ -316,8 +320,11 @@
         h('button', { class: 'btn small', onclick: () => { dx = clamp(dx - 25, 0, 1650); sl.set(dx); upd(); } }, '−25 nm'),
         h('button', { class: 'btn small', onclick: () => { dx = clamp(dx + 25, 0, 1650); sl.set(dx); upd(); } }, '+25 nm'),
         h('button', { class: 'btn small ghost', onclick: () => { dx = 0; sl.set(0); upd(); } }, 'Zurück auf 0'));
-      body.append(stage, fr, h('div', { class: 'sheet stack-s' }, lamChips, sl, fine), info);
-      const S = makeCanvas(stage, .8, 360);
+      const ctl = h('div', { class: 'sheet stack-s' }, lamChips, sl, fine);
+      // Laptop: Bühne, Streifen und Messwerte links, rechts die Aufträge und darunter die Regler
+      const lab = w1Lab([stage, fr, info], [ctl], [stage, fr, ctl, info]);
+      body.append(lab);
+      const S = makeCanvas(stage, .8, lab.maxH(340, 360));
       const Fc = makeCanvas(fr, .3, 120);
       let t = 0;
       const N = () => 2 * dx / lam;
@@ -330,7 +337,7 @@
 
       /* Auftrag 1: am Regler genau einen Streifen durchwandern lassen */
       function slide(solvedBefore, next) {
-        const card = qcard({ q: 'Stell die **Lampe (550 nm)** ein und verschieb Spiegel 1 mit dem Regler oben, bis **genau ein Streifen** an der roten Marke vorbeigewandert ist.', label: 'Regler-Auftrag', ctx: { task: T_SLIDE } });
+        const card = qcard({ q: 'Stell die **Lampe (550 nm)** ein und verschieb Spiegel 1 mit dem Regler, bis **genau ein Streifen** an der roten Marke vorbeigewandert ist.', label: 'Regler-Auftrag', ctx: { task: T_SLIDE } });
         const fb = h('div', { class: 'stack-s' });
         card.add(fb);
         if (solvedBefore) {
@@ -343,7 +350,7 @@
             askTry(card, `Δx = ${fmt(dx, 0)} nm bei λ = 550 nm`, true, { solved: true, feedback: `Bei Δx = ${fmt(dx, 0)} nm ist genau ein Streifen durchgewandert: Die Wegänderung 2·Δx ist dann genau λ.` });
             fb.append(feedback(true, { title: 'Genau ein Streifen!', body: `Du stehst bei $Δx = ${fmt(dx, 0)}$ nm.` }));
             stamp(card, true); Sound.play('ok');
-            toast('Genau ein Streifen! Weiter unten geht’s weiter.');
+            toast('Genau ein Streifen! Mit „Weiter“ geht’s zur nächsten Frage.');
             next();
           };
         }
@@ -386,8 +393,8 @@
         last.add(nextBtn('Weiter zu c) Drehen', 2));
         if (fresh) partDone('b', 1);
       });
-      body.append(F.el,
-        why('**Warum $λ/2$ für einen Streifen?** Verschiebst du den Spiegel um $Δx$, wird der Weg hin **und** zurück je um $Δx$ länger, insgesamt um $2Δx$. Ein Streifen wandert durch, wenn sich der Gangunterschied um genau $λ$ ändert: $2Δx = λ$, also $Δx = λ/2$. Darum ist das Interferometer extrem empfindlich.'),
+      lab.addQ(F.el, 4, true);
+      body.append(why('**Warum $λ/2$ für einen Streifen?** Verschiebst du den Spiegel um $Δx$, wird der Weg hin **und** zurück je um $Δx$ länger, insgesamt um $2Δx$. Ein Streifen wandert durch, wenn sich der Gangunterschied um genau $λ$ ändert: $2Δx = λ$, also $Δx = λ/2$. Darum ist das Interferometer extrem empfindlich.'),
         why('**Lampe oder Laser?** 1887 gab es nur Lampenlicht, Laser gibt es erst ab 1960. Heutige Schulversuche nutzen Laser: Ihr Licht ist **kohärent** (gleichmäßig schwingend), dadurch sieht man die Streifen sehr leicht.', 'Warum? (Lampe/Laser)'));
       function upd() {
         const n = N(), frac = n - Math.floor(n);
@@ -422,8 +429,12 @@
       const armT = h('button', { class: 'chip', 'aria-pressed': 'false' }, 'Arme ungleich lang (Baufehler)');
       armT.addEventListener('click', () => { unequal = !unequal; armT.setAttribute('aria-pressed', String(unequal)); upd(); });
       const info = h('div', { class: 'sheet stack-s ifo-info' });
-      body.append(h('div', { class: 'sheet stack-s' }, worldChips), stage, fr, h('div', { class: 'sheet stack-s' }, sl, quick, armT), info);
-      const S = makeCanvas(stage, .9, 400);
+      const worldBox = h('div', { class: 'sheet stack-s' }, worldChips);
+      const ctl = h('div', { class: 'sheet stack-s' }, sl, quick, armT);
+      // Laptop: Bühne, Streifen und Messwerte links, rechts die Aufträge und darunter Umschalter und Regler
+      const lab = w1Lab([stage, fr, info], [worldBox, ctl], [worldBox, stage, fr, ctl, info]);
+      body.append(lab);
+      const S = makeCanvas(stage, .9, lab.maxH(330, 400));
       const Fc = makeCanvas(fr, .3, 120);
       let t = 0;
       const Nexp = a => .4 * Math.sin(a * Math.PI / 180) ** 2;
@@ -447,7 +458,7 @@
       }
       /* Auftrag: auf die echte Messung umschalten und drehen (erkennt der Simulator selbst) */
       function realTask(solvedBefore, next) {
-        const card = qcard({ q: 'Schalte oben auf **„Echte Welt (Messung)“** und dreh den Apparat wieder auf 90°.', label: 'Regler-Auftrag', ctx: { task: T_REAL } });
+        const card = qcard({ q: 'Schalte auf **„Echte Welt (Messung)“** und dreh den Apparat wieder auf 90°.', label: 'Regler-Auftrag', ctx: { task: T_REAL } });
         const fb = h('div', { class: 'stack-s' });
         card.add(fb);
         if (solvedBefore) {
@@ -499,8 +510,8 @@
         last.add(h('div', { class: 'note', html: rich('**Labor fertig!** Rettungsversuche und Einsteins Lösung findest du im Comic und im Postulate-Sortierer.') }));
         if (fresh) partDone('c', 2);
       });
-      body.append(F.el,
-        why('**Warum drehen?** Die Arme lassen sich nie exakt gleich lang bauen. Deshalb gibt es schon ohne Äther einen unbekannten Gangunterschied, die Streifen liegen „irgendwo“. Man schaut darum nicht auf die Lage, sondern auf die **Veränderung** beim Drehen: Die Drehung um 90° tauscht die Rollen der Arme (längs ↔ quer). Der Baufehler bleibt gleich und fällt beim Vergleich heraus. Probier den Schalter „Arme ungleich lang“ aus!'),
+      lab.addQ(F.el, 5, true);
+      body.append(why('**Warum drehen?** Die Arme lassen sich nie exakt gleich lang bauen. Deshalb gibt es schon ohne Äther einen unbekannten Gangunterschied, die Streifen liegen „irgendwo“. Man schaut darum nicht auf die Lage, sondern auf die **Veränderung** beim Drehen: Die Drehung um 90° tauscht die Rollen der Arme (längs ↔ quer). Der Baufehler bleibt gleich und fällt beim Vergleich heraus. Probier den Schalter „Arme ungleich lang“ aus!'),
         why('**Warum Quecksilber und Steinplatte?** Die schwere Steinplatte (ca. 1,5 m) dämpft Erschütterungen. Auf Quecksilber schwimmend lässt sie sich langsam und gleichmäßig drehen, ohne dass das Gerät verspannt.', 'Warum? (Aufbau 1887)'),
         why('**Mittags und abends, später andere Jahreszeiten:** Gemessen wurde im Juli 1887 mittags und abends. Die Idee für Wiederholungen: zu anderen Jahreszeiten messen, falls sich die Erde gerade zufällig mit dem Äther mitbewegt. Auch das brachte nie einen Ätherwind.', 'Warum? (Zeitpunkte)'));
       function upd() {

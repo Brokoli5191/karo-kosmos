@@ -64,8 +64,9 @@
       h('p', { class: 'muted', html: rich('Die Uhr mit $d = 1{,}5$ m braucht ruhend $Δt\' = d/c = 5$ ns pro Tick.') }),
       h('div', { class: 'row' }, resetBtn));
 
+    // Laptop: Lichtuhren links, rechts Reiter, Aufträge und darunter die Regler. Die Werte-Tabelle steht darunter in Textbreite.
     root.append(h('p', { class: 'muted', html: rich('**RS1** = Raumschiff von Zweistein, darin ruht Uhr B. **RS2** = Raumschiff von Einstein, darin ruht Uhr A. Jede Sicht zeigt alles aus einem der beiden Raumschiffe.') }),
-      tabBar, lcWrap, controls, missionBox, freeBox, valBox,
+      w2Lab([lcWrap], [tabBar, missionBox, freeBox, controls], [tabBar, lcWrap, controls, missionBox, freeBox]), valBox,
       why('**Warum tickt die bewegte Uhr langsamer?** In der bewegten Uhr läuft das Photon schräg: Es muss den Spiegel „einholen“, der sich weiterbewegt. Der Weg $e = c·Δt\'\'$ ist länger als $d$. Weil $c$ aber fest ist, braucht das Photon für den längeren Weg mehr Zeit. Aus $d^2 = e^2 − s^2$ folgt $Δt\'\' = γ·Δt\'$.<br>**Relativ zu wem bewegt sich die Uhr?** Der Beobachter, in dessen System sich die Uhr bewegt, misst die längere Zeit $Δt\'\'$. Die Uhr selbst misst die Eigenzeit $Δt\' = d/c$.', 'Warum? (Lichtuhr)'),
       why('**Sicht RS1 / RS2:** In der Sicht RS2 ruht Uhr A (Einstein), Uhr B (Zweistein) fliegt vorbei. In der Sicht RS1 ist es umgekehrt: Uhr B ruht, Uhr A fliegt. In beiden Sichten tickt die **jeweils bewegte** Uhr langsamer. Das ist kein Widerspruch – die beiden Beobachter vergleichen unterschiedliche Uhrenpaare. Aufgelöst wird das in Welt 3 und 4.', 'Warum sind beide Sichten erlaubt?'));
 
@@ -242,7 +243,7 @@
       valBox.innerHTML = `<h3>Live-Werte</h3><div class="tbl-wrap"><table class="vals"><tbody>${rows.map(([k, v, note]) => `<tr><td>${rich(k)}${note ? `<br><small class="muted">${note}</small>` : ''}</td><td class="v">${v}</td></tr>`).join('')}</tbody></table></div>`;
     }
 
-    /* ---------- Missionen: eine pro Screen, Regler oben, Prüfen in der Karte ---------- */
+    /* ---------- Missionen: eine pro Screen, Prüfen in der Karte ---------- */
     let finished = false; // nach dem Abschluss nichts mehr speichern: beim nächsten Mal geht es frisch los
     function persist(at) {
       if (finished) return;

@@ -104,3 +104,15 @@
     color: var(--pencil);
   }
 }
+
+/* ---------- Labor-Layout (labSplit: Lichtuhr, Myon-Mission, Zuglänge) ----------
+   Handy: alles untereinander wie bisher, in der bisherigen Reihenfolge (--ph) und mit den bisherigen 18 px Abstand.
+   Laptop: Bühne mit ihren Anzeigen links (bleibt beim Scrollen stehen), Umschalter, Regler und Fragen rechts. */
+.w2-split .lab-sim, .w2-split .lab-q { display: contents; }
+.w2-split .lab-sim > *, .w2-split .lab-q > * { order: var(--ph, 0); }
+.w2-split .lab-grid { gap: 18px; }
+@container (min-width: 820px) {
+  .w2-split .lab-sim, .w2-split .lab-q { display: flex; }
+  .w2-split .lab-sim > *, .w2-split .lab-q > * { order: 0; }
+  .w2-split .lab-grid { gap: 22px; }
+}
