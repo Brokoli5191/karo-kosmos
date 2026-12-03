@@ -8,15 +8,16 @@
   const D = 1.5; // m Spiegelabstand
   const C = 3e8;
   const T0 = (D / C) * 1e9; // 5 ns pro Tick in der ruhenden Uhr
+  // Zielfenster ±0,005 (Missionen 1 und 2): mit den Feinknöpfen auch am Handy erreichbar, 0,5 c oder 0,8 c liegen weit daneben
   const MISSIONS = [
     { id: 'half', text: 'Stell $v$ so ein, dass die bewegte Uhr **halb so schnell** tickt wie die ruhende, also für einen Tick doppelt so lange braucht: $Δt\'\' = 2·Δt\'$.',
-      hint: 'Halb so schnell heißt $γ = 2$.', test: b => Math.abs(b - Math.sqrt(3) / 2) < .004,
+      hint: 'Halb so schnell heißt $γ = 2$.', test: b => Math.abs(b - Math.sqrt(3) / 2) < .005,
       answer: 'γ = 2 ⇒ $v = c·\\sqrt{1 − 1/4} ≈ 0{,}866\\,c$.', why: 'Bei $γ = 2$ ist $Δt\'\' = 2·Δt\'$: Die bewegte Uhr braucht für einen Tick doppelt so lange wie die ruhende.' },
     { id: 'gamma125', text: 'Stell $v$ so ein, dass $γ = 1{,}25$ ist.',
-      hint: '$γ = 1{,}25$ gehört zu $v = 0{,}6\\,c$.', test: b => Math.abs(b - .6) < .004,
+      hint: 'Rechne zurück: $v = c·\\sqrt{1 − 1/γ^2}$ mit $γ = 1{,}25$.', test: b => Math.abs(b - .6) < .005,
       answer: '$v = 0{,}6\\,c$ ⇒ $γ = \\frac{1}{\\sqrt{1 − 0{,}36}} = 1{,}25$.', why: 'Damit tickt die bewegte Uhr nur noch mit $1/1{,}25 = 0{,}8$, also 80 % der Ruhrate.' },
     { id: 'stop', text: 'Stell $v$ so ein, dass die bewegte Uhr **fast stillsteht**: $γ > 20$.',
-      hint: 'Das passiert sehr nahe an $c$: Probier $0{,}999\\,c$.', test: b => KKRel.gammaBeta(b) > 20,
+      hint: 'Das passiert erst sehr nahe an $c$: Bei $0{,}99\\,c$ ist $γ$ erst etwa 7.', test: b => KKRel.gammaBeta(b) > 20,
       answer: 'Zum Beispiel $v = 0{,}999\\,c$ ⇒ $γ ≈ 22{,}4$. Die bewegte Uhr tickt dann nur noch mit etwa 4,5 % der Ruhrate.', why: 'Je näher $v$ an $c$, desto größer $γ$. Bei $v = c$ wäre $γ$ unendlich – Division durch 0.' }
   ];
 
@@ -27,14 +28,19 @@
     return fmt(x, 3) + ' ns';
   };
 
-  /* Für „Frag Claude“: die Situation jeder Mission, ohne Spielangaben */
-  const LC_SCENE = 'Lichtuhr: Ein Photon läuft zwischen zwei Spiegeln im Abstand d = 1,5 m hin und her, ein Tick ist einmal die Strecke d. Eine Uhr ruht und braucht pro Tick Δt′ = d/c = 5 ns. Eine gleiche Uhr fliegt mit der Geschwindigkeit v vorbei; der Beobachter, an dem sie vorbeifliegt, misst für sie pro Tick Δt″ = γ·Δt′ mit γ = 1/√(1 − v²/c²). Aufgabe mit einem Regler für v:';
+  /* Für „Frag Claude“: die physikalische Situation, ohne Spiel- und Bedienangaben */
+  const LC_BASE = 'Lichtuhr: Ein Photon läuft zwischen zwei Spiegeln im Abstand d = 1,5 m hin und her, ein Tick ist einmal die Strecke d. Eine Uhr ruht und braucht pro Tick Δt′ = d/c = 5 ns. Eine gleiche Uhr fliegt mit der Geschwindigkeit v vorbei; der Beobachter, an dem sie vorbeifliegt, misst für sie pro Tick Δt″ = γ·Δt′ mit γ = 1/√(1 − v²/c²).';
+  const LC_SCENE = LC_BASE + ' Aufgabe:';
+  const LC_FREE = LC_BASE + ' Zwei gleiche Lichtuhren: Uhr A ruht in Raumschiff RS2, Uhr B in Raumschiff RS1, die beiden Raumschiffe fliegen mit v aneinander vorbei. In RS2 gemessen tickt Uhr B langsamer, in RS1 gemessen tickt Uhr A langsamer.';
 
   registerMode('w2', 'lightclock', (root, ctx) => {
-    let beta = .6, view = 'rs2', mode = 0, mistakes = 0, T = 0, solvedN = 0;
+    let beta = .3, view = 'rs2', mode = 0, mistakes = 0, T = 0, solvedN = 0; // 0,3 c löst keine Mission
     const sv = Store.data.parts['w2/lightclock'] || {};
-    // Zwischenstand: m = Anzahl gelöster Missionen (nach dem Abschluss leer, dann geht es vorne los)
-    if (Number.isInteger(sv.m)) { solvedN = clamp(sv.m, 0, MISSIONS.length); mistakes = sv.mistakes || 0; }
+    // Zwischenstand: m = Anzahl gelöster Missionen, beta = Reglerstand (nach dem Abschluss leer, dann geht es vorne los)
+    if (Number.isInteger(sv.m)) {
+      solvedN = clamp(sv.m, 0, MISSIONS.length); mistakes = sv.mistakes || 0;
+      if (Number.isFinite(sv.beta)) beta = clamp(sv.beta, 0, .999);
+    }
 
     const tabBar = tabs([{ label: 'Missionen', done: ctx.done() }, { label: 'Freies Spiel' }], i => { mode = i ? 1 : 0; setupMode(); });
     const missionBox = h('div', { class: 'sheet lined mission stack-s' });
@@ -57,12 +63,15 @@
       });
       viewSeg.append(c);
     });
-    const svSlider = slider({ id: 'lc-v', label: 'Geschwindigkeit $v$', min: 0, max: .999, step: .001, value: beta, show: b => `${fmt(b, 3)} c`, oninput: b => { beta = b; resetTime(); updateAll(); } });
-    const resetBtn = h('button', { class: 'btn small', type: 'button' }, 'Auf 0 zurücksetzen');
-    resetBtn.addEventListener('click', () => { beta = 0; svSlider.set(0); resetTime(); updateAll(); Sound.play('click'); });
-    controls.append(h('h3', {}, 'Regler'), svSlider, viewSeg,
-      h('p', { class: 'muted', html: rich('Die Uhr mit $d = 1{,}5$ m braucht ruhend $Δt\' = d/c = 5$ ns pro Tick.') }),
-      h('div', { class: 'row' }, resetBtn));
+    const svSlider = slider({ id: 'lc-v', label: 'Geschwindigkeit $v$', min: 0, max: .999, step: .001, value: beta, show: b => `${fmt(b, 3)} c · γ = ${fmt(KKRel.gammaBeta(b), 3)}`, oninput: b => { beta = b; resetTime(); updateAll(); } });
+    svSlider.input.addEventListener('change', () => persist()); // Reglerstand beim Loslassen merken
+    const setBeta = b => { beta = b; svSlider.set(b); resetTime(); updateAll(); persist(); Sound.play('click'); };
+    // Feinknöpfe: Am Handy ist ein Pixel des Reglers schon etwa 0,003 c
+    const fine = d => h('button', { class: 'btn small', type: 'button', 'aria-label': `v um 0,001 c ${d > 0 ? 'erhöhen' : 'verringern'}`, onclick: () => setBeta(clamp(Math.round((beta + d) * 1000) / 1000, 0, .999)) }, d > 0 ? '+0,001 c' : '−0,001 c');
+    const resetBtn = h('button', { class: 'btn small ghost', type: 'button' }, 'Auf 0 zurücksetzen');
+    resetBtn.addEventListener('click', () => setBeta(0));
+    controls.append(h('h3', {}, 'Regler'), svSlider, h('div', { class: 'row' }, fine(-.001), fine(.001), resetBtn), viewSeg,
+      h('p', { class: 'muted', html: rich('Die Uhr mit $d = 1{,}5$ m braucht ruhend $Δt\' = d/c = 5$ ns pro Tick.') }));
 
     // Laptop: Lichtuhren links, rechts Reiter, Aufträge und darunter die Regler. Die Werte-Tabelle steht darunter in Textbreite.
     root.append(h('p', { class: 'muted', html: rich('**RS1** = Raumschiff von Zweistein, darin ruht Uhr B. **RS2** = Raumschiff von Einstein, darin ruht Uhr A. Jede Sicht zeigt alles aus einem der beiden Raumschiffe.') }),
@@ -72,9 +81,8 @@
 
     /* ---------- Canvas ---------- */
     const S = makeCanvas(lcWrap, .62, 500);
-    let cols = {};
-    const readCols = () => { cols = { text: cssVar('--text'), ink: cssVar('--ink'), red: cssVar('--red'), pencil: cssVar('--pencil'), sheet: cssVar('--sheet'), paper: cssVar('--paper'), grid: cssVar('--grid'), beam: cssVar('--beam'), ok: cssVar('--ok') }; };
-    readCols();
+    const pal = w2Palette();
+    let cols = pal();
 
     const gammaNow = () => KKRel.gammaBeta(beta);
     const tMove = () => gammaNow() * T0;
@@ -193,6 +201,7 @@
       flashA = Math.max(0, flashA - dt); flashB = Math.max(0, flashB - dt);
 
       const W = S.w, H = S.h, x = S.ctx;
+      cols = pal(); // neu, sobald hell/dunkel wechselt
       x.clearRect(0, 0, W, H);
       x.fillStyle = cols.paper; x.fillRect(0, 0, W, H);
       const [L, R] = panelRect(W, H);
@@ -247,7 +256,7 @@
     let finished = false; // nach dem Abschluss nichts mehr speichern: beim nächsten Mal geht es frisch los
     function persist(at) {
       if (finished) return;
-      Store.data.parts['w2/lightclock'] = { m: solvedN, mistakes, at: Number.isInteger(at) ? at : (F ? F.st.index : 0) };
+      Store.data.parts['w2/lightclock'] = { m: solvedN, mistakes, at: Number.isInteger(at) ? at : (F ? F.st.index : 0), beta };
       Store.save();
     }
     function missionCard(i, solvedBefore, next) {
@@ -255,7 +264,8 @@
       const card = qcard({ q: M.text, label: 'Regler-Auftrag', ctx: { task: LC_SCENE + ' ' + plain(M.text) } });
       const check = h('button', { class: 'btn primary', type: 'button' }, 'Einstellung prüfen');
       const fb = h('div', { class: 'stack-s' });
-      card.add(h('p', { class: 'muted', html: rich('Tipp: ' + M.hint) }),
+      // Kein Tipp vor dem ersten Versuch: M.hint kommt erst nach einer falschen Einstellung
+      card.add(h('p', { class: 'muted', html: rich('Beobachte $γ$, während du $v$ änderst. Mit $−0{,}001\\,c$ und $+0{,}001\\,c$ stellst du genau ein.') }),
         h('p', { class: 'muted', html: rich('Kontrollfrage: **Relativ zu wem bewegt sich die Uhr? Der misst die längere Zeit.**') }),
         h('div', { class: 'row' }, check), fb);
       const solvedView = () => { check.disabled = true; fb.innerHTML = ''; fb.append(feedback(true, { title: solvedBefore ? 'Schon gelöst.' : 'Richtig eingestellt!', body: M.answer + ' ' + M.why })); };
@@ -300,7 +310,7 @@
     function setupMode() {
       missionBox.hidden = mode === 1;
       freeBox.hidden = mode !== 1;
-      ctx.setHelp({ task: mode === 1 ? LC_SCENE + ' Freies Spiel: v einstellen und beobachten, wie die vorbeifliegende Uhr langsamer tickt; Sicht RS1/RS2 umschalten.' : LC_SCENE, answer: '', feedback: '' });
+      ctx.setHelp({ task: mode === 1 ? LC_FREE : LC_BASE, answer: '', feedback: '' });
       resetTime();
       updateAll();
     }
