@@ -93,10 +93,11 @@
     const card = orderq({ q: O.q, label: 'Ordnen', steps: O.steps, task: O.task,
       intro: 'Am Griff ⋮⋮ ziehen, oder einen Abschnitt antippen und dann die Stelle, an die er soll.',
       okTitle: 'Richtig geordnet!', okText: O.ok, needDefault: 'Ganz am Anfang steht die kalte Gaswolke, aus der alles entsteht.',
+      listLabel: 'Lebensabschnitte',
+      hintFirst: 'Womit fängt alles an? Mit dem Stoff, aus dem ein Stern entsteht.',
+      hintLater: 'Welcher Abschnitt braucht **nur** das, was in den grün markierten Abschnitten schon passiert ist?',
       done, onSolved: () => api.solved(card) });
-    return W7.orderHints(card, { listLabel: 'Lebensabschnitte',
-      first: 'Womit fängt alles an? Mit dem Stoff, aus dem ein Stern entsteht.',
-      later: 'Welcher Abschnitt braucht **nur** das, was in den grün markierten Abschnitten schon passiert ist?' });
+    return card;
   }
 
   registerMode('w7', 'sonne', (root, ctx) => {

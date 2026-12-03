@@ -336,23 +336,6 @@ const W7 = (() => {
     return F;
   }
 
-  /**
-   * orderq ist für Herleitungen gebaut (Tipps zu „Ausgangsgleichung“ und „Rechenschritt“). Für Abläufe wie
-   * Lebensabschnitte oder die Schlusskette eigene Tipps nach einem Fehlversuch und eine eigene Listen-Beschriftung.
-   */
-  function orderHints(card, { first, later, listLabel = '' }) {
-    const list = card.querySelector('.sort-list');
-    if (list && listLabel) list.setAttribute('aria-label', listLabel);
-    const check = card.querySelector('.row .btn.primary');
-    if (check) check.addEventListener('click', () => {
-      const hint = card.querySelector('.fb.bad .hint');
-      if (!hint) return;
-      const top = card.querySelector('.sort-item');
-      hint.innerHTML = rich(top && top.classList.contains('bad') ? first : later);
-    });
-    return card;
-  }
-
   /** Tag/Nacht-Wechsel melden (Umschalter im Spiel oder Systemeinstellung): fn() neu zeichnen. Rückgabe: abmelden */
   function onTheme(fn) {
     const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
@@ -370,6 +353,6 @@ const W7 = (() => {
     S, WHO, ZW_OVER, fmtK, fmtC, fmtL, fmtLam, fmtYears, rng, pick, between, newSeed,
     spr, txt, arrow, wrap, curvePath,
     G, hx, hy, invT, invL, inPlot, hrdFrame, hrdRegions, hrdStar, hrdSvg, svgPoint, hrdView, markerSvg, REG, REG_LABEL,
-    solvedCard, flow, triesOf, askOf, RULE, data, onTheme, orderHints
+    solvedCard, flow, triesOf, askOf, RULE, data, onTheme
   };
 })();
