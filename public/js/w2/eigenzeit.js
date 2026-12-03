@@ -47,7 +47,7 @@
       const tau = g * TAU0;
       return {
         title: 'Myon in der Atmosphäre',
-        text: `Ein Myon fliegt mit $v = ${fmt(beta, 3)}\\,c$. In seinem eigenen Ruhesystem ist seine mittlere Lebensdauer $τ_0 = 2{,}2\\,\\text{µs}$.`,
+        text: `Ein Myon fliegt relativ zur Erde mit $v = ${fmt(beta, 3)}\\,c$. In seinem eigenen Ruhesystem ist seine mittlere Lebensdauer $τ_0 = 2{,}2\\,\\text{µs}$.`,
         who: { q: 'Wer misst die **Eigenzeit** $τ_0$ des Myons?',
           opts: [
             { t: 'Das Myon selbst, also eine Uhr, die mitfliegt.', ok: true, why: 'Im eigenen Ruhesystem ist das Myon in Ruhe. Seine Uhr misst die Eigenzeit $τ_0$.' },
@@ -116,8 +116,8 @@
         who: { q: 'Wer von beiden misst die Uhr des anderen als langsamer?',
           opts: [
             { t: 'Beide: Jeder misst die Uhr des anderen als langsamer.', ok: true, why: 'Die Situation ist symmetrisch, und das ist kein Widerspruch: Jeder vergleicht die eine Uhr des anderen mit zwei eigenen, synchronisierten Uhren, und was gleichzeitig ist, hängt vom System ab (Welt 3). Unsymmetrisch wird es erst, wenn einer umkehrt und damit das Inertialsystem wechselt (Welt 4). (Sehen ist etwas anderes: Beim Annähern sieht man die andere Uhr wegen des Dopplereffekts sogar schneller gehen, Welt 5.)' },
-            { t: 'Nur A, weil A zuerst gestartet ist.', why: 'Wer zuerst gestartet ist, spielt für gleichförmige Bewegung keine Rolle. Es gibt kein ausgezeichnetes Ruhesystem.' },
-            { t: 'Nur B, weil B schneller ist.', why: '„Schneller“ ist relativ. Beide messen dieselbe Relativgeschwindigkeit $v$.' }
+            { t: 'Nur A, weil A zuerst gestartet ist und darum länger unterwegs ist.', why: 'Wer zuerst gestartet ist, spielt für gleichförmige Bewegung keine Rolle. Gemessen wird beim Vorbeiflug, und es gibt kein ausgezeichnetes Ruhesystem.' },
+            { t: 'Nur B, weil sich B bewegt und A dabei in Ruhe bleibt.', why: '„In Ruhe“ ist relativ: Für B bewegt sich A genauso schnell, mit derselben Relativgeschwindigkeit $v$. Kein Inertialsystem ist ausgezeichnet.' }
           ], hint: 'Postulat 1: Kein Inertialsystem ist ausgezeichnet.' },
         calc: { q: 'Wie groß ist der Faktor $γ = \\frac{1}{\\sqrt{1 − v^2/c^2}}$ für diese Relativgeschwindigkeit?', unit: '', answer: g, tol: Math.max(.01, g * .01),
           checks: [
@@ -139,8 +139,8 @@
         who: { q: 'Wer misst für diese beiden Ereignisse die **Eigenzeit**?',
           opts: [
             { t: 'Die Beobachterin am Bahnsteig mit ihrer einen Uhr.', ok: true, why: 'Beide Ereignisse passieren an derselben Stelle bei ihr (vor ihr am Bahnsteig). Eine Uhr, ein Ort – das ist die Eigenzeit.' },
-            { t: 'Die beiden Uhren im Zug (vorne und hinten).', why: 'Die zwei Zuguhren sind an **verschiedenen Orten**. Ihre Zeit ist keine Eigenzeit; sie messen die Zug-Zeit $L_0/v$.' },
-            { t: 'Beide messen dieselbe Eigenzeit.', why: 'Nein: Nur die Bahnsteiguhr ist bei beiden Ereignissen am selben Ort. Die Zuguhren sind es nicht.' }
+            { t: 'Die beiden Uhren im Zug, eine vorne und eine hinten.', why: 'Die zwei Zuguhren sind an **verschiedenen Orten**. Ihre Zeit ist keine Eigenzeit; sie messen die Zug-Zeit $L_0/v$.' },
+            { t: 'Beide messen dieselbe Eigenzeit, weil der Zug gleichförmig fährt.', why: 'Gleichförmig heißt nicht gleich: Nur die Bahnsteiguhr ist bei beiden Ereignissen am selben Ort. Die Zuguhren messen die längere Zeit $L_0/v$.' }
           ], hint: 'Eigenzeit: eine Uhr, beide Ereignisse am selben Ort.' },
         calc: { q: 'Welche Zeit misst die Uhr der Beobachterin zwischen den beiden Ereignissen? Gib sie in ns an.', unit: 'ns', answer: tStation * 1e9, tol: Math.max(5, tStation * 1e9 * .03),
           checks: [
@@ -171,6 +171,8 @@
     );
     ctx.setHelp({ task: 'Eigenzeit und Eigenlänge erkennen: Wer misst in einer Situation die Eigenzeit Δt0 bzw. die Eigenlänge L0? Danach rechnen mit Δt = γ·Δt0 und L = L0/γ.', values: {} });
     const showTally = () => { tally.textContent = mistakes ? `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'}` : 'Noch kein Fehler.'; };
+    // Fehlversuche zählen sofort (auch nach dem Neuladen), nicht erst beim Lösen
+    const miss = d => { mistakes += d; showTally(); persist(); };
 
     function persist() {
       if (finished) return;
@@ -182,12 +184,14 @@
       const k = Math.floor(j / 2), C = scenario(k), calc = j % 2 === 1;
       const Q = calc ? C.calc : C.who;
       const task = plain(C.text) + ' ' + plain(Q.q);
-      const onDone = (first, m) => { mistakes += m; showTally(); next(); };
+      const onDone = () => next();
       const el = calc
         ? numq({ q: Q.q, label: 'Jetzt rechnen', unit: Q.unit, answer: Q.answer, tol: Q.tol, checks: Q.checks, hint: Q.hint, solution: Q.solution, task, done, onDone })
         : mcq({ q: Q.q, label: 'Wer misst was?', opts: Q.opts, hint: Q.hint, task, done, onDone });
       el.insertBefore(h('div', { class: 'q-scene' }, h('span', { class: 'q-scene-h' }, `Fall ${k + 1}: ${C.title}`), h('span', { html: rich(C.text) })), el.firstChild);
-      return askCtx(el, { lab: false }, false);
+      askCtx(el, { lab: false }, false);
+      if (!done) liveMiss(el, miss);
+      return el;
     }
     function startFlow() {
       box.innerHTML = '';
@@ -200,7 +204,7 @@
             if (finished) return;
             finished = true;
             fin.disabled = true;
-            if (!ctx.done()) ctx.finish(starsFrom(mistakes, 1, 4), `Eigenzeit-Detektiv geschafft! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alle Fälle auf Anhieb richtig.'} Du erkennst jetzt, wem die Uhr gehört.`);
+            ctx.finish(starsFrom(mistakes, 1, 4), `Eigenzeit-Detektiv geschafft! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alle Fälle auf Anhieb richtig.'} Du erkennst jetzt, wem die Uhr gehört.`);
             Progress.clearPart('w2', 'eigenzeit');
             last.add(h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { Sound.play('click'); restart(); } }, 'Neu starten mit anderen Zahlen')));
           });
