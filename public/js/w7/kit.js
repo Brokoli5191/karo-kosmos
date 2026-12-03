@@ -17,18 +17,20 @@ const W7 = (() => {
   };
 
   /* ---------------- Zahlen ---------------- */
-  const fmtK = T => `${fmt(Math.round(T), 0)} K`;
-  const fmtC = t => `${fmt(Math.round(t), 0)} °C`;
+  // Zwischen Zahl und Einheit ein geschütztes Leerzeichen: kein Zeilenumbruch mitten in „1,1 L☉“ oder „4 500 K“
+  const NB = ' ';
+  const fmtK = T => `${fmt(Math.round(T), 0)}${NB}K`;
+  const fmtC = t => `${fmt(Math.round(t), 0)}${NB}°C`;
   /** Leuchtkraft in L☉: 2 gültige Stellen, große Werte gerundet */
-  const fmtL = L => `${L >= 1000 ? fmt(+L.toPrecision(2), 0) : fmtSig(L, 2)} L☉`;
+  const fmtL = L => `${L >= 1000 ? fmt(+L.toPrecision(2), 0) : fmtSig(L, 2)}${NB}L☉`;
   /** Wellenlänge (in m) mit passender Einheit: 500 nm, 9,35 µm */
-  const fmtLam = (lam, sig = 3) => fmtQty(lam, 'm', sig, ['nm', 'µm', 'mm', 'm']);
+  const fmtLam = (lam, sig = 3) => fmtQty(lam, 'm', sig, ['nm', 'µm', 'mm', 'm']).replace(/ (?=\S+$)/, NB);
   /** Jahre: 4,6 Mrd. Jahre, 20 Mio. Jahre, 10 000 Jahre */
   function fmtYears(a) {
     if (!Number.isFinite(a)) return '–';
-    if (a >= 1e9) return `${fmtSig(a / 1e9, 3)} Mrd. Jahre`;
-    if (a >= 1e6) return `${fmtSig(a / 1e6, 3)} Mio. Jahre`;
-    return `${fmt(+a.toPrecision(2), 0)} Jahre`;
+    if (a >= 1e9) return `${fmtSig(a / 1e9, 3)}${NB}Mrd. Jahre`;
+    if (a >= 1e6) return `${fmtSig(a / 1e6, 3)}${NB}Mio. Jahre`;
+    return `${fmt(+a.toPrecision(2), 0)}${NB}Jahre`;
   }
 
   /* ---------------- Zufall mit Seed ---------------- */

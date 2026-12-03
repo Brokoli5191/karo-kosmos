@@ -77,7 +77,7 @@
     const Tt = W7.fmtK(r2(c.Tans));
     const q2 = {
       kind: 'mc',
-      q: `Der Stern hat $T ≈$ ${Tt} und $L ≈$ ${Lt}. In welcher Gruppe des HRD liegt er?`,
+      q: `Der Stern hat $T ≈$\u00a0${Tt} und $L ≈$\u00a0${Lt}. In welcher Gruppe des HRD liegt er?`,
       task: `Ein Stern hat eine Oberflächentemperatur von ca. ${plain(Tt)} und eine Leuchtkraft von ca. ${plain(Lt)} (L☉ = Leuchtkraft der Sonne). In welcher Gruppe des Hertzsprung-Russell-Diagramms liegt er: Hauptreihe, Riesen, Überriesen oder Weiße Zwerge?`,
       opts: ['ms', 'giant', 'super', 'wd'].map(g => ({ t: S.GROUP[g], ok: g === c.group, why: W7.data.hrd.groupWhy(star, g) })),
       hint: 'Heiß ist links, kühl rechts; oben hell, unten lichtschwach. Wo läge ein Hauptreihenstern mit dieser Temperatur?'
@@ -86,7 +86,7 @@
       .concat(c.dis.map(d => ({ t: SAY[d], why: `Das passt zu ${FITS[d]}. Dieser Stern ist aber ${IS[c.type]}.` })));
     const q3 = {
       kind: 'mc',
-      q: `Der Stern ($T ≈$ ${Tt}, $L ≈$ ${Lt}) ${IN_GROUP[c.group]}. Welche Aussage über seinen Lebensabschnitt stimmt?`,
+      q: `Der Stern ($T ≈$\u00a0${Tt}, $L ≈$\u00a0${Lt}) ${IN_GROUP[c.group]}. Welche Aussage über seinen Lebensabschnitt stimmt?`,
       task: `Ein Stern hat eine Oberflächentemperatur von ca. ${plain(Tt)} und eine Leuchtkraft von ca. ${plain(Lt)}; im Hertzsprung-Russell-Diagramm ${IN_GROUP[c.group]}. Welche Aussage über seinen Lebensabschnitt stimmt?`,
       opts: opts3,
       hint: c.group === 'ms' ? 'Auf der Hauptreihe entscheidet die Masse über den weiteren Weg: heiß und hell heißt massereich.' : 'Was ist im Kern schon verbraucht, und was kommt als Nächstes?'
