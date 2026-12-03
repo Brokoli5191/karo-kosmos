@@ -22,10 +22,10 @@ const CHANGELOG = [
       'Garage und Raumschiff sind als **Standardbeispiel** gekennzeichnet.',
       'Drei neue Formelheft-Einträge: Reise, Altersunterschied der Zwillinge, Gleichzeitigkeitssprung (Bonus).',
       '**Labore am Laptop:** Simulation links, Regler und Frage rechts daneben – auch mit aufgeklapptem Formelheft musst du nicht mehr zwischen Bild und Aufgabe scrollen. Am Handy bleibt alles untereinander.',
-      '**Hinweise verraten nichts:** Der Rechenhinweis zeigt den Ansatz, nie das Ergebnis.',
-      '**Frag Claude:** Formeln kommen als lesbarer Text an statt als Formel-Code.',
+      '**Rechenhinweise verraten nichts:** Der Hinweis nach einer falschen Rechnung zeigt den Ansatz, nie das Ergebnis.',
+      '**Frag Claude:** Formeln kommen als lesbarer Text an statt als Formel-Code, Ungleichungen bleiben vollständig, Punktestände bleiben draußen.',
       '**Ziehen und Ordnen:** Zeilen lassen sich am Handy und mit der Maus über mehrere Plätze auf einmal ziehen.',
-      '**Kleinigkeiten:** „Jahre“ und „Tage“ statt „a“ und „d“ in Hinweisen, die Seite wackelt am Handy nicht mehr seitwärts, eine wiederholte Schularbeit startet mit leeren Erklärfeldern, gesperrte Regler sehen gesperrt aus, der Tastatur-Fokus ist gut sichtbar.',
+      '**Kleinigkeiten:** „Jahre“ und „Tage“ statt „a“ und „d“ in Hinweisen, „Jahren“ und „Lichtjahren“ gelten als Einheit, der Pfad auf der Weltkarte läuft nicht mehr durch die Beschriftungen, die Seite wackelt am Handy nicht mehr seitwärts, eine wiederholte Schularbeit startet mit leeren Erklärfeldern, gesperrte Regler sehen gesperrt aus, der Tastatur-Fokus ist gut sichtbar.',
       'Welt 2, Herleitungs-Puzzle: Lorentz-FitzGerald ist ein freiwilliger Bonus, der Modus ist auch ohne ihn fertig.'
     ]
   },
