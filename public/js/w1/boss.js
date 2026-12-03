@@ -5,6 +5,7 @@
    Teil C Erklären (je 3 P, Selbstvergleich mit Musterlösung).
    Eine Aufgabe pro Screen, freies Blättern. Fehler werden erklärt,
    man darf nochmal: 1. Versuch volle Punkte, danach weniger.
+   Fehlversuche je Aufgabe werden sofort gespeichert (miss).
    ===================================================================== */
 (() => {
   const MC = [
@@ -121,6 +122,10 @@
     const sv = Store.data.parts['w1/boss'] || {};
     const saved = sv.pts || {};
     const ek = Object.assign({}, sv.ek || {}); // Erklär-Aufgaben: abgehakte Kernpunkte
+    // Fehlversuche je Aufgabe, sofort gespeichert: Nach dem Neuladen gibt es dafür nicht wieder volle Punkte
+    const miss = Object.assign({}, sv.miss || {});
+    const missOf = key => miss[key] || 0;
+    const addMiss = key => d => { miss[key] = missOf(key) + d; persist(); };
     let ready = false, submitted = false;
     ctx.setHelp({ task: 'Schularbeit-Simulation: Michelson-Morley-Experiment und Postulate der speziellen Relativitätstheorie.', values: {} });
     const TASKS = [];        // { key, points, n, mode, wrap }
@@ -140,7 +145,7 @@
 
     function persist() {
       if (submitted) return; // nach der Abgabe ist der Zwischenstand leer (Wiederholung startet frisch)
-      Store.data.parts['w1/boss'] = { pts: Object.assign({}, pts), ek: Object.assign({}, ek), at: Math.max(0, st.index) };
+      Store.data.parts['w1/boss'] = { pts: Object.assign({}, pts), ek: Object.assign({}, ek), miss: Object.assign({}, miss), at: Math.max(0, st.index) };
       Store.save();
     }
     function update() {
@@ -177,16 +182,20 @@
 
     MC.forEach((m, i) => {
       let t;
-      const card = mcq({ q: m.q, opts: m.opts, hint: m.hint, done: was('mc' + i), onDone: (first, mis) => t.setPts(mis === 0 ? 1 : mis === 1 ? .5 : 0) });
+      const key = 'mc' + i;
+      const card = mcq({ q: m.q, opts: m.opts, hint: m.hint, done: was(key), onDone: () => t.setPts(missOf(key) === 0 ? 1 : missOf(key) === 1 ? .5 : 0) });
       askCtx(card, { lab: false }, false);
-      t = task('mc' + i, 1, 'Teil A · Multiple Choice', card, m.mode);
+      if (!was(key)) liveMiss(card, addMiss(key));
+      t = task(key, 1, 'Teil A · Multiple Choice', card, m.mode);
     });
     CALC.forEach((c, i) => {
       let t;
-      const card = numq(Object.assign({}, c, { countReveal: false, done: was('r' + i) ? (saved['r' + i] === 0 ? 'shown' : true) : false,
-        onDone: (first, mis, revealed) => t.setPts(revealed ? 0 : mis === 0 ? 2 : mis === 1 ? 1 : .5) }));
+      const key = 'r' + i;
+      const card = numq(Object.assign({}, c, { countReveal: false, done: was(key) ? (saved[key] === 0 ? 'shown' : true) : false,
+        onDone: (first, mis, revealed) => t.setPts(revealed ? 0 : missOf(key) === 0 ? 2 : missOf(key) === 1 ? 1 : .5) }));
       askCtx(card, { lab: false }, false);
-      t = task('r' + i, 2, 'Teil B · Rechnen', card, c.mode);
+      if (!was(key)) liveMiss(card, addMiss(key));
+      t = task(key, 2, 'Teil B · Rechnen', card, c.mode);
     });
     EXPLAIN.forEach((e, i) => {
       let t;
