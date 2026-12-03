@@ -52,9 +52,9 @@
   };
 
   const BINS = [
-    { id: 'geo', name: 'Für die Erde in der Mitte', sub: '(damals)' },
-    { id: 'helio', name: 'Für die Sonne in der Mitte', sub: '' },
-    { id: 'both', name: 'Passt zu beiden', sub: 'Weltbildern' }
+    { id: 'geo', name: 'Spricht für Ptolemäus', sub: '(Erde in der Mitte, damals)' },
+    { id: 'helio', name: 'Spricht für Kopernikus', sub: '(Sonne in der Mitte)' },
+    { id: 'both', name: 'Erklären beide gleich gut', sub: '(Ptolemäus und Kopernikus)' }
   ];
   const ARGS = [
     { cat: 'geo', t: 'Man spürt nichts davon, dass sich die Erde bewegt.', ex: 'Damals ein starkes Argument für die ruhende Erde. Heute wissen wir: Eine fast gleichförmige Bewegung spürt man nicht, das ist das Relativitätsprinzip (Welt 1).',
@@ -64,9 +64,9 @@
     { cat: 'both', t: 'Mars fährt etwa alle 26 Monate eine Schleife.', ex: 'Ptolemäus erklärt sie mit Epizyklen, Kopernikus mit dem Überholen. Beide Modelle liefern dieselbe Richtung zum Mars.',
       no: { geo: 'Auch das heliozentrische Bild erklärt die Schleife: Die Erde überholt Mars.', helio: 'Auch das geozentrische Bild erklärt die Schleife: mit Epizyklen.' } },
     { cat: 'helio', t: 'Venus zeigt alle Phasen, fast voll ist sie klein (Galilei 1610).', ex: 'Venus läuft um die Sonne. Das widerlegt die Anordnung von Ptolemäus, bei dem Venus immer zwischen Erde und Sonne bleibt (Tychos Mischmodell erklärt die Phasen allerdings auch).',
-      no: { geo: 'Bei Ptolemäus bleibt Venus immer zwischen Erde und Sonne und wäre nie fast voll.', both: 'Das geozentrische Modell von Ptolemäus kann eine fast volle Venus nicht erklären.' } },
+      no: { geo: 'Bei Ptolemäus bleibt Venus immer zwischen Erde und Sonne und wäre nie fast voll.', both: 'Tychos Mischmodell erklärt die Phasen zwar auch – verglichen werden hier aber Ptolemäus und Kopernikus. Ptolemäus kann eine fast volle Venus nicht erklären, also spricht die Beobachtung gegen sein Modell und für die Sonne in der Mitte.' } },
     { cat: 'helio', t: 'Jupiter hat Monde, die um ihn kreisen (Galilei 1610).', ex: 'Nicht alles kreist um die Erde, und ein bewegter Planet verliert seine Monde nicht. Das nahm den Gegnern der bewegten Erde ein Argument.',
-      no: { geo: 'Gerade die Jupitermonde zeigen: Nicht alles kreist um die Erde.', both: 'Die Jupitermonde passen schlecht zum Bild, in dem alles um die Erde kreist.' } },
+      no: { geo: 'Gerade die Jupitermonde zeigen: Nicht alles kreist um die Erde.', both: 'Tychos Mischmodell verträgt die Jupitermonde zwar auch – verglichen werden hier aber Ptolemäus und Kopernikus. Bei Ptolemäus kreist alles um die Erde, und die Monde um Jupiter zeigen, dass das nicht stimmt.' } },
     { cat: 'helio', t: 'Keplers Ellipsen sagen Planetenorte viel genauer voraus.', ex: 'Mit der Sonne in einem Brennpunkt passen Tychos Daten auf wenige Bogenminuten. Keplers Tafeln (1627) sagten zum Beispiel den Merkurdurchgang 1631 richtig voraus.',
       no: { geo: 'Keplers Ellipsen haben die Sonne in einem Brennpunkt. Ein so genaues Modell mit ruhender Erde gab es nicht.', both: 'Die Ellipsen mit der Sonne im Brennpunkt sind ein heliozentrisches Modell.' } },
     { cat: 'both', t: 'Die Sonne geht jeden Tag im Osten auf und im Westen unter.', ex: 'Ob die Sonne um die Erde läuft oder sich die Erde um ihre Achse dreht: Beides erklärt den Tageslauf.',
@@ -92,7 +92,7 @@
       return h('ol', { class: 'w9-timeline' }, ...EVENTS.map(e => h('li', {}, h('span', { class: 'w9-when' }, e.when), h('div', { html: rich(`**${e.who}:** ${e.what}`) }), h('div', { class: 'muted', html: rich(e.ex) }))));
     }
     function round1(done, onDone) {
-      const steps = EVENTS.map((e, i) => ({ t: `**${e.who}:** ${e.what}`, need: i === 0 ? 'Das ist das älteste Ereignis.' : `Das war ${e.when.startsWith('um') ? e.when : 'im Jahr ' + e.when}, davor kommt noch etwas.` }));
+      const steps = EVENTS.map((e, i) => ({ t: `**${e.who}:** ${e.what}`, need: i === 0 ? 'Das ist das älteste Ereignis.' : `Das war ${e.when.startsWith('um') ? e.when : e.when.includes('–') ? 'zwischen ' + e.when.replace('–', ' und ') : 'im Jahr ' + e.when}, davor kommt noch etwas.` }));
       const tl = h('div', { class: 'stack-s', hidden: !done }, h('h3', { class: 'ink' }, 'Der Zeitstrahl'), timelineEl());
       const card = orderq({ q: 'Bring die Ereignisse in die zeitliche Reihenfolge: das älteste zuerst. (Waren zwei fast gleichzeitig, zählen beide Reihenfolgen.)', label: 'Runde 1: Wann?', steps, free: FREE,
         task: 'Ereignisse aus der Geschichte der Astronomie zeitlich ordnen, das älteste zuerst. Waren zwei fast gleichzeitig, zählen beide Reihenfolgen.',
@@ -118,7 +118,7 @@
       const placed = new Set(done ? CHIPS.map(c => c.id) : S.placed);
       const rowEls = {};
       PEOPLE.forEach(p => {
-        const slot = h('div', { class: 'slot' }, 'hierher ziehen');
+        const slot = h('div', { class: 'w9-slot' }, 'hierher ziehen');
         const row = h('div', { class: 'w9-row', 'data-drop': p.id, role: 'button', tabindex: '0', 'aria-label': `Karte zu ${p.name} legen` }, h('div', { class: 'who' }, p.name, h('small', {}, p.when)), slot);
         row.addEventListener('click', () => { if (sel) place(sel, p.id); });
         row.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && sel) { e.preventDefault(); place(sel, p.id); } });
@@ -177,10 +177,10 @@
     }
 
     /* ---------- Runde 3: Wofür spricht es? (eigener Fehlerzähler, auch beim Ziehen) ---------- */
-    const argTask = A => `Wofür spricht diese Beobachtung oder dieses Argument: für die Erde in der Mitte (so sah man es damals), für die Sonne in der Mitte, oder passt es zu beiden Weltbildern? Argument: „${plain(A.t)}“`;
+    const argTask = A => `Wofür spricht diese Beobachtung oder dieses Argument: für Ptolemäus (Erde in der Mitte, so sah man es damals), für Kopernikus (Sonne in der Mitte), oder erklären es beide Weltbilder gleich gut? Verglichen werden Ptolemäus und Kopernikus, nicht Tychos Mischmodell. Argument: „${plain(A.t)}“`;
     function round3(done, onDone) {
       const card = qcard({ q: 'Welches Weltbild stützt die Beobachtung oder das Argument? Zieh die Karte auf einen Stapel oder tipp den Stapel an.', label: 'Runde 3: Wofür spricht es?',
-        ctx: { task: 'Beobachtungen und Argumente den Weltbildern zuordnen: für die Erde in der Mitte (so sah man es damals), für die Sonne in der Mitte, oder passt zu beiden.' } });
+        ctx: { task: 'Beobachtungen und Argumente den Weltbildern zuordnen: für Ptolemäus (Erde in der Mitte, so sah man es damals), für Kopernikus (Sonne in der Mitte), oder erklären es beide gleich gut? Verglichen werden Ptolemäus und Kopernikus, nicht Tychos Mischmodell.' } });
       card.ownMiss = true;
       const slot = h('div', { class: 'card-slot' });
       const binRow = h('div', { class: 'w9-bins' });
@@ -201,7 +201,7 @@
         if (k >= ARGS.length) {
           pos.textContent = 'Alle Karten sortiert.';
           BINS.forEach(b => { binEls[b.id].disabled = true; });
-          slot.append(h('ul', { class: 'clog' }, ...S.deck.map(i => h('li', { html: rich(`**${ARGS[i].t}** – ${BINS.find(b => b.id === ARGS[i].cat).name}${ARGS[i].cat === 'geo' ? ' (damals)' : ''}`) }))));
+          slot.append(h('ul', { class: 'clog' }, ...S.deck.map(i => h('li', { html: rich(`**${ARGS[i].t}** – ${BINS.find(b => b.id === ARGS[i].cat).name}`) }))));
           return;
         }
         const A = ARGS[S.deck[k]];
@@ -241,7 +241,7 @@
       card.add(pos, slot, binRow, fb);
       show();
       if (done) {
-        askCtx(card, { task: 'Beobachtungen und Argumente den Weltbildern zuordnen: für die Erde in der Mitte (so sah man es damals), für die Sonne in der Mitte, oder passt zu beiden.',
+        askCtx(card, { task: 'Beobachtungen und Argumente den Weltbildern zuordnen: für Ptolemäus (Erde in der Mitte, so sah man es damals), für Kopernikus (Sonne in der Mitte), oder erklären es beide gleich gut? Verglichen werden Ptolemäus und Kopernikus, nicht Tychos Mischmodell.',
           tries: S.deck.map(i => ({ t: `${plain(ARGS[i].t)} → ${BINS.find(b => b.id === ARGS[i].cat).name}`, ok: true })), solved: true, feedback: 'Alle Argumente sind richtig sortiert.' }, false);
         fb.append(feedback(true, { title: 'Schon gelöst.', body: 'Alle Argumente liegen auf dem richtigen Stapel.' }));
       }
