@@ -175,7 +175,7 @@
       const fate = p.end ? FATE[tr.fate] : null;
       readout.innerHTML = '';
       readout.append(h('div', { class: 'w7-life-card' },
-        h('div', { class: 'row' }, h('span', { class: 'w7-dot', style: { background: S.color(Math.min(p.T, 40000)).hex }, 'aria-hidden': 'true' }), h('b', { class: 'pixel' }, fate ? (tr.fate === 'none' ? S.STAGE.ms : fate.name) : S.STAGE[p.st])),
+        h('div', { class: 'row' }, h('span', { class: 'w7-dot', style: { background: remnant ? '#9aa3b5' : S.color(Math.min(p.T, 40000)).hex }, 'aria-hidden': 'true' }), h('b', { class: 'pixel' }, fate ? (tr.fate === 'none' ? S.STAGE.ms : fate.name) : S.STAGE[p.st])),
         h('div', { class: 'w7-life-vals', html: rich(`Masse **${tr.title}** · Alter **${W7.fmtYears(p.age)}**${remnant ? ' · T und L: im HRD nicht dargestellt' : p.st === 'sn' ? ` · $L ≈$\u00a0${W7.fmtL(p.L)}` : ` · $T ≈$\u00a0${W7.fmtK(+p.T.toPrecision(2))} · $L ≈$\u00a0${W7.fmtL(p.L)}`}`) }),
         h('p', { html: rich(fate ? fate.text : DESC[p.st]) }),
         lock && lock.hideLife ? null : h('p', { class: 'muted', html: rich(`Lebensdauer: ${tr.life}.`) })));
