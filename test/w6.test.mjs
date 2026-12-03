@@ -115,27 +115,20 @@ test('Bonus: Aberration, Doppler im Bullauge, Terrell-Würfel', () => {
   near(T.front, .8, 1e-12); near(T.side, .6, 1e-12); near(T.angleDeg, 36.8699, 1e-4);
 });
 
-test('Reihenfolgen: jede Reihenfolge, die die Abhängigkeiten einhält, ist richtig', () => {
+test('Herleitung v_schein: genau die zwei erlaubten Reihenfolgen (orderBad aus ui.js)', () => {
   const ctx = vm.createContext({ KKSeen: S, console });
   vm.runInContext(src('js/w6/kit.js'), ctx);
   const P = vm.runInContext('W6Kit.DERIV_SCHEIN', ctx);
-  const deps = P.steps.map(s => s.deps);
-  assert.equal(P.steps.length, 7);
-  assert.equal(S.firstBadOrder([0, 1, 2, 3, 4, 5, 6], deps), -1);
-  assert.equal(S.firstBadOrder([0, 2, 1, 3, 4, 5, 6], deps), -1);   // Ankunft A vor Blitz B: erlaubt
-  assert.equal(S.firstBadOrder([0, 1, 3, 2, 4, 5, 6], deps), -1);   // Ankünfte tauschen: erlaubt
-  assert.equal(S.firstBadOrder([1, 0, 2, 3, 4, 5, 6], deps), 0);
-  assert.equal(S.firstBadOrder([0, 1, 2, 4, 3, 5, 6], deps), 3);
-  // alle 5040 Permutationen: genau die topologischen Ordnungen werden angenommen
+  assert.equal(P.steps.length, 6);
+  for (const st of P.steps) assert.ok(st.t && st.need, 'jeder Schritt mit Text und Begründung');
+  const ui = src('js/ui.js');
+  const at = ui.indexOf('function orderBad');
+  const orderBad = vm.runInNewContext(ui.slice(at, ui.indexOf('\n}\n', at) + 2) + ';orderBad');
   const perms = a => (a.length <= 1 ? [a] : a.flatMap((x, i) => perms(a.slice(0, i).concat(a.slice(i + 1))).map(p => [x, ...p])));
-  let ok = 0;
-  for (const p of perms([0, 1, 2, 3, 4, 5, 6])) {
-    const pos = new Map(p.map((s, i) => [s, i]));
-    const topo = p.every(s => deps[s].every(d => pos.get(d) < pos.get(s)));
-    assert.equal(S.firstBadOrder(p, deps) === -1, topo);
-    if (topo) ok++;
-  }
-  assert.equal(ok, 3);
+  const ok = perms([0, 1, 2, 3, 4, 5]).filter(p => orderBad(p, P.free) === -1).map(p => p.join(''));
+  assert.deepEqual(ok.sort(), ['012345', '021345']);   // nur die beiden Ankunftszeiten dürfen tauschen
+  assert.equal(orderBad([1, 0, 2, 3, 4, 5], P.free), 0);
+  assert.equal(orderBad([0, 1, 2, 4, 3, 5], P.free), 3);
 });
 
 test('Zufall Überlicht-Rätsel: 2000 Fälle, glatte Zahlen, nie trivial, Rundung passt', () => {
@@ -249,7 +242,7 @@ function optionBlocks(code) {
       j++;
     }
     const body = code.slice(i, j);
-    const items = [...body.matchAll(/\{ t: (['`])((?:\\.|(?!\1).)*)\1(, ok: true)?/g)].map(m => ({ len: m[2].replace(/\\\\/g, '\\').length, ok: !!m[3] }));
+    const items = [...body.matchAll(/\{ t: (['`])((?:\\.|(?!\1).)*)\1(, ok: true)?/g)].map(m => ({ text: m[2], len: m[2].replace(/\\\\/g, '\\').length, ok: !!m[3] }));
     if (items.length) out.push(items);
     i = j;
   }
@@ -263,12 +256,37 @@ test('Multiple Choice: genau eine richtige Antwort, die richtige ist nicht syste
       assert.equal(items.filter(x => x.ok).length, 1, `${f}: nicht genau eine richtige Antwort`);
       assert.ok(items.length >= 3, `${f}: zu wenige Antworten`);
       n++;
-      const okLen = items.find(x => x.ok).len;
-      if (items.every(x => x.ok || x.len < okLen)) longest++;
+      const okItem = items.find(x => x.ok);
+      if (items.every(x => x.ok || x.len < okItem.len)) longest++;
+      // Verräter: nur die falschen Antworten beginnen mit „Weil“
+      const weil = items.map(x => /^Weil\b/.test(x.text));
+      assert.ok(!(weil.some(Boolean) && !weil[items.indexOf(okItem)]), `${f}: „Weil“ nur bei falschen Antworten: ${okItem.text}`);
+      // die richtige Antwort ist nicht viel länger als die längste falsche
+      const maxWrong = Math.max(...items.filter(x => !x.ok).map(x => x.len));
+      assert.ok(okItem.len <= maxWrong * 1.35 + 8, `${f}: richtige Antwort auffällig lang: ${okItem.text}`);
     }
   }
   assert.ok(n >= 45, `nur ${n} MC-Fragen gefunden`);
   assert.ok(longest / n <= .35, `richtige Antwort in ${Math.round(100 * longest / n)} % der Fälle die längste`);
+});
+
+test('Texte für Claude: keine Modus-Namen, keine Bedienelemente, keine Weltnummern', () => {
+  const bad = /Fehlerjagd|Detektiv|Labor|Regler|Live-Werte|Knopf|Laufzeit-Kamera|Überlicht-Rätsel|Herleitungs-Puzzle|Bullauge|Spickzettel|Welt \d|\b(oben|unten)\b/;
+  for (const f of MODES) {
+    const code = src(`js/w6/${f}.js`);
+    // task: '…' / task: `…` und die Szenen-Konstanten, aus denen Aufgaben für Claude gebaut werden
+    const lits = [...code.matchAll(/(?:\btask: (?:[A-Z_0-9]+ \+ )?|\b(?:SETUP|SCENE|SCENE_R|FREE_TASK|TASK\d|T\d) = )(['`])((?:\\.|(?!\1).)*)\1/g)].map(m => m[2]);
+    assert.ok(f === 'comic' || lits.length, `${f}: keine Aufgabentexte gefunden`);
+    for (const t of lits) assert.ok(!bad.test(t), `${f}: Claude-Text mit Spiel-Begriff: ${t.slice(0, 120)}`);
+    if (f !== 'comic') assert.ok(/ctx\.setHelp\(\{ task: /.test(code), `${f}: eigener Aufgabentext für Claude fehlt`);
+  }
+  // Comic: Ohne Frage-Karte bekommt Claude den Bildtext, so wie askClean (ui.js) ihn kürzt
+  const ui = src('js/ui.js');
+  const at = ui.indexOf('function askClean');
+  const askClean = vm.runInNewContext(ui.slice(at, ui.indexOf('\n}\n', at) + 2) + ';askClean');
+  const caps = [...src('js/w6/comic.js').matchAll(/\b(?:cap|pre): '((?:\\.|[^'])*)'/g)].map(m => askClean(m[1]));
+  assert.ok(caps.length >= 12, 'Comic: Bildtexte gefunden');
+  for (const t of caps) assert.ok(!bad.test(t) && !/dieser Welt|Bonus/.test(t), `comic: Bildtext mit Spiel-Begriff: ${t.slice(0, 120)}`);
 });
 
 test('Fehlerjagd, Comic und Schularbeit: Fallen, Mitschrift, Wiederholungsanteil', () => {

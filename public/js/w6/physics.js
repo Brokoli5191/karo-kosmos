@@ -104,19 +104,6 @@
     return { front: L / gammaBeta(beta), side: beta * L, angleDeg: Math.asin(beta) / DEG };
   }
 
-  /* ---------- Reihenfolgen in Herleitungen ----------
-     deps[i] = Schritte, die vor Schritt i stehen müssen. Jede Reihenfolge, die das einhält,
-     ist richtig (unabhängige Schritte dürfen tauschen). → erste falsche Stelle oder −1. */
-  function firstBadOrder(order, deps) {
-    const seen = new Set();
-    for (let k = 0; k < order.length; k++) {
-      const s = order[k];
-      if ((deps[s] || []).some(d => !seen.has(d))) return k;
-      seen.add(s);
-    }
-    return -1;
-  }
-
   /* ---------- Zufall (reproduzierbar) ---------- */
   function mulberry32(a) {
     return function () {
@@ -184,7 +171,7 @@
     lightTime, seenX, seenCenter, seenCurve, hyperbola, hyperbolaResidual, emission,
     race, apparentApproach, apparentRecede, betaFromApparent, seenDuration, seenTick, apparentTransverse, transverseMax,
     travelTime, aberrCos, aberrDeg, dopplerStar, terrellCube,
-    firstBadOrder, mulberry32, pick,
+    mulberry32, pick,
     genRace, genFormula, genInverse, genClock, DETECTIVE_TYPES, genDetective
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

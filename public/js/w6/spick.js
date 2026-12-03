@@ -60,7 +60,7 @@
   ];
 
   registerMode('w6', 'spick', (root, ctx) => {
-    ctx.setHelp({ task: 'Spickzettel zur optischen Verzerrung: Sehen ≠ Messen, Lichtlaufzeit, hyperbolischer Stab, scheinbare Überlichtgeschwindigkeit, typische Fehler.' });
+    ctx.setHelp({ task: 'Zusammenfassung zur optischen Verzerrung bei hohen Geschwindigkeiten: Sehen ≠ Messen, Lichtlaufzeit, hyperbolischer Stab, scheinbare Überlichtgeschwindigkeit, typische Fehler.', values: {} });
     const fig = K.stagesSvg(.6);
     const notes = NOTES.map((n, i) => {
       const sec = h('section', { class: `note spick ${i % 2 ? 'tilt-r' : ''} ${i % 3 === 0 ? 'tape' : ''}` },

@@ -15,8 +15,8 @@
       hint: 'Messen = gleichzeitig markieren. Sehen = gleichzeitig ankommen.',
       opts: [
         { t: 'Ein Foto mischt Licht aus verschiedenen Zeiten, es zeigt nicht die gemessene Länge.', ok: true, why: 'Genau. Die Längenkontraktion ist eine Messung. Auf dem Foto kommen Laufzeiteffekte dazu: Ein quer anfliegender Stab wirkt gebogen, ein vorbeifliegender Würfel gedreht (Bonus).' },
-        { t: 'Weil es die Längenkontraktion in Wirklichkeit gar nicht gibt, sie ist nur gerechnet.', why: 'Doch: Gleichzeitig gesetzte Marken haben wirklich den Abstand $\\frac{L_0}{γ}$. Sie ist nur nicht direkt auf Fotos zu sehen.' },
-        { t: 'Weil Kameras für so schnelle Objekte zu langsam sind.', why: 'Es geht nicht um Technik: Auch eine perfekte Kamera sammelt Licht, das zu verschiedenen Zeiten losgeschickt wurde.' }
+        { t: 'Die Längenkontraktion gibt es in Wirklichkeit gar nicht, sie ist nur gerechnet.', why: 'Doch: Gleichzeitig gesetzte Marken haben wirklich den Abstand $\\frac{L_0}{γ}$. Sie ist nur nicht direkt auf Fotos zu sehen.' },
+        { t: 'Kameras sind für so schnelle Objekte zu langsam, das Bild wird unscharf.', why: 'Es geht nicht um Technik: Auch eine perfekte Kamera sammelt Licht, das zu verschiedenen Zeiten losgeschickt wurde.' }
       ] },
     { title: 'Widerlegt Überlicht die Relativität?',
       lines: ['$v = 0{,}8\\,c$ ⇒ $v_{schein} = \\frac{0{,}8\\,c}{0{,}2} = 4\\,c$', 'Das Objekt selbst ist langsamer als Licht.', 'Also widerlegt $v_{schein} = 4\\,c$ die Relativitätstheorie.'], wrong: 2,
@@ -24,8 +24,8 @@
       hint: 'Wodurch teilt man, um auf $4\\,c$ zu kommen?',
       opts: [
         { t: 'Die $4\\,c$ sind nur gesehen, weil die Ankünfte gestaucht sind.', ok: true, why: 'Genau. Man teilt die Strecke durch die **gesehene** Dauer $Δt·(1 − v/c)$. Gemessen fliegt das Objekt mit $0{,}8\\,c$, nichts ist schneller als Licht.' },
-        { t: 'Weil $4\\,c$ falsch gerechnet ist, richtig wären nämlich $0{,}8\\,c$.', why: 'Gerechnet ist richtig: $v_{schein} = 4\\,c$. Falsch ist nur der Schluss, denn es ist ein Laufzeiteffekt.' },
-        { t: 'Weil die Relativitätstheorie Überlicht ausdrücklich erlaubt.', why: 'Kein Körper erreicht $c$. Hier ist aber auch nichts schneller als Licht: Es ist ein Laufzeiteffekt.' }
+        { t: '$4\\,c$ ist falsch gerechnet, richtig wären nämlich $0{,}8\\,c$.', why: 'Gerechnet ist richtig: $v_{schein} = 4\\,c$. Falsch ist nur der Schluss, denn es ist ein Laufzeiteffekt.' },
+        { t: 'Die Relativitätstheorie erlaubt Überlicht ausdrücklich.', why: 'Kein Körper erreicht $c$. Hier ist aber auch nichts schneller als Licht: Es ist ein Laufzeiteffekt.' }
       ] },
     { title: 'Was ich sehe, passiert jetzt?',
       lines: ['Licht vom Mond braucht etwa 1,3 s bis zu uns.', 'Die Sonne sehen wir so, wie sie vor etwa 8 min 19 s war.', 'Was ich sehe, passiert genau in diesem Moment.'], wrong: 2,
@@ -33,8 +33,8 @@
       hint: 'Licht braucht für die Strecke $s$ die Zeit $\\frac{s}{c}$.',
       opts: [
         { t: 'Licht braucht Zeit: Je weiter weg etwas ist, desto älter ist sein Bild.', ok: true, why: 'Mitschrift (IMG_45843): „Alles, was man sieht, ist in der Vergangenheit passiert. Je weiter etwas weg ist, desto weiter in der Vergangenheit.“' },
-        { t: 'Weil das Auge selbst eine kurze Reaktionszeit hat.', why: 'Die kommt noch dazu, ist aber nicht der Punkt: Schon das Licht war $\\frac{s}{c}$ unterwegs.' },
-        { t: 'Weil Licht auf dem Weg zu uns immer langsamer wird.', why: 'Im Vakuum ist Licht immer $c$ schnell (Postulat 2). Es braucht einfach Zeit für die Strecke.' }
+        { t: 'Das Auge hat eine Reaktionszeit, darum ist jedes Bild etwas verspätet.', why: 'Die kommt noch dazu, ist aber nicht der Punkt: Schon das Licht war $\\frac{s}{c}$ unterwegs.' },
+        { t: 'Licht wird auf dem Weg zu uns immer langsamer und kommt darum spät an.', why: 'Im Vakuum ist Licht immer $c$ schnell (2. Postulat). Es braucht einfach Zeit für die Strecke.' }
       ] },
     { title: 'Biegung = Längenkontraktion?',
       lines: ['Der Stab fliegt quer zu seiner Länge direkt auf die Kamera zu.', 'Gemessen ist er gerade und nicht kontrahiert.', 'Die Biegung auf dem Foto ist seine Längenkontraktion.'], wrong: 2,
@@ -42,8 +42,8 @@
       hint: 'In welche Richtung wirkt die Längenkontraktion, und woher kommt die Biegung?',
       opts: [
         { t: 'Quer zur Bewegung gibt es keine Kontraktion, die Biegung ist ein Laufzeiteffekt.', ok: true, why: 'Genau. Die Biegung entsteht, weil das Licht von den Enden früher losflog, als der Stab weiter weg war. Die Verzerrung ist ein zusätzlicher Effekt, nicht die Kontraktion.' },
-        { t: 'Weil die Längenkontraktion Gegenstände in Bewegungsrichtung verlängert statt verkürzt.', why: 'Längenkontraktion verkürzt, aber nur längs der Bewegung. Mit der Biegung hat sie nichts zu tun.' },
-        { t: 'Weil die Biegung in Wahrheit von der Zeitdilatation kommt.', why: 'Auch nicht: Die Biegung entsteht allein durch die verschiedenen Lichtlaufzeiten zu den Stabpunkten.' }
+        { t: 'Die Längenkontraktion biegt nur die Enden, die Mitte bleibt unverändert.', why: 'Längenkontraktion verkürzt längs der Bewegung, sie biegt nichts. Der Stab steht quer dazu und ist gemessen gerade.' },
+        { t: 'Die Biegung kommt in Wahrheit von der Zeitdilatation der bewegten Lampen.', why: 'Auch nicht: Die Biegung entsteht allein durch die verschiedenen Lichtlaufzeiten zu den Stabpunkten.' }
       ] },
     { title: 'Nach vorne oder nach hinten?',
       lines: ['Licht von den Stabenden hat den längeren Weg zur Kamera.', 'Es wurde also früher losgeschickt als das Licht der Mitte.', 'Damals war der Stab näher, darum erscheinen die Enden nach vorne gebogen.'], wrong: 2,
@@ -51,8 +51,8 @@
       hint: 'Der Stab fliegt auf die Kamera zu. Wo war er früher?',
       opts: [
         { t: 'Damals war der anfliegende Stab weiter weg, also Biegung nach hinten.', ok: true, why: 'Genau. Je früher ein Lichtpunkt losflog, desto weiter weg war der Stab da. Das Bild biegt sich nach hinten, exakt zu einer Hyperbel.' },
-        { t: 'Weil das Licht von den Enden in Wahrheit später losgeschickt wurde als das der Mitte.', why: 'Nein, früher (längerer Weg). Der Fehler steckt im letzten Schritt: Früher war der Stab weiter weg, nicht näher.' },
-        { t: 'Weil die Enden gemessen vor der Mitte liegen.', why: 'Gemessen liegen alle Punkte gleich weit weg. Der Fehler: Früher war der anfliegende Stab weiter weg.' }
+        { t: 'Das Licht der Enden wurde in Wahrheit später losgeschickt als das der Mitte.', why: 'Nein, früher (längerer Weg). Der Fehler steckt im letzten Schritt: Früher war der Stab weiter weg, nicht näher.' },
+        { t: 'Gemessen liegen die Enden hinter der Mitte, und das Foto zeigt die gemessene Lage.', why: 'Gemessen liegen alle Punkte gleich weit weg, der Stab ist gerade. Das Foto zeigt nicht die gemessene Lage. Der Fehler: Früher war der anfliegende Stab weiter weg, nicht näher.' }
       ] },
     { title: 'Die Formel bei Annäherung',
       lines: ['Annäherung: $Δt_{sehen} = Δt·(1 − \\frac{v}{c})$', '$v_{schein} = \\frac{s}{Δt_{sehen}}$ mit $s = v·Δt$', 'Also bei Annäherung $v_{schein} = \\frac{v}{1 + v/c}$'], wrong: 2,
@@ -60,8 +60,8 @@
       hint: 'Setz $Δt_{sehen}$ aus der ersten Zeile ein.',
       opts: [
         { t: 'Einsetzen gibt $\\frac{v}{1 − v/c}$; $1 + v/c$ gehört zum Wegflug.', ok: true, why: '$v_{schein} = \\frac{v·Δt}{Δt·(1 − v/c)} = \\frac{v}{1 − v/c}$. Mit $1 + v/c$ im Nenner rechnet man beim **Wegflug** (Bonus).' },
-        { t: 'Weil richtig $v_{schein} = v·(1 − \\frac{v}{c})$ wäre.', why: '$(1 − v/c)$ steht im Nenner, weil man durch $Δt_{sehen}$ teilt: $\\frac{v·Δt}{Δt·(1 − v/c)}$.' },
-        { t: 'Weil richtig $v_{schein} = γ·v$ wäre, mit dem Gammafaktor aus Welt 2.', why: '$γ$ kommt hier gar nicht vor, es ist ein reiner Laufzeiteffekt. Richtig: $\\frac{v}{1 − v/c}$.' }
+        { t: 'Richtig wäre $v_{schein} = v·(1 − \\frac{v}{c})$, man multipliziert mit der Stauchung.', why: '$(1 − v/c)$ steht im Nenner, weil man durch $Δt_{sehen}$ teilt: $\\frac{v·Δt}{Δt·(1 − v/c)}$.' },
+        { t: 'Richtig wäre $v_{schein} = γ·v$, mit dem Gammafaktor der Bewegung.', why: '$γ$ kommt hier gar nicht vor, es ist ein reiner Laufzeiteffekt. Richtig: $\\frac{v}{1 − v/c}$.' }
       ] },
     { title: 'Ankunft eines Blitzes',
       lines: ['Ein Blitz wird bei $t = 10$ J ausgesandt, 2 Lj von Einstein entfernt.', 'Das Licht braucht für die 2 Lj genau 2 Jahre.', 'Es kommt also bei $t = 10 − 2 = 8$ J bei Einstein an.'], wrong: 2,
@@ -69,8 +69,8 @@
       hint: 'Kommt das Licht vor oder nach dem Aussenden an?',
       opts: [
         { t: 'Ankunft = Aussendezeit **plus** Laufzeit, also $10 + 2 = 12$ J.', ok: true, why: 'Genau. Das Licht kommt nach dem Aussenden an: $t_{an} = t_{aus} + \\frac{d}{c}$.' },
-        { t: 'Weil Licht für 2 Lj nur ein einziges Jahr braucht.', why: 'Doch 2 Jahre: Licht schafft 1 Lj pro Jahr. Der Fehler ist das Minus.' },
-        { t: 'Weil man die Laufzeit hier gar nicht berücksichtigen muss.', why: 'Doch: Genau die Laufzeit macht den Unterschied zwischen Sehen und Messen. Sie wird aber addiert.' }
+        { t: 'Licht braucht für 2 Lj nur ein einziges Jahr, also $10 − 1 = 9$ J.', why: 'Licht schafft 1 Lj pro Jahr, für 2 Lj also 2 Jahre. Der Fehler ist das Minus: Ankunft = Aussendezeit plus Laufzeit.' },
+        { t: 'Die Laufzeit spielt keine Rolle, das Licht kommt bei $t = 10$ J an.', why: 'Doch: Genau die Laufzeit macht den Unterschied zwischen Sehen und Messen. Sie wird aber addiert: $10 + 2 = 12$ J.' }
       ] },
     { title: '„beobachten“ in der Mitschrift',
       lines: ['Mitschrift: „hyperbolischer Stab: sehen“', 'Mitschrift: „Stab: beobachten“, gemeint ist das Messen.', '„Beobachten“ heißt anschauen, also ist auch der beobachtete Stab gebogen.'], wrong: 2,
@@ -78,8 +78,8 @@
       hint: 'Was meint die Physik mit „beobachten“?',
       opts: [
         { t: 'In der Physik heißt beobachten: messen. Gemessen ist der Stab gerade.', ok: true, why: 'Genau. Die Mitschrift stellt Sehen (Hyperbel) und Beobachten (Messung: gerade) gegenüber.' },
-        { t: 'Weil der Stab weder gesehen noch gemessen gebogen ist.', why: 'Gesehen ist er sehr wohl gebogen (Laufzeiteffekt). Nur gemessen ist er gerade.' },
-        { t: 'Weil man einen so schnellen Stab gar nicht beobachten kann, nur fotografieren.', why: 'Man kann ihn messen (Marken, Uhren vor Ort) und sehen (Licht). Beides geht, liefert aber Verschiedenes.' }
+        { t: 'Der Stab ist weder gesehen noch gemessen gebogen, beide Zeilen meinen dasselbe.', why: 'Gesehen ist er sehr wohl gebogen (Laufzeiteffekt). Nur gemessen ist er gerade.' },
+        { t: 'Einen so schnellen Stab kann man gar nicht beobachten, nur fotografieren.', why: 'Man kann ihn messen (Marken, Uhren vor Ort) und sehen (Licht). Beides geht, liefert aber Verschiedenes.' }
       ] },
     { title: 'Die Uhr im Anflug',
       lines: ['Gemessen geht die Borduhr eines anfliegenden Schiffs um den Faktor $γ$ langsamer.', 'Gesehen kommen ihre Ticks beim Anflug gestaucht an.', 'Darum sieht man die Uhr beim Anflug langsamer gehen.'], wrong: 2,
@@ -87,14 +87,14 @@
       hint: 'Was überwiegt beim Anflug: $γ$ oder $(1 − v/c)$?',
       opts: [
         { t: 'Die Stauchung überwiegt: Gesehen geht die Uhr beim Anflug schneller.', ok: true, why: '$γ·(1 − v/c) = \\sqrt{\\frac{1 − v/c}{1 + v/c}} < 1$. Bei $0{,}8\\,c$: $\\frac{5}{3}·0{,}2 = \\frac{1}{3}$, die Uhr scheint 3-mal so schnell zu gehen (Welt 4: 3 Grüße pro Jahr im Anflug).' },
-        { t: 'Weil die Borduhr gemessen gar nicht langsamer geht, sondern gleich schnell.', why: 'Gemessen geht sie langsamer, die Zeitdilatation stimmt. Falsch ist der Schluss über das Sehen.' },
-        { t: 'Weil man eine Uhr im Anflug gar nicht sehen kann.', why: 'Durchs Teleskop kann man sie sehen. Beim Anflug tickt sie gesehen schneller.' }
+        { t: 'Die Borduhr geht gemessen gar nicht langsamer, sondern gleich schnell.', why: 'Gemessen geht sie langsamer, die Zeitdilatation stimmt. Falsch ist der Schluss über das Sehen.' },
+        { t: 'Eine anfliegende Uhr kann man gar nicht sehen, man kann sie nur messen.', why: 'Durchs Teleskop kann man sie sehen. Beim Anflug tickt sie gesehen schneller.' }
       ] }
   ];
 
   function markDef(I, k) {
     const q = `**${I.title}** Genau eine der drei Zeilen ist falsch. Tippe sie an.`;
-    const task = `Fehlerjagd „${I.title}“: Genau eine dieser Zeilen ist falsch: ${I.lines.map((l, i) => `(${i + 1}) ${plain(l)}`).join(' ')}`;
+    const task = `Genau eine dieser Aussagen zum Thema „${I.title}“ ist falsch: ${I.lines.map((l, i) => `(${i + 1}) ${plain(l)}`).join(' ')} Welche?`;
     const okWhy = i => (i === I.wrong ? '' : I.ok[i < I.wrong ? i : i - 1]);
     return {
       type: 'custom', q,
@@ -118,7 +118,7 @@
               found = true;
               b.classList.add('ok');
               $$('.err-line', list).forEach(x => { x.disabled = true; if (x !== b) x.classList.add('dim'); });
-              askCtx(card, { tries: card._ask.tries.concat({ t: plain(I.lines[i]), ok: true }), solved: true, feedback: 'Diese Zeile ist falsch. Begründung auf der nächsten Karte.' });
+              askTry(card, plain(I.lines[i]), true, { solved: true, feedback: 'Diese Aussage ist die falsche.' });
               fb.append(feedback(true, { title: 'Richtig markiert!', body: 'Jetzt begründen: Warum ist diese Zeile falsch? (Weiter)' }));
               stamp(card, true); Sound.play('ok');
               finish(m);
@@ -126,7 +126,7 @@
             }
             m++;
             b.classList.add('bad'); b.disabled = true;
-            askCtx(card, { tries: card._ask.tries.concat({ t: plain(I.lines[i]), ok: false }), feedback: 'Diese Zeile stimmt: ' + plain(okWhy(i)) });
+            askTry(card, plain(I.lines[i]), false, { feedback: 'Diese Aussage stimmt: ' + plain(okWhy(i)) });
             fb.append(feedback(false, { title: 'Diese Zeile stimmt.', reason: okWhy(i), hint: I.hint }));
             stamp(card, false); Sound.play('no');
           });
@@ -137,26 +137,24 @@
       }
     };
   }
-  const reasonDef = (I, k) => ({ type: 'mcq', label: `Karte ${k + 1}: begründen`, q: `„${I.title}“: Diese Zeile ist falsch: „${I.lines[I.wrong]}“. Warum?`, opts: I.opts, hint: I.hint });
+  const reasonDef = (I, k) => ({ type: 'mcq', label: `Karte ${k + 1}: begründen`, q: `„${I.title}“: Diese Zeile ist falsch: „${I.lines[I.wrong]}“. Warum?`, opts: I.opts, hint: I.hint,
+    task: `Aussagen zum Thema „${I.title}“: ${I.lines.map((l, i) => `(${i + 1}) ${plain(l)}`).join(' ')} Falsch ist Aussage ${I.wrong + 1}. Warum ist sie falsch?` });
 
   registerMode('w6', 'errors', (root, ctx) => {
-    const sv = Store.data.parts['w6/errors'] || {};
-    const st = { i: sv.i, pos: sv.pos, rec: sv.rec };
-    const save = () => { Store.data.parts['w6/errors'] = { i: st.i, pos: st.pos, rec: st.rec }; Store.save(); };
-    ctx.setHelp({ task: 'Fehlerjagd zur optischen Verzerrung: In jeder Karte ist genau eine Zeile falsch. Erst finden, dann begründen.' });
+    const P = K.part('errors', ctx);
+    const st = P.st;
+    ctx.setHelp({ task: 'Aussagen zur optischen Verzerrung: In jeder Gruppe von drei Aussagen ist genau eine falsch. Sie soll gefunden und begründet werden.' });
     const defs = ITEMS.flatMap((I, k) => [markDef(I, k), reasonDef(I, k)]);
-    const series = K.series({
-      label: 'Schritt', defs, st, save,
-      onAll: () => {
-        const m = K.mistakesOf(st);
-        ctx.finish(starsFrom(m, 2, 5), `Fehlerjagd geschafft! ${m ? m + ' Fehlversuch(e).' : 'Alle Fehler auf Anhieb gefunden.'} Die vier Fallen dieser Welt kennst du jetzt.`);
-        Progress.clearPart('w6', 'errors');
-      }
-    });
     root.append(
       profSays('In jeder Karte ist **genau eine** Zeile falsch. Tippe sie an, dann begründe auf der nächsten Karte, warum. Dabei sind die vier großen Fallen dieser Welt.', { scale: 2 }),
-      series.el,
+      K.series({
+        label: 'Schritt', defs, P,
+        onAll: () => {
+          const m = K.mistakesOf(st);
+          ctx.finish(starsFrom(m, 2, 5), `Fehlerjagd geschafft! ${m ? m + ' Fehlversuch(e).' : 'Alle Fehler auf Anhieb gefunden.'} Die vier Fallen dieser Welt kennst du jetzt.`);
+          P.end();
+        }
+      }).el,
       why('**Die vier Fallen:** „Wir sehen die Längenkontraktion direkt.“ – „Scheinbare Überlichtgeschwindigkeit widerlegt die Relativitätstheorie.“ – „Was ich sehe, passiert jetzt.“ – „Die Verzerrung ist die Längenkontraktion.“ Gegen alle hilft derselbe Satz: **Sehen ≠ Messen.**', 'Die vier Fallen'));
-    return () => {};
   });
 })();

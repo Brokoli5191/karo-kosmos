@@ -65,22 +65,24 @@ const W6Kit = (() => {
   function stagesSvg(beta = 0.6, xs = [2, 1, 0.5, 0.2]) {
     const Xmax = Math.max(...xs.map(x => S.seenX(x, HALF, beta))) * 1.06 + .25;
     const fw = 148, k = Math.min((fw - 22) / Xmax, 24), fh = Math.ceil(2 * HALF * 1.18 * k) + 30;
-    const H = 2 * fh + 30;
+    const rows = Math.ceil(xs.length / 2), H = 22 + rows * (fh + 6) + 2;
     let out = txt(8, 14, `v = ${fmt(beta, 2)} c · Stab 4 Ls lang · exakt berechnet`, 'svt tiny ink');
     xs.forEach((x, i) => {
-      const fx = 6 + (i % 2) * 160, fy = 22 + Math.floor(i / 2) * (fh + 6);
+      const fx = xs.length === 1 ? 86 : 6 + (i % 2) * 160, fy = 22 + Math.floor(i / 2) * (fh + 6);
       const ox = fx + 14, oy = fy + 22 + HALF * 1.18 * k;
       out += `<rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="4" class="fl-sheet st-text" stroke-width="1.2"/>`;
       out += txt(fx + 6, fy + 14, `${i + 1}. Stufe: ${fmt(x, 1)} Ls entfernt`, 'svt tiny');
       out += rodSvg({ xNow: x, beta, ox, oy, k, rays: false, dots: false });
       out += `<circle cx="${ox}" cy="${oy}" r="3.4" class="fl-ink"/>`;
     });
-    return { svg: wrap(out, `0 0 320 ${H}`, 'Vier Stufen beim Anflug: gemessen gerade, gesehen immer stärker gebogen'), height: H };
+    const lbl = xs.length === 1 ? 'Erste Stufe beim Anflug: gemessen gerade, gesehen gebogen' : 'Vier Stufen beim Anflug: gemessen gerade, gesehen immer stärker gebogen';
+    return { svg: wrap(out, `0 0 320 ${H}`, lbl), height: H };
   }
 
   /**
    * Zeitstrahl: Schiff fliegt von Boje 1 (d1) zu Boje 2 (d2) direkt auf Einstein zu.
    * R = KKSeen.race(...); show = { dt, a1, a2, seen, v } welche Werte schon sichtbar sind; now = Animationszeit (Jahre) oder null.
+   * Auch die Animation zeigt nur, was schon gelöst ist: Ein Blitz wandert erst zu Einstein, wenn seine Ankunft berechnet ist.
    */
   function raceSvg(R, show = {}, now = null) {
     const W = 340, L = 30, Rr = 326;
@@ -103,13 +105,13 @@ const W6Kit = (() => {
     const shipD = now == null ? R.d1 : (now < R.t1 ? R.d1 : now <= R.t2 ? R.d1 + (R.d2 - R.d1) * (now - R.t1) / R.dt : R.d2);
     out += spr('w6race', X(shipD) - 6, 34, 1.2);
     if (now != null) {
-      for (const [te, de] of [[R.t1, R.d1], [R.t2, R.d2]]) {
-        if (now >= te && now <= te + de) out += `<circle cx="${f1(X(de - (now - te)))}" cy="38" r="4.2" class="fl-beam st-text" stroke-width="1"/>`;
+      for (const [te, de, on] of [[R.t1, R.d1, show.a1], [R.t2, R.d2, show.a2]]) {
+        if (on && now >= te && now <= te + de) out += `<circle cx="${f1(X(de - (now - te)))}" cy="38" r="4.2" class="fl-beam st-text" stroke-width="1"/>`;
       }
     }
     // Zeitachsen: oben die Ereignisse (gemessen), unten die Ankünfte bei Einstein (gesehen)
     const y1 = 92, y2 = 146;
-    out += txt(6, 76, 'Ereignisse (gemessen, Erdzeit)', 'svt tiny ink');
+    out += txt(6, 71, 'Ereignisse (gemessen, Erdzeit)', 'svt tiny ink');
     for (const y of [y1, y2]) out += `<line x1="${L}" y1="${y}" x2="${Rr}" y2="${y}" class="st-text" stroke-width="1.4"/>`;
     const step = tMax > 26 ? 4 : 2;
     for (let t = 0; t <= tMax; t += step) {
@@ -152,6 +154,7 @@ const W6Kit = (() => {
   }
 
   /* ---------------- Canvas ---------------- */
+  /** Farben für das Canvas, bei jedem Zeichnen neu gelesen (Tag/Nacht kann wechseln, der Welt-Akzent liegt auf #app) */
   function colors() {
     const app = document.getElementById('app');
     const see = app ? getComputedStyle(app).getPropertyValue('--w-accent').trim() : '';
@@ -165,127 +168,202 @@ const W6Kit = (() => {
     c.save(); c.font = font; c.fillStyle = color; c.textAlign = align; c.textBaseline = base; c.fillText(text, x, y); c.restore();
   }
   /**
-   * Canvas, das nur bei Änderungen neu zeichnet. makeCanvas leert das Canvas bei jeder Größenanpassung
-   * (auch bei gleicher Größe) – darum markiert ein eigener ResizeObserver es danach als „neu zeichnen“.
+   * Canvas, das nur bei Änderungen neu zeichnet: nach redraw(), nach jeder Größenänderung (makeCanvas → onResize)
+   * und wenn Tag/Nacht wechselt (Einstellung oder System), damit die Farben stimmen.
+   * maxH darf eine Funktion sein (am Laptop neben den Fragen niedriger, siehe labH).
    * draw(CV, dt, now) liefert true, wenn es im nächsten Bild weiterzeichnen will (Animation).
    */
   function stage(parent, aspect, maxH, draw) {
     const CV = makeCanvas(parent, aspect, maxH);
     let dirty = true;
     const mark = () => { dirty = true; };
-    const ro = window.ResizeObserver ? new ResizeObserver(mark) : null;
-    if (ro) ro.observe(parent); else window.addEventListener('resize', mark);
+    CV.onResize = mark;
+    const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    if (mq && mq.addEventListener) mq.addEventListener('change', mark);
+    const themeObs = window.MutationObserver ? new MutationObserver(mark) : null;
+    if (themeObs) themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     const stop = loop((dt, now) => { if (dirty) { dirty = false; if (draw(CV, dt, now) === true) dirty = true; } });
-    return { CV, redraw: mark, dispose: () => { stop(); if (ro) ro.disconnect(); else window.removeEventListener('resize', mark); CV.dispose(); } };
+    return {
+      CV, redraw: mark,
+      dispose: () => { stop(); CV.dispose(); if (themeObs) themeObs.disconnect(); if (mq && mq.removeEventListener) mq.removeEventListener('change', mark); }
+    };
   }
+  /**
+   * Höchste Bühnenhöhe für makeCanvas: nebeneinander (Laptop, labSplit) side, untereinander (Handy) single.
+   * side darf von der Fensterhöhe abhängen, damit Bühne und Anzeigen ganz auf den Schirm passen.
+   */
+  const labH = (split, side, single) => () => {
+    const grid = split && split.firstElementChild && getComputedStyle(split.firstElementChild).display === 'grid';
+    return grid ? (typeof side === 'function' ? side(window.innerHeight || 800) : side) : single;
+  };
   /** Sprite ins Canvas (pixelig) */
   function sprite(c, name, x, y, s = 2) {
     const cv = Sprites.canvas(name);
     if (!cv) return;
     c.save(); c.imageSmoothingEnabled = false; c.drawImage(cv, Math.round(x), Math.round(y), cv.width * s, cv.height * s); c.restore();
   }
+  /** Feintaster neben einem Regler (Ziele am Handy sicher treffen): step = Schrittweite, set(v) übernimmt den Wert */
+  function fine(get, set, step, { min, max, fmtStep }) {
+    const go = d => { set(clamp(Math.round((get() + d) / step) * step, min, max)); Sound.play('click'); };
+    const b1 = h('button', { class: 'btn small', type: 'button', 'aria-label': `um ${fmtStep} verringern` }, '− ' + fmtStep);
+    const b2 = h('button', { class: 'btn small', type: 'button', 'aria-label': `um ${fmtStep} erhöhen` }, '+ ' + fmtStep);
+    b1.addEventListener('click', () => go(-step));
+    b2.addEventListener('click', () => go(step));
+    const row = h('div', { class: 'row w6-fine' }, b1, b2);
+    row.disable = on => { b1.disabled = b2.disabled = !!on; };
+    return row;
+  }
+
+  /* ---------------- Zwischenstand und Wiederholung ---------------- */
+  /**
+   * Zwischenstand eines Modus in parts['w6/<mode>']: P = part(mode, ctx, { review, extra }).
+   * P.st = { i: gelöste Fragen, pos: gezeigte Frage, rec: [{ m, tries, … }] je gelöster Frage, cur: Fehlversuche der offenen Frage }.
+   * P.readOnly: Der Modus ist schon geschafft und kein neuer Durchgang begonnen. Alle Fragen stehen gelöst zum Nachlesen da,
+   *   gespeichert wird nichts. review: false (Zufallsaufgaben): Nach dem Abschluss beginnt immer ein frischer Durchgang.
+   * P.save() speichert { …extra(), i, pos, rec, cur }, nie beim Nachlesen und nie nach dem Abschluss.
+   * P.end() nach dem Abschluss: Zwischenstand leeren (clearPart), danach nichts mehr speichern.
+   * P.restart(): „Nochmal von vorne“ – frischer Durchgang. Die besten Sterne bleiben, ein besserer Durchgang zählt.
+   */
+  function part(mode, ctx, { review = true, extra = null } = {}) {
+    const key = 'w6/' + mode;
+    const sv = Store.data.parts[key] || {};
+    const has = Number.isInteger(sv.i);
+    const P = { key, sv, has, ended: false, readOnly: review && !has && ctx.done() };
+    P.st = {
+      i: has ? Math.max(0, sv.i) : (P.readOnly ? 999 : 0),
+      pos: Number.isInteger(sv.pos) ? sv.pos : null,
+      rec: Array.isArray(sv.rec) ? sv.rec : [],
+      cur: Number.isFinite(sv.cur) ? sv.cur : 0
+    };
+    P.save = () => {
+      if (P.ended || P.readOnly) return;
+      Store.data.parts[key] = Object.assign({}, extra ? extra() : {}, { i: P.st.i, pos: Number.isInteger(P.st.pos) ? P.st.pos : 0, rec: P.st.rec, cur: P.st.cur });
+      Store.save();
+    };
+    P.end = () => { if (P.ended) return; P.ended = true; Progress.clearPart('w6', mode); };
+    // Diese Ansicht speichert danach nichts mehr (auch nicht beim Verlassen), der neue Durchgang beginnt beim Neuaufbau
+    P.restart = () => { Sound.play('click'); P.ended = true; Store.data.parts[key] = { i: 0, pos: 0, rec: [], cur: 0 }; Store.save(); Router.render(); };
+    return P;
+  }
 
   /* ---------------- Fragen ---------------- */
-  const KEYS = 'ABCDEFG';
+  /** Gespeicherte Antworten wieder in den Kontext für „Frag Claude“ setzen (gelöste Karte nach dem Neuladen) */
+  const withTries = (card, rec) => {
+    if (card && rec && Array.isArray(rec.tries) && rec.tries.length) askCtx(card, { tries: rec.tries }, false);
+    return card;
+  };
   /**
-   * Gelöste Karte (nach dem Neuladen oder im Comic): Frage, Lösung, Begründung –
-   * und der Kontext für „Frag Claude“ bleibt vollständig.
+   * Gelöste Karte (nach dem Neuladen oder beim Nachlesen): die gemeinsame „Schon gelöst“-Ansicht von mcq/numq,
+   * mit den gespeicherten Antworten im Kontext für „Frag Claude“.
    * def: { type: 'mcq'|'numq'|'custom', … } wie bei series(); rec: gespeicherter Eintrag { tries, shown, … }
    */
   function doneCard(def, rec = {}) {
-    if (def.type === 'custom') return def.done(rec);
-    const tries = Array.isArray(rec.tries) ? rec.tries : [];
+    if (def.type === 'custom') return def.done(rec || {});
+    let card;
     if (def.type === 'numq') {
-      const ansTxt = fmtSig(def.answer, 3) + (def.unit ? ' ' + plain(def.unit) : '');
-      const card = qcard({
-        q: def.q, label: def.label,
-        ctx: { task: def.q + (def.unit ? ` (Antwort in ${plain(def.unit)})` : ''), tries: tries.length ? tries : [{ t: ansTxt, ok: true }], solved: true, shown: !!rec.shown, feedback: rec.shown ? 'Lösungsweg: ' + (def.solution || '') : (def.explain || def.solution || '') }
-      });
-      const last = tries.length ? tries[tries.length - 1].t : ansTxt;
-      card.add(h('div', { class: 'num-row' }, h('input', { class: 'num-in', type: 'text', value: rec.shown ? fmtSig(def.answer, 3) : last.replace(/\s.*$/, ''), disabled: true, 'aria-label': 'Deine Antwort' }), def.unit ? h('span', { class: 'unit', html: rich(def.unit) }) : null),
-        feedback(true, { title: rec.shown ? 'Lösungsweg angezeigt' : 'Schon gelöst', body: def.solution || '', reason: def.explain || '' }));
-      return card;
-    }
-    const right = def.opts.find(o => o.ok);
-    const card = qcard({ q: def.q, label: def.label, ctx: { options: def.opts.map(o => o.t), tries: tries.length ? tries : [{ t: right.t, ok: true }], solved: true, feedback: right.why || def.explain || '' } });
-    card.add(h('div', { class: 'opts' }, ...def.opts.map((o, i) => h('button', { class: 'opt' + (o.ok ? ' right' : ''), type: 'button', disabled: true }, h('span', { class: 'key', 'aria-hidden': 'true' }, KEYS[i]), h('span', { html: rich(o.t) })))),
-      feedback(true, { title: 'Schon gelöst', reason: right.why || def.explain || '', more: def.more || '' }));
+      const tries = Array.isArray(rec.tries) ? rec.tries : [];
+      const last = tries.length && tries[tries.length - 1].ok ? String(tries[tries.length - 1].t).replace(/\s.*$/, '') : '';
+      card = numq(Object.assign({}, def, { onDone: null, done: rec.shown ? 'shown' : true, doneValue: rec.shown ? '' : last }));
+    } else card = mcq(Object.assign({}, def, { onDone: null, done: true }));
+    withTries(card, rec);
+    if (def.lab !== true) askCtx(card, { lab: false }, false);
     return card;
   }
 
   /** Aktive Karte bauen; finish(m, extra) meldet „gelöst“ mit m Fehlversuchen */
   function build(def, finish) {
-    if (def.type === 'mcq') return mcq(Object.assign({}, def, { onDone: (first, m) => finish(m) }));
-    if (def.type === 'numq') return numq(Object.assign({}, def, { onDone: (first, m, shown) => finish(m, { shown: !!shown }) }));
-    return def.make(finish);
+    let card;
+    if (def.type === 'mcq') card = mcq(Object.assign({}, def, { onDone: (first, m) => finish(m) }));
+    else if (def.type === 'numq') card = numq(Object.assign({}, def, { onDone: (first, m, shown) => finish(m, { shown: !!shown }) }));
+    else return def.make(finish);
+    // Fragen ohne Bezug zur Simulation: Regler-Werte gehören nicht in den Text für Claude
+    if (def.lab !== true) askCtx(card, { lab: false }, false);
+    return card;
   }
+  const triesOf = card => (card && card._ask && Array.isArray(card._ask.tries) ? card._ask.tries.slice(-8).map(t => ({ t: String(t.t).slice(0, 160), ok: t.ok })) : []);
 
   /**
    * Fragen-Folge: eine Frage pro Screen (qSteps), gelöste bleiben zum Nachlesen und Nachfragen.
-   * st = gespeicherter Zustand { i: gelöste Fragen, pos: Position im Stapel, rec: [{ m, tries, … }] } (wird verändert),
-   * save() speichert ihn. onSolved(k, m, extra) nach jeder Frage, onAll() nach der letzten.
+   * P = part(...) liefert Zustand und Speichern. Fehlversuche zählen sofort (liveMiss) und überstehen ein Neuladen.
+   * onSolved(k, m, extra) nach jeder Frage, onAll(letzteKarte) nach der letzten (Modus ruft ctx.finish und P.end),
+   * onShow(i) bei jedem Blättern. again = Beschriftung des Knopfs für einen frischen Durchgang.
    */
-  function series({ label = 'Frage', defs, st, save, onSolved = null, onAll = null }) {
-    const Q = qSteps({ label, total: defs.length });
-    st.rec = Array.isArray(st.rec) ? st.rec : [];
-    st.i = Number.isInteger(st.i) ? clamp(st.i, 0, defs.length) : 0;
+  function series({ label = 'Frage', defs, P, onSolved = null, onAll = null, onShow = null, again = 'Nochmal von vorne' }) {
+    const st = P.st;
+    let ready = false;
+    const Q = qSteps({ label, total: defs.length, onShow: i => { if (ready) { st.pos = i; P.save(); } if (onShow) onShow(i); } });
+    st.i = clamp(Number.isInteger(st.i) ? st.i : 0, 0, defs.length);
+    const againRow = () => h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', onclick: () => P.restart() }, again));
+    if (P.readOnly) {
+      defs.forEach((d, k) => Q.add(doneCard(d, st.rec[k] || {})));
+      Q.cards[Q.count - 1].add(h('div', { class: 'note stack-s' },
+        h('div', { html: rich('**Alles gelöst.** Du kannst jede Frage mit „Zurück“ nochmal ansehen und dazu Claude fragen. Gespeichert wird dabei nichts.') }), againRow()));
+      Q.show(Q.count - 1, false);
+      ready = true;
+      return Q;
+    }
     for (let k = 0; k < st.i; k++) Q.add(doneCard(defs[k], st.rec[k] || {}));
     const activate = () => {
       const k = st.i;
       if (k >= defs.length) return;
       let card = null;
       const finish = (m, extra) => {
-        if (st.i !== k) return;
-        const tries = card && card._ask && Array.isArray(card._ask.tries) ? card._ask.tries.slice(-8).map(t => ({ t: String(t.t).slice(0, 160), ok: t.ok })) : [];
-        st.rec[k] = Object.assign({ m: m || 0, tries }, extra || {});
+        if (st.i !== k || P.ended) return;
+        const miss = Math.max(m || 0, st.cur || 0);
+        st.rec[k] = Object.assign({ m: miss, tries: triesOf(card) }, extra || {});
+        st.cur = 0;
         st.i = k + 1;
-        st.pos = Math.min(k + 1, defs.length - 1);
-        save();
-        if (onSolved) onSolved(k, m || 0, extra || {});
-        if (st.i < defs.length) activate(); else if (onAll) onAll();
+        P.save();
+        if (onSolved) onSolved(k, miss, extra || {});
+        if (st.i < defs.length) activate();
+        else {
+          if (onAll) onAll(card);
+          if (card && card.add) card.add(againRow());
+        }
+        Q.refresh();
       };
       card = build(defs[k], finish);
+      liveMiss(card, d => { st.cur = (st.cur || 0) + d; P.save(); });
       Q.add(card);
     };
     activate();
-    const pos = Number.isInteger(st.pos) ? st.pos : st.i;
-    Q.show(clamp(pos, 0, Q.count - 1), false);
-    Q.el.addEventListener('click', e => { if (e.target.closest('.qsteps-nav')) { st.pos = Q.index; save(); } });
+    Q.show(clamp(Number.isInteger(st.pos) ? st.pos : st.i, 0, Q.count - 1), false);
+    ready = true;
     return Q;
   }
-  const mistakesOf = st => (Array.isArray(st.rec) ? st.rec.reduce((a, r) => a + ((r && r.m) || 0), 0) : 0);
+  const mistakesOf = st => (Array.isArray(st.rec) ? st.rec.reduce((a, r) => a + ((r && r.m) || 0), 0) : 0) + (st.cur || 0);
 
   /** Kleine Hinweis-Zeile in einer eigenen Karte */
   const hintLine = html => h('p', { class: 'muted', html: rich(html) });
 
-  /* Herleitung von v_schein (Herleitungs-Puzzle und Schularbeit Teil C).
-     deps = Schritte, die vorher dastehen müssen; unabhängige Schritte dürfen tauschen. */
+  /**
+   * Herleitung von v_schein (Herleitungs-Puzzle und Schularbeit Teil C) für orderq.
+   * free: Die Ankunft von Blitz A und der ganze Blitz B hängen nur vom ersten Schritt ab und dürfen tauschen.
+   */
   const DERIV_SCHEIN = {
-    key: 'schein', title: 'Herleitung: $v_{schein} = \\frac{v}{1 − v/c}$',
-    task: 'Herleitung der scheinbaren Geschwindigkeit: Ein Objekt fliegt mit v direkt auf einen Beobachter zu und sendet zwei Lichtblitze aus (A in der Entfernung d zur Zeit 0, B nach der Zeit Δt). Die Rechenschritte sollen in eine richtige Reihenfolge gebracht werden.',
+    title: 'Herleitung: $v_{schein} = \\frac{v}{1 − v/c}$',
+    task: 'Herleitung der scheinbaren Geschwindigkeit: Ein Objekt fliegt mit v direkt auf einen Beobachter zu und sendet zwei Lichtblitze aus, Blitz A zur Zeit 0 in der Entfernung d und Blitz B nach der Zeit Δt. Die Rechenschritte sollen in eine richtige Reihenfolge gebracht werden.',
+    free: [[1, 2]],
     steps: [
-      { t: 'Ein Objekt fliegt mit $v$ direkt auf dich zu. **Blitz A:** In der Entfernung $d$ sendet es einen Lichtblitz aus, zur Zeit $t_A = 0$.', deps: [], need: '' },
-      { t: '**Blitz B:** Nach der Zeit $Δt$ ist das Objekt um $s = v·Δt$ näher, also in der Entfernung $d − v·Δt$, und blitzt wieder: $t_B = Δt$.', deps: [0], need: 'Blitz B wird erst beschrieben, wenn Blitz A (Entfernung $d$, Zeit $t_A = 0$) feststeht.' },
-      { t: 'Blitz A braucht die Laufzeit $\\frac{d}{c}$ und kommt an bei $t_{A,an} = \\frac{d}{c}$.', deps: [0], need: 'Für die Ankunft von Blitz A brauchst du zuerst seine Entfernung $d$.' },
-      { t: 'Blitz B kommt an bei $t_{B,an} = Δt + \\frac{d − v·Δt}{c}$.', deps: [1], need: 'Für die Ankunft von Blitz B muss zuerst dastehen, wann und wo er ausgesandt wird.' },
-      { t: 'Gesehene Dauer: $Δt_{sehen} = t_{B,an} − t_{A,an} = Δt − \\frac{v·Δt}{c} = Δt·(1 − \\frac{v}{c})$. **| Δt herausheben**', deps: [2, 3], need: 'Die Differenz der Ankünfte geht erst, wenn beide Ankunftszeiten dastehen.' },
-      { t: 'Scheinbare Geschwindigkeit: $v_{schein} = \\frac{s}{Δt_{sehen}} = \\frac{v·Δt}{Δt·(1 − v/c)} = \\frac{v}{1 − v/c}$. **| Δt kürzen**', deps: [4], need: 'Für $v_{schein}$ brauchst du zuerst die gesehene Dauer $Δt_{sehen}$.' },
-      { t: 'Beispiel: $v = 0{,}8\\,c$ ⇒ $v_{schein} = \\frac{0{,}8\\,c}{0{,}2} = 4\\,c$. Nichts ist schneller als Licht, nur die Ankünfte sind gestaucht.', deps: [5], need: 'Das Zahlenbeispiel kommt zum Schluss, wenn die Formel fertig ist.' }
+      { t: 'Ein Objekt fliegt mit $v$ direkt auf dich zu und blitzt zweimal: **Blitz A** zur Zeit $t_A = 0$ in der Entfernung $d$, **Blitz B** zur Zeit $t_B = Δt$.', need: 'Am Anfang steht die Situation: wer wann und wo blitzt.' },
+      { t: 'Blitz A braucht die Laufzeit $\\frac{d}{c}$ und kommt an bei $t_{A,an} = \\frac{d}{c}$.', need: 'Für die Ankunft von Blitz A brauchst du zuerst seine Entfernung $d$ aus der Ausgangssituation.' },
+      { t: 'Bis Blitz B ist das Objekt um $s = v·Δt$ näher gekommen. Blitz B kommt an bei $t_{B,an} = Δt + \\frac{d − v·Δt}{c}$.', need: 'Blitz B braucht die Ausgangssituation: Entfernung $d$ und Zeit $Δt$.' },
+      { t: 'Gesehene Dauer: $Δt_{sehen} = t_{B,an} − t_{A,an} = Δt − \\frac{v·Δt}{c} = Δt·(1 − \\frac{v}{c})$. **| Δt herausheben**', need: 'Die Differenz der Ankünfte geht erst, wenn beide Ankunftszeiten dastehen.' },
+      { t: 'Scheinbare Geschwindigkeit: $v_{schein} = \\frac{s}{Δt_{sehen}} = \\frac{v·Δt}{Δt·(1 − v/c)} = \\frac{v}{1 − v/c}$. **| Δt kürzen**', need: 'Für $v_{schein}$ brauchst du zuerst die gesehene Dauer $Δt_{sehen}$.' },
+      { t: 'Beispiel: $v = 0{,}8\\,c$ ⇒ $v_{schein} = \\frac{0{,}8\\,c}{0{,}2} = 4\\,c$. Nichts ist schneller als Licht, nur die Ankünfte sind gestaucht.', need: 'Das Zahlenbeispiel kommt zum Schluss, wenn die Formel fertig ist.' }
     ]
   };
 
-  /** Sortierliste mit Griff (ziehen) und Antippen; per Tastatur: Tab, dann Enter/Leertaste */
-  function sortList(steps, order) {
-    const list = h('ol', { class: 'sort-list', 'aria-label': 'Schritte' });
-    order.forEach(si => {
-      const li = h('li', { class: 'sort-item', 'data-i': si, tabindex: '0' },
-        h('span', { class: 'grip', 'aria-label': 'Ziehen zum Verschieben', title: 'ziehen' }, '⋮⋮'),
-        h('span', { class: 'num' }), h('div', { class: 'body', html: rich(steps[si].t) }));
-      li.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === li) { e.preventDefault(); li.click(); } });
-      list.append(li);
-    });
-    return list;
+  /** Sortierliste einer orderq-Karte auch mit der Tastatur bedienen: Tab zur Zeile, Enter/Leertaste nimmt und setzt sie */
+  function kbdSort(card) {
+    for (const li of card.querySelectorAll('.sort-item')) {
+      li.tabIndex = 0;
+      li.addEventListener('keydown', e => {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target === li && !li.closest('.locked')) { e.preventDefault(); li.click(); }
+      });
+    }
+    return card;
   }
 
-  return { S, ZW, ZW_OVER, EIN, GAMMA, HALF, LAMPS, NUM, n2, ls, spr, txt, arrow, wrap, path, camSvg, rodSvg, stagesSvg, raceSvg, raceTable, colors, label, sprite, stage, doneCard, series, mistakesOf, hintLine, DERIV_SCHEIN, sortList };
+  return { S, ZW, ZW_OVER, EIN, GAMMA, HALF, LAMPS, NUM, n2, ls, spr, txt, arrow, wrap, path, camSvg, rodSvg, stagesSvg, raceSvg, raceTable, colors, label, sprite, stage, labH, fine, part, withTries, doneCard, series, mistakesOf, hintLine, DERIV_SCHEIN, kbdSort };
 })();
