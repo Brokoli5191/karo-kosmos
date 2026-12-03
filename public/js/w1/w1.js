@@ -19,7 +19,7 @@ registerWorld({
     { id: 'sorter', title: 'Postulate-Sortierer', icon: 'iSort', stars: true,
       desc: 'Aussagen zuordnen: Postulat 1, Postulat 2 oder „klassisch, aber falsch“?' },
     { id: 'boss', title: 'Boss: Schularbeit', icon: 'iBoss', stars: true,
-      desc: 'Gemischte Aufgaben wie bei der Schularbeit: Multiple Choice, Rechnen, Erklären. Mit Punkten und Note.' },
+      desc: 'Gemischte Aufgaben wie bei der Schularbeit: Multiple Choice, Rechnen, eine Herleitung, Erklären. Mit Punkten und Note.' },
     { id: 'spick', title: 'Spickzettel', icon: 'iSpick', stars: false, requires: 'boss',
       lockedText: 'Wird freigeschaltet, sobald du den Boss (Schularbeit) geschafft hast.',
       desc: 'Die ganze Welt auf einem Zettel.' }

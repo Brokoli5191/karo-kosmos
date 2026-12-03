@@ -378,6 +378,16 @@ function sortable(list, { onChange } = {}) {
     changed();
   });
 
+  // Tastatur: Tab zur Zeile, Enter oder Leertaste wirkt wie Antippen (nehmen, dann an der Zielzeile absetzen)
+  items().forEach(it => { if (!it.hasAttribute('tabindex')) it.tabIndex = 0; });
+  list.addEventListener('keydown', e => {
+    if (e.defaultPrevented || (e.key !== 'Enter' && e.key !== ' ')) return;
+    const it = e.target.closest('.sort-item');
+    if (!it || e.target !== it) return;
+    e.preventDefault();
+    it.click();
+  });
+
   list.addEventListener('pointerdown', e => {
     const grip = e.target.closest('.grip');
     if (!grip || list.classList.contains('locked')) return;
@@ -462,25 +472,26 @@ function confetti() {
 
 /* ---------------- Abschluss eines Modus ---------------- */
 function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
-  // Jede gezeigte Lösung kostet einen Stern (bis 0). Die Schularbeit wertet das selbst über Punkte.
+  const w = WORLDS[worldId];
+  const m = w.modes.find(x => x.id === modeId);
+  // Modi ohne Sterne (Bonus) zeigen keine. Sonst kostet jede gezeigte Lösung einen Stern (bis 0). Die Schularbeit wertet das selbst über Punkte.
+  const starless = m.stars === false;
   const shown = Progress.reveals(worldId, modeId);
   if (shown) {
     stars = Math.max(0, stars - shown);
-    msg = (msg ? msg + ' ' : '') + `(${shown === 1 ? 'Eine Lösung' : shown + ' Lösungen'} angezeigt: ${shown === 1 ? 'ein Stern' : shown + ' Sterne'} weniger.)`;
+    if (!starless) msg = (msg ? msg + ' ' : '') + `(${shown === 1 ? 'Eine Lösung' : shown + ' Lösungen'} angezeigt: ${shown === 1 ? 'ein Stern' : shown + ' Sterne'} weniger.)`;
     Store.data.parts[Progress.revealKey(worldId, modeId)] = { t: Date.now() };
   }
   const res = Progress.complete(worldId, modeId, stars);
   if (typeof FbDock !== 'undefined') FbDock.refresh();
-  const w = WORLDS[worldId];
-  const m = w.modes.find(x => x.id === modeId);
   Sound.play('win');
   confetti();
   const formulas = allFormulas().filter(f => res.newFormulas.includes(f.id));
   const box = h('div', { class: 'modal tape stack center' },
     h('h2', { class: 'ink' }, 'Geschafft!'),
-    h('div', { html: starsHTML(stars, 3, true) }),
+    starless ? null : h('div', { html: starsHTML(stars, 3, true) }),
     h('p', { html: rich(msg || `Du hast **${esc(m.title)}** abgeschlossen.`) }),
-    res.improved && !res.firstTime ? h('p', { class: 'muted' }, 'Neuer Bestwert!') : null,
+    res.improved && !res.firstTime && !starless ? h('p', { class: 'muted' }, 'Neuer Bestwert!') : null,
     formulas.length ? h('div', { class: 'note stack-s', style: { textAlign: 'left' } },
       h('div', { class: 'pixel ink' }, formulas.length === 1 ? 'Neu im Formelheft:' : 'Neu im Formelheft:'),
       ...formulas.map(f => h('div', { html: `<b>${esc(f.title)}</b>${f.tex ? TeX.block(f.tex) : f.text ? `<div class="ftext">${rich(f.text)}</div>` : ''}` }))
@@ -734,17 +745,18 @@ function qFlow({ label = 'Frage', total, solved = 0, at = null, make, onAll = nu
 
 /**
  * Reihenfolge-Frage (Herleitung ordnen): orderq({ q, label, steps:[{ t, need }], free:[[0, 1]], task, intro,
- * okTitle, okText (Text oder Funktion(Fehler)), needDefault, done, onSolved(fehler), onMiss(fehler) }) → Frage-Karte.
+ * okTitle, okText (Text oder Funktion(Fehler)), needDefault, listLabel, hintFirst, hintLater, done, onSolved(fehler), onMiss(fehler) }) → Frage-Karte.
  * Ziehen am Griff ⋮⋮ oder antippen + Ziel antippen. need = warum der Schritt an dieser Stelle noch nicht stehen kann.
+ * listLabel/hintFirst/hintLater: Listenname und Tipps, wenn die Kette keine Rechnung ist (z. B. eine Schlusskette).
  * Für Claude stehen die Schritte als A, B, C … (Anfangsreihenfolge) im Kontext, deine Reihenfolgen als Buchstabenfolge.
  */
-function orderq({ q, label = '', steps, free = [], task = '', intro = 'So geht’s: am Griff ⋮⋮ ziehen, oder einen Schritt antippen und dann die Stelle, an die er soll.', okTitle = 'Richtig hergeleitet!', okText = 'Jeder Schritt folgt aus dem vorherigen.', needDefault = 'Jeder Schritt darf nur verwenden, was vorher schon dasteht.', done = false, onSolved = null, onMiss = null }) {
+function orderq({ q, label = '', steps, free = [], task = '', intro = 'So geht’s: am Griff ⋮⋮ ziehen, oder einen Schritt antippen und dann die Stelle, an die er soll.', okTitle = 'Richtig hergeleitet!', okText = 'Jeder Schritt folgt aus dem vorherigen.', needDefault = 'Jeder Schritt darf nur verwenden, was vorher schon dasteht.', listLabel = 'Rechenschritte', hintFirst = 'Womit fängt alles an? Mit der Idee bzw. der Ausgangsgleichung, nicht mit einem Rechenschritt.', hintLater = 'Welcher Schritt braucht **nur** das, was in den grün markierten Schritten schon dasteht?', done = false, onSolved = null, onMiss = null }) {
   const order = shuffle(steps.map((_, k) => k));
   if (orderBad(order, free) === -1) order.reverse();
   const letter = {};
   order.forEach((si, k) => { letter[si] = 'ABCDEFGHIJKL'[k]; });
   const card = qcard({ q, label, ctx: { task: task || q, options: order.map(si => steps[si].t), optLabel: 'Schritte (ungeordnet)' } });
-  const list = h('ol', { class: 'sort-list', 'aria-label': 'Rechenschritte' });
+  const list = h('ol', { class: 'sort-list', 'aria-label': listLabel });
   order.forEach(si => list.append(h('li', { class: 'sort-item', 'data-i': si },
     h('span', { class: 'grip', 'aria-label': 'Ziehen zum Verschieben', title: 'ziehen' }, '⋮⋮'),
     h('span', { class: 'num' }), h('div', { class: 'body', html: rich(steps[si].t) }))));
@@ -798,7 +810,7 @@ function orderq({ q, label = '', steps, free = [], task = '', intro = 'So geht�
     fb.append(feedback(false, {
       title: bad === 0 ? 'Der Anfang stimmt noch nicht.' : `Bis Schritt ${bad} passt alles. Schritt ${bad + 1} noch nicht.`,
       body: 'Der rot markierte Schritt kann hier noch nicht kommen.', reason,
-      hint: bad === 0 ? 'Womit fängt alles an? Mit der Idee bzw. der Ausgangsgleichung, nicht mit einem Rechenschritt.' : 'Welcher Schritt braucht **nur** das, was in den grün markierten Schritten schon dasteht?'
+      hint: bad === 0 ? hintFirst : hintLater
     }));
     stamp(card, false); Sound.play('no');
     fb.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });

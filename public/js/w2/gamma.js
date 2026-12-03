@@ -50,7 +50,7 @@
       opts: [
         { t: 'Nein, für $0 ≤ v < c$ ist $γ ≥ 1$.', ok: true, why: 'Unter der Wurzel steht $1 − v^2/c^2$, das ist zwischen 0 und 1. Der Kehrwert der Wurzel ist deshalb mindestens 1.' },
         { t: 'Ja, bei sehr kleinen Geschwindigkeiten.', why: 'Bei $v → 0$ geht $γ → 1$, aber nie darunter. $γ = 1$ ist der kleinste Wert.' },
-        { t: 'Ja, bei $v > c$.', why: 'Für $v > c$ wird der Ausdruck unter der Wurzel negativ. Dann gibt es keine reelle Lösung, erst recht kein $γ < 1$.' }
+        { t: 'Ja, sobald $v$ größer als $c$ wird.', why: 'Für $v > c$ wird der Ausdruck unter der Wurzel negativ. Dann gibt es keine reelle Lösung, erst recht kein $γ < 1$.' }
       ], hint: 'Was steht unter der Wurzel, und was macht der Kehrwert daraus?' }
   ];
 
@@ -74,9 +74,11 @@
 
   registerMode('w2', 'gamma', (root, ctx) => {
     const saved = Store.data.parts['w2/gamma'] || {};
-    // Zwischenstand: task = Anzahl gelöster Aufgaben. Nach dem Abschluss leer: dann alle gelöst zum Nachlesen.
+    // Zwischenstand: task = Anzahl gelöster Aufgaben. Nach dem Abschluss leer: dann alle gelöst zum Nachlesen (readOnly,
+    // dabei wird nichts gespeichert); „Nochmal von vorne“ startet eine echte Wiederholung.
     const hasSaved = Number.isInteger(saved.task);
-    let tab = clamp(Math.floor(+saved.tab || 0), 0, 3), solvedN = hasSaved ? clamp(saved.task, 0, TASKS.length) : (ctx.done() ? TASKS.length : 0);
+    const readOnly = !hasSaved && ctx.done();
+    let tab = clamp(Math.floor(+saved.tab || 0), 0, 3), solvedN = hasSaved ? clamp(saved.task, 0, TASKS.length) : (readOnly ? TASKS.length : 0);
     let mistakes = hasSaved ? (saved.mistakes || 0) : 0, at = saved.at, finished = false;
     let beta = .6;
 
@@ -136,7 +138,7 @@
           <text x="${Math.min(ptX + 10, 230)}" y="${Math.max(20, Math.min(ptY - 8, 142))}" class="svm ink">${label}</text>
         </svg>`;
         val.innerHTML = rich(`Bei $v = ${fmt(beta, 3)}\\,c$ ist $γ = ${fmt(g, 3)}$. Die bewegte Uhr tickt dann mit dem Faktor $1/γ = ${fmt(1 / g, 3)}$ der Ruhrate.`);
-        ctx.setHelp({ task: G_SCENE + ' Ich untersuche die γ(v)-Kurve mit einem Regler für v.', answer: '', feedback: '', values: { 'v/c': fmt(beta, 3), γ: fmt(g, 3), '1/γ': fmt(1 / g, 3) } });
+        ctx.setHelp({ task: G_SCENE + ' Untersucht wird der Verlauf von γ(v) für 0 ≤ v < c.', answer: '', feedback: '', values: { 'v/c': fmt(beta, 3), γ: fmt(g, 3), '1/γ': fmt(1 / g, 3) } });
       }
       update();
     }
@@ -156,29 +158,37 @@
 
     function tasksTab() {
       ctx.setHelp({ task: G_SCENE, answer: '', feedback: '', values: {} });
-      const tally = h('p', { class: 'muted' }, mistakes ? `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'}` : 'Noch kein Fehler.');
+      const tally = h('p', { class: 'muted' });
+      const showTally = () => { tally.textContent = readOnly ? 'Schon geschafft: alle Aufgaben gelöst.' : mistakes ? `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'}` : 'Noch kein Fehler.'; };
+      showTally();
+      // Fehlversuche zählen sofort (auch nach dem Neuladen), nicht erst beim Lösen
+      const miss = d => { mistakes += d; showTally(); persist(); };
       const make = (i, done, next) => {
         const T = TASKS[i];
-        const onDone = (first, m) => { mistakes += m; tally.textContent = mistakes ? `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'}` : 'Noch kein Fehler.'; next(); };
+        const onDone = () => next();
         const card = T.type === 'mc'
           ? mcq({ q: T.q, opts: T.opts, hint: T.hint, task: G_SCENE + ' ' + T.q, done, onDone })
           : numq({ q: T.q, unit: T.unit, answer: T.answer, tol: T.tol, checks: T.checks, hint: T.hint, solution: T.solution, task: G_SCENE + ' ' + T.q, done, onDone });
-        return askCtx(card, { lab: false }, false);
+        askCtx(card, { lab: false }, false);
+        if (!done) liveMiss(card, miss);
+        return card;
       };
       const F = qFlow({
         label: 'Aufgabe', total: TASKS.length, solved: solvedN, at, make,
         save: o => { solvedN = o.n; at = o.at; persist(); },
         onAll: (last, fresh) => {
-          if (ctx.done() && !fresh) { last.add(h('div', { class: 'note', html: rich('**Alle Aufgaben geschafft!** Die Wertetabelle und die Umkehrung sitzen. Schau dir noch die Grenzfälle an.') })); return; }
+          if (readOnly && !fresh) {
+            last.add(h('div', { class: 'note stack-s' }, h('div', { html: rich('**Alle Aufgaben geschafft!** Die Wertetabelle und die Umkehrung sitzen. Schau dir noch die Grenzfälle an.') }),
+              h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', onclick: () => { Sound.play('click'); Store.data.parts['w2/gamma'] = { task: 0, mistakes: 0, at: 0, tab: 1 }; Store.save(); Router.render(); } }, 'Nochmal von vorne'))));
+            return;
+          }
           const fin = h('button', { class: 'btn primary', type: 'button' }, 'Fertig');
           fin.addEventListener('click', () => {
             if (finished) return;
             finished = true;
             fin.disabled = true;
-            if (!ctx.done()) {
-              ctx.finish(starsFrom(mistakes, 0, 2), `γ-Werkstatt geschafft! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alles auf Anhieb richtig.'} $γ$ und $v(γ)$ sind jetzt im Formelheft.`);
-              tabBar.markDone(1);
-            }
+            ctx.finish(starsFrom(mistakes, 0, 2), `γ-Werkstatt geschafft! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alles auf Anhieb richtig.'} $γ$ und $v(γ)$ sind jetzt im Formelheft.`);
+            tabBar.markDone(1);
             Progress.clearPart('w2', 'gamma');
             last.add(h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { tabBar.select(2); tab = 2; show(); } }, 'Zu den Grenzfällen')));
           });
@@ -221,8 +231,8 @@
     }
 
     function persist() {
-      if (finished) return; // nach dem Abschluss: beim nächsten Mal alle gelöst zum Nachlesen
-      if (!hasSaved && !solvedN && tab === 0) return; // noch nichts zu merken
+      if (finished || readOnly) return; // nach dem Abschluss und beim Nachlesen nichts speichern
+      if (!hasSaved && !solvedN && !mistakes && tab === 0) return; // noch nichts zu merken
       Store.data.parts['w2/gamma'] = { task: solvedN, mistakes, at: Number.isInteger(at) ? at : 0, tab };
       Store.save();
     }

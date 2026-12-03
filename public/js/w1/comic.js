@@ -256,7 +256,7 @@
       q: { q: 'Beide Boote starten gleichzeitig, und die Strömung ist langsamer als die Boote ($v < c$). Welches Boot ist zuerst wieder am Start?',
         ctx: 'Boot-Analogie zum Michelson-Morley-Experiment: Ein Fluss strömt mit v. Zwei Boote fahren mit derselben Geschwindigkeit c relativ zum Wasser (v < c) je die Strecke d hin und zurück: eines quer über den Fluss (es hält schräg gegen die Strömung, um genau gegenüber anzukommen), eines längs zum Fluss (hin mit der Strömung, zurück gegen die Strömung). Beide starten gleichzeitig. Welches Boot ist zuerst wieder am Start?',
         opts: [
-          { t: 'Das Quer-Boot', ok: true, why: 'Richtig! Das Längs-Boot verliert auf dem Rückweg gegen die Strömung mehr Zeit, als es auf dem Hinweg gewinnt. Nachrechnen kannst du das im **Boot-Rennen**.' },
+          { t: 'Das Quer-Boot', ok: true, why: 'Richtig! Das Längs-Boot verliert auf dem Rückweg gegen die Strömung mehr Zeit, als es auf dem Hinweg gewinnt. Das Quer-Boot verliert durch das Schräghalten auch etwas Zeit, aber weniger.' },
           { t: 'Das Längs-Boot', why: 'Klingt fair (hin schneller, zurück langsamer). Aber gegen die Strömung ist das Boot **länger** unterwegs, also wirkt die langsame Geschwindigkeit länger als die schnelle. Insgesamt verliert es Zeit.' },
           { t: 'Beide gleichzeitig', why: 'Das stimmt nur ohne Strömung ($v = 0$). Mit Strömung werden beide langsamer, das Längs-Boot aber stärker.' }
         ],
@@ -334,9 +334,11 @@
         const card = mcq({
           q: P.q.q, label: 'Vorhersage', opts: P.q.opts, hint: P.q.hint, compact: true,
           task: P.q.ctx || P.q.q, done: solved.has(idx),
-          onDone: (first, m) => { mistakes += m; solved.add(idx); persist(); updateNav(); }
+          onDone: () => { solved.add(idx); persist(); updateNav(); }
         });
         askCtx(card, { lab: false });
+        // Fehlversuche sofort zählen und speichern: Neuladen vor dem Lösen löscht sie nicht
+        if (!solved.has(idx)) liveMiss(card, d => { mistakes += d; persist(); });
         panel.append(h('div', { class: 'cq' }, card));
       }
       stage.append(panel);
@@ -373,6 +375,7 @@
     next.addEventListener('click', () => go(1));
 
     const onKey = e => {
+      if (Overlay.stack.length) return; // Dialog offen (Frag Claude, Formelheft …): dahinter nicht blättern
       if (e.target.closest && e.target.closest('input, textarea')) return;
       if (e.key === 'ArrowRight') go(1);
       if (e.key === 'ArrowLeft') go(-1);

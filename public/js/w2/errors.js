@@ -14,7 +14,7 @@
         opts: [
           { t: 'Weil $d$ quadriert sein muss: Aus $s^2 + d^2 = e^2$ folgt $d^2 = e^2 − s^2$.', ok: true, why: 'Genau. Die Mitschrift schreibt einmal „$d = e^2 − s^2$“ – das ist ein Schreibfehler. Richtig ist $d^2 = e^2 − s^2$, daraus $d = \\sqrt{e^2 − s^2}$.' },
           { t: 'Weil $e$ nicht die Hypotenuse ist – die längste Seite im Dreieck ist hier $d$.', why: '$e$ ist die schräge Photonenstrecke und liegt gegenüber dem rechten Winkel – also ist $e$ die Hypotenuse.' },
-          { t: 'Weil $s$ und $d$ vertauscht sind.', why: 'Die Rollen stimmen: $s$ ist die Strecke der Uhr, $d$ der Spiegelabstand. Es fehlt nur das Quadrat bei $d$.' }
+          { t: 'Weil man die Wurzel gliedweise ziehen muss: Richtig wäre $d = e − s$.', why: 'Gliedweise Wurzelziehen ist ein klassischer Fehler: $\\sqrt{e^2 − s^2}$ ist nicht $e − s$. Richtig ist $d^2 = e^2 − s^2$, also $d = \\sqrt{e^2 − s^2}$.' }
         ], hint: 'Pythagoras: Die Summe der Kathetenquadrate ist das Hypotenusenquadrat.' } },
     { title: 'Zeitdilatation',
       scene: 'Lichtuhr: Δt′ ist die Dauer eines Ticks im Ruhesystem der Uhr (Eigenzeit), Δt″ die Dauer eines Ticks für den Beobachter, an dem die Uhr vorbeifliegt; γ = 1/√(1 − v²/c²) ≥ 1.',
@@ -24,17 +24,19 @@
         opts: [
           { t: 'Weil die bewegte Uhr länger braucht: $Δt\'\' = γ·Δt\'$ mit $γ > 1$.', ok: true, why: 'Richtig. $Δt\'$ ist die Eigenzeit (kleinste Zeit), $Δt\'\'$ die Zeit des Beobachters, relativ zu dem sich die Uhr bewegt. Also $Δt\'\' = γ·Δt\'$.' },
           { t: 'Weil $γ$ immer kleiner als 1 ist, auch schon bei kleinen Geschwindigkeiten.', why: 'Nein, $γ ≥ 1$. Bei $v = 0$ ist $γ = 1$, sonst größer.' },
-          { t: 'Weil $Δt\'$ die längere Zeit ist.', why: 'Umgekehrt: $Δt\'$ ist die Eigenzeit und damit die **kürzere** Zeit.' }
+          { t: 'Weil $Δt\'$ die längere Zeit ist, denn die ruhende Uhr misst länger.', why: 'Umgekehrt: $Δt\'$ ist die Eigenzeit der Uhr in ihrem Ruhesystem und damit die **kürzere** Zeit. Länger ist die Zeit des Beobachters, relativ zu dem sich die Uhr bewegt.' }
         ], hint: 'Relativ zu wem bewegt sich die Uhr? Der misst die längere Zeit.' } },
     { title: 'Stolperfalle aus der Mitschrift (IMG_45849)',
-      scene: 'Bezeichnungen der Lichtuhr-Herleitung: Δt′ ist die Eigenzeit der ruhenden Lichtuhr in Raumschiff RS1, Δt″ die Dauer eines Ticks in Raumschiff RS2, an dem die Uhr vorbeifliegt. Verglichen werden zwei Seiten der Mitschrift (IMG_45847 und IMG_45849) und das Formelheft.',
+      scene: 'Bezeichnungen der Lichtuhr-Herleitung: Δt′ ist die Eigenzeit der ruhenden Lichtuhr in Raumschiff RS1, Δt″ die Dauer eines Ticks in Raumschiff RS2, an dem die Uhr vorbeifliegt. Verglichen werden zwei Seiten der Mitschrift (die Seite mit der Herleitung und eine spätere Seite) und das Formelheft.',
       lines: ['Mitschrift IMG_45847: $Δt\'\' = Δt\'·γ$', 'Mitschrift IMG_45849: $Δt\'\' = Δt\'/γ$', 'Formelheft: $Δt = γ·Δt_0$'], wrong: 1,
+      // dieselben Zeilen für Claude: ohne Foto-Nummern, aber unterscheidbar
+      ask: ['Mitschrift, Seite mit der Herleitung: $Δt\'\' = Δt\'·γ$', 'Mitschrift, spätere Seite: $Δt\'\' = Δt\'/γ$', 'Formelheft: $Δt = γ·Δt_0$'],
       hint: 'Nimm die Bezeichnungen der Herleitung: $Δt\'$ ist die Eigenzeit der Lichtuhr in RS1. Welche Zeit muss dann länger sein?',
       reason: { q: 'Warum ist diese Zeile aus der Mitschrift hier falsch?',
         opts: [
-          { t: 'Mit den Bezeichnungen der Herleitung (IMG_45847: $Δt\'$ = Eigenzeit der Lichtuhr in RS1) steht $γ$ auf der falschen Seite. Richtig ist $Δt\'\' = γ·Δt\'$.', ok: true, why: 'Genau. Ob auf IMG_45849 die Striche anders vergeben wurden oder $γ$ verrutscht ist, sieht man nicht. Darum die Formel nie über die Striche merken, sondern über die Rolle: $Δt = γ·Δt_0$. Die Eigenzeit ist immer die kürzere.' },
+          { t: 'Mit den Bezeichnungen der Herleitung ($Δt\'$ = Eigenzeit der Lichtuhr in RS1) steht $γ$ auf der falschen Seite. Richtig ist $Δt\'\' = γ·Δt\'$.', ok: true, why: 'Genau. Ob auf der zweiten Mitschrift-Seite die Striche anders vergeben wurden oder $γ$ verrutscht ist, sieht man nicht. Darum die Formel nie über die Striche merken, sondern über die Rolle: $Δt = γ·Δt_0$. Die Eigenzeit ist immer die kürzere.' },
           { t: 'Weil $γ$ dimensionslos ist und eine reine Zahl deshalb nie im Nenner einer Zeitformel stehen darf – nur im Zähler, sonst stimmen die Einheiten nicht.', why: 'Dimensionslose Zahlen dürfen überall stehen. Entscheidend ist die Rolle der Zeiten: Mit $Δt\'$ als Eigenzeit würde Division durch $γ$ die Zeit in RS2 **kürzer** machen – sie muss aber länger sein.' },
-          { t: 'Weil die Lichtuhr-Herleitung nur für Lichtuhren gilt.', why: 'Die Zeitdilatation gilt für jede Uhr, nicht nur für Lichtuhren. Am Ergebnis $Δt = γ·Δt_0$ ändert das nichts.' }
+          { t: 'Weil die Lichtuhr-Herleitung nur für Lichtuhren gilt und das Formelheft jede andere Uhr meint.', why: 'Die Zeitdilatation gilt für jede Uhr, nicht nur für Lichtuhren: Herleitung und Formelheft meinen dieselbe Beziehung $Δt = γ·Δt_0$. Falsch ist hier, auf welcher Seite $γ$ steht.' }
         ], hint: 'Welche der beiden Zeiten ist die Eigenzeit? Die muss die kürzere sein.' } },
     { title: 'Gamma-Faktor',
       scene: 'Gamma-Faktor γ = 1/√(1 − v²/c²) für Geschwindigkeiten 0 ≤ v < c.',
@@ -44,7 +46,7 @@
         opts: [
           { t: 'Weil unter der Wurzel $1 − v^2/c^2 ≤ 1$ steht und der Kehrwert daher $≥ 1$ ist.', ok: true, why: 'Richtig. Für $0 ≤ v < c$ liegt $1 − v^2/c^2$ zwischen 0 und 1. Die Wurzel ist ≤ 1, der Kehrwert ≥ 1. Minimum $γ = 1$ bei $v = 0$.' },
           { t: 'Weil $γ$ eine Geschwindigkeit ist und Geschwindigkeiten im Alltag nie kleiner als 1 m/s sind.', why: 'Nein, $γ$ ist dimensionslos – eine reine Zahl.' },
-          { t: 'Weil $c$ die höchste Geschwindigkeit ist.', why: 'Das ist zwar richtig, erklärt aber nicht direkt, warum $γ ≥ 1$. Der Grund steht in der Wurzel.' }
+          { t: 'Weil $γ$ ein Verhältnis zweier Zeiten ist und Zeiten nie negativ sind.', why: 'Dass Zeiten positiv sind, zeigt nur $γ > 0$, nicht $γ ≥ 1$. Der Grund steht in der Wurzel: $1 − v^2/c^2 ≤ 1$, ihr Kehrwert ist darum mindestens 1.' }
         ], hint: 'Was passiert mit $1/\\sqrt{x}$, wenn $0 < x ≤ 1$?' } },
     { title: 'Richtung der Längenkontraktion',
       scene: 'Längenkontraktion L = L0/γ für ein Objekt, das sich relativ zum Beobachter bewegt.',
@@ -54,7 +56,7 @@
         opts: [
           { t: 'Weil nur die Länge **längs** der Bewegung verkürzt wird, quer bleibt sie gleich.', ok: true, why: 'Richtig. Genau darum ist $d$ in beiden Lichtuhr-Systemen gleich. Quer zur Bewegung gibt es keine Kontraktion.' },
           { t: 'Weil sich bewegte Objekte quer zur Bewegung um den Faktor $γ$ ausdehnen, statt kürzer zu werden.', why: 'Nein: Quer zur Bewegung ändert sich gar nichts, und längs werden bewegte Objekte kürzer, nicht länger.' },
-          { t: 'Weil die Längenkontraktion nur für Züge gilt.', why: 'Sie gilt für jedes Objekt – auch für die Atmosphäre im Myonensystem.' }
+          { t: 'Weil sich quer zur Bewegung nur die Breite verkürzt, die Höhe aber gleich bleibt.', why: 'Quer zur Bewegung ändert sich gar nichts, weder die Breite noch die Höhe. Verkürzt wird nur die Länge in Bewegungsrichtung.' }
         ], hint: 'Der Spiegelabstand $d$ der Lichtuhr ist quer zur Bewegung.' } },
     { title: 'Längenkontraktion',
       scene: 'Längenkontraktion: L0 ist die Eigenlänge im Ruhesystem des Objekts, L die Länge, die ein Beobachter misst, an dem das Objekt vorbeifliegt; γ ≥ 1.',
@@ -63,8 +65,8 @@
       reason: { q: 'Warum ist $L = L_0·γ$ falsch?',
         opts: [
           { t: 'Weil bewegte Längen kürzer sind: $L = L_0/γ$.', ok: true, why: 'Richtig. $L_0$ ist die Eigenlänge im Ruhesystem, $L$ die im bewegten System gemessene Länge. Wegen $γ > 1$ ist $L < L_0$.' },
-          { t: 'Weil $γ$ immer 1 ist.', why: 'Nur bei $v = 0$. Sonst ist $γ > 1$.' },
-          { t: 'Weil $L_0$ die bewegte Länge ist.', why: 'Umgekehrt: $L_0$ ist die **Eigenlänge** im Ruhesystem des Objekts. Sie ist die größte Länge.' }
+          { t: 'Weil $γ$ nur für Zeiten gilt, nicht für Längen.', why: 'Derselbe Faktor $γ$ steckt in der Zeitdilatation und in der Längenkontraktion. Falsch ist nur die Richtung: $L = L_0/γ$.' },
+          { t: 'Weil $L_0$ die bewegte Länge ist und $L$ die Länge im Ruhesystem.', why: 'Umgekehrt: $L_0$ ist die **Eigenlänge** im Ruhesystem des Objekts. Sie ist die größte Länge.' }
         ], hint: 'Bewegte Objekte schrumpfen – sie werden nicht länger.' } },
     { title: 'Licht und Inertialsystem',
       scene: 'Postulat 2 der speziellen Relativitätstheorie: Licht ist im Vakuum in jedem Inertialsystem mit c unterwegs.',
@@ -73,8 +75,8 @@
       reason: { q: 'Warum gibt es kein Inertialsystem, in dem Licht ruht?',
         opts: [
           { t: 'Weil in einem solchen System $c = 0$ wäre – das widerspricht Postulat 2.', ok: true, why: 'Richtig. Licht ist in jedem Inertialsystem mit $c$ unterwegs. Ein System, in dem es ruht, kann es darum nicht geben – dort wäre $c = 0$.' },
-          { t: 'Weil Licht in jedem Inertialsystem eine andere Geschwindigkeit hat.', why: 'Umgekehrt: Licht ist in jedem Inertialsystem mit $c$ unterwegs (Postulat 2). Ein System, in dem es ruht, kann es darum nicht geben.' },
-          { t: 'Weil man Licht nicht sehen kann.', why: 'Man kann Licht sehr wohl messen. Es geht um die Geschwindigkeit $c$ in jedem System.' }
+          { t: 'Weil Licht in jedem Inertialsystem eine andere Geschwindigkeit hat, je nach Quelle.', why: 'Umgekehrt: Licht ist in jedem Inertialsystem mit $c$ unterwegs, egal wie schnell sich die Quelle bewegt (Postulat 2).' },
+          { t: 'Weil Licht ohne ein Medium nicht ruhen kann, nur im Äther.', why: 'Einen Äther gibt es nicht, das hat das Michelson-Morley-Experiment gezeigt. Licht ruht in keinem Inertialsystem, weil es in jedem mit $c$ unterwegs ist.' }
         ], hint: 'In einem Ruhesystem des Lichts wäre die Lichtgeschwindigkeit 0.' } },
     { title: 'Schwarze Löcher',
       scene: 'Spezielle Relativitätstheorie (Inertialsysteme ohne Gravitation) und allgemeine Relativitätstheorie (Gravitation).',
@@ -84,7 +86,7 @@
         opts: [
           { t: 'Weil dort die Gravitation die Raumzeit krümmt – das ist allgemeine Relativitätstheorie.', ok: true, why: 'Richtig. Die spezielle Relativitätstheorie gilt für Inertialsysteme ohne Gravitation. Bei schwarzen Löchern ist die **gravitative** Zeitdilatation (aRT) der Effekt. Sauber trennen!' },
           { t: 'Weil schwarze Löcher nur in der Science-Fiction vorkommen und man dort nie eine Uhr hinbringen könnte.', why: 'Schwarze Löcher sind real beobachtet. Es geht um die Theorie, die sie beschreibt: die allgemeine Relativitätstheorie.' },
-          { t: 'Weil Uhren dort nicht funktionieren.', why: 'Uhren funktionieren dort – sie gehen nur anders, wegen der Gravitation.' }
+          { t: 'Weil die Uhren dort nur scheinbar langsamer gehen: Ihr Licht braucht so lange zu uns.', why: 'Die Laufzeit des Lichts ist da schon herausgerechnet: Uhren nahe einem schwarzen Loch gehen wirklich langsamer, wegen der Gravitation. Das beschreibt die allgemeine Relativitätstheorie.' }
         ], hint: 'Gravitation → allgemeine Relativitätstheorie.' } },
     { title: 'Überlichtgeschwindigkeit',
       scene: 'Gamma-Faktor γ = 1/√(1 − v²/c²) und Zeitdilatation Δt = γ·Δt0.',
@@ -94,7 +96,7 @@
         opts: [
           { t: 'Weil unter der Wurzel eine negative Zahl steht – $γ$ ist nicht reell.', ok: true, why: 'Richtig. Für $v > c$ ist $1 − v^2/c^2 < 0$. Die Wurzel ist nicht reell, also gibt es keine sinnvolle Zeitdilatation. Überlichtgeschwindigkeit ist kein gültiges Inertialsystem.' },
           { t: 'Weil $γ$ dann kleiner als 1 wird und die bewegte Uhr deshalb schneller geht.', why: 'Nein, $γ$ wird nicht reell. „Kleiner als 1“ wäre noch etwas anderes.' },
-          { t: 'Weil $c$ dann größer wird.', why: '$c$ ist eine Naturkonstante und bleibt $3·10^8$ m/s.' }
+          { t: 'Weil die Lichtgeschwindigkeit dann vom Bezugssystem abhängen würde.', why: 'Um die Konstanz von $c$ geht es in dieser Zeile nicht. Falsch ist sie, weil $1 − v^2/c^2$ für $v > c$ negativ wird und $γ$ dann nicht reell ist.' }
         ], hint: 'Unter der Wurzel steht $1 − v^2/c^2$.' } },
     { title: 'Eigenzeit beim falschen Beobachter',
       scene: 'Eigenzeit Δt0 und Zeitdilatation Δt = γ·Δt0 für eine Uhr, die sich relativ zu einem Beobachter bewegt.',
@@ -131,31 +133,38 @@
     ["Stimmt: Im Ruhesystem der Uhr passieren beide Ticks am selben Ort – das ist die Eigenzeit.",
       "Stimmt: Das ist der Merksatz zu $Δt = γ·Δt_0$ mit $γ > 1$.", null]
   ];
+  (globalThis.W2Q = globalThis.W2Q || {}).errors = { ITEMS, LINE_OK }; // für die Tests
 
   registerMode('w2', 'errors', (root, ctx) => {
     const TOTAL = ITEMS.length * 2; // je Karte: falsche Zeile antippen, dann begründen
     const saved = Store.data.parts['w2/errors'] || {};
-    // Zwischenstand: n = gelöste Fragen (bis 1.2.2: i = fertige Karten). Nach dem Abschluss leer: dann alles gelöst zum Nachlesen.
+    // Zwischenstand: n = gelöste Fragen (bis 1.2.2: i = fertige Karten). Nach dem Abschluss leer: dann alles gelöst zum
+    // Nachlesen (readOnly, dabei wird nichts gespeichert); „Nochmal von vorne“ startet eine echte Wiederholung.
     const hasSaved = Number.isInteger(saved.n) || Number.isInteger(saved.i);
-    let solvedN = clamp(Number.isInteger(saved.n) ? saved.n : Number.isInteger(saved.i) ? saved.i * 2 : (ctx.done() ? TOTAL : 0), 0, TOTAL);
+    const readOnly = !hasSaved && ctx.done();
+    let solvedN = clamp(Number.isInteger(saved.n) ? saved.n : Number.isInteger(saved.i) ? saved.i * 2 : (readOnly ? TOTAL : 0), 0, TOTAL);
     let mistakes = hasSaved ? (saved.mistakes || 0) : 0, at = saved.at, finished = false;
     const tally = h('p', { class: 'muted' });
-    const showTally = () => { tally.textContent = mistakes ? `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'}` : 'Noch kein Fehler.'; };
+    const showTally = () => { tally.textContent = readOnly ? 'Schon geschafft: alle Fehler gefunden.' : mistakes ? `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'}` : 'Noch kein Fehler.'; };
     ctx.setHelp({ task: 'Fehlersuche zur Zeitdilatation und Längenkontraktion: In jeder Karte ist genau eine Zeile falsch. Sie finden und begründen.', values: {} });
 
     function persist() {
-      if (finished || (!hasSaved && !solvedN)) return;
+      if (finished || readOnly) return; // nach dem Abschluss und beim Nachlesen nichts speichern
+      if (!hasSaved && !solvedN && !mistakes) return; // noch nichts zu merken
       Store.data.parts['w2/errors'] = { n: solvedN, mistakes, at: Number.isInteger(at) ? at : 0 };
       Store.save();
     }
     const intro = I => `Fehlersuche zum Thema „${I.title}“. ${I.scene || ''}`;
+    const askLine = (I, i) => (I.ask || I.lines)[i]; // Zeile, wie Claude sie bekommt
+    // Begründungen: Fehlversuche zählen sofort (auch nach dem Neuladen), nicht erst beim Lösen
+    const miss = d => { mistakes += d; showTally(); persist(); };
 
     /* Frage 1 je Karte: die falsche Zeile antippen (Zeilen gemischt) */
     function lineCard(k, done, next) {
       const I = ITEMS[k];
       const order = shuffle(I.lines.map((_, i) => i));
       const card = qcard({ q: 'Genau **eine** dieser Zeilen ist falsch. Tippe sie an.', label: I.title,
-        ctx: { task: intro(I) + ' Genau eine der folgenden Zeilen ist falsch. Welche?', options: order.map(i => I.lines[i]), optLabel: 'Zeilen', lab: false } });
+        ctx: { task: intro(I) + ' Genau eine der folgenden Zeilen ist falsch. Welche?', options: order.map(i => askLine(I, i)), optLabel: 'Zeilen', lab: false } });
       const list = h('div', { class: 'err-lines' });
       const fb = h('div', { class: 'stack-s' });
       const btns = {};
@@ -174,7 +183,7 @@
           if (i === I.wrong) {
             mark();
             Sound.play('ok'); stamp(card, true);
-            askTry(card, I.lines[i], true, { solved: true, feedback: 'Richtig markiert: Das ist die falsche Zeile.' });
+            askTry(card, askLine(I, i), true, { solved: true, feedback: 'Richtig markiert: Das ist die falsche Zeile.' });
             fb.append(feedback(true, { title: 'Richtig markiert!', body: 'Jetzt begründen: Warum ist diese Zeile falsch? (Weiter)' }));
             next();
           } else {
@@ -182,7 +191,7 @@
             b.classList.add('bad'); b.disabled = true;
             Sound.play('no'); stamp(card, false);
             const okWhy = (LINE_OK[k] || [])[i] || '';
-            askTry(card, I.lines[i], false, { feedback: `Diese Zeile stimmt. ${okWhy} Tipp: ${I.hint}` });
+            askTry(card, askLine(I, i), false, { feedback: `Diese Zeile stimmt. ${okWhy} Tipp: ${I.hint}` });
             fb.append(feedback(false, { title: 'Diese Zeile stimmt.', reason: okWhy, hint: I.hint }));
           }
         });
@@ -191,7 +200,7 @@
       card.add(h('div', { class: 'sheet stack-s' }, list), fb);
       if (done) {
         mark();
-        askCtx(card, { solved: true, tries: [{ t: I.lines[I.wrong], ok: true }], feedback: 'Das ist die falsche Zeile.' }, false);
+        askCtx(card, { solved: true, tries: [{ t: askLine(I, I.wrong), ok: true }], feedback: 'Das ist die falsche Zeile.' }, false);
         fb.append(feedback(true, { title: 'Schon gefunden.' }));
       }
       return card;
@@ -200,10 +209,12 @@
     function reasonCard(k, done, next) {
       const I = ITEMS[k];
       const card = mcq({ q: I.reason.q, label: 'Begründung', opts: I.reason.opts, hint: I.reason.hint, done,
-        task: `${intro(I)} Diese Zeile ist falsch: „${plain(I.lines[I.wrong])}“. ${I.reason.q}`,
-        onDone: (first, m) => { mistakes += m; showTally(); next(); } });
+        task: `${intro(I)} Diese Zeile ist falsch: „${plain(askLine(I, I.wrong))}“. ${I.reason.q}`,
+        onDone: () => next() });
       card.insertBefore(h('div', { class: 'q-scene' }, h('span', { class: 'q-scene-h' }, `${I.title}: die falsche Zeile`), h('span', { html: rich(I.lines[I.wrong]) })), card.firstChild);
-      return askCtx(card, { lab: false }, false);
+      askCtx(card, { lab: false }, false);
+      if (!done) liveMiss(card, miss);
+      return card;
     }
 
     const F = qFlow({
@@ -211,13 +222,17 @@
       make: (j, done, next) => (j % 2 ? reasonCard : lineCard)(Math.floor(j / 2), done, next),
       save: o => { solvedN = o.n; at = o.at; persist(); },
       onAll: (last, fresh) => {
-        if (ctx.done() && !fresh) { last.add(h('div', { class: 'note', html: rich('**Alle Fehler gefunden!** Die Stolperfallen kennst du jetzt.') })); return; }
+        if (readOnly && !fresh) {
+          last.add(h('div', { class: 'note stack-s' }, h('div', { html: rich('**Alle Fehler gefunden!** Die Stolperfallen kennst du jetzt.') }),
+            h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', onclick: () => { Sound.play('click'); Store.data.parts['w2/errors'] = { n: 0, mistakes: 0, at: 0 }; Store.save(); Router.render(); } }, 'Nochmal von vorne'))));
+          return;
+        }
         const fin = h('button', { class: 'btn primary', type: 'button' }, 'Fertig');
         fin.addEventListener('click', () => {
           if (finished) return;
           finished = true;
           fin.disabled = true;
-          if (!ctx.done()) ctx.finish(starsFrom(mistakes, 1, 4), `Fehlerjagd geschafft! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alle Fehler auf Anhieb gefunden.'} Die Stolperfallen kennst du jetzt.`);
+          ctx.finish(starsFrom(mistakes, 1, 4), `Fehlerjagd geschafft! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alle Fehler auf Anhieb gefunden.'} Die Stolperfallen kennst du jetzt.`);
           Progress.clearPart('w2', 'errors');
         });
         last.add(h('div', { class: 'row' }, fin));

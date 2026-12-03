@@ -1,10 +1,12 @@
 'use strict';
 /* =====================================================================
-   Welt 1 · Modus 6: Boss – Schularbeit
+   Welt 1 · Modus 6: Boss – Schularbeit (34 P)
    Teil A Multiple Choice (je 1 P), Teil B Rechnen (je 2 P),
-   Teil C Erklären (je 3 P, Selbstvergleich mit Musterlösung).
+   Teil C Herleitung ordnen (6 P: Laufzeit längs, Schritte aus dem Puzzle),
+   Teil D Erklären (je 3 P, Selbstvergleich mit Musterlösung).
    Eine Aufgabe pro Screen, freies Blättern. Fehler werden erklärt,
    man darf nochmal: 1. Versuch volle Punkte, danach weniger.
+   Fehlversuche je Aufgabe werden sofort gespeichert (miss).
    ===================================================================== */
 (() => {
   const MC = [
@@ -19,7 +21,8 @@
         { t: '$c$', why: 'Das wäre ohne Ätherwind, oder nach Einstein. Im Äther-Bild muss man den Wind mitrechnen.' },
         { t: '$c + v$', why: 'Das gilt **längs**, wenn das Licht mit dem Ätherwind läuft.' },
         { t: '$\\sqrt{c^2 − v^2}$', ok: true, why: 'Pythagoras wie beim Quer-Boot: $c^2 = v^2 + c_{eff}^2$.' },
-        { t: '$c − v$', why: 'Das gilt **längs**, wenn das Licht gegen den Ätherwind läuft.' }
+        { t: '$c − v$', why: 'Das gilt **längs**, wenn das Licht gegen den Ätherwind läuft.' },
+        { t: '$\\sqrt{c^2 + v^2}$', why: 'Pythagoras andersherum: $c$ (relativ zum Äther) ist hier selbst die Hypotenuse. Die Geschwindigkeit quer ist eine Kathete und damit **kleiner** als $c$: $c_{eff} = \\sqrt{c^2 − v^2}$.' }
       ], hint: 'Denk an das Quer-Boot, das schräg gegen die Strömung halten muss.' },
     { mode: 'labor', q: 'Im Michelson-Interferometer verschiebst du einen der beiden Spiegel um $λ/2$ ($λ$: Wellenlänge des Lichts). Was passiert mit den Interferenzstreifen am Schirm?',
       opts: [
@@ -112,8 +115,14 @@
       keys: ['Kein messbarer Ätherwind: Licht ist in alle Richtungen gleich schnell.', 'Die Rettungsversuche waren widerlegt (Äthermitführung) oder ad hoc (Lorentz-FitzGerald).', 'Einstein: Es gibt keinen Äther und kein ausgezeichnetes Ruhesystem.', 'Postulat 1 (Relativitätsprinzip) und Postulat 2 (Konstanz von $c$).'] }
   ];
 
+  /* Teil C: dieselben Schritte wie die Herleitung „längs“ im Herleitungs-Puzzle (puzzle.js lädt vorher) */
+  const DER = W1Q.puzzle.ORDERS.find(o => o.key === 'laengs').steps;
+  const DER_TASK = 'Herleitung der Laufzeit längs in der Boot-Analogie zum Michelson-Morley-Experiment: Ein Fluss strömt mit v, ein Boot fährt mit c relativ zum Wasser (v < c) die Strecke d flussabwärts (mit der Strömung) und wieder zurück (gegen die Strömung). Bringe die 6 Schritte der Herleitung von Δt_längs = (2d/c)·γ² mit γ = 1/√(1 − v²/c²) in die richtige Reihenfolge.';
+  const derPts = m => (m === 0 ? 6 : m === 1 ? 4 : m === 2 ? 2 : 1);
+
   const GRADES = [[87.5, 'Sehr gut (1)'], [75, 'Gut (2)'], [62.5, 'Befriedigend (3)'], [50, 'Genügend (4)'], [0, 'Nicht genügend (5)']];
-  const TOTAL = 28;
+  const TOTAL = MC.length * 1 + CALC.length * 2 + 6 + EXPLAIN.length * 3; // 34
+  (globalThis.W1Q = globalThis.W1Q || {}).boss = { MC, CALC, DER, DER_TASK, EXPLAIN, GRADES, TOTAL, derPts };
 
   registerMode('w1', 'boss', (root, ctx) => {
     const W = WORLDS.w1;
@@ -121,10 +130,14 @@
     const sv = Store.data.parts['w1/boss'] || {};
     const saved = sv.pts || {};
     const ek = Object.assign({}, sv.ek || {}); // Erklär-Aufgaben: abgehakte Kernpunkte
+    // Fehlversuche je Aufgabe, sofort gespeichert: Nach dem Neuladen gibt es dafür nicht wieder volle Punkte
+    const miss = Object.assign({}, sv.miss || {});
+    const missOf = key => miss[key] || 0;
+    const addMiss = key => d => { miss[key] = missOf(key) + d; persist(); };
     let ready = false, submitted = false;
-    ctx.setHelp({ task: 'Schularbeit-Simulation: Michelson-Morley-Experiment und Postulate der speziellen Relativitätstheorie.', values: {} });
+    ctx.setHelp({ task: 'Übungsaufgaben zum Michelson-Morley-Experiment (Äther, Boot-Analogie mit den Laufzeiten quer und längs und der Herleitung der Laufzeit längs, Interferometer, Nullresultat 1887, Rettungsversuche) und zu den Postulaten der speziellen Relativitätstheorie.', values: {} });
     const TASKS = [];        // { key, points, n, mode, wrap }
-    const st = qSteps({ label: 'Aufgabe', total: MC.length + CALC.length + EXPLAIN.length, onShow: () => { if (ready) persist(); update(); } });
+    const st = qSteps({ label: 'Aufgabe', total: MC.length + CALC.length + 1 + EXPLAIN.length, onShow: () => { if (ready) persist(); update(); } });
     const paper = h('div', { class: 'test-paper sheet' });
     paper.append(
       h('div', { class: 'test-head' },
@@ -140,7 +153,7 @@
 
     function persist() {
       if (submitted) return; // nach der Abgabe ist der Zwischenstand leer (Wiederholung startet frisch)
-      Store.data.parts['w1/boss'] = { pts: Object.assign({}, pts), ek: Object.assign({}, ek), at: Math.max(0, st.index) };
+      Store.data.parts['w1/boss'] = { v: 2, pts: Object.assign({}, pts), ek: Object.assign({}, ek), miss: Object.assign({}, miss), at: Math.max(0, st.index) };
       Store.save();
     }
     function update() {
@@ -177,17 +190,34 @@
 
     MC.forEach((m, i) => {
       let t;
-      const card = mcq({ q: m.q, opts: m.opts, hint: m.hint, done: was('mc' + i), onDone: (first, mis) => t.setPts(mis === 0 ? 1 : mis === 1 ? .5 : 0) });
+      const key = 'mc' + i;
+      const card = mcq({ q: m.q, opts: m.opts, hint: m.hint, done: was(key), onDone: () => t.setPts(missOf(key) === 0 ? 1 : missOf(key) === 1 ? .5 : 0) });
       askCtx(card, { lab: false }, false);
-      t = task('mc' + i, 1, 'Teil A · Multiple Choice', card, m.mode);
+      if (!was(key)) liveMiss(card, addMiss(key));
+      t = task(key, 1, 'Teil A · Multiple Choice', card, m.mode);
     });
     CALC.forEach((c, i) => {
       let t;
-      const card = numq(Object.assign({}, c, { countReveal: false, done: was('r' + i) ? (saved['r' + i] === 0 ? 'shown' : true) : false,
-        onDone: (first, mis, revealed) => t.setPts(revealed ? 0 : mis === 0 ? 2 : mis === 1 ? 1 : .5) }));
+      const key = 'r' + i;
+      const card = numq(Object.assign({}, c, { countReveal: false, done: was(key) ? (saved[key] === 0 ? 'shown' : true) : false,
+        onDone: (first, mis, revealed) => t.setPts(revealed ? 0 : missOf(key) === 0 ? 2 : missOf(key) === 1 ? 1 : .5) }));
       askCtx(card, { lab: false }, false);
-      t = task('r' + i, 2, 'Teil B · Rechnen', card, c.mode);
+      if (!was(key)) liveMiss(card, addMiss(key));
+      t = task(key, 2, 'Teil B · Rechnen', card, c.mode);
     });
+    {
+      let t;
+      const card = orderq({
+        q: 'Boot-Analogie: Ein Boot fährt mit $c$ relativ zum Wasser die Strecke $d$ flussabwärts (Strömung $v$) und wieder zurück. Bring die **6 Schritte** der Herleitung der Laufzeit $Δt_{längs}$ (hin und zurück) in die richtige Reihenfolge.',
+        steps: DER, task: DER_TASK, done: was('d0'),
+        okTitle: 'Herleitung vollständig!', okText: () => `Richtig geordnet. ${derPts(missOf('d0'))} von 6 Punkten.`,
+        needDefault: 'Jeder Schritt darf nur verwenden, was vorher schon dasteht. Fang mit den beiden Geschwindigkeiten an und hör mit $γ^2$ auf.',
+        onMiss: () => addMiss('d0')(1),
+        onSolved: () => t.setPts(derPts(missOf('d0')))
+      });
+      askCtx(card, { lab: false }, false);
+      t = task('d0', 6, 'Teil C · Herleitung', card, 'puzzle');
+    }
     EXPLAIN.forEach((e, i) => {
       let t;
       const key = 'e' + i;
@@ -195,9 +225,11 @@
         done: was(key) ? { checked: ek[key] } : null,
         onRated: (p, sel) => { ek[key] = sel; t.setPts(p); } });
       askCtx(card, { lab: false }, false);
-      t = task(key, 3, 'Teil C · Erklären', card, e.mode);
+      t = task(key, 3, 'Teil D · Erklären', card, e.mode);
     });
-    if (Number.isInteger(sv.at)) st.show(clamp(sv.at, 0, TASKS.length - 1), false);
+    // Stand vor Teil C (ohne v): Die Erklär-Aufgaben stehen jetzt eine Seite weiter
+    const at = Number.isInteger(sv.at) && !sv.v && sv.at >= MC.length + CALC.length ? sv.at + 1 : sv.at;
+    if (Number.isInteger(at)) st.show(clamp(at, 0, TASKS.length - 1), false);
     else { const firstOpen = TASKS.findIndex(t => pts[t.key] === undefined); st.show(firstOpen >= 0 ? firstOpen : 0, false); }
     ready = true;
 
@@ -212,7 +244,7 @@
       result.innerHTML = '';
       result.append(h('div', { class: 'sheet stack grade-card', style: { position: 'relative' } },
         h('h2', {}, 'Ergebnis'),
-        h('div', { class: 'big-num' }, `${fmt(got, 2)} / ${TOTAL} Punkte · ${fmt(pct, 0)} %`),
+        h('div', { class: 'big-num' }, `${fmt(got, 2)} / ${TOTAL} Punkte · ${fmt(Math.floor(pct * 10) / 10, 1)} %`),
         h('div', { class: 'grade pixel' }, grade),
         h('p', { class: 'muted' }, 'Notenschlüssel nur als Beispiel (87,5 / 75 / 62,5 / 50 %). Deine Lehrkraft legt ihren eigenen fest.'),
         Object.keys(weak).length ? h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Zum Wiederholen:'),
