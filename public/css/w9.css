@@ -136,7 +136,6 @@
 .w9-stage > svg { touch-action: pan-y; }
 /* Station 1: Der Stift wird mit dem Finger gezogen, die Seite darf dabei nicht scrollen (wie w7 .picking) */
 .w9-stage > svg.w9-draw { touch-action: none; }
-.w9-stage > svg .svt, .w9-stage > svg .svm { paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
 /* Bedienhinweis direkt unter einer Bühne (statt als Text in der Zeichnung) */
 .w9-cap { margin: -8px 4px 0; font-size: .88rem; color: var(--pencil); }
 .w9-controls { display: flex; flex-direction: column; gap: 10px; }
@@ -304,5 +303,5 @@ table.w9-tab tr.trap td { color: var(--red); }
   .w9-optgrid .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
 }
 
-/* Beschriftungen in den Comic-Szenen: schmaler Rand in Papierfarbe, damit Linien die Schrift nicht zerschneiden */
-.w9-panel .scene-svg .svt:not(.stampy):not(.w9-sky-text) { paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
+/* Beschriftungen in allen Zeichnungen der Welt: schmaler Rand in Papierfarbe, damit Linien die Schrift nicht zerschneiden */
+.w9-root .scene-svg .svt:not(.stampy):not(.w9-sky-text), .w9-root .scene-svg .svm { paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }

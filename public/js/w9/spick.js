@@ -23,7 +23,7 @@
       '**Heliozentrisch** (Aristarch, um 280 v. Chr.; Kopernikus, 1543): Die Sonne steht in der Mitte, die Erde ist ein Planet. Kopernikus hatte noch **Kreise** (mit Hilfskreisen).',
       '**Tycho Brahe** (bis 1601): Mischmodell mit ruhender Erde, die anderen Planeten kreisen um die Sonne. Vor allem: sehr **genaue Messdaten**.',
       '**Galilei** (1610, Fernrohr): **Jupitermonde** ⇒ nicht alles kreist um die Erde. **Venusphasen** ⇒ Venus läuft um die Sonne (widerlegt Ptolemäus, aber nicht Tycho).',
-      '**Kepler** fand aus Tychos Marsdaten die Ellipsen (1609, 1619). Er arbeitete in Graz, Prag und Linz.',
+      '**Kepler** fand aus Tychos Marsdaten die Ellipsenbahn (1. und 2. Gesetz, 1609); 1619 folgte das 3. Gesetz. Er arbeitete in Graz, Prag und Linz.',
       '**Lange abgelehnt**, weil man keine **Fixsternparallaxe** sah: Die Sterne sind dafür sehr weit weg. **Bonus:** Bessel maß sie 1838 (61 Cygni, 0,3″). Newton erklärte die Kepler’schen Gesetze 1687 mit der Gravitation.'] },
     { h: 'Die Mars-Schleife', b: [
       'Mars wandert vor den Sternen meist nach Osten. Etwa alle 26 Monate läuft er rund um die **Opposition** einige Wochen zurück nach Westen (**rückläufig**).',
@@ -32,7 +32,7 @@
       'Die Schleife allein entscheidet also nicht zwischen den Modellen. Und: Mars läuft **nie wirklich rückwärts** um die Sonne.'] },
     { h: 'Kepler’sche Gesetze', b: [
       '**1. Gesetz:** Die Planeten laufen auf **Ellipsen**, die Sonne steht in **einem Brennpunkt**. Der andere Brennpunkt bleibt leer.',
-      'Gärtnerkonstruktion: Faden der Länge $2a$ um zwei Nadeln in den Brennpunkten ⇒ $r_1 + r_2 = 2a$ für jeden Punkt der Ellipse.',
+      'Gärtnerkonstruktion: Faden der Länge $2a$, an den Enden an zwei Nadeln in den Brennpunkten befestigt ⇒ $r_1 + r_2 = 2a$ für jeden Punkt der Ellipse.',
       '**2. Gesetz:** Der Fahrstrahl Sonne–Planet überstreicht in gleichen Zeiten **gleiche Flächen** ⇒ in Sonnennähe (Perihel) schneller, in Sonnenferne (Aphel) langsamer. In Perihel und Aphel: $r_P·v_P = r_A·v_A$.',
       '**3. Gesetz:** $$\\frac{T_1^2}{T_2^2} = \\frac{a_1^3}{a_2^3}$$ $T$ = Umlaufzeit, $a$ = große Halbachse. Für alle Planeten ist $T^2/a^3$ gleich, in Jahren und AE etwa 1.',
       'Kepler 3 gilt nur für Körper um **denselben Zentralkörper**. Der Mond oder die Jupitermonde haben eine andere Konstante.'] },

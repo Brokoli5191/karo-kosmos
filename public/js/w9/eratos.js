@@ -118,7 +118,7 @@
     }
     // Zoom: Stab der Höhe 70 px, Strahl unter α zur Senkrechten von rechts oben (Süden)
     const zx = 268, zg = 150, zh = 70, zs = zh * Math.tan(alpha * DEG);
-    const zTop = [zx, zg - zh], zFrom = [zx + 60 * Math.sin(alpha * DEG), zg - zh - 60 * Math.cos(alpha * DEG)];
+    const zTop = [zx, zg - zh], zFrom = [zx + 44 * Math.sin(alpha * DEG), zg - zh - 44 * Math.cos(alpha * DEG)];
     const arcA = Math.min(alpha, 60);
     // Beschriftung „Alexandria“ im Erdinneren: unter dem Bogen (links liegt er am tiefsten) und links der Linie zum Mittelpunkt
     const yArc = x => C[1] - Math.sqrt(Math.max(0, R * R - (x - C[0]) ** 2));
@@ -143,7 +143,7 @@
       <path d="${W9Draw.arcPath(aTop[0], aTop[1], 13, 270 - 0.001, 270 + 0.001 + Math.max(0, alpha))}" class="st-red" fill="none"/>
       ${txt(f(S[0] + 6), f(S[1] + 16), 'Syene', 'svt tiny')}
       ${txt(f(xL), f(yAl), 'Alexandria', 'svt tiny')}
-      ${txt(f((A[0] + S[0]) / 2 - 4), f(Math.min(A[1], S[1]) - 8), 's', 'svm red')}
+      ${txt(f(alpha < 3 ? S[0] + 9 : (A[0] + S[0]) / 2 - 4), f(Math.min(A[1], S[1]) - 8), 's', 'svm red')}
       <rect x="216" y="8" width="118" height="168" rx="4" class="fl-sheet st-text" stroke-width="1.2" opacity=".96"/>
       ${txt(224, 26, 'Zoom: Alexandria', 'svt tiny ink')}
       <line x1="${f(zFrom[0])}" y1="${f(zFrom[1])}" x2="${f(zx - zs)}" y2="${zg}" class="st-beam"/>
