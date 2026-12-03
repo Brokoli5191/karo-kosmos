@@ -44,7 +44,8 @@
 
     root.append(
       profSays('Anfang und Ende eines bewegten Zuges müssen **gleichzeitig** markiert werden. Am Bahnhof stehen deshalb viele Uhren, die synchron gehen, und daneben Männchen (Idee 1 der Mitschrift). Drück auf „Gleichzeitig markieren“ und schau, was der Zug davon hält.', { scale: 2 }),
-      stageWrap, resultBox, controls, riddleBox,
+      // Laptop: Bahnhof mit dem Messergebnis links, rechts die Einstellungen und darunter das Rätsel
+      w2Lab([stageWrap, resultBox], [controls, riddleBox], [stageWrap, resultBox, controls, riddleBox]),
       why('**Wie misst man eine bewegte Länge?** Man braucht zwei Markierungen **zur selben Zeit** im eigenen System: vorne und hinten. Am Bahnhof geht das mit einer Kette synchronisierter Uhren. Die Strecke zwischen den beiden Markierungen ist die gemessene Zuglänge $L$.<br>**Warum ist das schwierig?** „Gleichzeitig“ ist relativ. Die beiden Markierungen sind im Bahnhofssystem gleichzeitig, im Zugsystem aber um $Δt_{Zug} = \\frac{v·L_0}{c^2}$ versetzt. Darum misst der Zug eine andere Länge – und beide Messungen sind richtig.', 'Warum gleichzeitig?'),
       why('**Idee 2 aus der Mitschrift:** Zwei Mitreisende sitzen vorne und hinten im Zug und schießen mit Spritzpistolen Farbe auf den Bahnsteig – gleichzeitig in **Zugzeit**. Am Bahnhof misst man danach den Abstand der Farbflecken. Problem: Für den Bahnhof sind die beiden Schüsse **nicht** gleichzeitig. Der Schuss am Zuganfang kommt zu spät, der am Zugende zu früh. Die Flecken liegen darum $γ·L_0$ auseinander – das ist nicht die Zuglänge im Bahnhofssystem. Wieder steckt die Relativität der Gleichzeitigkeit dahinter (Welt 3).', 'Idee 2: Spritzpistolen im Zug')
     );
