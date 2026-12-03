@@ -7,11 +7,20 @@
 
 const APP = {
   name: 'Karo & Kosmos',
-  version: '1.5.0',
+  version: '1.6.0',
   date: '03.12.2026'
 };
 
 const CHANGELOG = [
+  {
+    v: '1.6.0', date: '03.12.2026', items: [
+      '**Welt 5 komplett:** Der Dopplereffekt bei Schall und Licht. Comic, Wellenfronten-Labor, Herleitung, Schall gegen Licht, Rechen-Trainer, Spektrallinien-Detektiv, Grußkarten-Zähler, Fehlerjagd, Schularbeit und Spickzettel.',
+      'Im Labor siehst du einen Wert erst, wenn du ihn selbst gerechnet hast, und den Film spielst du erst nach deiner Vorhersage ab.',
+      'Bei Schallaufgaben merkt das Spiel, wenn du die Formel für die bewegte Quelle mit der für den bewegten Beobachter verwechselst, und sagt dir, welche passt.',
+      'Im Grußkarten-Zähler zählst du die Geburtstagsgrüße aus Welt 4 nach und siehst, warum Zweistein jünger zurückkommt.',
+      '**Eingaben mit Malpunkt:** „0,385·c“ oder „2·m/s“ werden jetzt erkannt, so wie die Werte in den Aufgaben stehen.'
+    ]
+  },
   {
     v: '1.5.0', date: '03.12.2026', items: [
       '**Welt 6 komplett:** Wie schnelle Dinge aussehen, mit dem roten Faden „Sehen ist nicht Messen“. Comic, Laufzeit-Kamera, Stab-Labor, Überlicht-Rätsel, Herleitungs-Puzzle, Detektiv, Fehlerjagd, Schularbeit und Spickzettel.',
