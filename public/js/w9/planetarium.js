@@ -1,9 +1,9 @@
 'use strict';
 /* =====================================================================
-   Welt 9 · Modus 4: Planetarium „Die Mars-Schleife“
+   Welt 9 · Planetarium „Die Mars-Schleife“
    Kreisbahnen (Erde 1 AE / 1 a, Mars 1,524 AE / 1,881 a, Marsbahn 1,85° geneigt).
-   Links: Sonne in der Mitte. Rechts: Erde in der Mitte (Deferent + Epizykel).
-   Unten: Himmel von der Erde aus, Länge und Breite im gleichen Maßstab.
+   Bild „Sonne in der Mitte“ und Bild „Erde in der Mitte“ (Deferent + Epizykel),
+   dazu der Himmel von der Erde aus, Länge und Breite im gleichen Maßstab.
    ===================================================================== */
 (() => {
   const K = KKKepler;
@@ -13,16 +13,67 @@
   const OPTS = { lambda0: L0, tOpp: 0 };
   const dayOf = t => (t - T0) * K.YEAR_D;
   const oppDays = t => { const out = []; for (let k = 0; k * SYN <= t + 1e-9; k++) if (k * SYN > T0) out.push(dayOf(k * SYN)); return out; };
+  const D1 = Math.round(dayOf(0)), D2 = Math.round(dayOf(SYN));
 
   /* Sterne am Himmelsband: fest in Länge/Breite (deterministisch) */
   const STARS = (() => { const r = K.mulberry32(9091); const out = []; for (let k = 0; k < 160; k++) out.push({ l: r() * 360, b: (r() - .5) * 26, m: r() }); return out; })();
 
+  /* Aufträge. task = eigenständige Aufgabe für „Frag Claude“ (ohne Bedienung des Planetariums) */
+  const MODEL = 'Erde und Mars laufen auf Kreisbahnen um die Sonne: die Erde mit 1 AE Abstand in 1 Jahr, Mars mit 1,524 AE Abstand in 1,881 Jahren.';
+  const TASKS = [
+    { kind: 'retro', q: 'Lass die Zeit laufen und halte an (Pause oder ±10 Tage), sobald Mars am Himmel **rückwärts nach Westen** läuft. Dann „Jetzt prüfen“.',
+      task: `${MODEL} Von der Erde aus gesehen wandert Mars meist nach Osten vor den Sternen. Wann ist er rückläufig, wandert also nach Westen?`,
+      why: 'Genau: Rund um die Opposition, etwa 36 Tage davor bis 36 Tage danach, wandert Mars vor den Sternen zurück nach Westen. Im Modell dauert die Rückläufigkeit rund 73 Tage über etwa 16°.',
+      hint: 'Rückläufig ist Mars nur einige Wochen lang, rund um eine Opposition.' },
+    { kind: 'mc', q: 'Mars ist von der Erde aus gesehen genau dann rückläufig, wenn Erde und Mars eine bestimmte Stellung haben. Welche?',
+      task: `${MODEL} Von der Erde aus gesehen ist Mars einige Wochen lang rückläufig. Welche Stellung haben Erde und Mars dann?`,
+      opts: [
+        { t: 'Beide auf derselben Seite der Sonne, die Erde überholt Mars gerade.', ok: true, why: 'Genau: die **Opposition**. Mars steht dann von der Erde aus gegenüber der Sonne und ist der Erde am nächsten. Die schnellere Erde überholt ihn auf der Innenbahn.' },
+        { t: 'Auf verschiedenen Seiten der Sonne, möglichst weit voneinander weg.', why: 'Dann ist Mars am weitesten weg und läuft am Himmel ganz normal nach Osten. Rückläufig wird er nur rund um die Opposition.' },
+        { t: 'Mars steht gerade ganz außen auf seiner Bahn, am weitesten von der Sonne.', why: 'Im Modell sind die Bahnen Kreise, der Abstand zur Sonne bleibt immer gleich. Es kommt auf die Stellung von Erde und Mars zueinander an.' }
+      ], hint: 'Achte auf die Stellung von Erde und Mars zur Sonne, während Mars am Himmel rückläufig ist.' },
+    { kind: 'mc', q: 'Läuft Mars während seiner Schleife wirklich rückwärts um die Sonne?',
+      task: `${MODEL} Von der Erde aus gesehen beschreibt Mars vor den Sternen eine Schleife und wandert dabei einige Wochen lang nach Westen. Läuft Mars dabei wirklich rückwärts um die Sonne?`,
+      opts: [
+        { t: 'Nein: Nur die Blickrichtung von der Erde aus schwenkt zurück.', ok: true, why: 'Genau. Um die Sonne läuft Mars die ganze Zeit im selben Drehsinn. Nur die Blickrichtung von der Erde aus schwenkt zurück, weil die schnellere Erde ihn überholt: wie ein langsameres Auto, das beim Überholen vor den fernen Bergen scheinbar zurückfällt.' },
+        { t: 'Ja: Mars kehrt kurz um und läuft ein Stück seiner Bahn zurück.', why: 'Mars läuft auf seiner Bahn immer im selben Drehsinn weiter. Nur die Richtung, in der wir ihn von der Erde aus sehen, schwenkt zurück.' },
+        { t: 'Ja, aber das zeigt sich nur im Modell mit der Sonne in der Mitte.', why: 'Mit der Sonne in der Mitte läuft Mars gerade **nie** rückwärts. Die Schleife ist eine scheinbare Bewegung, von der bewegten Erde aus gesehen.' }
+      ], hint: 'Verfolge Mars auf seiner Bahn um die Sonne, während er am Himmel rückläufig ist.' },
+    { kind: 'num', q: 'Im Modell braucht die Erde 1 Jahr und Mars 1,881 Jahre für einen Umlauf um die Sonne. Lass die Zeit laufen (oder nimm „Zur nächsten Opposition“) und lies im Protokoll ab: Wie viele Tage liegen zwischen zwei Oppositionen des Mars?',
+      task: `${MODEL} In einer Opposition überholt die Erde Mars. Wie viele Tage liegen zwischen zwei Oppositionen des Mars?`,
+      unit: 'Tage', answer: SYN * K.YEAR_D,
+      checks: [
+        { test: v => Math.abs(v - 1.881 * K.YEAR_D) < 8, msg: 'Das ist die Umlaufzeit des Mars um die Sonne (1,881 Jahre). Bis zur nächsten Opposition muss die Erde Mars aber wieder einholen, das dauert länger.' },
+        { test: v => Math.abs(v - 365.25) < 4, msg: 'Das ist ein Erdjahr. Nach einem Jahr ist Mars aber schon ein gutes Stück weitergelaufen, die Erde braucht länger, um ihn wieder einzuholen.' },
+        { test: v => Math.abs(v - SYN) < .05, msg: 'Das sind Jahre, nicht Tage. Schreib „a“ dazu oder rechne in Tage um.' }
+      ], hint: 'Bilde die Differenz der Tage von zwei aufeinanderfolgenden Oppositionen.',
+      solution: `Oppositionen am Tag ${D1} und am Tag ${D2}: $Δt = ${D2}\\,\\text{d} − ${D1}\\,\\text{d} ≈ 780\\,\\text{d}$, also etwa alle 26 Monate. (Bonus: $\\frac{1}{T_{syn}} = \\frac{1}{1\\,\\text{a}} − \\frac{1}{1{,}881\\,\\text{a}}$ ⇒ $T_{syn} ≈ 2{,}135\\,\\text{a} ≈ 780\\,\\text{d}$.)` },
+    { kind: 'mc', q: 'Vergleiche die Bilder „Sonne in der Mitte“ und „Erde in der Mitte“: Die rote Blickrichtung von der Erde zum Mars ist in beiden **immer exakt gleich**. Was folgt daraus?',
+      task: 'Die Mars-Schleife lässt sich auf zwei Arten berechnen: mit der Sonne in der Mitte (Erde und Mars auf Kreisbahnen um die Sonne) und mit der Erde in der Mitte (Mars auf einem Epizykel, dessen Mittelpunkt auf einem Deferenten um die Erde läuft). Mit passenden Radien und Umlaufzeiten zeigt die Richtung von der Erde zum Mars in beiden Modellen immer exakt gleich. Was folgt daraus?',
+      opts: [
+        { t: 'Die Schleife allein kann nicht zwischen den Modellen entscheiden.', ok: true, why: 'Genau. Mit Deferent (so groß wie die Marsbahn) und Epizykel (so groß wie die Erdbahn) kommt exakt dieselbe Richtung heraus. Die Beobachtung der Schleife passt zu beiden Modellen.' },
+        { t: 'Das geozentrische Modell ist widerlegt, weil es die Schleife nicht zeigt.', why: 'Es zeigt sie sehr wohl: Mit Deferent und Epizykel ergibt sich genau dieselbe Richtung und damit dieselbe Schleife.' },
+        { t: 'Das heliozentrische Modell ist bewiesen, weil es die Schleife zeigt.', why: 'Beide Modelle zeigen dieselbe Schleife. Ein Beweis braucht eine Beobachtung, die nur eines der beiden Modelle erklärt.' }
+      ], hint: 'Wenn zwei Modelle immer dieselbe Richtung liefern: Kann die Richtung zwischen ihnen entscheiden?' },
+    { kind: 'mc', q: 'Wenn die Mars-Schleife zu beiden Weltbildern passt: Was sprach am Ende für die Sonne in der Mitte?',
+      task: 'Die Schleifenbewegung des Mars lässt sich mit der Erde in der Mitte (Deferent und Epizykel) genauso beschreiben wie mit der Sonne in der Mitte. Was sprach am Ende für das heliozentrische Weltbild?',
+      opts: [
+        { t: 'Einfachheit und neue Belege: Venusphasen, Keplers Gesetze, Parallaxe.', ok: true, why: 'Genau. Die Schleifen ergeben sich ganz von selbst aus der Erdbewegung. Galileis Venusphasen (1610) widerlegten das ptolemäische Modell, Keplers Ellipsen sagten die Planetenorte viel genauer voraus, und 1838 wurde endlich die Fixsternparallaxe gemessen.' },
+        { t: 'Allein die Mars-Schleife, denn nur die Heliozentrik kann sie erklären.', why: 'Beide Modelle erklären die Schleife gleich gut. Entschieden haben andere Beobachtungen.' },
+        { t: 'Kopernikus konnte durch sein Fernrohr die Erde um die Sonne laufen sehen.', why: 'Kopernikus (1473–1543) hatte noch kein Fernrohr, und die Bewegung der Erde kann man von der Erde aus nicht direkt sehen. Er hatte vor allem ein neues Modell. Die Belege kamen später, mit Fernrohr und genauen Messungen.' }
+      ], hint: 'Denk an Galilei (1610), an Kepler und an die Fixsternparallaxe.' }
+  ];
+
+  (globalThis.W9Q = globalThis.W9Q || {}).planetarium = { TASKS };
+
   registerMode('w9', 'planetarium', (root, ctx) => {
     root.classList.add('w9-root');
     const P0 = Store.data.parts['w9/planetarium'] || {};
-    const S = { n: P0.n || 0, view: P0.view, mistakes: P0.mistakes || 0, t: Number.isFinite(P0.t) ? P0.t : T0, speed: P0.speed || 20 };
-    const save = () => { Store.data.parts['w9/planetarium'] = { n: S.n, view: S.view, mistakes: S.mistakes, t: S.t, speed: S.speed }; Store.save(); };
-    let playing = true, trail = [], lamC = L0, cols = W9Draw.colors();
+    const has = Number.isInteger(P0.n);
+    // Achtung: den Schlüssel t setzt Store.save() selbst, die Modellzeit heißt darum „time“
+    const S = { t: has && Number.isFinite(P0.time) ? clamp(P0.time, T0, 60) : T0, speed: has && Number.isFinite(P0.speed) ? clamp(P0.speed, 5, 60) : 20 };
+    let playing = true, trail = [], lamC = L0, F = null, whyBox = null;
+    const persist = () => { if (F) F.persist(); };
 
     /* ---------- Bühne ---------- */
     const stage = h('div', { class: 'w9-stage' });
@@ -34,11 +85,13 @@
     const fwd = h('button', { class: 'btn small', type: 'button', 'aria-label': '10 Tage vor' }, '+10 Tage');
     const jump = h('button', { class: 'btn small', type: 'button' }, 'Zur nächsten Opposition');
     const spd = slider({ id: 'w9p-v', label: 'Tempo', min: 5, max: 60, step: 1, value: S.speed, show: v => `${fmt(v, 0)} Tage pro Sekunde`, oninput: v => { S.speed = v; } });
+    spd.input.addEventListener('change', persist);
+    const setPlaying = on => { playing = on; playBtn.textContent = on ? 'Pause' : 'Weiter'; playBtn.classList.toggle('primary', on); };
     const setT = t => { S.t = t; trail = []; lamC = K.sky(t, OPTS).lam; };
-    playBtn.addEventListener('click', () => { playing = !playing; playBtn.textContent = playing ? 'Pause' : 'Weiter'; playBtn.classList.toggle('primary', playing); Sound.play('click'); save(); });
-    back.addEventListener('click', () => { playing = false; playBtn.textContent = 'Weiter'; playBtn.classList.remove('primary'); S.t -= 10 / K.YEAR_D; trail = trail.filter(p => p.t <= S.t); save(); });
-    fwd.addEventListener('click', () => { playing = false; playBtn.textContent = 'Weiter'; playBtn.classList.remove('primary'); step(10 / K.YEAR_D); save(); });
-    jump.addEventListener('click', () => { const k = Math.floor(S.t / SYN + 1e-9) + 1; setT(k * SYN - 60 / K.YEAR_D); playing = true; playBtn.textContent = 'Pause'; playBtn.classList.add('primary'); Sound.play('click'); save(); });
+    playBtn.addEventListener('click', () => { setPlaying(!playing); Sound.play('click'); persist(); });
+    back.addEventListener('click', () => { setPlaying(false); S.t = Math.max(T0, S.t - 10 / K.YEAR_D); trail = trail.filter(p => p.t <= S.t); ui(); persist(); });
+    fwd.addEventListener('click', () => { setPlaying(false); step(10 / K.YEAR_D); ui(); persist(); });
+    jump.addEventListener('click', () => { const k = Math.floor(S.t / SYN + 1e-9) + 1; setT(k * SYN - 60 / K.YEAR_D); setPlaying(true); Sound.play('click'); ui(); persist(); });
 
     function step(dtYears) {
       // in kleinen Schritten, damit die Spur am Himmel glatt bleibt
@@ -51,8 +104,9 @@
       while (trail.length && trail[0].t < S.t - 420 / K.YEAR_D) trail.shift();
     }
 
-    /* ---------- Zeichnen ---------- */
+    /* ---------- Zeichnen (Farben bei jedem Bild aus dem Theme) ---------- */
     const g = C.ctx;
+    let cols = W9Draw.palette();
     function layout() {
       const W = C.w, H = C.h, gap = 8;
       if (W < 560) { const ph = Math.round((H - 120 - 2 * gap) / 2); return { A: { x: 0, y: 0, w: W, h: ph }, B: { x: 0, y: ph + gap, w: W, h: ph }, Sk: { x: 0, y: 2 * ph + 2 * gap, w: W, h: H - 2 * ph - 2 * gap } }; }
@@ -127,13 +181,14 @@
       }
       W9Draw.dot(g, X(q.lam), Y(q.beta), 5, '#ff7a5c', '#fff');
       const L = (t, x, y, al = 'left', c = '#e8ebf4') => W9Draw.label(g, t, x, y, { font: '13px "Patrick Hand", cursive', color: c, align: al });
-      L('Himmel von der Erde aus (Osten links, Westen rechts)', R.x + 8, R.y + 16);
+      L(R.w < 420 ? 'Himmel von der Erde aus' : 'Himmel von der Erde aus (Osten links, Westen rechts)', R.x + 8, R.y + 16);
       L('Osten', R.x + 8, R.y + R.h - 8); L('Westen', R.x + R.w - 8, R.y + R.h - 8, 'right');
       L('Ekliptik', R.x + R.w - 8, Y(0) - 5, 'right', 'rgba(200,210,255,.8)');
-      L('rückläufig', R.x + R.w / 2 - 70, R.y + R.h - 8, 'left', '#ff9b8e'); L('rechtläufig', R.x + R.w / 2 + 10, R.y + R.h - 8, 'left', '#b9c8ff');
+      L('rückläufig', R.x + R.w / 2 - 6, R.y + R.h - 8, 'right', '#ff9b8e'); L('rechtläufig', R.x + R.w / 2 + 6, R.y + R.h - 8, 'left', '#b9c8ff');
     }
-    let uiAcc = 1, saveAcc = 0;
+    let uiAcc = 1;
     function draw() {
+      cols = W9Draw.palette();
       const q = K.sky(S.t, OPTS), Lw = layout();
       g.clearRect(0, 0, C.w, C.h);
       g.fillStyle = cols.paper; g.fillRect(0, 0, C.w, C.h);
@@ -144,117 +199,64 @@
       const dir = Math.abs(rate) < 0.02 ? 'steht fast still (Wendepunkt)' : rate < 0 ? 'läuft **rückwärts nach Westen** (rückläufig)' : 'läuft nach Osten (rechtläufig)';
       status.innerHTML = rich(`**Tag ${fmt(dayOf(S.t), 0)}:** Mars ${dir}. Abstand Erde–Mars: ${fmt(q.dist, 2)} AE.`);
       const od = oppDays(S.t);
-      log.innerHTML = rich(od.length ? `**Protokoll – Oppositionen** (Erde überholt Mars) bei: ${od.map(d => 'Tag ' + fmt(d, 0)).join(', ')}` : '**Protokoll – Oppositionen:** noch keine. Spiel die Zeit weiter.');
-      ctx.setHelp({ values: { Tag: fmt(dayOf(S.t), 0), 'Mars am Himmel': rate < 0 ? 'rückläufig' : 'rechtläufig', 'Abstand Erde–Mars': fmt(q.dist, 2) + ' AE' } });
+      log.innerHTML = rich(od.length ? `**Protokoll – Oppositionen** bei: ${od.map(d => 'Tag ' + fmt(d, 0)).join(', ')}` : '**Protokoll – Oppositionen:** noch keine. Spiel die Zeit weiter.');
+      ctx.setHelp({ values: { Tag: fmt(dayOf(S.t), 0), 'Mars am Himmel': Math.abs(rate) < 0.02 ? 'steht fast still' : rate < 0 ? 'rückläufig' : 'rechtläufig', 'Abstand Erde–Mars': fmt(q.dist, 2) + ' AE' } });
     }
     const stop = loop(dt => {
       if (playing) step(dt * S.speed / K.YEAR_D);
       draw();
-      uiAcc += dt; saveAcc += dt;
+      uiAcc += dt;
       if (uiAcc > .2) { uiAcc = 0; ui(); }
-      if (saveAcc > 3) { saveAcc = 0; save(); }
     });
-    C.onfit = () => { cols = W9Draw.colors(); };
 
     /* ---------- Aufträge ---------- */
-    const TASKS = [
-      { kind: 'retro', q: 'Lass die Zeit laufen und halte an (Pause oder ±10 Tage), sobald Mars am Himmel **rückwärts nach Westen** läuft. Dann „Jetzt prüfen“.',
-        task: 'Im Planetarium (Erde und Mars auf Kreisbahnen um die Sonne) soll die Zeit so eingestellt werden, dass Mars von der Erde aus gesehen rückläufig ist, also vor den Sternen nach Westen wandert.',
-        answer: 'Mars rückläufig', why: 'Genau: Rund um die Opposition, etwa 36 Tage davor bis 36 Tage danach, wandert Mars vor den Sternen zurück nach Westen. Im Modell dauert die Rückläufigkeit rund 73 Tage über etwa 16°.' },
-      { kind: 'mc', q: 'Mars ist von der Erde aus gesehen genau dann rückläufig, wenn Erde und Mars eine bestimmte Stellung haben. Welche?',
-        opts: [
-          { t: 'Beide auf derselben Seite der Sonne, die Erde überholt Mars gerade.', ok: true, why: 'Genau: die **Opposition**. Mars steht dann von der Erde aus gegenüber der Sonne und ist der Erde am nächsten. Die schnellere Erde überholt ihn auf der Innenbahn.' },
-          { t: 'Auf verschiedenen Seiten der Sonne, möglichst weit voneinander weg.', why: 'Dann ist Mars am weitesten weg und läuft am Himmel ganz normal nach Osten. Rückläufig wird er nur rund um die Opposition.' },
-          { t: 'Mars ist gerade am weitesten von der Sonne entfernt.', why: 'Im Modell sind die Bahnen Kreise, der Abstand zur Sonne bleibt immer gleich. Es kommt auf die Stellung von Erde und Mars zueinander an.' }
-        ], hint: 'Schau im linken Bild auf Erde und Mars, während die Spur am Himmel rot ist.' },
-      { kind: 'mc', q: 'Läuft Mars während seiner Schleife wirklich rückwärts um die Sonne?',
-        opts: [
-          { t: 'Nein: Nur die Blickrichtung der überholenden Erde schwenkt zurück.', ok: true, why: 'Genau. Im linken Bild läuft Mars die ganze Zeit im selben Drehsinn um die Sonne. Nur die rote Blickrichtung von der Erde aus schwenkt zurück – wie ein langsameres Auto beim Überholen vor den fernen Bergen.' },
-          { t: 'Ja: Mars kehrt kurz um und läuft ein Stück seiner Bahn zurück.', why: 'Schau ins linke Bild: Mars läuft auf seinem Kreis immer im selben Drehsinn weiter. Nur die Richtung, in der wir ihn sehen, schwenkt zurück.' },
-          { t: 'Ja, aber man sieht das nur im heliozentrischen Bild.', why: 'Im heliozentrischen Bild läuft Mars gerade **nie** rückwärts. Die Schleife ist eine scheinbare Bewegung, von der bewegten Erde aus gesehen.' }
-        ], hint: 'Verfolge Mars im linken Bild, während er am Himmel rot (rückläufig) läuft.' },
-      { kind: 'num', q: 'Im Modell braucht die Erde 1 Jahr und Mars 1,881 Jahre für einen Umlauf um die Sonne. Lass die Zeit laufen (oder nimm „Zur nächsten Opposition“) und lies im Protokoll ab: Wie viele Tage liegen zwischen zwei Oppositionen des Mars?',
-        unit: 'd', answer: SYN * K.YEAR_D,
-        checks: [
-          { test: v => Math.abs(v - 1.881 * K.YEAR_D) < 8, msg: 'Das ist die Umlaufzeit des Mars um die Sonne (1,881 Jahre). Bis zur nächsten Opposition muss die Erde Mars aber wieder einholen, das dauert länger.' },
-          { test: v => Math.abs(v - 365.25) < 4, msg: 'Das ist ein Erdjahr. Nach einem Jahr ist Mars aber schon ein gutes Stück weitergelaufen, die Erde braucht länger, um ihn wieder einzuholen.' },
-          { test: v => Math.abs(v - SYN) < .05, msg: 'Das sind Jahre, nicht Tage. Schreib „a“ dazu oder rechne in Tage um.' }
-        ], hint: 'Im Protokoll unter dem Bild stehen die Tage der Oppositionen. Bilde die Differenz.',
-        solution: `Im Protokoll: Oppositionen bei Tag ${fmt(dayOf(0), 0)} und Tag ${fmt(dayOf(SYN), 0)}. Abstand: $${fmt(dayOf(SYN), 0)} − ${fmt(dayOf(0), 0)} ≈ 780$ Tage, also etwa alle 26 Monate. (Bonus: $\\frac{1}{T_{syn}} = \\frac{1}{1\\,\\text{a}} − \\frac{1}{1{,}881\\,\\text{a}}$ ⇒ $T_{syn} ≈ 2{,}135\\,\\text{a} ≈ 780\\,\\text{d}$.)` },
-      { kind: 'mc', q: 'Vergleiche die beiden oberen Bilder: Die rote Blickrichtung von der Erde zum Mars ist in beiden **immer exakt gleich**. Was folgt daraus?',
-        opts: [
-          { t: 'Aus der Schleife allein kann man nicht entscheiden, welches Modell stimmt.', ok: true, why: 'Genau. Mit Deferent (so groß wie die Marsbahn) und Epizykel (so groß wie die Erdbahn) kommt exakt dieselbe Richtung heraus. Die Beobachtung der Schleife passt zu beiden Modellen.' },
-          { t: 'Das geozentrische Modell ist widerlegt, weil es die Schleife nicht zeigt.', why: 'Es zeigt sie sehr wohl: Mit Deferent und Epizykel ergibt sich genau dieselbe Richtung und damit dieselbe Schleife.' },
-          { t: 'Das heliozentrische Modell ist bewiesen, weil es die Schleife zeigt.', why: 'Beide Modelle zeigen dieselbe Schleife. Ein Beweis braucht eine Beobachtung, die nur eines der beiden Modelle erklärt.' }
-        ], hint: 'Wenn zwei Modelle immer dieselbe Richtung liefern: Kann die Richtung zwischen ihnen entscheiden?' },
-      { kind: 'mc', q: 'Wenn die Mars-Schleife zu beiden Weltbildern passt: Was sprach am Ende für die Sonne in der Mitte?',
-        opts: [
-          { t: 'Einfachheit und neue Belege: Venusphasen, Keplers Gesetze, die Parallaxe.', ok: true, why: 'Genau. Die Schleifen ergeben sich ganz von selbst aus der Erdbewegung. Galileis Venusphasen (1610) widerlegten Ptolemäus, Keplers Ellipsen sagten die Planetenorte viel genauer voraus, und 1838 wurde endlich die Fixsternparallaxe gemessen.' },
-          { t: 'Allein die Mars-Schleife, denn nur die Heliozentrik erklärt sie.', why: 'Das Planetarium zeigt das Gegenteil: Beide Modelle erklären die Schleife gleich gut. Entschieden haben andere Beobachtungen.' },
-          { t: 'Kopernikus konnte die Erde um die Sonne laufen sehen.', why: 'Das kann man von der Erde aus nicht direkt sehen. Kopernikus hatte vor allem ein neues Modell. Die Belege kamen später, mit Fernrohr und genauen Messungen.' }
-        ], hint: 'Denk an Galilei (1610), an Kepler und an die Fixsternparallaxe.' }
-    ];
-
-    function retroCard(T, done) {
-      const btn = h('button', { class: 'btn primary', type: 'button' }, 'Jetzt prüfen');
-      const fb = h('div', { class: 'stack-s' });
-      const card = qcard({ q: T.q, label: 'Beobachten', ctx: { task: T.task } });
-      card.add(h('div', { class: 'row' }, btn), fb);
-      let mis = 0;
-      btn.addEventListener('click', () => {
-        fb.innerHTML = '';
-        const rate = K.lamRate(S.t, OPTS), now = `Tag ${fmt(dayOf(S.t), 0)}: Mars ${rate < 0 ? 'rückläufig' : 'rechtläufig'}`;
-        if (rate < 0) {
-          btn.disabled = true;
-          card._ask.tries.push({ t: now, ok: true });
-          askCtx(card, { solved: true, feedback: plain(T.why) });
-          fb.append(feedback(true, { title: mis ? 'Jetzt stimmt’s!' : 'Erwischt!', reason: T.why, reasonOpen: true }));
-          stamp(card, true); Sound.play('ok');
-          done(mis);
-        } else {
-          mis++;
-          card._ask.tries.push({ t: now, ok: false });
-          const msg = `Bei Tag ${fmt(dayOf(S.t), 0)} wandert Mars vor den Sternen nach Osten (die Spur ist blau). Rückläufig (rote Spur) wird er rund um die Opposition, wenn die Erde ihn überholt.`;
-          askCtx(card, { feedback: msg });
-          fb.append(feedback(false, { title: 'Noch nicht rückläufig.', reason: msg, hint: 'Lass die Zeit laufen, bis die Spur am Himmel rot wird, und drück dann auf Pause.' }));
-          stamp(card, false); Sound.play('no');
-        }
-      });
-      return card;
-    }
-    const st = W9Draw.seq({
-      label: 'Auftrag', total: TASKS.length, state: S, save,
-      build: (k, done) => {
-        const T = TASKS[k];
-        if (T.kind === 'retro') return retroCard(T, done);
-        if (T.kind === 'num') return numq({ q: T.q, label: 'Ablesen', unit: T.unit, answer: T.answer, rel: .02, checks: T.checks, hint: T.hint, solution: T.solution, onDone: (f, m) => done(m) });
-        return W9Draw.mc({ q: T.q, label: 'Auftrag', opts: T.opts, hint: T.hint, onDone: (f, m) => done(m) });
-      },
-      solved: k => {
-        const T = TASKS[k];
-        if (T.kind === 'retro') return W9Draw.solvedCard({ q: T.q, label: 'Beobachten', answer: T.answer, why: T.why, task: T.task });
-        if (T.kind === 'num') return W9Draw.solvedCard({ q: T.q, label: 'Ablesen', answer: '≈ 780 d', why: T.solution, task: T.q + ' (Antwort in d)' });
-        return W9Draw.solvedMc(T, 'Auftrag');
-      },
-      onFinish: () => {
-        ctx.finish(starsFrom(S.mistakes, 1, 3), `Planetarium gemeistert! ${S.mistakes ? S.mistakes + ' Fehlversuch(e).' : 'Alles auf Anhieb richtig.'} Die Schleife ist echt beobachtet, aber nur scheinbar: Mars läuft nie rückwärts.`);
-        Progress.clearPart('w9', 'planetarium');
+    function make(j, done, next) {
+      const T = TASKS[j];
+      const onDone = () => { next(); showWhy(); };
+      if (T.kind === 'retro') {
+        return W9Draw.checkCard({
+          q: T.q, label: 'Beobachten', task: T.task, why: T.why, hint: T.hint, btn: 'Jetzt prüfen', okTitle: 'Erwischt!',
+          done, doneTry: 'Mars rückläufig', doneValues: {},
+          check: () => {
+            const rate = K.lamRate(S.t, OPTS), d = fmt(dayOf(S.t), 0);
+            if (rate < 0) return { ok: true, said: `Tag ${d}: Mars rückläufig`, values: { Tag: d, 'Mars am Himmel': 'rückläufig' } };
+            const still = Math.abs(rate) < 0.02;
+            return { ok: false, said: `Tag ${d}: Mars ${still ? 'steht fast still' : 'rechtläufig'}`, title: 'Noch nicht rückläufig.',
+              msg: still ? `Am Tag ${d} steht Mars fast still: ein Wendepunkt. Rückläufig ist er erst kurz danach, oder er war es kurz davor.` : `Am Tag ${d} wandert Mars vor den Sternen nach Osten, er ist rechtläufig.` };
+          },
+          onSolved: () => { setPlaying(false); onDone(); }
+        });
       }
+      if (T.kind === 'num') {
+        return W9Draw.own(numq({ q: T.q, label: 'Ablesen', unit: T.unit, answer: T.answer, rel: .02, checks: T.checks, hint: T.hint, solution: T.solution, task: T.task,
+          done, doneValue: '780', onDone }));
+      }
+      return W9Draw.own(W9Draw.mc({ q: T.q, label: 'Auftrag', opts: T.opts, hint: T.hint, task: T.task, done, onDone }));
+    }
+    F = W9Draw.flow({
+      ctx, mode: 'planetarium', total: TASKS.length, label: 'Auftrag', make, stars: [1, 3],
+      extra: () => ({ time: S.t, speed: S.speed }),
+      msg: m => `Mars-Schleife durchschaut! ${W9Draw.missText(m)} Die Schleife ist echt beobachtet, aber nur scheinbar: Mars läuft nie rückwärts.`
     });
+
+    // Die Erklärung beantwortet die Fragen: erst nach dem letzten Auftrag
+    whyBox = why('**Zwei Bilder, eine Richtung:** Im Bild „Sonne in der Mitte“ laufen Erde (1 AE, 1 Jahr) und Mars (1,524 AE, 1,881 Jahre) auf Kreisen um die Sonne. Im Bild „Erde in der Mitte“ steht die Erde still: Der Mittelpunkt des Epizykels läuft auf dem Deferenten (Radius 1,524) im Tempo des Mars, der Planet auf dem Epizykel (Radius 1) im Tempo der Erde. Der Epizykel-Radius bleibt dabei immer **parallel zur Linie Erde → Sonne**. Die Summe ist genau der Vektor von der Erde zum Mars, darum ist die rote Blickrichtung in beiden Bildern dieselbe.<br>**Am Himmel:** Mars wandert meist nach Osten. Rund um die Opposition überholt ihn die Erde, dann wandert er etwa 73 Tage lang zurück nach Westen. Weil seine Bahn um 1,85° geneigt ist, wird daraus eine Schleife oder ein Zickzack. **Mars selbst läuft dabei nie rückwärts.**<br>**Vereinfacht:** In echt sind die Bahnen leicht elliptisch, darum schwanken Dauer und Größe der Schleifen etwas.', 'Warum? (Zwei Modelle, eine Schleife)');
+    function showWhy() { if (whyBox && F) whyBox.hidden = F.n < TASKS.length; }
 
     root.append(
       W9Draw.say(W9Draw.ZW, 'Mars läuft doch rückwärts, das sieht man am Himmel! Und mit Epizyklen erklärt man das genauso gut wie mit der Sonne in der Mitte, oder?'),
-      h('div', { class: 'w9-legend' }, h('span', {}, h('i', { class: 'ls' }), 'Sonne'), h('span', {}, h('i', { class: 'le' }), 'Erde'), h('span', {}, h('i', { class: 'lm' }), 'Mars'), h('span', {}, h('i', { class: 'll' }), 'Blickrichtung Erde → Mars')),
-      stage,
-      h('div', { class: 'w9-row2' },
-        h('div', { class: 'sheet stack-s w9-controls' }, h('div', { class: 'w9-tools' }, playBtn, back, fwd), jump, spd),
-        h('div', { class: 'sheet stack-s' }, status, log)),
-      st.el,
-      why('**Zwei Bilder, eine Richtung:** Links laufen Erde (1 AE, 1 Jahr) und Mars (1,524 AE, 1,881 Jahre) auf Kreisen um die Sonne. Rechts steht die Erde still: Der Mittelpunkt des Epizykels läuft auf dem Deferenten (Radius 1,524) im Tempo des Mars, der Planet auf dem Epizykel (Radius 1) im Tempo der Erde. Der Epizykel-Radius bleibt dabei immer **parallel zur Linie Erde → Sonne**. Die Summe ist genau der Vektor von der Erde zum Mars – darum ist die rote Blickrichtung in beiden Bildern dieselbe.<br>**Am Himmel:** Mars wandert meist nach Osten. Rund um die Opposition überholt ihn die Erde, dann wandert er etwa 73 Tage lang zurück nach Westen. Weil seine Bahn um 1,85° geneigt ist, wird daraus eine Schleife oder ein Zickzack. **Mars selbst läuft dabei nie rückwärts.**<br>**Vereinfacht:** In echt sind die Bahnen leicht elliptisch, darum schwanken Dauer und Größe der Schleifen etwas.', 'Warum? (Planetarium)'));
+      labSplit([
+        h('div', { class: 'w9-legend' }, h('span', {}, h('i', { class: 'ls' }), 'Sonne'), h('span', {}, h('i', { class: 'le' }), 'Erde'), h('span', {}, h('i', { class: 'lm' }), 'Mars'), h('span', {}, h('i', { class: 'll' }), 'Blickrichtung Erde → Mars')),
+        stage,
+        h('div', { class: 'sheet stack-s w9-controls' }, h('div', { class: 'w9-tools' }, playBtn, back, fwd, jump), spd),
+        h('div', { class: 'sheet stack-s' }, status, log)
+      ], [F.tally, F.el]),
+      whyBox);
+    ctx.setHelp({ task: `Planetenschleife des Mars: ${MODEL} Von der Erde aus gesehen wandert Mars vor den Sternen meist nach Osten, rund um die Opposition einige Wochen lang nach Westen.` });
     setT(S.t);
     // Spur seit dem letzten Stand rekonstruieren (bis 120 Tage zurück)
     { const t1 = S.t; S.t = Math.max(T0, t1 - 120 / K.YEAR_D); trail = []; step(t1 - S.t); }
-    ui(); draw();
-    return () => { stop(); C.dispose(); save(); };
+    ui(); draw(); showWhy();
+    return () => { stop(); C.dispose(); persist(); };
   });
 })();

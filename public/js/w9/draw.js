@@ -1,8 +1,8 @@
 'use strict';
 /* =====================================================================
    Welt 9 · gemeinsame Helfer
-   SVG-Bausteine für Comic und Labore, Canvas mit wechselndem Seitenverhältnis,
-   Figuren, gelöste Fragen beim Wiederherstellen, Fragen-Folge mit Speicherstand.
+   SVG-Bausteine für Comic und Labore, Canvas mit wechselndem Seitenverhältnis, Figuren,
+   Labor-Aufträge, Tastatur für Reihenfolgen, Feinregler, Fragen-Folge mit Zwischenstand.
    ===================================================================== */
 const W9Draw = (() => {
   /* Figuren */
@@ -15,17 +15,22 @@ const W9Draw = (() => {
   const GAL = { who: 'Galilei', sprite: 'w9galilei' };
   const say = (who, html, scale = 2) => profSays(html, { scale, who: who.who, sprite: who.sprite, over: who.over || null });
 
-  /* Farben aus #app lesen (dort hängen die Welt-Farben), sonst aus :root */
-  function col(name) {
-    const app = document.getElementById('app');
-    const v = app ? getComputedStyle(app).getPropertyValue(name).trim() : '';
-    return v || cssVar(name);
-  }
+  /* Farben aus #app lesen (dort hängen die Welt-Farben). Bei jedem Zeichnen neu holen: Tag/Nacht kann wechseln. */
+  const COLS = ['--text', '--ink', '--ink-2', '--red', '--pencil', '--sheet', '--paper', '--grid', '--ok', '--beam', '--water', '--note', '--w-accent', '--w9-parch', '--w9-sky', '--w9-star', '--w9-mars', '--w9-sun', '--w9-earth'];
   function colors() {
-    const n = ['--text', '--ink', '--ink-2', '--red', '--pencil', '--sheet', '--paper', '--grid', '--ok', '--beam', '--water', '--note', '--w-accent', '--w9-parch', '--w9-sky', '--w9-star', '--w9-mars', '--w9-sun', '--w9-earth'];
+    const cs = getComputedStyle(document.getElementById('app') || document.documentElement);
     const o = {};
-    for (const k of n) o[k.slice(2).replace(/-(\w)/g, (_, c) => c.toUpperCase())] = col(k);
+    for (const k of COLS) o[k.slice(2).replace(/-(\w)/g, (_, c) => c.toUpperCase())] = cs.getPropertyValue(k).trim() || cssVar(k);
     return o;
+  }
+  /* Für Bühnen, die jedes Bild neu zeichnen: dieselben Farben, aber nur neu gelesen, wenn Tag/Nacht wechselt */
+  let pal = null, palKey = '';
+  function palette() {
+    const app = document.getElementById('app');
+    const dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const key = [document.documentElement.getAttribute('data-theme') || '', dark ? 'dunkel' : 'hell', app ? app.getAttribute('data-world') : ''].join('|');
+    if (!pal || key !== palKey) { pal = colors(); palKey = key; }
+    return pal;
   }
 
   /* Herleitung des Erdumfangs (Schritte 1–3 sind unabhängige Voraussetzungen) */
@@ -70,7 +75,9 @@ const W9Draw = (() => {
   /** Zahl mit deutschem Komma für SVG-Texte */
   const n = (x, d = 1) => fmt(x, d);
 
-  /* ---------------- Canvas mit wechselndem Seitenverhältnis ---------------- */
+  /* ---------------- Canvas mit wechselndem Seitenverhältnis ----------------
+     aspectFn(breite) → Seitenverhältnis; maxH: Zahl oder Funktion(breite) (z. B. je nach Labor-Layout).
+     S.onfit = zeichnen: läuft nach jeder Größenänderung (die Spaltenbreite ändert sich auch mit dem Layout). */
   function fitCanvas(parent, aspectFn, maxH = 640) {
     const cv = h('canvas', { class: 'px stage-cv' });
     parent.append(cv);
@@ -78,7 +85,7 @@ const W9Draw = (() => {
     const S = { w: 0, h: 0, dpr: 1, ctx, cv, onfit: null };
     function fit() {
       const w = Math.max(240, parent.clientWidth);
-      const hh = Math.min(maxH, Math.round(w * aspectFn(w)));
+      const hh = Math.min(typeof maxH === 'function' ? maxH(w) : maxH, Math.round(w * aspectFn(w)));
       const dpr = Math.min(3, window.devicePixelRatio || 1);
       if (S.w === w && S.h === hh && S.dpr === dpr) return;
       cv.width = Math.round(w * dpr); cv.height = Math.round(hh * dpr);
@@ -110,198 +117,173 @@ const W9Draw = (() => {
     if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); }
   }
 
-  /* ---------------- Fragen ---------------- */
+  /* ---------------- Fragen (eine Frage pro Screen) ---------------- */
   /** Multiple Choice; kurze Antworten stehen am Laptop nebeneinander */
   function mc(o) {
     const c = mcq(o);
     if (o.opts.every(x => plain(x.t).length <= 34)) c.classList.add('w9-optgrid');
     return c;
   }
-  /** Bereits gelöste Frage (nach dem Wiederherstellen): Text, richtige Antwort, Begründung – mit eigenem Kontext */
-  function solvedCard({ q, label = '', answer = '', why = '', task = null, values = null }) {
-    const card = qcard({ q, label, ctx: { task: task || q } });
-    card.add(feedback(true, { title: answer ? 'Schon gelöst: ' + plain(answer) : 'Schon gelöst.', reason: why, reasonOpen: true }));
-    askCtx(card, { solved: true, tries: answer ? [{ t: plain(answer), ok: true }] : [], feedback: plain(why), values: values || undefined }, false);
+  /** Kontext einer Karte ohne Labor-Werte (die Aufgabe ist selbst vollständig). */
+  const own = (card, o = {}) => askCtx(card, Object.assign({ lab: false }, o), false);
+
+  /* Erledigt-Rückmeldung in eine Labor-Karte schreiben. Offen gehören die aktuellen Labor-Werte dazu,
+     erledigt nur noch die Werte des Versuchs, der sie erledigt hat (sonst widersprechen sich Antwort und Werte). */
+  function solveInto(card, fb, t, body, fresh, values, title = '') {
+    if (card._ask.solved) return false;
+    const fixed = { lab: false, values: values || {} };
+    if (fresh) askTry(card, t, true, Object.assign({ solved: true, feedback: plain(body) }, fixed));
+    else askCtx(card, Object.assign({ tries: [{ t, ok: true }], solved: true, feedback: plain(body) }, fixed), false);
+    fb.innerHTML = '';
+    fb.append(feedback(true, { title: title || (fresh ? 'Erledigt!' : 'Schon erledigt.'), reason: body, reasonOpen: true }));
+    if (fresh) { stamp(card, true); Sound.play('ok'); }
+    return true;
+  }
+  /**
+   * Labor-Auftrag als Frage-Karte: erledigt, sobald card.solve(versuch, rückmeldung, frisch, werte, titel)
+   * aufgerufen wird (aus dem Labor heraus). done = schon erledigt (doneTry, doneFb, doneValues beim Wiederherstellen).
+   * card.fb nimmt Rückmeldungen zu falschen Versuchen auf.
+   */
+  function taskCard({ q, label = 'Auftrag', task, done = false, doneTry = '', doneFb = '', doneValues = null }) {
+    const card = qcard({ q, label, ctx: { task } });
+    const fb = h('div', { class: 'stack-s' });
+    card.add(fb);
+    card.fb = fb;
+    card.solve = (t, body, fresh = true, values = null, title = '') => solveInto(card, fb, t, body, fresh, values, title);
+    if (done) card.solve(doneTry, doneFb, false, doneValues);
     return card;
   }
-  /** Gelöste Multiple-Choice-Frage nachbauen */
-  const solvedMc = (def, label = '') => {
-    const right = def.opts.find(o => o.ok);
-    return solvedCard({ q: def.q, label, answer: right.t, why: right.why, task: def.task || def.q });
-  };
-
   /**
-   * Fragen-Folge (eine Frage pro Screen) mit Speicherstand.
-   * state: { n: gelöste Schritte, view: angezeigter Schritt, mistakes } – wird von save() gesichert.
-   * build(k, done) baut die offene Frage k; done(fehler) meldet sie als gelöst.
-   * solved(k) baut eine bereits gelöste Frage k (nach dem Wiederherstellen).
+   * Labor-Auftrag mit Prüfknopf. check() → { ok, said (Versuch in Worten), msg (Rückmeldung, wenn falsch), values }.
+   * Falsche Versuche landen als Antwort in der Karte; liveMiss zählt sie sofort. onSolved(r) nach dem Erledigen.
    */
-  function seq({ label = 'Frage', total, state, save, build, solved, onFinish, onShow = null }) {
-    const st = qSteps({ label, total });
-    state.n = Math.max(0, Math.min(total, state.n || 0));
-    state.mistakes = state.mistakes || 0;
-    const live = k => {
-      st.add(build(k, (m = 0) => {
-        if (state.n > k) return;
-        state.n = k + 1;
-        state.mistakes += m;
-        save();
-        if (state.n < total) live(state.n);
-        else if (onFinish) onFinish();
-      }));
-    };
-    for (let k = 0; k < state.n; k++) st.add(solved(k));
-    if (state.n < total) live(state.n);
-    const v = Number.isInteger(state.view) ? state.view : state.n;
-    st.show(Math.max(0, Math.min(st.count - 1, v)), false);
-    if (onShow) onShow(st.index);
-    st.el.addEventListener('click', e => {
-      if (!e.target.closest('.qsteps-nav')) return;
-      state.view = st.index; save();
-      if (onShow) onShow(st.index);
+  function checkCard({ q, label = 'Einstellen', task, why: body, hint = '', btn = 'Einstellung prüfen', okTitle = 'Richtig eingestellt!', check, done = false, doneTry = '', doneValues = null, onSolved = null }) {
+    const card = qcard({ q, label, ctx: { task } });
+    const b = h('button', { class: 'btn primary', type: 'button' }, btn);
+    const fb = h('div', { class: 'stack-s' });
+    card.add(h('div', { class: 'row' }, b), fb);
+    card.solve = (t, fresh = true, values = null) => { b.disabled = true; return solveInto(card, fb, t, body, fresh, values, fresh ? okTitle : 'Schon erledigt.'); };
+    if (done) { card.solve(doneTry, false, doneValues); return card; }
+    b.addEventListener('click', () => {
+      if (card._ask.solved) return;
+      const r = check();
+      if (r.ok) { if (card.solve(r.said, true, r.values) && onSolved) onSolved(r); return; }
+      fb.innerHTML = '';
+      askTry(card, r.said, false, { feedback: plain(r.msg) + (hint ? ' Tipp: ' + plain(hint) : '') });
+      fb.append(feedback(false, { title: r.title || 'Noch nicht.', reason: r.msg, hint }));
+      stamp(card, false); Sound.play('no');
     });
-    return st;
+    return card;
   }
 
   /**
-   * Herleitungs-Puzzle als Frage-Karte: Schritte per Griff ziehen, antippen + Ziel antippen
-   * oder mit der Tastatur (Eingabe/Leertaste wählt und tauscht, Pfeiltasten verschieben).
-   * steps: [{ t, need }] in richtiger Reihenfolge; free: Gruppen frei vertauschbarer Positionen.
-   * onDone(fehler) nach dem Lösen; onWrong(fehler) nach jedem falschen Versuch.
+   * Tastatur für Reihenfolge-Fragen (orderq): Tab erreicht jeden Schritt, Eingabe/Leertaste wählt aus
+   * (und tauscht wie Antippen), Pfeiltasten hoch/runter verschieben den Schritt.
    */
-  function orderPuzzle({ q, label = 'Herleitung', steps, free = [], solvedNow = false, onDone, onWrong = null }) {
-    const list = h('ol', { class: 'sort-list', 'aria-label': 'Schritte' });
-    const fb = h('div', { class: 'stack-s' });
-    const check = h('button', { class: 'btn primary', type: 'button' }, 'Reihenfolge prüfen');
-    const listText = () => steps.map((s, i) => `${i + 1}) ${plain(s.t)}`).join(' ');
-    const card = qcard({ q, label, ctx: { task: plain(q) + ' Schritte: ' + listText() } });
-    card.add(h('p', { class: 'muted' }, 'Am Griff ⋮⋮ ziehen oder einen Schritt antippen und dann die Stelle, an die er soll. Mit der Tastatur: Schritt mit Eingabe wählen, Pfeiltasten verschieben.'), list, h('div', { class: 'row' }, check), fb);
-    let order = shuffle(steps.map((_, i) => i));
-    if (orderBad(order, free) === -1) order.reverse();
-    if (solvedNow) order = steps.map((_, i) => i);
-    order.forEach(si => list.append(h('li', { class: 'sort-item', 'data-i': si, tabindex: '0' },
-      h('span', { class: 'grip', 'aria-label': 'Ziehen zum Verschieben', title: 'ziehen' }, '⋮⋮'),
-      h('span', { class: 'num' }), h('div', { class: 'body', html: rich(steps[si].t) }))));
-    const S = sortable(list, { onChange: () => $$('.sort-item', list).forEach(x => x.classList.remove('ok', 'bad')) });
+  function kbdSort(card) {
+    const list = card.querySelector('.sort-list');
+    if (!list) return card;
+    const items = () => $$('.sort-item', list);
+    const locked = () => list.classList.contains('locked');
+    const sync = () => items().forEach((it, i) => {
+      if (locked()) it.removeAttribute('tabindex'); else it.tabIndex = 0;
+      const nb = it.querySelector('.num');
+      if (nb) nb.textContent = (i + 1) + '.';
+    });
+    sync();
+    if (locked()) return card;
     list.addEventListener('keydown', e => {
-      const it = e.target.closest('.sort-item');
-      if (!it || list.classList.contains('locked')) return;
+      const it = e.target.closest && e.target.closest('.sort-item');
+      if (!it || locked()) return;
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); it.click(); return; }
-      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-        e.preventDefault();
-        const sib = e.key === 'ArrowUp' ? it.previousElementSibling : it.nextElementSibling;
-        if (!sib) return;
-        const pk = list.querySelector('.sort-item.picked');
-        if (pk) pk.click(); // Auswahl von sortable() aufheben
-        if (e.key === 'ArrowUp') sib.before(it); else sib.after(it);
-        $$('.sort-item', list).forEach(x => x.classList.remove('ok', 'bad', 'picked'));
-        S.renumber(); it.focus();
-      }
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      e.preventDefault();
+      const sib = e.key === 'ArrowUp' ? it.previousElementSibling : it.nextElementSibling;
+      if (!sib) return;
+      const pk = list.querySelector('.sort-item.picked');
+      if (pk) pk.click(); // Auswahl von sortable() aufheben
+      if (e.key === 'ArrowUp') sib.before(it); else sib.after(it);
+      items().forEach(x => x.classList.remove('ok', 'bad'));
+      sync(); it.focus(); Sound.play('click');
     });
-    let mistakes = 0;
-    const lock = () => { list.classList.add('locked'); check.disabled = true; $$('.sort-item', list).forEach(x => { x.classList.add('ok'); x.removeAttribute('tabindex'); }); };
-    if (solvedNow) { lock(); fb.append(feedback(true, { title: 'Schon gelöst.', body: 'So sieht die fertige Herleitung aus.' })); askCtx(card, { solved: true }, false); return card; }
-    check.addEventListener('click', () => {
-      const items = $$('.sort-item', list);
-      const cur = items.map(it => +it.dataset.i);
-      items.forEach(x => x.classList.remove('ok', 'bad'));
-      fb.innerHTML = '';
-      const bad = orderBad(cur, free);
-      const mine = 'Meine Reihenfolge: ' + cur.map((si, k) => `${k + 1}. ${plain(steps[si].t)}`).join(' | ');
-      if (bad === -1) {
-        lock();
-        card._ask.tries.push({ t: mine, ok: true });
-        askCtx(card, { solved: true, feedback: 'Alle Schritte in der richtigen Reihenfolge.' });
-        stamp(card, true); Sound.play('ok');
-        fb.append(feedback(true, { title: mistakes ? 'Jetzt stimmt’s!' : 'Richtig hergeleitet!', body: 'Jeder Schritt verwendet nur, was vorher schon dasteht.' }));
-        if (onDone) onDone(mistakes);
-        return;
-      }
-      mistakes++;
-      for (let i = 0; i < bad; i++) items[i].classList.add('ok');
-      items[bad].classList.add('bad');
-      const need = steps[cur[bad]].need || 'Dieser Schritt braucht etwas, das noch nicht dasteht.';
-      card._ask.tries.push({ t: mine, ok: false });
-      askCtx(card, { feedback: `Schritt ${bad + 1} passt hier noch nicht. ${plain(need)}` });
-      fb.append(feedback(false, {
-        title: bad === 0 ? 'Der Anfang stimmt noch nicht.' : `Bis Schritt ${bad} passt alles. Schritt ${bad + 1} noch nicht.`,
-        body: 'Der rot markierte Schritt kann hier noch nicht kommen.', reason: need,
-        hint: bad === 0 ? 'Womit fängt alles an? Mit Beobachtungen und Annahmen, nicht mit einer Rechnung.' : 'Welcher Schritt braucht **nur** das, was in den grünen Schritten schon dasteht?'
-      }));
-      stamp(card, false); Sound.play('no');
-      if (onWrong) onWrong(mistakes);
-    });
+    if (window.MutationObserver) new MutationObserver(sync).observe(list, { attributes: true, attributeFilter: ['class'] });
     return card;
+  }
+
+  /** Regler mit Feinknöpfen − / + (am Handy trifft man so jeden Wert, auch ohne ruhige Hand) */
+  function fineSlider(o) {
+    const s = slider(o);
+    const dec = (String(o.step).split('.')[1] || '').length;
+    const name = plain(o.label);
+    const nudge = d => {
+      s.input.value = clamp(+(parseFloat(s.input.value) + d * o.step).toFixed(dec), o.min, o.max);
+      s.input.dispatchEvent(new Event('input', { bubbles: true }));
+      Sound.play('click');
+    };
+    const minus = h('button', { class: 'btn small w9-fine', type: 'button', 'aria-label': `${name}: kleiner` }, '−');
+    const plus = h('button', { class: 'btn small w9-fine', type: 'button', 'aria-label': `${name}: größer` }, '+');
+    minus.addEventListener('click', () => nudge(-1));
+    plus.addEventListener('click', () => nudge(1));
+    const row = h('div', { class: 'w9-fine-row' });
+    s.input.replaceWith(row);
+    row.append(minus, s.input, plus);
+    return s;
   }
 
   /**
-   * Lückentext als Frage-Karte. text mit [0], [1] …; gaps: [{ opts, ok, why }].
-   * In jeder Lücke ergibt genau eine Option einen wahren Satz.
+   * Fragen-Folge eines Modus mit Zwischenstand in parts['w9/<mode>'] = { n, at, mistakes, …extra() }.
+   * make(j, done, next, F) baut Frage j. Fehlversuche in offenen Karten zählt liveMiss sofort (F.miss);
+   * Karten mit eigenem Zähler (Ziehen und Ablegen, Klicks im Labor) setzen el.ownMiss = true und rufen F.miss(1) selbst.
+   * Nach „Fertig“: ctx.finish, Progress.clearPart, danach wird nichts mehr gespeichert.
+   * Kommt man nach dem Abschluss ohne Zwischenstand zurück, stehen alle Fragen gelöst da (F.readOnly, mit
+   * „Nochmal von vorne“), außer review: false (Zufallsaufgaben: F.again, eine neue Runde beginnt).
    */
-  function gapText({ q, label = 'Lückentext', text, gaps, solvedNow = false, onDone, onWrong = null }) {
-    const chosen = gaps.map(() => -1);
-    const optOrder = gaps.map(g => shuffle(g.opts.map((_, i) => i)));
-    let active = 0, mistakes = 0;
-    const para = h('p', { class: 'gap-text' });
-    const bank = h('div', { class: 'bank' });
-    const fb = h('div', { class: 'stack-s' });
-    const check = h('button', { class: 'btn primary', type: 'button' }, 'Lückentext prüfen');
-    const ctxText = plain(text.replace(/\[(\d)\]/g, (_, d) => `[Lücke ${+d + 1}: ${gaps[+d].opts.join(' / ')}]`));
-    const card = qcard({ q, label, ctx: { task: plain(q) + ' Text: ' + ctxText } });
-    card.add(h('p', { class: 'muted' }, 'Tipp eine Lücke an und wähl unten im Wortkasten. Danach prüfen.'), para, bank, h('div', { class: 'row' }, check), fb);
-    const btns = [];
-    text.split(/\[(\d)\]/).forEach((p, k) => {
-      if (k % 2 === 0) { if (p) para.append(h('span', { html: rich(p) })); return; }
-      const gi = +p;
-      const b = h('button', { class: 'gap', type: 'button', 'aria-label': `Lücke ${gi + 1}` }, '…');
-      b.addEventListener('click', () => { active = gi; render(); Sound.play('click'); });
-      btns[gi] = b; para.append(b);
-    });
-    function render() {
-      btns.forEach((b, i) => { b.innerHTML = chosen[i] < 0 ? '…' : rich(gaps[i].opts[chosen[i]]); b.classList.toggle('active', i === active); });
-      bank.innerHTML = '';
-      if (check.disabled) return;
-      bank.append(h('span', { class: 'pixel muted' }, `Lücke ${active + 1}:`));
-      optOrder[active].forEach(oi => {
-        const o = h('button', { class: 'chip', type: 'button', html: rich(gaps[active].opts[oi]), 'aria-pressed': String(chosen[active] === oi) });
-        o.addEventListener('click', () => {
-          chosen[active] = oi;
-          btns[active].classList.remove('bad', 'ok');
-          const nxt = chosen.findIndex((c, i) => c < 0 && i > active), any = chosen.findIndex(c => c < 0);
-          if (nxt >= 0) active = nxt; else if (any >= 0) active = any;
-          render(); Sound.play('click');
+  function flow({ ctx, mode, total, label = 'Frage', make, stars = [1, 4], msg, extra = null, review = true, onShow = null }) {
+    const key = 'w9/' + mode;
+    const saved = Store.data.parts[key] || {};
+    const has = Number.isInteger(saved.n);
+    const F = { saved, has, mistakes: has ? (+saved.mistakes || 0) : 0, ended: false, n: 0, at: null };
+    F.readOnly = !has && review && ctx.done();
+    F.again = !has && !review && ctx.done();
+    F.tally = h('p', { class: 'muted w9-tally', 'aria-live': 'polite' });
+    const showTally = () => { F.tally.textContent = F.readOnly ? 'Schon geschafft: alle Fragen gelöst.' : F.mistakes ? `${F.mistakes} Fehlversuch${F.mistakes === 1 ? '' : 'e'}` : 'Noch kein Fehler.'; };
+    F.persist = () => {
+      if (F.ended || F.readOnly) return;
+      Store.data.parts[key] = Object.assign({}, extra ? extra() : {}, { n: F.n, at: Number.isInteger(F.at) ? F.at : 0, mistakes: F.mistakes });
+      Store.save();
+    };
+    F.miss = m => { if (!m || F.ended || F.readOnly) return; F.mistakes += m; showTally(); F.persist(); };
+    F.n = has ? clamp(Math.floor(saved.n), 0, total) : F.readOnly ? total : 0;
+    F.at = has ? saved.at : null;
+    const Q = qFlow({
+      label, total, solved: F.n, at: F.at,
+      make: (j, done, next) => { const el = make(j, done, next, F); if (!done && !el.ownMiss) liveMiss(el, F.miss); return el; },
+      save: s => { F.n = s.n; F.at = s.at; F.persist(); if (onShow) onShow(s.at); },
+      onAll: (last, isFresh) => {
+        if (F.readOnly && !isFresh) {
+          last.add(h('div', { class: 'note stack-s' }, h('div', { html: rich('**Alles gelöst.** Du kannst jede Frage mit „Zurück“ nochmal ansehen und dazu Claude fragen.') }),
+            h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', onclick: () => { Sound.play('click'); Store.data.parts[key] = { n: 0, at: 0, mistakes: 0 }; Store.save(); Router.render(); } }, 'Nochmal von vorne'))));
+          return;
+        }
+        const fin = h('button', { class: 'btn primary', type: 'button' }, 'Fertig');
+        fin.addEventListener('click', () => {
+          if (F.ended) return;
+          F.ended = true;
+          fin.disabled = true;
+          ctx.finish(starsFrom(F.mistakes, stars[0], stars[1]), msg(F.mistakes));
+          Progress.clearPart('w9', mode);
         });
-        bank.append(o);
-      });
-    }
-    const lock = () => { check.disabled = true; btns.forEach((b, i) => { b.disabled = true; b.classList.add('ok'); }); bank.innerHTML = ''; };
-    if (solvedNow) { gaps.forEach((g, i) => { chosen[i] = g.ok; }); lock(); render(); fb.append(feedback(true, { title: 'Schon gelöst.' })); askCtx(card, { solved: true }, false); return card; }
-    check.addEventListener('click', () => {
-      fb.innerHTML = '';
-      if (chosen.some(c => c < 0)) { fb.append(feedback(false, { title: 'Da fehlt noch was.', body: 'Füll zuerst alle Lücken aus.' })); return; }
-      const wrong = [];
-      gaps.forEach((g, i) => { btns[i].classList.remove('ok', 'bad'); if (chosen[i] === g.ok) btns[i].classList.add('ok'); else { btns[i].classList.add('bad'); wrong.push(i); } });
-      const mine = gaps.map((g, k) => `Lücke ${k + 1}: ${plain(g.opts[chosen[k]])}`).join(', ');
-      if (!wrong.length) {
-        lock(); render();
-        card._ask.tries.push({ t: mine, ok: true });
-        askCtx(card, { solved: true, feedback: 'Alle Lücken richtig.' });
-        stamp(card, true); Sound.play('ok');
-        fb.append(feedback(true, { title: mistakes ? 'Jetzt stimmt’s!' : 'Alles richtig!' }));
-        if (onDone) onDone(mistakes);
-        return;
+        last.add(h('div', { class: 'row' }, fin));
+        if (isFresh) setTimeout(() => fin.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' }), 60);
       }
-      mistakes += wrong.length;
-      card._ask.tries.push({ t: mine, ok: false });
-      askCtx(card, { feedback: 'Falsch: ' + wrong.map(k => `Lücke ${k + 1}: ${plain(gaps[k].why)}`).join(' ') });
-      stamp(card, false); Sound.play('no');
-      fb.append(feedback(false, { title: `${wrong.length} Lücke${wrong.length === 1 ? '' : 'n'} noch falsch (rot).`, reason: wrong.map(i => `**Lücke ${i + 1}:** ${gaps[i].why}`).join('<br>'), hint: 'Ändere nur die roten Lücken und prüf nochmal.' }));
-      active = wrong[0]; render();
-      if (onWrong) onWrong(mistakes);
     });
-    render();
-    return card;
+    F.el = Q.el; F.st = Q.st; F.q = Q;
+    showTally();
+    if (onShow) onShow(Q.st.index);
+    return F;
   }
+  /** Fehlversuche als Satz für die Abschluss-Meldung */
+  const missText = (m, none = 'Alles auf Anhieb richtig.') => (m ? `${m} Fehlversuch${m === 1 ? '' : 'e'}.` : none);
 
-  return { ZW, EIN, PROF, ERA, KEP, TYC, GAL, say, col, colors, spr, txt, arrow, wrap, arcPath, sunSvg, n, fitCanvas, label, arrowCv, dot, mc, solvedCard, solvedMc, seq, orderPuzzle, gapText, ERATO_DERIV };
+  return { ZW, EIN, PROF, ERA, KEP, TYC, GAL, say, colors, palette, spr, txt, arrow, wrap, arcPath, sunSvg, n, fitCanvas, label, arrowCv, dot, mc, own, taskCard, checkCard, kbdSort, fineSlider, flow, missText, ERATO_DERIV };
 })();

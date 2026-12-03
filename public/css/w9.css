@@ -96,7 +96,7 @@
 .w9-target:focus-visible .w9-fl-target, .w9-target:hover .w9-fl-target { fill: var(--hl); stroke-width: 3; }
 .w9-pen { cursor: grab; }
 .w9-status { font-size: 1.02rem; }
-.w9-lab.w9-lab-single { grid-template-columns: minmax(0, 1fr); }
+.w9-tally { margin: 0; }
 
 /* ---------- Comic ---------- */
 .w9-panel .w9-date {
@@ -134,7 +134,14 @@
 }
 .w9-stage canvas, .w9-stage > svg { display: block; width: 100%; height: auto; }
 .w9-stage > svg { touch-action: pan-y; }
+/* Bedienhinweis direkt unter einer Bühne (statt als Text in der Zeichnung) */
+.w9-cap { margin: -8px 4px 0; font-size: .88rem; color: var(--pencil); }
 .w9-controls { display: flex; flex-direction: column; gap: 10px; }
+.w9-controls.sheet { padding: 14px 14px 14px 18px; }
+/* Regler mit Feinknöpfen − / + */
+.w9-fine-row { display: flex; align-items: center; gap: 8px; }
+.w9-fine-row input[type="range"] { flex: 1 1 auto; min-width: 0; }
+.w9-fine { flex: none; min-width: var(--tap); padding-inline: 0; font-family: var(--font-math); font-size: 1.2rem; }
 .w9-vals { font-size: 1rem; }
 .w9-vals table.vals td { padding: 5px 6px; }
 .w9-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -273,14 +280,19 @@ table.w9-tab tr.trap td { color: var(--red); }
   table.w9-tab th, table.w9-tab td { padding: 4px 3px; font-size: .92rem; }
 }
 
-/* ---------- Laptop: eigene Container-Abfragen (Spalte mit und ohne Formelheft daneben) ---------- */
+/* ---------- Reiter: am Handy umbrechen statt seitlich verstecken ---------- */
+#app[data-world="w9"] .tabs { flex-wrap: wrap; overflow-x: visible; }
+#app[data-world="w9"] .tabs .tab { flex: 1 1 auto; }
+
+/* ---------- Karten-Platz (Zeitstrahl, Runde 3) ---------- */
+#app[data-world="w9"] .card-slot { position: relative; min-height: 150px; display: grid; }
+
+/* ---------- Laptop: Container-Abfragen messen die eigene Spalte ----------
+   Im Labor (labSplit) ist jede Spalte ein eigener Container, damit Fragen in der
+   schmalen Fragen-Spalte nicht so aussehen, als hätten sie die ganze Breite. */
 .w9-root { container-type: inline-size; }
-.w9-lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
-.w9-lab .w9-controls { padding: 14px 14px 14px 18px; }
-.w9-row2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+#app[data-world="w9"] .lab-sim, #app[data-world="w9"] .lab-q { container-type: inline-size; }
 @container (min-width: 620px) {
-  .w9-lab { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
-  .w9-row2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   /* Comic: Szene links, Text rechts, Frage darunter */
   .w9-panel { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-areas: "date date" "scene cap" "scene say" "q q"; column-gap: 16px; row-gap: 12px; align-items: start; }
   .w9-panel > .w9-date { grid-area: date; }

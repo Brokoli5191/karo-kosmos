@@ -335,9 +335,9 @@
     { s: 'eclipse', date: 'um 350 v. Chr.', cap: '**Aristoteles** beobachtet Mondfinsternisse. Dabei steht die Erde zwischen Sonne und Mond, und ihr Schatten wandert über den Mond.',
       q: { q: 'Bei jeder Mondfinsternis ist der Rand des Erdschattens auf dem Mond ein Kreisbogen, egal ob der Mond gerade tief im Osten, hoch im Süden oder tief im Westen steht. Welche Form der Erde erklärt das?',
         opts: [
-          { t: 'Eine Kugel: Sie wirft aus jeder Richtung einen kreisrunden Schatten.', ok: true, why: 'Genau, das ist das Argument von Aristoteles (in „Über den Himmel“). Nur eine Kugel hat aus jeder Richtung einen kreisförmigen Umriss.' },
-          { t: 'Eine flache, runde Scheibe: Sie ist ja auch kreisrund.', why: 'Eine Scheibe wirft nur dann einen runden Schatten, wenn das Licht genau von vorne kommt. Schräg beleuchtet wird ihr Schatten zur Ellipse, von der Seite zum Strich. Bei Finsternissen zu verschiedenen Uhrzeiten müsste man das sehen.' },
-          { t: 'Jede Form, denn Schatten auf dem Mond sind immer rund.', why: 'Ein Schatten hat den Umriss des Körpers, der ihn wirft. Ein Würfel würde einen eckigen Schatten werfen.' }
+          { t: 'Eine Kugel: Ihr Umriss ist aus jeder Richtung ein Kreis.', ok: true, why: 'Genau, das ist das Argument von Aristoteles (in „Über den Himmel“). Nur eine Kugel hat aus jeder Richtung einen kreisförmigen Umriss.' },
+          { t: 'Eine runde Scheibe: Ihr Rand ist ein Kreis, also auch ihr Schatten.', why: 'Eine Scheibe wirft nur dann einen runden Schatten, wenn das Licht genau von vorne kommt. Schräg beleuchtet wird ihr Schatten zur Ellipse, von der Seite zum Strich. Bei Finsternissen zu verschiedenen Uhrzeiten müsste man das sehen.' },
+          { t: 'Jede Form: Der runde Mond macht jeden Schatten auf ihm rund.', why: 'Ein Schatten hat den Umriss des Körpers, der ihn wirft. Ein Würfel würde einen Schatten mit geraden Kanten auf den Mond werfen.' }
         ],
         hint: 'Welche Form hat aus jeder Blickrichtung einen kreisförmigen Umriss?' } },
     { s: 'ship', date: 'Antike', cap: 'Seefahrer kennen es seit der Antike: Ein Schiff, das aufs Meer hinausfährt, wird nicht einfach nur kleiner. Und Aristoteles berichtet: Wer nach Süden reist, etwa nach Ägypten, sieht Sterne, die weiter im Norden nie über den Horizont kommen.',
@@ -351,9 +351,9 @@
     { s: 'aristarch', date: 'um 280 v. Chr.', cap: '**Aristarch von Samos** schlägt vor: Die **Sonne** steht in der Mitte, die Erde läuft in einem Jahr um sie herum. (Wir kennen das nur aus einer Schrift von Archimedes.) Ein starkes Gegenargument: Dann müssten nahe Sterne im Lauf des Jahres ein wenig hin- und herrücken, die **Fixsternparallaxe**. Man sah aber keine.',
       q: { q: 'Läuft die Erde um die Sonne, blickt man im Jänner und im Juli von zwei verschiedenen Orten auf einen nahen Stern. Er müsste sich vor den fernen Sternen ein wenig verschieben. Man sah aber keine Verschiebung. Wie erklärte Aristarch das?',
         opts: [
-          { t: 'Die Sterne sind so weit weg, dass die Verschiebung zu klein zum Sehen ist.', ok: true, why: 'Genau. Aristarch nahm an, dass die Fixsterne extrem weit entfernt sind. Er hatte recht: Die Parallaxe ist kleiner als eine Bogensekunde und wurde erst 1838 gemessen.' },
-          { t: 'Die Sterne laufen genau so mit, dass sich die Verschiebung aufhebt.', why: 'Dafür gäbe es keinen Grund, und es müsste für jeden Stern anders passen. Die einfache Erklärung ist die große Entfernung.' },
-          { t: 'Man sah keine Verschiebung, also steht die Erde doch still.', why: 'So argumentierten die Gegner. Zwingend ist der Schluss nicht: Eine Verschiebung kann auch zu klein sein, um sie mit bloßem Auge zu sehen.' }
+          { t: 'Die Sterne sind so weit weg, dass die Verschiebung winzig ist.', ok: true, why: 'Genau. Aristarch nahm an, dass die Fixsterne extrem weit entfernt sind. Er hatte recht: Die Parallaxe ist kleiner als eine Bogensekunde und wurde erst 1838 gemessen.' },
+          { t: 'Die Sterne laufen im Jahr genau so mit, dass sich die Verschiebung aufhebt.', why: 'Dafür gäbe es keinen Grund, und es müsste für jeden Stern anders passen. Die einfache Erklärung ist die große Entfernung.' },
+          { t: 'Die Erde steht doch still, darum gibt es keine Verschiebung.', why: 'So argumentierten die Gegner. Aristarch blieb bei seinem Modell: Eine Verschiebung kann auch zu klein sein, um sie mit bloßem Auge zu sehen.' }
         ],
         hint: 'Halte einen Daumen vor das Gesicht und blinzle abwechselnd: Ein ferner Baum springt kaum, der Daumen schon.' } },
     { s: 'erato', date: 'um 240 v. Chr.', cap: '**Eratosthenes**, Leiter der Bibliothek von Alexandria, vermisst die Erde. In **Syene** (heute Assuan) steht die Sonne am Mittag der Sommersonnenwende senkrecht: Ein Stab wirft keinen Schatten. Zur selben Zeit misst er in **Alexandria**, weiter nördlich, einen Schattenwinkel von **7,2°**, ein Fünfzigstel des Vollkreises.',
@@ -362,57 +362,58 @@
         opts: [
           { t: '250 000 Stadien', ok: true, why: 'Genau: 7,2° sind ein Fünfzigstel des Vollkreises, also sind auch die 5000 Stadien ein Fünfzigstel des Umfangs: $U = 50·5000 = 250\\,000$ Stadien. Mit etwa 160 m pro Stadion sind das rund 40 000 km.' },
           { t: '36 000 Stadien', why: 'Das ist $7{,}2·5000$. Der Winkel ist aber ein **Bruchteil** des Vollkreises: Man rechnet $\\frac{360°}{7{,}2°}·5000$.' },
-          { t: '100 Stadien', why: 'Das ist $\\frac{7{,}2°}{360°}·5000$, also die falsche Richtung: Die 5000 Stadien sind der kleine Teil, der Umfang muss 50-mal so groß sein.' }
+          { t: '100 Stadien', why: 'Das ist $\\frac{7{,}2°}{360°}·5000$, also die falsche Richtung: Die 5000 Stadien sind der kleine Teil, der Umfang muss 50-mal so groß sein.' },
+          { t: '1 800 000 Stadien', why: 'Das ist $360·5000$. Der gemessene Winkel fehlt noch: Man teilt den Vollkreis durch $7{,}2°$, also $\\frac{360°}{7{,}2°}·5000$.' }
         ],
         hint: 'Wenn 7,2° ein Fünfzigstel von 360° sind: Welcher Teil des Umfangs sind dann die 5000 Stadien?' } },
     { s: 'ptolemy', date: 'um 150 n. Chr.', cap: '**Aristoteles** und später **Ptolemäus** (Almagest, um 150 n. Chr.) setzen die Erde in die Mitte. Sonne, Mond, Planeten und Sterne kreisen um sie: das **geozentrische Weltbild**. Ein Rätsel: Mars wandert meist von Nacht zu Nacht nach Osten durch die Sternbilder, aber etwa alle 26 Monate läuft er rund zwei Monate lang zurück nach Westen, eine **Schleife**. Ptolemäus’ Werkzeug: der **Epizykel**.',
       q: { q: 'Im Modell von Ptolemäus läuft Mars auf einem kleinen Kreis (Epizykel). Dessen Mittelpunkt zieht auf einem großen Kreis (Deferent) um die Erde, beide im selben Drehsinn. Was sieht man von der Erde aus, während Mars auf der Innenseite des Epizykels ist, also nahe bei der Erde?',
         opts: [
-          { t: 'Mars läuft eine Weile scheinbar rückwärts: eine Schleife.', ok: true, why: 'Genau. Innen läuft der Punkt auf dem Epizykel entgegen der Bewegung des Mittelpunkts. Ist er dort schneller, wandert Mars von der Erde aus gesehen zurück. So erklärt Ptolemäus die Schleifen.' },
+          { t: 'Mars wandert eine Weile scheinbar rückwärts nach Westen.', ok: true, why: 'Genau. Innen läuft der Punkt auf dem Epizykel entgegen der Bewegung des Mittelpunkts. Ist er dort schneller, wandert Mars von der Erde aus gesehen zurück. So erklärt Ptolemäus die Schleifen.' },
           { t: 'Mars läuft dort besonders schnell vorwärts.', why: 'Das passiert auf der Außenseite des Epizykels: Dort addieren sich beide Bewegungen. Innen arbeiten sie gegeneinander.' },
-          { t: 'Mars bleibt die ganze Zeit an einer Stelle stehen.', why: 'Stillstand gibt es nur kurz an den beiden Wendepunkten der Schleife. Dazwischen läuft Mars scheinbar rückwärts.' }
+          { t: 'Mars bleibt die ganze Zeit an einer Stelle vor den Sternen stehen.', why: 'Stillstand gibt es nur kurz an den beiden Wendepunkten der Schleife. Dazwischen läuft Mars scheinbar rückwärts.' }
         ],
         hint: 'Auf der Innenseite zeigt die Bewegung auf dem kleinen Kreis in die Gegenrichtung.' } },
     { s: 'myth', date: 'um 1230', cap: '**Mittelalter.** Zweistein ist sicher: Damals dachten doch alle, die Erde sei eine Scheibe! Falsch, das ist ein **Mythos**. Gebildete Menschen wussten seit der Antike, dass die Erde eine Kugel ist. Im Mittelalter lernten Studenten das zum Beispiel aus dem Lehrbuch **„De sphaera“** von Sacrobosco (um 1230).',
       say: { w: 'EIN', html: 'Der Mythos von der flachen Erde kam erst im 19. Jahrhundert auf, zum Beispiel durch eine romanhafte Kolumbus-Biografie von Washington Irving (1828).' },
       q: { q: 'Kolumbus wollte 1492 nach Westen segeln, um Asien zu erreichen. Gelehrte hielten den Plan für unsinnig. Worum ging der Streit wirklich?',
         opts: [
-          { t: 'Um die Größe der Erde: Kolumbus rechnete den Weg viel zu kurz.', ok: true, why: 'Genau. Die Gelehrten kannten den Erdumfang recht gut und hatten recht: Asien war viel zu weit weg. Kolumbus kam nur an, weil Amerika dazwischen lag.' },
-          { t: 'Um die Form der Erde: Man fürchtete, er falle über den Rand.', why: 'Das ist der Mythos aus dem 19. Jahrhundert. Dass die Erde eine Kugel ist, war unter Gelehrten unbestritten.' },
-          { t: 'Um die Frage, ob die Erde um die Sonne läuft.', why: 'Darum ging es 1492 nicht. Kopernikus veröffentlichte sein Weltbild erst 1543.' }
+          { t: 'Um die Größe der Erde: Er rechnete den Weg viel zu kurz.', ok: true, why: 'Genau. Die Gelehrten kannten den Erdumfang recht gut und hatten recht: Asien war viel zu weit weg. Kolumbus kam nur an, weil Amerika dazwischen lag.' },
+          { t: 'Um die Form der Erde: Man fürchtete, er falle über ihren Rand.', why: 'Das ist der Mythos aus dem 19. Jahrhundert. Dass die Erde eine Kugel ist, war unter Gelehrten unbestritten.' },
+          { t: 'Um das Weltbild: ob die Erde um die Sonne läuft oder stillsteht.', why: 'Darum ging es 1492 nicht. Kopernikus veröffentlichte sein Weltbild erst 1543.' }
         ],
         hint: 'Die Gelehrten kannten die Kugelgestalt. Was konnte man dann noch falsch einschätzen?' } },
     { s: 'copernicus', date: '1543', cap: '**Nikolaus Kopernikus** veröffentlicht „De revolutionibus“: Die **Sonne** steht in der Mitte, die Erde ist ein Planet unter anderen und dreht sich täglich um ihre Achse, das **heliozentrische Weltbild**. Die Bahnen sind bei ihm aber noch **Kreise** (mit kleinen Hilfskreisen).',
       q: { q: 'Im Bild von Kopernikus laufen Erde und Mars um die Sonne. Die Erde ist innen und braucht 1 Jahr, Mars ist außen und braucht 1,9 Jahre. Wie entsteht die Schleife des Mars?',
         opts: [
-          { t: 'Die Erde überholt Mars innen, die Blickrichtung schwenkt zurück.', ok: true, why: 'Genau, wie beim Überholen auf der Autobahn: Das langsamere Auto scheint vor den fernen Bergen zurückzufallen. Mars selbst läuft dabei immer vorwärts um die Sonne.' },
-          { t: 'Mars kehrt auf seiner Bahn kurz um und läuft dann wieder vor.', why: 'Mars läuft immer in dieselbe Richtung um die Sonne. Rückwärts schwenkt nur die Blickrichtung von der Erde aus.' },
-          { t: 'Mars läuft auf einem großen Epizykel, der um die Erde kreist.', why: 'Das ist die Erklärung von Ptolemäus im geozentrischen Bild. Bei Kopernikus entsteht die Schleife durch die Bewegung der Erde selbst.' }
+          { t: 'Die Erde überholt Mars, die Blickrichtung schwenkt zurück.', ok: true, why: 'Genau, wie beim Überholen auf der Autobahn: Das langsamere Auto scheint vor den fernen Bergen zurückzufallen. Mars selbst läuft dabei immer vorwärts um die Sonne.' },
+          { t: 'Mars kehrt auf seiner Bahn kurz um.', why: 'Mars läuft immer in dieselbe Richtung um die Sonne. Rückwärts schwenkt nur die Blickrichtung von der Erde aus.' },
+          { t: 'Mars läuft auf einem großen Epizykel, dessen Mitte um die Erde kreist.', why: 'Das ist die Erklärung von Ptolemäus im geozentrischen Bild. Bei Kopernikus entsteht die Schleife durch die Bewegung der Erde selbst.' }
         ],
         hint: 'Denk an zwei Läufer auf einer Rundbahn: Der innere ist schneller und überholt.' } },
     { s: 'tycho', date: '1576–1601', cap: '**Tycho Brahe** baut ab 1576 auf der Insel **Hven** die Sternwarte Uraniborg. Ohne Fernrohr (das gibt es noch nicht) misst er Sterne und Planeten genauer als alle vor ihm, auf etwa 2 Bogenminuten (1/30 Grad). Sein eigenes Modell: Die Sonne kreist um die Erde, die Planeten kreisen um die Sonne. 1600 holt er **Kepler** als Mitarbeiter nach Prag, 1601 stirbt er.',
       say: { w: 'TYC', html: 'Messen, messen, messen. Zwanzig Jahre lang, Nacht für Nacht.' },
       q: { q: 'Kepler arbeitete jahrelang mit Tychos Marsdaten. Warum waren sie für ihn so wertvoll?',
         opts: [
-          { t: 'Sie waren so genau, dass schon 8 Bogenminuten Abweichung zählten.', ok: true, why: 'Genau. Keplers bestes Kreismodell lag bei Mars bis zu 8′ daneben. Tycho maß auf etwa 2′ genau, also musste das Modell falsch sein, nicht die Daten.' },
-          { t: 'Sie waren die allerersten Beobachtungen mit einem Fernrohr.', why: 'Tycho beobachtete ohne Fernrohr. Galilei richtete das Fernrohr erst 1609/1610 an den Himmel.' },
-          { t: 'In ihnen stand schon, dass die Bahnen Ellipsen sind.', why: 'Die Daten waren nur Messwerte. Die Ellipse hat erst Kepler aus ihnen errechnet.' }
+          { t: 'Sie waren genau genug, um 8 Bogenminuten ernst zu nehmen.', ok: true, why: 'Genau. Keplers bestes Kreismodell lag bei Mars bis zu 8′ daneben. Tycho maß auf etwa 2′ genau, also musste das Modell falsch sein, nicht die Daten.' },
+          { t: 'Sie waren die ersten Messungen mit einem Fernrohr.', why: 'Tycho beobachtete ohne Fernrohr. Galilei richtete das Fernrohr erst 1609/1610 an den Himmel.' },
+          { t: 'Tycho hatte darin schon vermerkt, dass die Bahnen Ellipsen sind.', why: 'Die Daten waren nur Messwerte. Tycho hielt an Kreisen fest, die Ellipse hat erst Kepler aus seinen Daten errechnet.' }
         ],
         hint: 'Wie genau müssen Messungen sein, damit man eine Abweichung von 8′ ernst nehmen muss?' } },
     { s: 'kepler1', date: '1609', cap: '**Johannes Kepler** veröffentlicht die „Astronomia nova“. Nach jahrelangem Rechnen mit Tychos Marsdaten steht fest: Die Bahn ist eine **Ellipse**. **1. Kepler’sches Gesetz:** Die Planeten laufen auf Ellipsen, die Sonne steht in **einem der beiden Brennpunkte**. Zeichnen kann man eine Ellipse mit einem Faden um zwei Nadeln.',
       q: { q: 'Eine Ellipse hat einen Mittelpunkt und zwei Brennpunkte. Wo steht die Sonne in Keplers Planetenbahn?',
         opts: [
-          { t: 'In einem der beiden Brennpunkte, der andere bleibt leer.', ok: true, why: 'Genau. Darum hat jede Bahn genau einen sonnennächsten Punkt (Perihel) und einen sonnenfernsten (Aphel).' },
-          { t: 'Genau im Mittelpunkt der Ellipse.', why: 'Das ist die klassische Falle. Mit der Sonne in der Mitte käme der Planet der Sonne pro Umlauf zweimal am nächsten. Beobachtet wird genau ein Perihel pro Umlauf.' },
-          { t: 'Auf der Ellipse selbst, wie die Planeten.', why: 'Dann liefe der Planet einmal pro Umlauf durch die Sonne. Die Sonne steht innerhalb der Bahn, in einem Brennpunkt.' }
+          { t: 'In einem Brennpunkt; der andere bleibt leer.', ok: true, why: 'Genau, der andere Brennpunkt bleibt leer. Darum hat jede Bahn genau einen sonnennächsten Punkt (Perihel) und einen sonnenfernsten (Aphel).' },
+          { t: 'Genau im Mittelpunkt, gleich weit von beiden Brennpunkten.', why: 'Das ist die klassische Falle. Mit der Sonne in der Mitte käme der Planet der Sonne pro Umlauf zweimal am nächsten. Beobachtet wird genau ein Perihel pro Umlauf.' },
+          { t: 'Auf der Bahn selbst, wie ein Planet.', why: 'Dann liefe der Planet einmal pro Umlauf durch die Sonne. Die Sonne steht innerhalb der Bahn, in einem Brennpunkt.' }
         ],
         hint: 'Die Ellipse zeichnet man mit einem Faden um zwei Nadeln. An einer der Nadeln steht die Sonne.' } },
     { s: 'kepler2', date: '1609', cap: 'Im selben Buch steht das **2. Kepler’sche Gesetz (Flächensatz):** Die Verbindungslinie Sonne–Planet, der **Fahrstrahl**, überstreicht in gleichen Zeiten gleiche Flächen.',
       q: { q: 'Der Fahrstrahl eines Planeten überstreicht in jedem Monat die gleiche Fläche. Wo auf seiner Ellipsenbahn läuft der Planet am schnellsten?',
         opts: [
-          { t: 'In Sonnennähe (Perihel): Dort ist der Fahrstrahl am kürzesten.', ok: true, why: 'Genau. Mit kurzem Fahrstrahl wird die Fläche nur gleich groß, wenn der Planet einen längeren Bogen zurücklegt. Die Erde ist Anfang Jänner am schnellsten.' },
-          { t: 'In Sonnenferne (Aphel): Dort hat er den meisten Schwung.', why: 'Umgekehrt: Dort ist der Fahrstrahl lang, schon ein kurzer Bogen ergibt die gleiche Fläche. Der Planet ist dort am langsamsten.' },
-          { t: 'Überall gleich schnell, so wie auf einer Kreisbahn.', why: 'Gleich schnell wäre er nur auf einem Kreis mit der Sonne in der Mitte. Auf der Ellipse ändert sich der Abstand, also auch das Tempo.' }
+          { t: 'In Sonnennähe, wo der Fahrstrahl am kürzesten ist.', ok: true, why: 'Genau, im Perihel. Mit kurzem Fahrstrahl wird die Fläche nur gleich groß, wenn der Planet einen längeren Bogen zurücklegt. Die Erde ist Anfang Jänner am schnellsten.' },
+          { t: 'In Sonnenferne, wo er den längsten Anlauf genommen hat.', why: 'Umgekehrt: Im Aphel ist der Fahrstrahl lang, schon ein kurzer Bogen ergibt die gleiche Fläche. Der Planet ist dort am langsamsten.' },
+          { t: 'Überall gleich schnell, weil die Flächen ja gleich groß sind.', why: 'Gleich schnell wäre er nur auf einem Kreis mit der Sonne in der Mitte. Auf der Ellipse ändert sich der Abstand, also auch das Tempo.' }
         ],
         hint: 'Gleiche Fläche, aber kürzerer Fahrstrahl: Wie lang muss dann das Bahnstück sein?' } },
     { s: 'galilei', date: '1610', cap: '**Galileo Galilei** richtet als einer der Ersten ein Fernrohr an den Himmel. Im **Jänner 1610** entdeckt er **vier Monde des Jupiter**: Es kreist also nicht alles um die Erde. **Ende 1610** sieht er, dass **Venus Phasen** zeigt wie der Mond.',
@@ -420,8 +421,8 @@
       q: { q: 'Galilei sieht Venus im Fernrohr manchmal fast voll beleuchtet und dabei klein, manchmal als große, schmale Sichel. Was folgt daraus?',
         opts: [
           { t: 'Venus läuft um die Sonne und steht manchmal hinter ihr.', ok: true, why: 'Genau. Fast voll und klein ist Venus, wenn sie hinter der Sonne steht, also weit weg. Im Modell von Ptolemäus bliebe Venus immer zwischen Erde und Sonne und wäre nie fast voll. Tychos Mischmodell erklärt die Phasen allerdings auch.' },
-          { t: 'Venus leuchtet selbst und wird nur manchmal verdeckt.', why: 'Phasen entstehen, weil Venus von der Sonne beleuchtet wird und wir ihre beleuchtete Hälfte aus verschiedenen Richtungen sehen.' },
-          { t: 'Venus bleibt immer zwischen Erde und Sonne.', why: 'Dann sähe man immer nur Sicheln, nie eine fast volle Venus. Genau das widerlegt Galileis Beobachtung.' }
+          { t: 'Venus leuchtet selbst, wie ein Stern.', why: 'Phasen entstehen, weil Venus von der Sonne beleuchtet wird und wir ihre beleuchtete Hälfte aus verschiedenen Richtungen sehen.' },
+          { t: 'Venus kreist um die Erde und bleibt immer zwischen Erde und Sonne.', why: 'Dann sähe man immer nur Sicheln, nie eine fast volle Venus. Genau das widerlegt Galileis Beobachtung.' }
         ],
         hint: 'Fast voll beleuchtet sieht man eine Kugel nur, wenn die Lichtquelle ungefähr hinter dir steht oder hinter der Kugel.' } },
     { s: 'kepler3', date: '1619', cap: '**In Linz** schreibt Kepler „Harmonices mundi“ mit dem **3. Kepler’schen Gesetz**: $\\frac{T_1^2}{T_2^2} = \\frac{a_1^3}{a_2^3}$. $T$ ist die Umlaufzeit, $a$ die große Halbachse. Für alle Planeten ist $T^2/a^3$ gleich, in Jahren und AE etwa 1. Kepler lebte übrigens in Österreich: Graz (1594–1600), dann Prag, dann Linz (1612–1626).',
@@ -437,33 +438,41 @@
       q: { q: 'Aristarch sagte die Fixsternparallaxe schon um 280 v. Chr. voraus. Warum wurde sie erst 1838 gemessen?',
         opts: [
           { t: 'Sie ist winzig, weil die Sterne so weit weg sind.', ok: true, why: 'Genau. Selbst beim nahen Stern 61 Cygni sind es nur 0,3″, etwa so viel wie eine Ein-Euro-Münze aus 15 km Entfernung. Erst sehr genaue Fernrohr-Messungen schafften das.' },
-          { t: 'Vor 1838 hat niemand nach ihr gesucht.', why: 'Im Gegenteil: Viele suchten sie, auch Tycho Brahe. Sie war nur zu klein für ihre Instrumente.' },
-          { t: 'Sie tritt nur alle paar hundert Jahre auf.', why: 'Die Parallaxe wiederholt sich jedes Jahr, weil die Erde jedes Jahr um die Sonne läuft. Sie war nur zu klein, um sie zu messen.' }
+          { t: 'Vor 1838 hat niemand ernsthaft nach ihr gesucht.', why: 'Im Gegenteil: Viele suchten sie, auch Tycho Brahe. Sie war nur zu klein für ihre Instrumente.' },
+          { t: 'Sie tritt nur alle paar hundert Jahre einmal deutlich auf.', why: 'Die Parallaxe wiederholt sich jedes Jahr, weil die Erde jedes Jahr um die Sonne läuft. Sie war nur zu klein, um sie zu messen.' }
         ],
         hint: 'Was passiert mit der Verschiebung, wenn ein Stern sehr weit weg ist?' } }
   ];
 
+  (globalThis.W9Q = globalThis.W9Q || {}).comic = PANELS;
+
   registerMode('w9', 'comic', (root, ctx) => {
     root.classList.add('w9-root');
-    let idx = 0, mistakes = 0;
+    let idx = 0, mistakes = 0, ended = false; // nach dem Abschluss nichts mehr speichern: beim nächsten Mal geht es vorne los
     const solved = new Set();
     const saved = Store.data.parts['w9/comic'] || {};
-    if (Number.isInteger(saved.page) && saved.page > 0 && saved.page < PANELS.length && !ctx.done()) idx = saved.page;
+    // Zwischenstand (auch bei einer Wiederholung). Nach dem Abschluss ist er leer.
+    if (Number.isInteger(saved.page) && saved.page > 0 && saved.page < PANELS.length) idx = saved.page;
     if (Number.isFinite(saved.mistakes)) mistakes = saved.mistakes;
     if (Array.isArray(saved.solved)) saved.solved.forEach(i => solved.add(i));
 
     const stage = h('div', { class: 'comic' });
     const prev = h('button', { class: 'btn', 'aria-label': 'Vorheriges Bild' }, '←');
-    const next = h('button', { class: 'btn primary', 'aria-label': 'Nächstes Bild' }, 'Weiter →');
+    const next = h('button', { class: 'btn primary' }, 'Weiter →');
     const count = h('div', { class: 'comic-count pixel' });
     root.append(stage, h('div', { class: 'comic-nav' }, prev, count, next), h('p', { class: 'kbd-hint center' }, 'Tippen oder Pfeiltasten.'));
 
-    const persist = () => { Store.data.parts['w9/comic'] = { page: idx, solved: [...solved], mistakes }; Store.save(); };
+    function persist() {
+      if (ended) return;
+      Store.data.parts['w9/comic'] = { page: idx, solved: [...solved], mistakes };
+      Store.save();
+    }
     const sayEl = s => (s ? W9Draw.say(W9Draw[s.w], s.html) : null);
 
     function show(dir = 0) {
       const P = PANELS[idx];
-      ctx.setHelp({ task: plain(P.cap), values: { Zeit: P.date } });
+      // Ohne Frage-Karte bekommt Claude nur den Bildtext (mit Zeitangabe, ohne Bildnummer)
+      ctx.setHelp({ task: (/\d/.test(P.date) ? P.date + ': ' : '') + plain(P.cap), answer: '', feedback: '', values: {} });
       stage.innerHTML = '';
       const panel = h('article', { class: 'panel w9-panel' + (dir ? (dir > 0 ? ' in-r' : ' in-l') : '') },
         h('span', { class: 'w9-date pixel' }, P.date),
@@ -471,11 +480,13 @@
         h('div', { class: 'scene', html: SCENES[P.s]() }),
         sayEl(P.say));
       if (P.q) {
-        const qWrap = h('div', { class: 'cq' });
-        if (solved.has(idx)) qWrap.append(W9Draw.solvedMc(P.q, 'Vorhersage'));
-        else qWrap.append(W9Draw.mc({ q: P.q.q, label: 'Vorhersage', opts: P.q.opts, hint: P.q.hint, compact: true,
-          onDone: (first, m) => { mistakes += m; solved.add(idx); persist(); updateNav(); } }));
-        panel.append(qWrap);
+        // Gelöste Fragen bleiben als gelöste Karte stehen (auch nach dem Neuladen), mit eigenem Kontext
+        const card = W9Draw.mc({ q: P.q.q, label: 'Vorhersage', opts: P.q.opts, hint: P.q.hint, compact: true,
+          task: P.q.task || P.q.q, done: solved.has(idx),
+          onDone: () => { solved.add(idx); persist(); updateNav(); } });
+        W9Draw.own(card);
+        if (!solved.has(idx)) liveMiss(card, d => { mistakes += d; persist(); });
+        panel.append(h('div', { class: 'cq' }, card));
       }
       stage.append(panel);
       updateNav();
@@ -487,12 +498,13 @@
       prev.disabled = idx === 0;
       const blocked = P.q && !solved.has(idx);
       next.disabled = blocked;
-      next.textContent = idx === PANELS.length - 1 ? 'Comic abschließen' : (blocked ? 'Erst Frage lösen' : 'Weiter →');
+      next.textContent = blocked ? 'Erst Frage lösen' : (idx === PANELS.length - 1 ? 'Comic abschließen' : 'Weiter →');
     }
     function go(d) {
       if (d > 0) {
-        if (next.disabled) return;
+        if (next.disabled) return; // auch nach dem Abschluss („Hier bleiben“) weiter blättern bzw. erneut abschließen
         if (idx === PANELS.length - 1) {
+          ended = true;
           ctx.finish(starsFrom(mistakes, 1, 3), `Comic geschafft! ${mistakes === 0 ? 'Alle Vorhersagen auf Anhieb richtig.' : `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'} bei den Vorhersagen.`} Weiter geht’s mit den Belegen für die Kugelgestalt.`);
           Progress.clearPart('w9', 'comic');
           return;
@@ -509,6 +521,7 @@
     prev.addEventListener('click', () => go(-1));
     next.addEventListener('click', () => go(1));
     const onKey = e => {
+      if (Overlay.stack.length) return; // Dialog offen (Frag Claude, Formelheft …): dahinter nicht blättern
       if (e.target.closest && e.target.closest('input, textarea')) return;
       if (e.key === 'ArrowRight') go(1);
       if (e.key === 'ArrowLeft') go(-1);

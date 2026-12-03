@@ -204,7 +204,8 @@
       return { kind, from, to, alt1: from.lat, alt2: to.lat, answer: Math.abs(to.lat - from.lat) * KM_PER_DEG, unit: 'km' };
     }
     const c = pick(rng, CITIES);
-    const d = between(rng, 400, 2600, 10);
+    // nach Süden höchstens 1800 km: Die neue Höhe soll nie fast gleich der Änderung sein (sonst wäre beides „richtig“)
+    const d = between(rng, 400, kind === 'south' ? 1800 : 2600, 10);
     const sign = kind === 'north' ? 1 : -1;
     return { kind, from: c, d, alt1: c.lat, answer: c.lat + sign * d / KM_PER_DEG, unit: '°' };
   }
@@ -236,8 +237,9 @@
     if (type === 'kRef') {
       // Bezug auf einen anderen Planeten (z. B. Mars), Asteroid gesucht
       const ref = pick(rng, PLANETS.filter(p => ['mars', 'jupiter', 'venus'].includes(p.id)));
-      let a2; do { a2 = +(roundTo(2.1 + rng() * 1.4, 0.05)).toFixed(2); } while (Math.abs(a2 / ref.a - 1) < 0.2);
-      const T2 = periodFrom(a2, ref.a, ref.T);
+      // Das Ergebnis soll keiner der angegebenen Zahlen gleichen (Jupiter: T₂ ≈ 5,2 a bei a₂ ≈ 3 AE)
+      let a2, T2;
+      do { a2 = +(roundTo(2.1 + rng() * 1.4, 0.05)).toFixed(2); T2 = periodFrom(a2, ref.a, ref.T); } while (Math.abs(a2 / ref.a - 1) < 0.2 || [ref.a, ref.T, a2].some(x => Math.abs(x / T2 - 1) < .04));
       return { type, ref, name: pick(rng, ASTEROIDS), a2, answer: T2, unit: 'a', wrong: [
         { v: ref.T * a2 / ref.a, why: 'lin' }, { v: ref.T * Math.pow(a2 / ref.a, 2 / 3), why: 'swap' }, { v: ref.T * Math.pow(a2 / ref.a, 3), why: 'noRoot' }] };
     }
@@ -254,8 +256,9 @@
     if (type === 'sat') {
       // Erdsatellit, Bezug: der Mond (384 400 km, 27,32 d); Ergebnis in Stunden
       const ref = MOONS.erde[0];
-      let r2; do { r2 = roundTo(8000 + rng() * 40000, 100); } while (Math.abs(r2 - 42200) < 300);
-      const Th = periodFrom(r2, ref.a, ref.T) * 24;
+      // nicht genau geostationär, und das Ergebnis in Stunden nie fast gleich den 27,32 Tagen des Mondes
+      let r2, Th;
+      do { r2 = roundTo(8000 + rng() * 40000, 100); Th = periodFrom(r2, ref.a, ref.T) * 24; } while (Math.abs(r2 - 42200) < 300 || Math.abs(Th / ref.T - 1) < .06);
       return { type, ref, a2: r2, answer: Th, unit: 'h', wrong: [
         { v: ref.T * 24 * r2 / ref.a, why: 'lin' }, { v: periodFrom(r2, ref.a, ref.T), why: 'days' }, { v: Math.pow(r2 / AU_KM, 1.5) * YEAR_D * 24, why: 'sunConst' }] };
     }
@@ -276,8 +279,9 @@
         { v: s / U, why: 'noFull' }, { v: U / s, why: 'inverse' }, { v: s / U * 2 * Math.PI, why: 'rad' }] };
     }
     if (type === 'eS') {
-      const alpha = +(roundTo(2 + rng() * 14, 0.1)).toFixed(1);
+      // nie s ≈ 360 km: sonst wäre das Abschreiben der 360° „richtig“
       const U = 40000;
+      let alpha; do { alpha = +(roundTo(2 + rng() * 14, 0.1)).toFixed(1); } while (Math.abs(arcFrom(U, alpha) / 360 - 1) < .04);
       return { type, alpha, U, answer: arcFrom(U, alpha), unit: 'km', wrong: [
         { v: U / alpha, why: 'noFull' }, { v: U * 360 / alpha, why: 'inverse' }, { v: U * alpha, why: 'noFull' }] };
     }

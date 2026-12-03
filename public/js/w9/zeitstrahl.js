@@ -1,6 +1,6 @@
 'use strict';
 /* =====================================================================
-   Welt 9 · Modus 6: Zeitstrahl-Sortierer (wer, wann, was)
+   Welt 9 · Zeitstrahl-Sortierer (wer, wann, was)
    Runde 1: Ereignisse zeitlich ordnen (danach Zeitstrahl mit Erklärungen)
    Runde 2: Entdeckungen den Personen zuordnen (ziehen oder antippen)
    Runde 3: Argumente sortieren: Erde in der Mitte, Sonne in der Mitte, beide
@@ -57,7 +57,7 @@
     { id: 'both', name: 'Passt zu beiden', sub: 'Weltbildern' }
   ];
   const ARGS = [
-    { cat: 'geo', t: 'Man spürt nichts davon, dass sich die Erde bewegt.', ex: 'Damals ein starkes Argument für die ruhende Erde. Heute wissen wir: Eine fast gleichförmige Bewegung spürt man nicht – das Relativitätsprinzip aus Welt 1.',
+    { cat: 'geo', t: 'Man spürt nichts davon, dass sich die Erde bewegt.', ex: 'Damals ein starkes Argument für die ruhende Erde. Heute wissen wir: Eine fast gleichförmige Bewegung spürt man nicht, das ist das Relativitätsprinzip (Welt 1).',
       no: { helio: 'Dass man nichts spürt, wurde gerade **gegen** eine bewegte Erde verwendet.', both: 'Für die Sonne in der Mitte spricht es nicht. Damals galt es als Beleg, dass die Erde ruht.' } },
     { cat: 'geo', t: 'Man sieht keine Fixsternparallaxe (gemessen erst 1838).', ex: 'Das wichtigste Gegenargument gegen die bewegte Erde. Die Antwort (schon von Aristarch): Die Sterne sind sehr weit weg. Er hatte recht.',
       no: { helio: 'Eine fehlende Parallaxe wurde gegen die bewegte Erde verwendet. Erst ihre Messung 1838 sprach für die Sonne in der Mitte.', both: 'Mit ruhender Erde erwartet man keine Parallaxe – das passte damals nur zur Erde in der Mitte.' } },
@@ -73,35 +73,45 @@
       no: { geo: 'Auch eine Erde, die sich dreht, erklärt Auf- und Untergang.', helio: 'Auch eine ruhende Erde mit kreisender Sonne erklärt den Tageslauf.' } }
   ];
 
+  (globalThis.W9Q = globalThis.W9Q || {}).zeitstrahl = { EVENTS, FREE, PEOPLE, CHIPS, TRAPS, BINS, ARGS };
+
   registerMode('w9', 'zeitstrahl', (root, ctx) => {
     root.classList.add('w9-root');
     const P0 = Store.data.parts['w9/zeitstrahl'] || {};
-    const S = { n: P0.n || 0, view: P0.view, mistakes: P0.mistakes || 0, placed: P0.placed || [], deck: Array.isArray(P0.deck) && P0.deck.length === ARGS.length ? P0.deck : shuffle(ARGS.map((_, i) => i)), ai: P0.ai || 0 };
-    const save = () => { Store.data.parts['w9/zeitstrahl'] = { n: S.n, view: S.view, mistakes: S.mistakes, placed: S.placed, deck: S.deck, ai: S.ai }; Store.save(); };
+    const has = Number.isInteger(P0.n);
+    const okDeck = d => Array.isArray(d) && d.length === ARGS.length && ARGS.every((_, i) => d.includes(i));
+    const S = {
+      placed: has && Array.isArray(P0.placed) ? P0.placed.filter(id => CHIPS.some(c => c.id === id)) : [],
+      deck: has && okDeck(P0.deck) ? P0.deck.slice() : shuffle(ARGS.map((_, i) => i)),
+      ai: has && Number.isInteger(P0.ai) ? clamp(P0.ai, 0, ARGS.length) : 0
+    };
+    let F = null, memo = null;
 
     /* ---------- Runde 1: Wann? ---------- */
     function timelineEl() {
       return h('ol', { class: 'w9-timeline' }, ...EVENTS.map(e => h('li', {}, h('span', { class: 'w9-when' }, e.when), h('div', { html: rich(`**${e.who}:** ${e.what}`) }), h('div', { class: 'muted', html: rich(e.ex) }))));
     }
-    function round1(done, solvedNow) {
-      const steps = EVENTS.map((e, i) => ({ t: `**${e.who}:** ${e.what}`, need: i === 0 ? 'Das ist das älteste Ereignis.' : `Das war ${e.when.startsWith('um') ? e.when : 'im Jahr ' + e.when} – davor kommt noch etwas.` }));
-      const card = W9Draw.orderPuzzle({ q: 'Bring die Ereignisse in die zeitliche Reihenfolge: das älteste oben. (Wenn zwei fast gleichzeitig waren, zählt beides.)', label: 'Runde 1: Wann?', steps, free: FREE, solvedNow,
-        onDone: m => { tl.hidden = false; done(m); } });
-      const tl = h('div', { class: 'stack-s', hidden: !solvedNow }, h('h3', { class: 'ink' }, 'Der Zeitstrahl'), timelineEl());
+    function round1(done, onDone) {
+      const steps = EVENTS.map((e, i) => ({ t: `**${e.who}:** ${e.what}`, need: i === 0 ? 'Das ist das älteste Ereignis.' : `Das war ${e.when.startsWith('um') ? e.when : 'im Jahr ' + e.when}, davor kommt noch etwas.` }));
+      const tl = h('div', { class: 'stack-s', hidden: !done }, h('h3', { class: 'ink' }, 'Der Zeitstrahl'), timelineEl());
+      const card = orderq({ q: 'Bring die Ereignisse in die zeitliche Reihenfolge: das älteste zuerst. (Waren zwei fast gleichzeitig, zählen beide Reihenfolgen.)', label: 'Runde 1: Wann?', steps, free: FREE,
+        task: 'Ereignisse aus der Geschichte der Astronomie zeitlich ordnen, das älteste zuerst. Waren zwei fast gleichzeitig, zählen beide Reihenfolgen.',
+        okText: 'Der Zeitstrahl steht. Darunter findest du zu jedem Ereignis Jahr und Erklärung.',
+        done, onSolved: () => { tl.hidden = false; onDone(); } });
       card.add(tl);
-      askCtx(card, { task: 'Ereignisse der Astronomiegeschichte zeitlich ordnen: ' + EVENTS.map(e => `${e.who}: ${plain(e.what)}`).join(' | ') }, false);
-      return card;
+      return W9Draw.kbdSort(card);
     }
 
-    /* ---------- Runde 2: Wer – was? ---------- */
-    function round2(done, solvedNow) {
-      const card = qcard({ q: 'Wer hat was entdeckt oder vertreten? Zieh jede Karte auf die richtige Person – oder tipp zuerst die Karte und dann die Person an.', label: 'Runde 2: Wer – was?',
-        ctx: { task: 'Entdeckungen den Personen zuordnen. Personen: ' + PEOPLE.map(p => `${p.name} (${p.when})`).join(', ') + '. Karten: ' + CHIPS.map(c => plain(c.t)).join(' | ') } });
+    /* ---------- Runde 2: Wer – was? (Ziehen und Ablegen: Fehlversuche zählt die Runde selbst) ---------- */
+    function round2(done, onDone) {
+      const card = qcard({ q: 'Wer hat was entdeckt oder vertreten? Zieh jede Karte auf die richtige Person, oder tipp zuerst die Karte und dann die Person an.', label: 'Runde 2: Wer – was?',
+        ctx: { task: 'Entdeckungen und Ideen aus der Geschichte der Astronomie den Personen zuordnen. Personen: ' + PEOPLE.map(p => `${p.name} (${p.when})`).join(', ') + '. Entdeckungen und Ideen: ' + CHIPS.map(c => plain(c.t)).join(' | ') } });
+      card.ownMiss = true;
       const bank = h('div', { class: 'w9-chips', 'aria-label': 'Karten' });
       const rows = h('div', { class: 'w9-rows' });
       const fb = h('div', { class: 'stack-s' });
-      let sel = null, mis = 0;
-      const placed = new Set(solvedNow ? CHIPS.map(c => c.id) : S.placed);
+      let sel = null;
+      const placed = new Set(done ? CHIPS.map(c => c.id) : S.placed);
       const rowEls = {};
       PEOPLE.forEach(p => {
         const slot = h('div', { class: 'slot' }, 'hierher ziehen');
@@ -124,112 +134,129 @@
         for (const p of PEOPLE) {
           const c = CHIPS.find(x => x.who === p.id);
           const { row, slot } = rowEls[p.id];
-          if (placed.has(c.id)) { row.classList.add('ok'); slot.innerHTML = rich(c.t); row.removeAttribute('tabindex'); }
+          if (placed.has(c.id)) { row.classList.add('ok'); slot.innerHTML = rich(c.t); row.removeAttribute('tabindex'); row.removeAttribute('role'); }
         }
         if (!bank.childElementCount) bank.append(h('span', { class: 'muted' }, 'Alle Karten liegen richtig.'));
       }
       function place(cid, pid) {
-        if (!cid || !pid || placed.has(cid)) return;
+        if (!cid || !pid || placed.has(cid) || card._ask.solved) return;
         const c = CHIPS.find(x => x.id === cid), p = PEOPLE.find(x => x.id === pid);
+        if (!c || !p) return;
         sel = null; fb.innerHTML = '';
         $$('.w9-row', rows).forEach(r => r.classList.remove('bad'));
         if (c.who === pid) {
-          placed.add(cid); S.placed = [...placed]; save();
-          card._ask.tries.push({ t: `${plain(c.t)} → ${p.name}`, ok: true });
-          askCtx(card, { feedback: `Richtig: ${plain(c.t)} gehört zu ${p.name}.` });
+          placed.add(cid); S.placed = [...placed];
+          const all = placed.size === CHIPS.length;
+          askTry(card, `${plain(c.t)} → ${p.name}`, true, { feedback: `Richtig: ${plain(c.t)} gehört zu ${p.name}.`, solved: all });
           Sound.play('ok');
           render();
           fb.append(feedback(true, { title: `Richtig: ${p.name}`, body: p.ex }));
-          if (placed.size === CHIPS.length) { askCtx(card, { solved: true }); stamp(card, true); done(mis); }
-        } else {
-          mis++;
-          const msg = TRAPS[`${cid}>${pid}`] || `${p.name} ist für etwas anderes bekannt.`;
-          card._ask.tries.push({ t: `${plain(c.t)} → ${p.name}`, ok: false });
-          askCtx(card, { feedback: plain(msg) + ' Tipp: ' + c.hint });
-          rowEls[pid].row.classList.add('bad');
-          fb.append(feedback(false, { title: `Nicht ${p.name}.`, reason: msg, hint: c.hint }));
-          stamp(card, false); Sound.play('no');
-          render();
+          if (all) { stamp(card, true); onDone(); } else if (F) F.persist();
+          return;
         }
+        const msg = TRAPS[`${cid}>${pid}`] || `${p.name} ist für etwas anderes bekannt.`;
+        askTry(card, `${plain(c.t)} → ${p.name}`, false, { feedback: plain(msg) + ' Tipp: ' + plain(c.hint) });
+        rowEls[pid].row.classList.add('bad');
+        fb.append(feedback(false, { title: `Nicht ${p.name}.`, reason: msg, hint: c.hint }));
+        stamp(card, false); Sound.play('no');
+        render();
+        if (F) F.miss(1);
       }
       card.add(rows, h('p', { class: 'pixel muted' }, 'Karten:'), bank, fb);
       card.classList.add('w9-match');
       render();
-      if (solvedNow) { askCtx(card, { solved: true }, false); fb.append(feedback(true, { title: 'Schon gelöst.' })); }
+      if (done) {
+        askCtx(card, { tries: CHIPS.map(c => ({ t: `${plain(c.t)} → ${PEOPLE.find(p => p.id === c.who).name}`, ok: true })), solved: true, feedback: 'Alle Entdeckungen sind richtig zugeordnet.' }, false);
+        fb.append(feedback(true, { title: 'Schon gelöst.', body: 'Alle Karten liegen bei der richtigen Person.' }));
+      }
       return card;
     }
 
-    /* ---------- Runde 3: Wofür spricht es? ---------- */
-    function round3(done, solvedNow) {
+    /* ---------- Runde 3: Wofür spricht es? (eigener Fehlerzähler, auch beim Ziehen) ---------- */
+    const argTask = A => `Wofür spricht diese Beobachtung oder dieses Argument: für die Erde in der Mitte (so sah man es damals), für die Sonne in der Mitte, oder passt es zu beiden Weltbildern? Argument: „${plain(A.t)}“`;
+    function round3(done, onDone) {
       const card = qcard({ q: 'Welches Weltbild stützt die Beobachtung oder das Argument? Zieh die Karte auf einen Stapel oder tipp den Stapel an.', label: 'Runde 3: Wofür spricht es?',
-        ctx: { task: 'Argumente sortieren: Argument für die Erde in der Mitte (damals), spricht für die Sonne in der Mitte, oder passt zu beiden Weltbildern.' } });
+        ctx: { task: 'Beobachtungen und Argumente den Weltbildern zuordnen: für die Erde in der Mitte (so sah man es damals), für die Sonne in der Mitte, oder passt zu beiden.' } });
+      card.ownMiss = true;
       const slot = h('div', { class: 'card-slot' });
       const binRow = h('div', { class: 'w9-bins' });
       const fb = h('div', { class: 'stack-s' });
       const pos = h('p', { class: 'pixel muted' });
-      let mis = 0, busy = false;
+      let busy = false;
       const binEls = {};
       BINS.forEach(b => {
         const el = h('button', { class: 'w9-bin', type: 'button', 'data-drop': b.id }, h('b', {}, b.name), h('span', {}, b.sub), h('span', { class: 'bc' }, '0'));
         el.addEventListener('click', () => choose(b.id));
         binEls[b.id] = el; binRow.append(el);
       });
-      const counts = () => { const c = { geo: 0, helio: 0, both: 0 }; S.deck.slice(0, S.ai).forEach(i => c[ARGS[i].cat]++); for (const b of BINS) binEls[b.id].querySelector('.bc').textContent = c[b.id]; };
+      const ai = () => (done ? ARGS.length : S.ai);
+      const counts = () => { const c = { geo: 0, helio: 0, both: 0 }; S.deck.slice(0, ai()).forEach(i => c[ARGS[i].cat]++); for (const b of BINS) binEls[b.id].querySelector('.bc').textContent = c[b.id]; };
       function show() {
         slot.innerHTML = ''; counts();
-        if (S.ai >= ARGS.length) { pos.textContent = 'Alle Karten sortiert.'; slot.append(h('ul', { class: 'clog' }, ...S.deck.map(i => h('li', { html: rich(`**${ARGS[i].t}** – ${BINS.find(b => b.id === ARGS[i].cat).name}${ARGS[i].cat === 'geo' ? ' (damals)' : ''}`) })))); return; }
-        const A = ARGS[S.deck[S.ai]];
-        pos.textContent = `Karte ${S.ai + 1} von ${ARGS.length}`;
-        askCtx(card, { task: `Argumente sortieren (Erde in der Mitte damals / Sonne in der Mitte / passt zu beiden). Aktuelle Karte: ${plain(A.t)}` }, false);
+        const k = ai();
+        if (k >= ARGS.length) {
+          pos.textContent = 'Alle Karten sortiert.';
+          BINS.forEach(b => { binEls[b.id].disabled = true; });
+          slot.append(h('ul', { class: 'clog' }, ...S.deck.map(i => h('li', { html: rich(`**${ARGS[i].t}** – ${BINS.find(b => b.id === ARGS[i].cat).name}${ARGS[i].cat === 'geo' ? ' (damals)' : ''}`) }))));
+          return;
+        }
+        const A = ARGS[S.deck[k]];
+        pos.textContent = `Karte ${k + 1} von ${ARGS.length}`;
+        askCtx(card, { task: argTask(A), tries: [], feedback: '' }, false);
         const el = h('div', { class: 'w9-card', role: 'group', 'aria-label': 'Argument', html: rich(A.t) });
         DnD.draggable(el, { onDrop: t => choose(t.dataset.drop) });
         slot.append(el);
       }
       function choose(bin) {
-        if (busy || S.ai >= ARGS.length) return;
+        if (busy || done || S.ai >= ARGS.length) return;
         const A = ARGS[S.deck[S.ai]], B = BINS.find(b => b.id === bin);
+        if (!B) return;
         fb.innerHTML = '';
         if (A.cat === bin) {
           busy = true;
-          card._ask.tries.push({ t: `${plain(A.t)} → ${B.name}`, ok: true });
-          askCtx(card, { feedback: plain(A.ex) });
-          S.ai++; save();
+          S.ai++;
+          const last = S.ai >= ARGS.length;
+          askTry(card, `${plain(A.t)} → ${B.name}`, true, { feedback: plain(A.ex), solved: last });
           Sound.play('ok');
           fb.append(feedback(true, { title: 'Richtig!', body: A.ex }));
-          const nx = h('button', { class: 'btn primary', type: 'button' }, S.ai < ARGS.length ? 'Nächste Karte' : 'Fertig');
-          nx.addEventListener('click', () => { busy = false; fb.innerHTML = ''; show(); if (S.ai >= ARGS.length) { askCtx(card, { solved: true }); stamp(card, true); done(mis); } });
-          fb.append(nx); counts(); slot.innerHTML = '';
+          counts(); slot.innerHTML = '';
           slot.append(h('div', { class: 'w9-card', html: rich(`${A.t}<br><small class="muted">→ ${B.name}</small>`) }));
-        } else {
-          mis++;
-          const msg = A.no[bin] || 'Diese Zuordnung passt nicht.';
-          card._ask.tries.push({ t: `${plain(A.t)} → ${B.name}`, ok: false });
-          askCtx(card, { feedback: plain(msg) });
-          fb.append(feedback(false, { title: `Nicht „${B.name}“.`, reason: msg, hint: 'Frag dich: Hätte das ein Anhänger von Ptolemäus damals als Argument benutzt? Oder erklären es beide Modelle?' }));
-          stamp(card, false); Sound.play('no');
+          if (last) { busy = false; stamp(card, true); show(); onDone(); return; }
+          if (F) F.persist();
+          const nx = h('button', { class: 'btn primary', type: 'button' }, 'Nächste Karte');
+          nx.addEventListener('click', () => { busy = false; fb.innerHTML = ''; show(); Sound.play('click'); });
+          fb.append(h('div', { class: 'row' }, nx));
+          return;
         }
+        const msg = A.no[bin] || 'Diese Zuordnung passt nicht.';
+        askTry(card, `${plain(A.t)} → ${B.name}`, false, { feedback: plain(msg) });
+        fb.append(feedback(false, { title: `Nicht „${B.name}“.`, reason: msg, hint: 'Frag dich: Hätte das ein Anhänger von Ptolemäus damals als Argument benutzt? Oder erklären es beide Modelle?' }));
+        stamp(card, false); Sound.play('no');
+        if (F) F.miss(1);
       }
       card.add(pos, slot, binRow, fb);
-      if (solvedNow) { S.ai = ARGS.length; }
       show();
-      if (solvedNow) { askCtx(card, { solved: true }, false); }
+      if (done) {
+        askCtx(card, { task: 'Beobachtungen und Argumente den Weltbildern zuordnen: für die Erde in der Mitte (so sah man es damals), für die Sonne in der Mitte, oder passt zu beiden.',
+          tries: S.deck.map(i => ({ t: `${plain(ARGS[i].t)} → ${BINS.find(b => b.id === ARGS[i].cat).name}`, ok: true })), solved: true, feedback: 'Alle Argumente sind richtig sortiert.' }, false);
+        fb.append(feedback(true, { title: 'Schon gelöst.', body: 'Alle Argumente liegen auf dem richtigen Stapel.' }));
+      }
       return card;
     }
 
     const ROUNDS = [round1, round2, round3];
-    const st = W9Draw.seq({
-      label: 'Runde', total: 3, state: S, save,
-      build: (k, done) => ROUNDS[k](m => done(m), false),
-      solved: k => ROUNDS[k](() => {}, true),
-      onFinish: () => {
-        ctx.finish(starsFrom(S.mistakes, 2, 5), `Zeitstrahl sortiert! ${S.mistakes ? S.mistakes + ' Fehlversuch(e).' : 'Alles auf Anhieb richtig.'} Wer, wann, was – das sitzt jetzt.`);
-        Progress.clearPart('w9', 'zeitstrahl');
-      }
+    F = W9Draw.flow({
+      ctx, mode: 'zeitstrahl', total: ROUNDS.length, label: 'Runde', stars: [2, 5],
+      make: (j, done, next) => ROUNDS[j](done, () => { next(); if (memo) memo.hidden = F.n < ROUNDS.length; }),
+      extra: () => ({ placed: S.placed.slice(), deck: S.deck.slice(), ai: S.ai }),
+      msg: m => `Zeitstrahl sortiert! ${W9Draw.missText(m)} Wer, wann, was: Das sitzt jetzt.`
     });
+    // Die Merkhilfe verrät die Reihenfolge: erst nach der letzten Runde
+    memo = why('**Merkhilfe:** Antike (Aristoteles, Aristarch, Eratosthenes) → Ptolemäus (um 150) → lange nichts Neues am Weltbild → Kopernikus (1543) → Tycho (Daten) → Kepler (1609, 1619) und Galilei (1610) → Newton (1687, Bonus) → Parallaxe (1838, Bonus).<br>**Kepler und Österreich:** Graz (1594–1600), Prag (1600–1612), Linz (1612–1626).', 'Merkhilfe');
+    memo.hidden = F.n < ROUNDS.length;
     root.append(
-      W9Draw.say(W9Draw.TYC, 'Ordnung muss sein – auch in der Geschichte! Drei Runden: **wann**, **wer – was** und **wofür spricht es**. Ziehen geht mit Finger und Maus, Antippen geht immer.'),
-      st.el,
-      why('**Merkhilfe:** Antike (Aristoteles, Aristarch, Eratosthenes) → Ptolemäus (um 150) → lange nichts Neues am Weltbild → Kopernikus (1543) → Tycho (Daten) → Kepler (1609, 1619) und Galilei (1610) → Newton (1687, Bonus) → Parallaxe (1838, Bonus).<br>**Kepler und Österreich:** Graz (1594–1600), Prag (1600–1612), Linz (1612–1626).', 'Merkhilfe'));
-    ctx.setHelp({ task: 'Zeitstrahl-Sortierer: Ereignisse ordnen, Entdeckungen zuordnen, Argumente sortieren.' });
+      W9Draw.say(W9Draw.TYC, 'Ordnung muss sein, auch in der Geschichte! Drei Runden: **wann**, **wer – was** und **wofür spricht es**. Ziehen geht mit Finger und Maus, Antippen geht immer.'),
+      F.tally, F.el, memo);
+    ctx.setHelp({ task: 'Geschichte der Weltbilder: Ereignisse zeitlich ordnen, Entdeckungen den Personen zuordnen und Argumente für die Weltbilder sortieren.' });
   });
 })();

@@ -1,6 +1,6 @@
 'use strict';
 /* =====================================================================
-   Welt 9 · Modus 8: Fehlerjagd
+   Welt 9 · Fehlerjagd
    Pro Karte genau eine falsche Zeile (Position gemischt). Erst die Zeile
    finden, dann begründen. Jede Zeile hat ihre eigene Begründung.
    ===================================================================== */
@@ -15,7 +15,7 @@
       reason: { q: 'Warum ist die Aussage über das Mittelalter falsch?',
         opts: [
           { t: 'Die Kugelgestalt war bekannt, etwa aus dem Lehrbuch „De sphaera“ (um 1230).', ok: true, why: 'Genau. Der Mythos von der flachen Erde im Mittelalter wurde erst im 19. Jahrhundert populär, zum Beispiel durch Washington Irvings Kolumbus-Biografie (1828).' },
-          { t: 'Im Mittelalter dachte niemand über die Form der Erde nach.', why: 'Doch: Die Form der Erde stand in den Lehrbüchern der Universitäten, und dort war sie eine Kugel.' },
+          { t: 'Im Mittelalter dachte man über die Form der Erde gar nicht nach, sie stand in keinem Lehrbuch.', why: 'Doch: Die Form der Erde stand in den Lehrbüchern der Universitäten, und dort war sie eine Kugel.' },
           { t: 'Erst Kolumbus bewies 1492, dass die Erde eine Kugel ist.', why: 'Kolumbus bewies das nicht, die Kugelgestalt war längst bekannt. Er unterschätzte sogar die Größe der Erde.' }
         ], hint: 'Was lernten Studenten im Mittelalter aus „De sphaera“?' } },
     { title: 'Erstes Kepler’sches Gesetz',
@@ -39,7 +39,7 @@
       reason: { q: 'Warum ist die Rechnung für den Mondabstand falsch?',
         opts: [
           { t: 'Der Mond kreist um die Erde, nicht um die Sonne: andere Konstante.', ok: true, why: 'Genau. Kepler 3 vergleicht nur Körper um denselben Zentralkörper. Für den Mond ist $T^2/a^3 ≈ 330\\,000\\,\\text{a}^2/\\text{AE}^3$. Er ist 384 400 km entfernt, nicht 27 Millionen km.' },
-          { t: 'Die Rechnung stimmt, der Mond ist wirklich so weit weg.', why: 'Der Mond ist 384 400 km entfernt, rund 70-mal näher. Die Konstante der Planeten gilt nicht für ihn.' },
+          { t: 'Die Rechnung stimmt: Der Mond ist wirklich rund 27 Millionen km von der Erde entfernt.', why: 'Der Mond ist 384 400 km entfernt, rund 70-mal näher. Die Konstante der Planeten gilt nicht für ihn.' },
           { t: 'Statt der dritten Wurzel braucht man die Quadratwurzel.', why: 'Die dritte Wurzel ist richtig ($a^3 = T^2$). Das Problem ist die Konstante: Sie gilt nur für Körper um die Sonne.' }
         ], hint: 'Worum kreist der Mond?' } },
     { title: 'Kopernikus',
@@ -51,8 +51,8 @@
       reason: { q: 'Was ist an der Aussage über Kopernikus falsch?',
         opts: [
           { t: 'Er blieb bei Kreisbahnen (mit kleinen Hilfskreisen).', ok: true, why: 'Genau. Kopernikus hielt an gleichförmigen Kreisbewegungen fest. Erst Kepler ersetzte die Kreise 1609 durch Ellipsen.' },
-          { t: 'Er beschrieb gar keine Bahnen, nur Positionen.', why: 'Kopernikus beschrieb sehr wohl Bahnen, aber als Kreise.' },
-          { t: 'Er ließ die Planeten auf Spiralen laufen.', why: 'Nein, seine Bahnen waren Kreise. Spiralen kommen in keinem der Weltbilder vor.' }
+          { t: 'Er beschrieb gar keine Bahnen, nur die Positionen am Himmel.', why: 'Kopernikus beschrieb sehr wohl Bahnen, aber als Kreise.' },
+          { t: 'Die Ellipsen stammen von Galilei, nicht von Kopernikus.', why: 'Galilei blieb selbst bei Kreisbahnen. Die Ellipsen fand Kepler 1609, Kopernikus hatte Kreise.' }
         ], hint: 'Wer hat die Ellipse gefunden, und wann?' } },
     { title: 'Die Mars-Schleife',
       lines: [
@@ -63,9 +63,9 @@
       reason: { q: 'Was ist an der Aussage über die Schleife falsch?',
         opts: [
           { t: 'Mars läuft immer vorwärts, nur die Blickrichtung schwenkt zurück.', ok: true, why: 'Genau. Die Schleife ist eine scheinbare Bewegung: Von der überholenden Erde aus fällt Mars vor den Sternen zurück.' },
-          { t: 'Die Erde zieht Mars an und hält ihn kurz zurück.', why: 'Die Anziehung der Erde ist dafür viel zu schwach. Mars läuft unverändert um die Sonne, es ändert sich nur die Blickrichtung.' },
-          { t: 'Mars läuft wirklich rückwärts, aber nur auf dem Epizykel.', why: 'Der Epizykel beschreibt die scheinbare Bewegung im geozentrischen Bild. Um die Sonne läuft Mars immer vorwärts.' }
-        ], hint: 'Schau im Planetarium, wie Mars um die Sonne läuft, während er am Himmel rot ist.' } },
+          { t: 'Die Erde zieht Mars beim Überholen an und hält ihn so kurz zurück.', why: 'Die Anziehung der Erde ist dafür viel zu schwach. Mars läuft unverändert um die Sonne, es ändert sich nur die Blickrichtung.' },
+          { t: 'Mars läuft wirklich rückwärts, aber nur auf seinem kleinen Epizykel.', why: 'Der Epizykel beschreibt die scheinbare Bewegung im geozentrischen Bild. Um die Sonne läuft Mars immer vorwärts.' }
+        ], hint: 'Wie bewegt sich Mars um die Sonne, während er am Himmel rückläufig ist?' } },
     { title: 'Eratosthenes rechnet',
       lines: [
         { t: '$α = 7{,}2°$ ist ein Fünfzigstel des Vollkreises.', why: 'Stimmt: $360° : 7{,}2° = 50$.' },
@@ -75,8 +75,8 @@
       reason: { q: 'Was ist an der Rechnung für $U$ falsch?',
         opts: [
           { t: 'Richtig ist $U = \\frac{360°}{α}·s = 50·5000 = 250\\,000$ Stadien.', ok: true, why: 'Genau. Der Winkel geht als Anteil des Vollkreises in die Rechnung ein. $α·s$ hätte sogar die sinnlose Einheit „Grad mal Stadien“.' },
-          { t: 'Richtig ist $U = \\frac{α}{360°}·s = 100$ Stadien.', why: 'Das ist umgedreht: Der Umfang muss viel größer sein als die Strecke $s$, nicht kleiner.' },
-          { t: 'Die Zahl stimmt, nur die Einheit muss km sein.', why: 'Die Zahl selbst ist falsch: 36 000 Stadien wären nur ein Siebtel des richtigen Werts.' }
+          { t: 'Richtig ist $U = \\frac{α}{360°}·s = \\frac{7{,}2}{360}·5000 = 100$ Stadien.', why: 'Das ist umgedreht: Der Umfang muss viel größer sein als die Strecke $s$, nicht kleiner.' },
+          { t: 'Die Zahl 36 000 stimmt, nur die Einheit muss Kilometer heißen.', why: 'Die Zahl selbst ist falsch: 36 000 Stadien wären nur ein Siebtel des richtigen Werts.' }
         ], hint: 'Wie oft passt $s$ in den Umfang?' } },
     { title: 'Jupiters Umlaufzeit',
       lines: [
@@ -88,7 +88,7 @@
         opts: [
           { t: '$T_J = 5{,}2^{3/2}$ Jahre ≈ 11,9 Jahre.', ok: true, why: 'Genau: $T^2$ wächst wie $a^3$, also $T$ wie $a^{3/2}$. Gemessen sind es 11,86 Jahre.' },
           { t: '$T_J = 5{,}2^3$ Jahre ≈ 141 Jahre.', why: 'Das ist erst $T^2$ (in Jahren zum Quadrat). Die Wurzel fehlt noch: $\\sqrt{141} ≈ 11{,}9$.' },
-          { t: '$T_J = 5{,}2^2$ Jahre ≈ 27 Jahre.', why: 'Die Hochzahlen stimmen nicht: $T^2 = a^3$, also $T = a^{3/2}$, nicht $a^2$.' }
+          { t: '$T_J = 5{,}2^{2/3}$ Jahre ≈ 3,00 Jahre.', why: 'Die Hochzahlen sind vertauscht: Aus $T^2 = a^3$ folgt $T = a^{3/2}$, nicht $a^{2/3}$.' }
         ], hint: '$T^2 = a^3$ in Jahren und AE.' } },
     { title: 'Die fehlende Parallaxe',
       lines: [
@@ -112,7 +112,7 @@
         opts: [
           { t: 'Auch Tychos Modell mit ruhender Erde erklärt die Phasen.', ok: true, why: 'Genau. Bei Tycho kreisen die Planeten um die Sonne, die Sonne um die Erde. Die Venusphasen widerlegen Ptolemäus, aber nicht Tycho. Dass sich die Erde bewegt, zeigten erst spätere Messungen, etwa die Parallaxe 1838.' },
           { t: 'Venusphasen gibt es gar nicht, Galilei hat sich geirrt.', why: 'Die Venusphasen sind echt und schon mit einem kleinen Fernrohr zu sehen.' },
-          { t: 'Die Phasen zeigen nur, dass Venus selbst leuchtet.', why: 'Die Phasen zeigen gerade, dass Venus von der Sonne beleuchtet wird und kein eigenes Licht hat.' }
+          { t: 'Die Phasen zeigen nur, dass Venus selbst leuchtet wie ein Stern.', why: 'Die Phasen zeigen gerade, dass Venus von der Sonne beleuchtet wird und kein eigenes Licht hat.' }
         ], hint: 'Denk an Tychos Mischmodell: Wo stehen dort Venus und Sonne?' } },
     { title: 'Sommer und Winter',
       lines: [
@@ -123,8 +123,8 @@
       reason: { q: 'Was ist an der Erklärung für den Sommer falsch?',
         opts: [
           { t: 'Im Juli ist sie am weitesten weg; der Sommer kommt von der Achsneigung.', ok: true, why: 'Genau. Die Erdachse ist gegen die Bahn geneigt. Im Sommer steht die Sonne bei uns hoch und scheint lange. Der Abstand ändert sich übers Jahr nur um gut 3 %.' },
-          { t: 'Im Juli ist die Erde schneller und reibt sich an der Luft warm.', why: 'Im Weltraum gibt es keine Luftreibung, und im Juli ist die Erde sogar am langsamsten.' },
-          { t: 'Die Entfernung ist egal, die Wärme kommt aus dem Erdinneren.', why: 'Die Wärme kommt von der Sonne. Entscheidend ist, wie hoch sie steht und wie lange sie scheint – das macht die Achsneigung.' }
+          { t: 'Im Juli ist sie am weitesten weg; der Sommer kommt vom langsameren Tempo.', why: 'Der Abstand stimmt, der Grund nicht: Langsamer heißt nur, dass das Sommerhalbjahr ein paar Tage länger dauert. Warm wird es, weil die Sonne wegen der Achsneigung hoch steht und lange scheint.' },
+          { t: 'Der Abstand ist nicht der Grund, sondern dass die Sonne im Juli heißer brennt.', why: 'Die Sonne strahlt das ganze Jahr praktisch gleich stark. Entscheidend ist, wie hoch sie bei uns steht und wie lange sie scheint – das macht die Achsneigung.' }
         ], hint: 'Wann ist die Erde der Sonne am nächsten – und welche Jahreszeit ist dann bei uns?' } },
     { title: 'Zweites Kepler’sches Gesetz',
       lines: [
@@ -135,90 +135,91 @@
       reason: { q: 'Was ist an der Aussage über die Bahnstücke falsch?',
         opts: [
           { t: 'Gleich sind die Flächen; in Sonnennähe ist das Bahnstück länger.', ok: true, why: 'Genau. Ein kurzer Fahrstrahl braucht einen langen Bogen, damit die Fläche gleich groß wird.' },
-          { t: 'Gleich lange Bahnstücke gibt es nur in Sonnenferne.', why: 'Auch dort nicht: Die Bahnstücke sind überall verschieden lang, nur die Flächen sind gleich.' },
-          { t: 'Gleich sind weder Flächen noch Wege, nur die Zeiten.', why: 'Der Flächensatz sagt gerade: In gleichen Zeiten sind die Flächen gleich.' }
+          { t: 'Gleich lange Bahnstücke gibt es nur rund um die Sonnenferne (Aphel).', why: 'Auch dort nicht: Die Bahnstücke sind überall verschieden lang, nur die Flächen sind gleich.' },
+          { t: 'Gleich sind die Bahnstücke; in Sonnennähe ist die Fläche größer.', why: 'Umgekehrt: Der Flächensatz sagt, dass die Flächen in gleichen Zeiten gleich sind. In Sonnennähe ist das Bahnstück länger.' }
         ], hint: 'Was genau ist im Flächensatz gleich?' } }
   ];
 
-  const listText = (I, order) => order.map((li, k) => `${k + 1}) ${plain(I.lines[li].t)}`).join(' ');
+  (globalThis.W9Q = globalThis.W9Q || {}).errors = ITEMS;
 
   registerMode('w9', 'errors', (root, ctx) => {
     root.classList.add('w9-root');
-    const P0 = Store.data.parts['w9/errors'] || {};
-    const S = { seed: P0.seed || (1 + Math.floor(Math.random() * 1e9)), n: P0.n || 0, view: P0.view, mistakes: P0.mistakes || 0, found: P0.found || -1 };
-    const save = () => { Store.data.parts['w9/errors'] = { seed: S.seed, n: S.n, view: S.view, mistakes: S.mistakes, found: S.found }; Store.save(); };
-    const rng = KKKepler.mulberry32(S.seed);
-    const ORDERS = ITEMS.map(I => { const o = I.lines.map((_, i) => i); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; });
+    const intro = I => `Fehlersuche zum Thema „${I.title}“.`;
+    const wrongOf = I => I.lines.find(L => L.bad);
+    function justList(I) {
+      return h('div', { class: 'stack-s' }, h('span', { class: 'pixel ink' }, 'Alle Zeilen begründet:'),
+        h('ul', { class: 'w9-just' }, ...I.lines.map(L => h('li', { class: L.bad ? 'bad' : 'ok', html: rich(L.bad ? `**Falsch:** ${L.t} – ${I.reason.opts.find(o => o.ok).why}` : `${L.t} – ${L.why}`) }))));
+    }
 
-    function justList(I, order) {
-      return h('ul', { class: 'w9-just' }, ...order.map(li => {
-        const L = I.lines[li];
-        return h('li', { class: L.bad ? 'bad' : 'ok', html: rich(L.bad ? `**Falsch:** ${L.t} – ${I.reason.opts.find(o => o.ok).why}` : `${L.t} – ${L.why}`) });
-      }));
-    }
-    function reasonCard(I, order, done, preMis) {
-      const wrong = I.lines.find(L => L.bad);
-      const q = `${I.title}: In der Zeilen-Kette (${listText(I, order)}) ist diese Zeile falsch: „${plain(wrong.t)}“. ${I.reason.q}`;
-      const card = W9Draw.mc({ q: I.reason.q, label: 'Begründen', opts: I.reason.opts, hint: I.reason.hint,
-        onDone: (f, m) => { card.append(h('div', { class: 'stack-s' }, h('span', { class: 'pixel ink' }, 'Alle Zeilen begründet:'), justList(I, order))); done(preMis + m); } });
-      askCtx(card, { task: q }, false);
-      const head = h('div', { class: 'w9-parch' }, h('div', { class: 'pixel muted' }, 'Gefunden: Diese Zeile ist falsch'), h('div', { html: rich(wrong.t) }));
-      card.insertBefore(head, card.querySelector('.opts'));
-      return card;
-    }
-    function build(k, done) {
-      const I = ITEMS[k], order = ORDERS[k];
-      const box = h('div', { class: 'stack' });
-      if (S.found === k) { box.append(reasonCard(I, order, done, 0)); return box; }
-      const card = qcard({ q: `**${I.title}:** Genau eine Zeile ist falsch. Tipp sie an.`, label: 'Fehler finden',
-        ctx: { task: `Fehlerjagd – ${I.title}. Genau eine der folgenden Zeilen ist falsch: ${listText(I, order)}. Welche Zeile ist falsch?` } });
+    /* Frage 1 je Karte: die falsche Zeile antippen (Zeilen gemischt). Fehlversuche zählt die Fragen-Folge (liveMiss). */
+    function lineCard(k, done, next) {
+      const I = ITEMS[k];
+      const order = shuffle(I.lines.map((_, i) => i));
+      const card = qcard({ q: `**${I.title}:** Genau **eine** dieser Zeilen ist falsch. Tipp sie an.`, label: 'Fehler finden',
+        ctx: { task: intro(I) + ' Genau eine der folgenden Aussagen ist falsch. Welche?', options: order.map(i => I.lines[i].t), optLabel: 'Aussagen', lab: false } });
       const list = h('div', { class: 'err-lines' });
       const fb = h('div', { class: 'stack-s' });
-      let mis = 0;
-      order.forEach(li => {
-        const L = I.lines[li];
+      const btns = {};
+      let found = false;
+      const bad = I.lines.findIndex(L => L.bad);
+      const mark = () => {
+        found = true;
+        btns[bad].classList.add('ok');
+        Object.values(btns).forEach(x => { x.disabled = true; if (x !== btns[bad]) x.classList.add('dim'); });
+      };
+      order.forEach(i => {
+        const L = I.lines[i];
         const b = h('button', { class: 'err-line', type: 'button', html: rich(L.t) });
+        btns[i] = b;
         b.addEventListener('click', () => {
+          if (found) return;
           fb.innerHTML = '';
-          card._ask.tries.push({ t: plain(L.t), ok: !!L.bad });
           if (L.bad) {
-            Sound.play('ok');
-            askCtx(card, { solved: true, feedback: 'Richtig gefunden. Jetzt kommt die Begründung.' });
-            S.found = k; S.mistakes += mis; save();
-            box.innerHTML = '';
-            box.append(reasonCard(I, order, m => { S.found = -1; done(m); }, 0));
+            mark();
+            Sound.play('ok'); stamp(card, true);
+            askTry(card, L.t, true, { solved: true, feedback: 'Richtig erkannt: Diese Aussage ist falsch.' });
+            fb.append(feedback(true, { title: 'Richtig gefunden!', body: 'Jetzt begründen: Warum ist diese Zeile falsch? (Weiter)' }));
+            next();
           } else {
-            mis++;
             b.classList.add('bad'); b.disabled = true;
-            askCtx(card, { feedback: `Diese Zeile stimmt. ${plain(L.why)}` });
-            fb.append(feedback(false, { title: 'Diese Zeile stimmt.', reason: L.why, hint: I.reason.hint }));
-            stamp(card, false); Sound.play('no');
+            Sound.play('no'); stamp(card, false);
+            askTry(card, L.t, false, { feedback: `Diese Aussage stimmt. ${plain(L.why)}` });
+            fb.append(feedback(false, { title: 'Diese Zeile stimmt.', reason: L.why }));
           }
         });
         list.append(b);
       });
-      card.add(list, fb);
-      box.append(card);
-      return box;
-    }
-    function solved(k) {
-      const I = ITEMS[k], order = ORDERS[k], wrong = I.lines.find(L => L.bad), right = I.reason.opts.find(o => o.ok);
-      const card = W9Draw.solvedCard({ q: `**${I.title}:** Welche Zeile ist falsch, und warum?`, label: 'Fehlerjagd', answer: wrong.t, why: right.why,
-        task: `Fehlerjagd – ${I.title}. Zeilen: ${listText(I, order)}. Welche Zeile ist falsch, und warum?` });
-      card.add(justList(I, order));
+      card.add(h('div', { class: 'sheet stack-s' }, list), fb);
+      if (done) {
+        mark();
+        askCtx(card, { solved: true, tries: [{ t: wrongOf(I).t, ok: true }], feedback: 'Diese Aussage ist falsch.' }, false);
+        fb.append(feedback(true, { title: 'Schon gefunden.' }));
+      }
       return card;
     }
-    const st = W9Draw.seq({
-      label: 'Karte', total: ITEMS.length, state: S, save, build, solved,
-      onFinish: () => {
-        ctx.finish(starsFrom(S.mistakes, 1, 4), `Fehlerjagd geschafft! ${S.mistakes ? S.mistakes + ' Fehlversuch(e).' : 'Alle Fehler auf Anhieb gefunden.'} Die Fallen der Weltbilder kennst du jetzt.`);
-        Progress.clearPart('w9', 'errors');
-      }
+    /* Frage 2 je Karte: begründen, warum die Zeile falsch ist (die Zeile steht in der Karte) */
+    function reasonCard(k, done, next) {
+      const I = ITEMS[k];
+      const card = W9Draw.mc({ q: I.reason.q, label: 'Begründen', opts: I.reason.opts, hint: I.reason.hint, done,
+        task: `${intro(I)} Diese Aussage ist falsch: „${plain(wrongOf(I).t)}“. ${plain(I.reason.q)}`,
+        onDone: () => { card.add(justList(I)); next(); } });
+      card.insertBefore(h('div', { class: 'w9-parch' }, h('div', { class: 'pixel muted' }, `${I.title}: diese Zeile ist falsch`), h('div', { html: rich(wrongOf(I).t) })), card.querySelector('.opts'));
+      if (done) card.add(justList(I));
+      return W9Draw.own(card);
+    }
+
+    let memo = null;
+    const F = W9Draw.flow({
+      ctx, mode: 'errors', total: ITEMS.length * 2, label: 'Frage', stars: [1, 4],
+      make: (j, done, next) => (j % 2 ? reasonCard : lineCard)(Math.floor(j / 2), done, () => { next(); if (memo) memo.hidden = F.n < ITEMS.length * 2; }),
+      msg: m => `Fehlerjagd geschafft! ${W9Draw.missText(m, 'Alle Fehler auf Anhieb gefunden.')} Die Fallen der Weltbilder kennst du jetzt.`
     });
+    // Die Liste der Klassiker verrät die Fehler: erst nach der letzten Karte
+    memo = why('**Die Klassiker:** flache Erde im Mittelalter (Mythos), Sonne in der Mitte der Ellipse (richtig: in einem Brennpunkt), Kepler 3 für verschiedene Zentralkörper, Kopernikus mit Ellipsen (richtig: noch Kreise), die Schleife wörtlich nehmen (Mars läuft nie rückwärts), $U = α·s$ statt $U = \\frac{360°}{α}·s$, $T ∼ a$ statt $T ∼ a^{3/2}$, die fehlende Parallaxe als Beweis für die ruhende Erde, Venusphasen als Beweis für die bewegte Erde, Sommer wegen Sonnennähe.', 'Die Klassiker');
+    memo.hidden = F.n < ITEMS.length * 2;
+    ctx.setHelp({ task: 'Fehlersuche zu Weltbildern und Kepler’schen Gesetzen: Von je drei Aussagen ist genau eine falsch. Sie finden und begründen, warum sie falsch ist.', values: {} });
     root.append(
-      W9Draw.say(W9Draw.GAL, 'In jeder Karte ist **genau eine** Zeile falsch. Tipp sie an, dann begründe, warum sie falsch ist. Manche Fehler stehen in Büchern und im Internet – fall nicht darauf herein!'),
-      st.el,
-      why('**Die Klassiker:** flache Erde im Mittelalter (Mythos), Sonne in der Mitte der Ellipse (richtig: in einem Brennpunkt), Kepler 3 für verschiedene Zentralkörper, Kopernikus mit Ellipsen (richtig: noch Kreise), die Schleife wörtlich nehmen (Mars läuft nie rückwärts), $U = α·s$ statt $U = \\frac{360°}{α}·s$, $T ∼ a$ statt $T ∼ a^{3/2}$.', 'Die Klassiker'));
-    ctx.setHelp({ task: 'Fehlerjagd zu Weltbildern und Kepler-Gesetzen: falsche Zeile finden und begründen.' });
+      W9Draw.say(W9Draw.GAL, 'In jeder Karte ist **genau eine** Zeile falsch. Tipp sie an, dann begründe, warum sie falsch ist. Manche dieser Fehler stehen in Büchern und im Internet: Fall nicht darauf herein!'),
+      F.tally, F.el, memo);
   });
 })();

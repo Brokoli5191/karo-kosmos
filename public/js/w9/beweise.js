@@ -90,42 +90,42 @@
     { id: 'polaris', short: 'Höhe des Polarsterns', yes: true, scene: 'polaris',
       text: 'In Rom steht der Polarstern etwa 42° über dem Horizont, in Wien etwa 48°, am Nordkap etwa 71°. Gemessen wird in derselben Nacht.',
       opts: [
-        { t: 'Beleg: Auf einer Kugel neigt sich der Horizont, wenn man nach Norden reist.', ok: true, why: 'Genau. Jeder Ort hat seinen eigenen Horizont, und auf der Kugel kippt er mit der geografischen Breite. Pro Grad Breite (etwa 111 km nach Norden) steigt der Polarstern um 1°. Seine Höhe ist ungefähr die geografische Breite.' },
-        { t: 'Beleg: Der Polarstern ist im Norden näher an der Erde.', why: 'Der Polarstern ist für alle Orte auf der Erde praktisch gleich weit weg (über 400 Lichtjahre). Anders ist nur die Neigung des Horizonts.' },
-        { t: 'Kein Beleg: Im Norden ist die Luft klarer, darum steht er höher.', why: 'Klare Luft macht Sterne heller, aber nicht höher. Die Höhe über dem Horizont hängt von der geografischen Breite ab.' }
+        { t: 'Beleg: Auf der Kugel kippt der Horizont, wenn man nach Norden reist.', ok: true, why: 'Genau. Jeder Ort hat seinen eigenen Horizont, und auf der Kugel kippt er mit der geografischen Breite. Pro Grad Breite (etwa 111 km nach Norden) steigt der Polarstern um 1°. Seine Höhe ist ungefähr die geografische Breite.' },
+        { t: 'Beleg: Der Polarstern ist von nördlichen Orten aus viel näher an der Erde.', why: 'Der Polarstern ist für alle Orte auf der Erde praktisch gleich weit weg (über 400 Lichtjahre). Anders ist nur die Neigung des Horizonts.' },
+        { t: 'Kein Beleg: Im Norden ist die Luft klarer, darum erscheint er höher.', why: 'Klare Luft macht Sterne heller, aber nicht höher. Die Höhe über dem Horizont hängt von der geografischen Breite ab.' }
       ], hint: 'Stell dir an jedem Ort einen eigenen, flachen Horizont vor. Wie liegen diese Horizonte auf einer Kugel zueinander?' },
     { id: 'south', short: 'Neue Sterne im Süden', yes: true,
       text: 'Wer von Griechenland nach Ägypten reist, sieht tief im Süden Sterne aufgehen, die in Griechenland in keiner Nacht des Jahres über den Horizont kommen.',
       opts: [
-        { t: 'Beleg: Weiter im Süden zeigt der Horizont auf einen anderen Teil des Himmels.', ok: true, why: 'Genau, schon Aristoteles nannte das: Auf einer Kugel blickt man von einem südlicheren Ort aus auf einen anderen Ausschnitt des Himmels.' },
+        { t: 'Beleg: Weiter südlich zeigt der Horizont auf einen anderen Himmelsteil.', ok: true, why: 'Genau, schon Aristoteles nannte das: Auf einer Kugel blickt man von einem südlicheren Ort aus auf einen anderen Ausschnitt des Himmels.' },
         { t: 'Beleg: In Ägypten sind die Sterne näher an der Erde als in Griechenland.', why: 'Die Sterne sind für alle Orte auf der Erde praktisch gleich weit weg. Anders ist nur die Richtung des Horizonts.' },
         { t: 'Kein Beleg: Diese Sterne gehen in Griechenland nur zu später Stunde auf.', why: 'Es geht nicht um die Uhrzeit: Diese Sterne kommen in Griechenland in keiner Nacht des Jahres über den Horizont.' }
       ], hint: 'Auf einer flachen Erde sähen alle denselben Himmel. Was ändert sich auf einer Kugel beim Reisen?' },
     { id: 'sticks', short: 'Schatten an zwei Orten', yes: true, scene: 'sticks',
       text: 'Am selben Tag, zur selben Mittagszeit, wirft ein senkrechter Stab in Syene keinen Schatten, ein gleicher Stab in Alexandria (weiter nördlich) aber schon.',
       opts: [
-        { t: 'Beleg: Die Strahlen kommen parallel an, also stehen die Stäbe verschieden geneigt.', ok: true, why: 'Genau. Die Sonne ist so weit weg, dass ihre Strahlen an beiden Orten parallel einfallen. Wenn die Schatten trotzdem verschieden sind, zeigen die beiden senkrechten Stäbe in verschiedene Richtungen: Die Oberfläche ist gekrümmt. Eratosthenes hat damit sogar den Erdumfang bestimmt.' },
-        { t: 'Beleg: Die Sonne ist von Syene aus näher als von Alexandria aus.', why: 'Die Entfernung zur Sonne ist an beiden Orten praktisch gleich (rund 150 Millionen km). Der Unterschied liegt in der Neigung des Bodens.' },
-        { t: 'Kein Beleg: Mittagsschatten sind sowieso überall verschieden lang.', why: 'Zur selben Zeit am selben Tag hängt der Unterschied nur von der Lage der Orte ab. Auf einer flachen Erde wären die Schatten bei parallelen Strahlen überall gleich lang.' }
+        { t: 'Beleg: Bei parallelen Strahlen zeigen die Stäbe in verschiedene Richtungen.', ok: true, why: 'Genau. Die Sonne ist so weit weg, dass ihre Strahlen an beiden Orten parallel einfallen. Wenn die Schatten trotzdem verschieden sind, zeigen die beiden senkrechten Stäbe in verschiedene Richtungen: Die Oberfläche ist gekrümmt. Eratosthenes hat damit sogar den Erdumfang bestimmt.' },
+        { t: 'Beleg: Die Sonne ist von Syene aus deutlich näher als von Alexandria aus.', why: 'Die Entfernung zur Sonne ist an beiden Orten praktisch gleich (rund 150 Millionen km). Der Unterschied liegt in der Neigung des Bodens.' },
+        { t: 'Kein Beleg: Mittagsschatten sind an verschiedenen Orten sowieso verschieden lang.', why: 'Zur selben Zeit am selben Tag hängt der Unterschied nur von der Lage der Orte ab. Auf einer flachen Erde wären die Schatten bei parallelen Strahlen überall gleich lang.' }
       ], hint: 'Wie lang wären die beiden Schatten auf einer flachen Erde bei parallelen Sonnenstrahlen?' },
     { id: 'sunrise', short: 'Sonnenauf- und -untergang', yes: false,
       text: 'Die Sonne geht jeden Morgen im Osten auf und am Abend im Westen unter.',
       opts: [
-        { t: 'Kein Beleg: Das zeigt nur eine Drehung von Erde oder Himmel, nicht die Form.', ok: true, why: 'Genau. Auf- und Untergang zeigen eine Drehung, aber über die Krümmung der Oberfläche sagen sie allein nichts.' },
+        { t: 'Kein Beleg: Das zeigt eine Drehung, aber nichts über die Form.', ok: true, why: 'Genau. Auf- und Untergang zeigen eine Drehung, aber über die Krümmung der Oberfläche sagen sie allein nichts.' },
         { t: 'Beleg: Die Sonne läuft um die Kugel herum und taucht dabei auf und ab.', why: 'Das setzt die Kugel schon voraus. Die Beobachtung allein zeigt nur eine Drehung, egal welche Form die Erde hat.' },
         { t: 'Beleg: Nur auf einer Kugel gibt es die Richtungen Osten und Westen.', why: 'Himmelsrichtungen gibt es auf jeder Oberfläche, auch auf einer flachen Landkarte.' }
       ], hint: 'Würde das Gleiche nicht auch bei anderer Erdform passieren, solange sich etwas dreht?' },
     { id: 'phases', short: 'Mondphasen', yes: false,
       text: 'Der Mond zeigt im Lauf eines Monats Phasen: Sichel, Halbmond, Vollmond.',
       opts: [
-        { t: 'Kein Beleg für die Erde: Das zeigt, dass der Mond eine beleuchtete Kugel ist.', ok: true, why: 'Genau. Die Phasen zeigen, dass der Mond eine von der Sonne beleuchtete Kugel ist. Über die Form der Erde sagen sie nichts.' },
+        { t: 'Kein Beleg: Die Phasen zeigen nur, dass der Mond eine Kugel ist.', ok: true, why: 'Genau. Die Phasen zeigen, dass der Mond eine von der Sonne beleuchtete Kugel ist. Über die Form der Erde sagen sie nichts.' },
         { t: 'Beleg: Die Phasen sind der runde Schatten, den die Erde auf den Mond wirft.', why: 'Eine häufige Verwechslung. Den Erdschatten sieht man nur bei einer Mondfinsternis. Die Phasen entstehen, weil wir die beleuchtete Mondhälfte von der Seite sehen.' },
-        { t: 'Beleg: Weil der Mond eine Kugel ist, muss auch die Erde eine sein.', why: 'Aus der Form eines Körpers folgt nicht die Form eines anderen. Das ist kein Beweis.' }
+        { t: 'Beleg: Was für den Mond gilt, gilt auch für die Erde.', why: 'Aus der Form eines Körpers folgt nicht die Form eines anderen. Das ist kein Beweis.' }
       ], hint: 'Wessen Form zeigen die Phasen: die des Mondes oder die der Erde?' },
     { id: 'seasons', short: 'Sommer- und Winterschatten', yes: false,
       text: 'In Wien ist der Mittagsschatten eines senkrechten Stabs im Sommer kurz und im Winter lang.',
       opts: [
-        { t: 'Kein Beleg: Gleicher Ort, verschiedene Jahreszeit – das liegt am Sonnenstand.', ok: true, why: 'Genau. Hier misst du am selben Ort zu verschiedenen Zeiten. Der Unterschied kommt vom Sonnenstand im Lauf des Jahres, weil die Erdachse geneigt ist. Bei Eratosthenes war es umgekehrt: gleiche Zeit, verschiedene Orte.' },
+        { t: 'Kein Beleg: Gleicher Ort, andere Jahreszeit, anderer Sonnenstand.', ok: true, why: 'Genau. Hier misst du am selben Ort zu verschiedenen Zeiten. Der Unterschied kommt vom Sonnenstand im Lauf des Jahres, weil die Erdachse geneigt ist. Bei Eratosthenes war es umgekehrt: gleiche Zeit, verschiedene Orte.' },
         { t: 'Beleg: Im Winter liegt Wien weiter vom Äquator weg als im Sommer.', why: 'Wien bleibt das ganze Jahr bei etwa 48° nördlicher Breite. Es ändert sich nur der Sonnenstand.' },
         { t: 'Beleg: Im Winter ist die Erde weiter von der Sonne weg als im Sommer.', why: 'Im Gegenteil: Anfang Jänner ist die Erde der Sonne am nächsten. Die Jahreszeiten kommen von der geneigten Erdachse, und mit der Form der Erde hat das nichts zu tun.' }
       ], hint: 'Vergleiche mit Eratosthenes: Dort war es dieselbe Zeit an zwei Orten. Und hier?' },
@@ -151,7 +151,7 @@
           { test: v => Math.abs(v - (t.alt1 + t.alt2) * 111) < 30, msg: 'Du hast die beiden Höhen addiert. Für den Abstand zählt der Unterschied der Höhen.' }
         ],
         hint: 'Unterschied der Höhen in Grad, dann mal 111 km.',
-        solution: `Unterschied: $${fmt(Math.max(t.alt1, t.alt2), 1)}° − ${fmt(Math.min(t.alt1, t.alt2), 1)}° = ${fmt(dLat, 1)}°$. Abstand: $${fmt(dLat, 1)}·111\\,\\text{km} ≈ ${fmt(t.answer, 0)}\\,\\text{km}$.` };
+        solution: `Unterschied der Breiten: $Δφ = ${fmt(Math.max(t.alt1, t.alt2), 1)}° − ${fmt(Math.min(t.alt1, t.alt2), 1)}° = ${fmt(dLat, 1)}°$. Abstand: $d = ${fmt(dLat, 1)}·111\\,\\text{km} ≈ ${fmt(t.answer, 0)}\\,\\text{km}$.` };
     }
     const dir = kind === 'north' ? 'Norden' : 'Süden';
     const dLat = t.d / K.KM_PER_DEG;
@@ -164,7 +164,7 @@
         { test: v => Math.abs(v - dLat) < .3, msg: 'Das ist nur die Änderung. Gefragt ist die neue Höhe: Startwert plus oder minus Änderung.' }
       ],
       hint: `Änderung in Grad = Strecke : 111 km. Nach ${dir} ${kind === 'north' ? 'steigt' : 'sinkt'} der Polarstern.`,
-      solution: `Änderung: $\\frac{${fmt(t.d, 0)}\\,\\text{km}}{111\\,\\text{km}} ≈ ${fmt(dLat, 2)}°$. Neue Höhe: $${fmt(t.alt1, 1)}° ${kind === 'north' ? '+' : '−'} ${fmt(dLat, 2)}° ≈ ${fmt(t.answer, 1)}°$.` };
+      solution: `Änderung der Breite: $Δφ = \\frac{${fmt(t.d, 0)}\\,\\text{km}}{111\\,\\text{km}}·1° ≈ ${fmt(dLat, 2)}°$. Neue Höhe: $h = ${fmt(t.alt1, 1)}° ${kind === 'north' ? '+' : '−'} ${fmt(dLat, 2)}° ≈ ${fmt(t.answer, 1)}°$.` };
   }
 
   /** Reihenfolge eines Durchgangs: Indizien gemischt, die Rechnungen direkt nach dem Polarstern */
@@ -183,67 +183,60 @@
     return steps;
   }
 
+  (globalThis.W9Q = globalThis.W9Q || {}).beweise = { CLUES, polarisNum, plan, Q };
+
   registerMode('w9', 'beweise', (root, ctx) => {
     root.classList.add('w9-root');
     const P0 = Store.data.parts['w9/beweise'] || {};
-    const S = { seed: P0.seed || (1 + Math.floor(Math.random() * 1e9)), n: P0.n || 0, view: P0.view, mistakes: P0.mistakes || 0 };
-    const save = () => { Store.data.parts['w9/beweise'] = { seed: S.seed, n: S.n, view: S.view, mistakes: S.mistakes }; Store.save(); };
-    const steps = plan(S.seed);
+    // Zufallsreihenfolge gehört zum Zwischenstand; ohne Zwischenstand (neu oder nach dem Abschluss) eine neue
+    const seed = Number.isInteger(P0.n) && Number.isInteger(P0.seed) ? P0.seed : 1 + Math.floor(Math.random() * 1e9);
+    const steps = plan(seed);
     const folder = h('div', { class: 'w9-folder', 'aria-label': 'Beweismappe' });
     const count = h('span', { class: 'muted' });
+    let F = null;
 
+    // Mappe: gelöste Indizien mit Urteil; ohne Gesamtzahlen (die würden das Urteil der letzten Karten verraten)
     function drawFolder() {
       folder.innerHTML = '';
       let yes = 0, no = 0;
+      const solvedN = F ? F.n : 0;
       steps.forEach((s, k) => {
         if (s.type !== 'clue') return;
-        if (k < S.n) {
+        if (k < solvedN) {
           if (s.c.yes) yes++; else no++;
           folder.append(h('span', { class: 'w9-pin ' + (s.c.yes ? 'yes' : 'no') }, h('b', {}, s.c.yes ? 'BELEG' : 'KEIN BELEG'), s.c.short));
         } else folder.append(h('span', { class: 'w9-pin open' }, '?'));
       });
-      count.textContent = `${yes} von 5 Belegen gesammelt, ${no} von 4 Scheinbelegen entlarvt.`;
+      count.textContent = yes + no ? `${yes} Beleg${yes === 1 ? '' : 'e'} gesammelt, ${no} Scheinbeleg${no === 1 ? '' : 'e'} entlarvt.` : 'Noch leer.';
     }
 
     const sceneEl = c => (c.scene ? h('div', { class: 'w9-scene', html: SC[c.scene]() }) : null);
-    function clueCard(s, k, done) {
-      const c = s.c;
-      const card = mcq({ q: `**Indiz:** ${c.text} ${Q}`, label: `Indiz`, opts: c.opts, hint: c.hint, onDone: (first, m) => done(m) });
-      const sc = sceneEl(c);
-      if (sc) { card.insertBefore(sc, card.querySelector('.opts')); card.classList.add('w9-scene-card'); }
-      return card;
-    }
-    function numCard(s, k, done) {
+    function make(j, done, next) {
+      const s = steps[j];
+      const onDone = () => { next(); drawFolder(); };
+      if (s.type === 'clue') {
+        const c = s.c;
+        const card = mcq({ q: `**Indiz:** ${c.text} ${Q}`, label: 'Indiz', opts: c.opts, hint: c.hint, done, onDone });
+        const sc = sceneEl(c);
+        if (sc) { card.insertBefore(sc, card.querySelector('.opts')); card.classList.add('w9-scene-card'); }
+        return W9Draw.own(card);
+      }
       const n = s.n;
-      return numq({ q: n.q, label: 'Rechnen', unit: n.unit, answer: n.answer, rel: 0.02, checks: n.checks, hint: n.hint, solution: n.solution,
-        onDone: (first, m) => done(m) });
+      return W9Draw.own(numq({ q: n.q, label: 'Rechnen', unit: n.unit, answer: n.answer, rel: 0.02, checks: n.checks, hint: n.hint, solution: n.solution,
+        done, doneValue: fmt(n.answer, n.unit === 'km' ? 0 : 1), onDone }));
     }
+    F = W9Draw.flow({
+      ctx, mode: 'beweise', total: steps.length, label: 'Frage', make, stars: [1, 4],
+      extra: () => ({ seed }),
+      msg: m => `Beweismappe komplett! ${W9Draw.missText(m)} Fünf echte Belege für die Kugelgestalt und vier Scheinbelege entlarvt.`
+    });
 
     root.append(
       W9Draw.say(W9Draw.ERA, 'Ich bin Eratosthenes. Für jedes Indiz entscheidest du: Beweist es, dass die Erdoberfläche **gekrümmt** ist, oder nicht? Und vor allem: **warum**. Ein guter Beleg zeigt die Krümmung. Ein Scheinbeleg sagt nichts über die Form oder etwas über einen anderen Körper.'),
       h('div', { class: 'w9-parch stack-s' }, h('h3', {}, 'Beweismappe'), folder, count));
-    const st = W9Draw.seq({
-      label: 'Frage', total: steps.length, state: S, save,
-      build: (k, done) => {
-        const s = steps[k];
-        return s.type === 'clue' ? clueCard(s, k, m => { done(m); drawFolder(); }) : numCard(s, k, m => { done(m); drawFolder(); });
-      },
-      solved: k => {
-        const s = steps[k];
-        if (s.type === 'clue') {
-          const r = s.c.opts.find(o => o.ok);
-          return W9Draw.solvedCard({ q: `**Indiz:** ${s.c.text} ${Q}`, label: 'Indiz', answer: r.t, why: r.why });
-        }
-        return W9Draw.solvedCard({ q: s.n.q, label: 'Rechnen', answer: `${fmt(s.n.answer, s.n.unit === 'km' ? 0 : 1)} ${s.n.unit}`, why: s.n.solution, task: s.n.q + ` (Antwort in ${s.n.unit})` });
-      },
-      onFinish: () => {
-        ctx.finish(starsFrom(S.mistakes, 1, 4), `Beweismappe komplett! ${S.mistakes ? S.mistakes + ' Fehlversuch(e).' : 'Alles auf Anhieb richtig.'} Fünf echte Belege für die Kugelgestalt und vier Scheinbelege entlarvt.`);
-        Progress.clearPart('w9', 'beweise');
-      }
-    });
-    root.append(st.el,
-      why('**Ein Beleg für die Krümmung** ist eine Beobachtung, die auf einer flachen Erde anders aussehen müsste: runder Erdschatten bei jeder Mondfinsternis, Schiffe verschwinden von unten, die Höhe des Polarsterns ändert sich mit der Breite, im Süden tauchen neue Sterne auf, zur selben Zeit verschieden lange Schatten an verschiedenen Orten.<br>**Kein Beleg** ist eine Beobachtung, die bei jeder Erdform gleich wäre oder etwas über einen anderen Körper sagt.<br>**Bonus:** Weitere Belege der Neuzeit sind Weltumsegelungen (Magellan und Elcano, 1519–1522), Zeitzonen und Fotos aus dem All.', 'Was ist ein Beleg?'));
-    ctx.setHelp({ task: 'Beweis-Sammler: Indizien für die Kugelgestalt der Erde prüfen und begründen.' });
+    root.append(F.tally, F.el,
+      why('**Ein Beleg für die Krümmung** ist eine Beobachtung, die auf einer flachen Erde anders aussehen müsste. Frag dich bei jedem Indiz: Was würde man auf einer flachen Scheibe sehen?<br>**Kein Beleg** ist eine Beobachtung, die bei jeder Erdform gleich wäre oder nur etwas über einen anderen Körper sagt.<br>**Bonus:** Weitere Belege der Neuzeit sind Weltumsegelungen (Magellan und Elcano, 1519–1522), Zeitzonen und Fotos aus dem All.', 'Was ist ein Beleg?'));
+    ctx.setHelp({ task: 'Indizien für die Kugelgestalt der Erde prüfen: Welche Beobachtung zeigt, dass die Erdoberfläche gekrümmt ist, welche nicht, und warum? Dazu Rechnungen mit der Höhe des Polarsterns (1° Breite entspricht etwa 111 km).', values: {} });
     drawFolder();
   });
 })();
