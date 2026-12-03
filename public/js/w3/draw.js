@@ -189,20 +189,6 @@ const W3Draw = (() => {
   const own = (card, o = {}) => askCtx(card, Object.assign({ lab: false }, o), false);
 
   /**
-   * Fehlversuche sofort melden, nicht erst beim Lösen (sie zählen auch nach dem Neuladen): Nach jedem Klick
-   * und jedem Enter in el werden die falschen Antworten der Frage-Karten darin nachgezählt, onMiss(neu).
-   */
-  function liveMiss(el, onMiss) {
-    const cards = () => (el._ask ? [el] : [...el.querySelectorAll('.q-ask')]);
-    const wrong = () => cards().reduce((n, c) => n + ((c._ask && c._ask.tries) || []).filter(t => t.ok === false).length, 0);
-    let seen = wrong();
-    const look = () => { const n = wrong(); if (n > seen) onMiss(n - seen); seen = n; };
-    el.addEventListener('click', look);
-    el.addEventListener('keydown', e => { if (e.key === 'Enter') look(); });
-    return el;
-  }
-
-  /**
    * Labor-Auftrag als Frage-Karte: erledigt, sobald solve(versuch, rückmeldung, frisch, werte) aufgerufen wird.
    * Offen gehören die aktuellen Regler-Werte dazu; erledigt nur noch die Werte des Versuchs, der ihn erledigt hat
    * (doneValues beim Wiederherstellen), sonst widersprechen sich Antwort und Werte.

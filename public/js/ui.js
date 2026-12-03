@@ -587,6 +587,21 @@ function askTry(card, t, ok, o = {}) {
   const tries = ((card._ask && card._ask.tries) || []).concat({ t: String(t), ok: ok == null ? null : !!ok });
   return askCtx(card, Object.assign({}, o, { tries }));
 }
+/**
+ * Fehlversuche sofort melden, nicht erst beim Lösen (sie zählen auch nach dem Neuladen):
+ * liveMiss(el, neu => …) zählt nach jedem Klick und jedem Enter in el die falschen Antworten der Frage-Karten
+ * (el selbst oder alle .q-ask darin) und meldet nur die neu dazugekommenen. Der Modus addiert sie zu seinem
+ * Fehlerzähler und speichert sofort; beim Lösen werden sie dann nicht noch einmal gezählt.
+ */
+function liveMiss(el, onMiss) {
+  const cards = () => (el._ask ? [el] : [...el.querySelectorAll('.q-ask')]);
+  const wrong = () => cards().reduce((n, c) => n + ((c._ask && c._ask.tries) || []).filter(t => t.ok === false).length, 0);
+  let seen = wrong();
+  const look = () => { const n = wrong(); if (n > seen) onMiss(n - seen); seen = n; };
+  el.addEventListener('click', look);
+  el.addEventListener('keydown', e => { if (e.key === 'Enter') look(); });
+  return el;
+}
 /** Fußzeile einer Frage-Karte: eigener Knopf „Frag Claude“ zu genau dieser Frage. */
 function askFoot(card) {
   return h('div', { class: 'q-foot' }, h('button', { class: 'btn small ghost q-ask-btn', type: 'button', onclick: () => openAsk(card) }, 'Frag Claude'));
