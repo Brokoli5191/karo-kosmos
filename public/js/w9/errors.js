@@ -33,8 +33,8 @@
     { title: 'Kepler 3 und der Mond',
       lines: [
         { t: 'Für die Planeten gilt $T^2/a^3 ≈ 1\\,\\text{a}^2/\\text{AE}^3$.', why: 'Stimmt: Mit $a$ in AE und $T$ in Jahren ist $T^2/a^3$ für alle Planeten etwa 1.' },
-        { t: 'Der Mond braucht 27,3 d, also etwa 0,0748 a, für einen Umlauf um die Erde.', why: 'Stimmt: $27{,}3\\,\\text{d} : 365{,}25\\,\\text{d} ≈ 0{,}0748$ a.' },
-        { t: 'Also ist der Mond $a = (0{,}0748^2)^{1/3}\\,\\text{AE} ≈ 0{,}18$ AE, rund 27 Mio. km, von der Erde entfernt.', bad: true }
+        { t: 'Der Mond braucht 27,3 d, also etwa 0,0747 a, für einen Umlauf um die Erde.', why: 'Stimmt: $27{,}3\\,\\text{d} : 365{,}25\\,\\text{d} ≈ 0{,}0747$ a.' },
+        { t: 'Also ist der Mond $a = (0{,}0747^2)^{1/3}\\,\\text{AE} ≈ 0{,}18$ AE, rund 27 Mio. km, von der Erde entfernt.', bad: true }
       ],
       reason: { q: 'Warum ist die Rechnung für den Mondabstand falsch?',
         opts: [
@@ -135,7 +135,7 @@
       reason: { q: 'Was ist an der Aussage über die Bahnstücke falsch?',
         opts: [
           { t: 'Gleich sind die Flächen; in Sonnennähe ist das Bahnstück länger.', ok: true, why: 'Genau. Ein kurzer Fahrstrahl braucht einen langen Bogen, damit die Fläche gleich groß wird.' },
-          { t: 'Gleich lange Bahnstücke gibt es nur rund um die Sonnenferne (Aphel).', why: 'Auch dort nicht: Die Bahnstücke sind überall verschieden lang, nur die Flächen sind gleich.' },
+          { t: 'Gleich lange Bahnstücke gibt es nur rund um die Sonnenferne (Aphel).', why: 'Nicht nur dort, und darum geht es auch nicht: Gleich lang sind Bahnstücke gleicher Zeit nur an spiegelbildlichen Stellen der Bahn (gleicher Abstand zur Sonne). Der Flächensatz sagt, dass die Flächen gleich sind; in Sonnennähe ist das Bahnstück länger.' },
           { t: 'Gleich sind die Bahnstücke; in Sonnennähe ist die Fläche größer.', why: 'Umgekehrt: Der Flächensatz sagt, dass die Flächen in gleichen Zeiten gleich sind. In Sonnennähe ist das Bahnstück länger.' }
         ], hint: 'Was genau ist im Flächensatz gleich?' } }
   ];

@@ -134,6 +134,9 @@
 }
 .w9-stage canvas, .w9-stage > svg { display: block; width: 100%; height: auto; }
 .w9-stage > svg { touch-action: pan-y; }
+/* Station 1: Der Stift wird mit dem Finger gezogen, die Seite darf dabei nicht scrollen (wie w7 .picking) */
+.w9-stage > svg.w9-draw { touch-action: none; }
+.w9-stage > svg .svt, .w9-stage > svg .svm { paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
 /* Bedienhinweis direkt unter einer Bühne (statt als Text in der Zeichnung) */
 .w9-cap { margin: -8px 4px 0; font-size: .88rem; color: var(--pencil); }
 .w9-controls { display: flex; flex-direction: column; gap: 10px; }

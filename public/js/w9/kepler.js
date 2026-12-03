@@ -35,7 +35,7 @@
     { st: 'faden', kind: 'draw', q: 'Zieh den Stift (roter Punkt) einmal ganz um die beiden Nadeln herum. Der Faden bleibt dabei gespannt. Am Handy: mit dem Finger ziehen, sonst die Knöpfe ◀ ▶.',
       task: 'Gärtnerkonstruktion: Ein Faden der Länge 2a ist an zwei Nadeln befestigt. Ein Stift spannt den Faden und wird einmal ganz herumgeführt. Welche Kurve entsteht dabei?',
       why: 'Fertig: Das ist eine **Ellipse**. Die beiden Nadeln sind ihre **Brennpunkte**.' },
-    { st: 'faden', kind: 'mc', q: 'Du zeichnest eine Ellipse mit einem Faden um zwei Nadeln. Was ist für jeden Punkt der Ellipse gleich?',
+    { st: 'faden', kind: 'mc', q: 'Du zeichnest eine Ellipse mit einem Faden, der an zwei Nadeln befestigt ist. Was ist für jeden Punkt der Ellipse gleich?',
       task: 'Gärtnerkonstruktion: Ein Faden der Länge 2a ist an zwei Nadeln befestigt. Ein Stift spannt den Faden und zeichnet beim Herumführen eine Ellipse. Was ist für jeden Punkt der Ellipse gleich?',
       opts: [
         { t: 'Die Summe der Abstände zu den beiden Nadeln.', ok: true, why: 'Genau. Der Faden hat immer dieselbe Länge $2a$, also ist $r_1 + r_2 = 2a$ für jeden Punkt gleich. Das ist die Definition der Ellipse.' },
@@ -57,7 +57,7 @@
       opts: [
         { t: 'Der Fahrstrahl ist kürzer, für gleiche Fläche braucht es mehr Bogen.', ok: true, why: 'Genau. Das Flächenstück ist ungefähr ein Dreieck mit der Fläche $\\frac{1}{2}·r·\\text{Bogen}$. Ist $r$ kleiner, muss der Bogen länger sein, in derselben Zeit. Also ist der Planet schneller.' },
         { t: 'Die Bahn ist dort stärker gekrümmt, und durch Kurven fährt man schneller.', why: 'Die Krümmung allein macht nicht schneller. Entscheidend ist der Flächensatz: kurzer Fahrstrahl, also längerer Bogen in gleicher Zeit.' },
-        { t: 'In Sonnennähe vergeht die Zeit schneller, darum wirkt der Planet schneller.', why: 'Die Zeit vergeht überall gleich. Der Planet legt in derselben Zeit wirklich einen längeren Weg zurück.' }
+        { t: 'In Sonnennähe vergeht die Zeit schneller, darum wirkt der Planet schneller.', why: 'Die Uhren gehen dort praktisch gleich schnell (nach der Relativitätstheorie sogar eine Spur langsamer, nicht schneller), und das hat mit dem Flächensatz nichts zu tun. Der Planet legt in derselben Zeit wirklich einen längeren Weg zurück.' }
       ], hint: 'Ein Flächenstück ist ungefähr ein Dreieck: Fläche = ½ · Fahrstrahl · Bogen.' },
     { st: 'flaeche', kind: 'num', q: 'Die Erde ist im Perihel (Anfang Jänner) 147,1 Mio. km von der Sonne entfernt, im Aphel (Anfang Juli) 152,1 Mio. km. Im Aphel läuft sie mit 29,3 km/s. Wie schnell ist sie im Perihel? (An diesen beiden Punkten gilt $r_P·v_P = r_A·v_A$.)',
       unit: 'km/s', answer: 29.3 * 152.1 / 147.1,
@@ -72,7 +72,7 @@
         { test: v => Math.abs(v - 11.86 ** 2 / 5.203 ** 2) < .05, msg: 'Fast: $a$ muss hoch 3, nicht zum Quadrat.' },
         { test: v => Math.abs(v - 11.86 ** 2) < 1, msg: 'Das ist erst $T^2$. Jetzt noch durch $a^3$ teilen.' }
       ], hint: 'Rechne erst $T^2$ und $a^3$ getrennt aus, dann teilen.', solution: '$\\frac{T^2}{a^3} = \\frac{11{,}86^2}{5{,}203^3} = \\frac{140{,}66}{140{,}85} ≈ 1{,}00\\,\\text{a}^2/\\text{AE}^3$, wie bei der Erde.' },
-    { st: 'tabelle', kind: 'mc', q: 'Der Mond braucht 27,3 Tage (0,0748 a) für einen Umlauf um die Erde, sein Abstand ist 384 400 km (0,00257 AE). Ein Mitschüler will mit $T^2/a^3 = 1\\,\\text{a}^2/\\text{AE}^3$ (wie bei den Planeten) aus der Umlaufzeit den Mondabstand ausrechnen. Was ist das Problem?',
+    { st: 'tabelle', kind: 'mc', q: 'Der Mond braucht 27,3 Tage (0,0747 a) für einen Umlauf um die Erde, sein Abstand ist 384 400 km (0,00257 AE). Ein Mitschüler will mit $T^2/a^3 = 1\\,\\text{a}^2/\\text{AE}^3$ (wie bei den Planeten) aus der Umlaufzeit den Mondabstand ausrechnen. Was ist das Problem?',
       opts: [
         { t: 'Kepler 3 vergleicht nur Körper um denselben Zentralkörper.', ok: true, why: 'Genau. Der Mond kreist um die **Erde**, die Planeten um die **Sonne**. Für den Mond ist $T^2/a^3 ≈ 330\\,000\\,\\text{a}^2/\\text{AE}^3$. Die Konstante hängt vom Zentralkörper ab, genauer von seiner Masse.' },
         { t: 'Er muss Abstand und Umlaufzeit zuerst in km und Tage umrechnen.', why: 'Die Einheit ist nicht das Problem. Auch in km und Tagen ist die Konstante für den Mond eine ganz andere als für die Planeten, weil er um die Erde kreist.' },
@@ -128,6 +128,14 @@
       const n = Math.max(1, Math.ceil(Math.abs(d) / (Math.PI / 90)));
       for (let k = 0; k <= n; k++) { const t = th0 + d * k / n; const bi = ((Math.floor((t / (2 * Math.PI)) * BINS) % BINS) + BINS) % BINS; if (!S.bins.includes(bi)) S.bins.push(bi); }
     }
+    /** Beschriftung einer Fadenhälfte: neben der Mitte, quer zum Faden, von der anderen Hälfte weg */
+    function rTag(name, A, B, P) {
+      const mA = [(A[0] + P[0]) / 2, (A[1] + P[1]) / 2], mB = [(B[0] + P[0]) / 2, (B[1] + P[1]) / 2];
+      const dx = P[0] - A[0], dy = P[1] - A[1], L = Math.hypot(dx, dy) || 1;
+      let nx = -dy / L, ny = dx / L;
+      if (nx * (mA[0] - mB[0]) + ny * (mA[1] - mB[1]) < 0 || (Math.abs(nx * (mA[0] - mB[0]) + ny * (mA[1] - mB[1])) < 1e-6 && nx < 0)) { nx = -nx; ny = -ny; }
+      return `<text x="${f(mA[0] + nx * 12)}" y="${f(mA[1] + ny * 12 + 4)}" text-anchor="middle" class="svm red">${name}</text>`;
+    }
     function drawFaden() {
       if (S.station !== 'faden') return;
       const G = geom1();
@@ -141,18 +149,19 @@
         arcs += `<polyline points="${pts.join(' ')}" class="${S.bins.includes(bi) ? 'st-ink' : 'st-ink2 dash thin'}" fill="none"/>`;
       }
       const targets = sunMode ? [[G.cx, G.cy], [F1[0], F1[1]], [F2[0], F2[1]], [G.cx + G.a, G.cy]].map(([x, y], i) =>
-        `<g class="w9-target" data-t="${i}" tabindex="0" role="button" aria-label="Sonne hierher: ${SUN_NAMES[i]}"><circle cx="${f(x)}" cy="${f(y)}" r="15" class="w9-fl-target"/><circle cx="${f(x)}" cy="${f(y)}" r="4" class="fl-ink"/></g>`).join('') : '';
+        `<g class="w9-target" data-t="${i}" tabindex="0" role="button" aria-label="Sonne hierher: ${SUN_NAMES[i]}"><circle cx="${f(x)}" cy="${f(y)}" r="23" fill="transparent" pointer-events="all"/><circle cx="${f(x)}" cy="${f(y)}" r="15" class="w9-fl-target"/><circle cx="${f(x)}" cy="${f(y)}" r="4" class="fl-ink"/></g>`).join('') : '';
       svg.innerHTML = `${arcs}
         <line x1="${f(F1[0])}" y1="${f(F1[1])}" x2="${f(P[0])}" y2="${f(P[1])}" class="w9-st-string"/>
         <line x1="${f(F2[0])}" y1="${f(F2[1])}" x2="${f(P[0])}" y2="${f(P[1])}" class="w9-st-string"/>
         <circle cx="${f(F1[0])}" cy="${f(F1[1])}" r="4.5" class="fl-ink"/><circle cx="${f(F2[0])}" cy="${f(F2[1])}" r="4.5" class="fl-ink"/>
         <circle cx="${G.cx}" cy="${G.cy}" r="2" class="fl-pencil"/>
-        ${G.c < 10 ? `<text x="${f(G.cx - 22)}" y="${G.cy + 20}" class="svt tiny">F₁ = F₂</text>` : `<text x="${f(F1[0] - 8)}" y="${G.cy + 20}" class="svt tiny">F₁</text><text x="${f(F2[0] - 8)}" y="${G.cy + 20}" class="svt tiny">F₂</text>`}
-        <text x="${f((F1[0] + P[0]) / 2 - 16)}" y="${f((F1[1] + P[1]) / 2)}" class="svm red">r₁</text><text x="${f((F2[0] + P[0]) / 2 + 6)}" y="${f((F2[1] + P[1]) / 2)}" class="svm red">r₂</text>
+        ${G.c < 10 ? `<text x="${f(G.cx)}" y="${G.cy + 4}" text-anchor="middle" class="svt tiny" dy="-9">F₁ = F₂</text>` : `<text x="${f(F1[0] - 9)}" y="${G.cy + 4}" text-anchor="end" class="svt tiny">F₁</text><text x="${f(F2[0] + 9)}" y="${G.cy + 4}" class="svt tiny">F₂</text>`}
+        ${rTag('r₁', F1, F2, P)}${rTag('r₂', F2, F1, P)}
         <g class="w9-pen"><circle cx="${f(P[0])}" cy="${f(P[1])}" r="16" class="w9-fl-target"/><circle cx="${f(P[0])}" cy="${f(P[1])}" r="5" class="fl-red"/></g>
         ${targets}
         <text x="8" y="${VB_H - 6}" class="svt tiny">gezeichnet: ${Math.round(100 * S.bins.length / BINS)} %</text>`;
-      cap.textContent = sunMode ? 'Tipp auf den Punkt, an dem die Sonne steht.' : 'Stift ziehen (oder ◀ ▶): Der Faden bleibt gespannt.';
+      svg.classList.toggle('w9-draw', !sunMode);
+      cap.textContent = sunMode ? 'Tipp auf den Punkt, an dem die Sonne steht. (Die Nadeln stehen dafür fest bei e = 0,5.)' : 'Stift ziehen (oder ◀ ▶): Der Faden bleibt gespannt.';
       svg.setAttribute('aria-label', `Ellipse mit Faden: r₁ = ${fmt(r1 * CM, 1)} cm, r₂ = ${fmt(r2 * CM, 1)} cm`);
       out1.innerHTML = `<div class="tbl-wrap"><table class="vals"><tbody>
         <tr><td>Abstand zur Nadel F₁: $r_1$</td><td class="v">${fmt(r1 * CM, 1)} cm</td></tr>
@@ -162,6 +171,12 @@
         <tr><td>Exzentrizität $e = c/a$</td><td class="v">${fmt(G.e, 2)}</td></tr></tbody></table></div>`.replace(/\$([^$]+)\$/g, (_, x) => TeX.inline(x));
       ctx.setHelp({ values: { 'Exzentrizität e': fmt(G.e, 2), r1: `${fmt(r1 * CM, 1)} cm`, r2: `${fmt(r2 * CM, 1)} cm`, 'Fadenlänge 2a': `${fmt(2 * G.a * CM, 1)} cm` } });
       if (onPen) onPen();
+    }
+    /* Beim Auftrag „Sonne setzen“ stehen die Nadeln fest bei e = 0,5: Dann liegen Mitte, F₁, F₂ und Scheitel weit genug
+       auseinander, dass sich die 44-px-Tippflächen nicht überlappen und „Mitte“ nie als Brennpunkt zählt. */
+    function lockE(on) {
+      e1Sl.input.disabled = on;
+      if (on && S.e1 !== 0.5) { S.e1 = 0.5; S.bins = []; e1Sl.set(0.5); }
     }
     let dragging = false;
     function toSvg(ev) {
@@ -222,7 +237,7 @@
         <tr><td>Exzentrizität $e$</td><td class="v">${fmt(G.e, 2)}</td></tr>
         <tr><td>Abstand im Perihel : Aphel</td><td class="v">${fmt(1 - G.e, 2)} : ${fmt(1 + G.e, 2)}</td></tr>
         <tr><td>$v_P : v_A = \\frac{1 + e}{1 − e}$</td><td class="v">${fmt(K.speedRatio(G.e), 2)} : 1</td></tr>
-        <tr><td>Tempo jetzt (1 = mittleres Tempo)</td><td class="v w9-vnow">–</td></tr></tbody></table></div>`.replace(/\$([^$]+)\$/g, (_, x) => TeX.inline(x));
+        <tr><td>Tempo jetzt (1 = Tempo einer Kreisbahn mit Radius $a$)</td><td class="v w9-vnow">–</td></tr></tbody></table></div>`.replace(/\$([^$]+)\$/g, (_, x) => TeX.inline(x));
       ctx.setHelp({ values: { 'Exzentrizität e': fmt(G.e, 2), 'v_P : v_A': fmt(K.speedRatio(G.e), 2) + ' : 1' } });
     }
     function tickFlaeche(dt) {
@@ -245,14 +260,16 @@
       const q = '<td class="v">?</td>';
       const row = p => {
         const hide = !open && p.id === 'jupiter';
-        return `<tr class="${p.id === 'erde' ? 'hl' : ''}"><td>${p.name}</td><td class="v">${fmt(p.a, 3)}</td><td class="v">${fmt(p.T, p.T < 1 ? 3 : 2)}</td>${hide ? q + q : `<td class="v">${fmtSig(p.T * p.T, 4)}</td><td class="v">${fmtSig(p.a ** 3, 4)}</td>`}${open ? `<td class="v">${fmtFix(K.keplerConst(p.T, p.a), 3)}</td>` : q}</tr>`;
+        return `<tr class="${p.id === 'erde' ? 'hl' : ''}"><td>${p.name}</td><td class="v">${fmt(p.a, 3)}</td><td class="v">${fmtSig(p.T, 4)}</td>${hide ? q + q : `<td class="v">${fmtSig(p.T * p.T, 4)}</td><td class="v">${fmtSig(p.a ** 3, 4)}</td>`}${open ? `<td class="v">${fmtFix(K.keplerConst(p.T, p.a), 3)}</td>` : q}</tr>`;
       };
       const head2 = '<tr><th></th><th>a in AE</th><th>T in a</th><th>T²</th><th>a³</th><th>T²/a³</th></tr>';
       const mo = K.MOONS.erde[0], io = K.MOONS.jupiter[0];
-      const moonRows = [{ name: 'Mond (um die Erde)', a: mo.a / K.AU_KM, T: mo.T / K.YEAR_D }, { name: 'Io (um Jupiter)', a: io.a / K.AU_KM, T: io.T / K.YEAR_D }]
-        .map(p => `<tr class="${moons ? 'trap' : ''}"><td>${p.name}</td><td class="v">${fmtSig(p.a, 3)}</td><td class="v">${fmtSig(p.T, 3)}</td><td class="v">${fmtSci(p.T * p.T, 3)}</td><td class="v">${fmtSci(p.a ** 3, 3)}</td>${moons ? `<td class="v">${fmtSig(K.keplerConst(p.T, p.a), 3)}</td>` : q}</tr>`).join('');
+      // Monde: kurze Tabelle ohne T² und a³, damit sie am Handy ganz sichtbar bleibt (a und T sind winzig, T² und a³ nur in Zehnerpotenzen)
+      const headM = '<tr><th></th><th>a in AE</th><th>T in a</th><th>T²/a³</th></tr>';
+      const moonRows = [{ name: 'Mond (Erde)', a: mo.a / K.AU_KM, T: mo.T / K.YEAR_D }, { name: 'Io (Jupiter)', a: io.a / K.AU_KM, T: io.T / K.YEAR_D }]
+        .map(p => `<tr class="${moons ? 'trap' : ''}"><td>${p.name}</td><td class="v">${fmtSig(p.a, 3)}</td><td class="v">${fmtSig(p.T, 3)}</td>${moons ? `<td class="v">${fmtSig(K.keplerConst(p.T, p.a), 3)}</td>` : q}</tr>`).join('');
       tabBox.innerHTML = `<h3>Planeten um die Sonne</h3><div class="tbl-wrap"><table class="w9-tab">${head2}${K.PLANETS.map(row).join('')}</table></div>
-        <h3>${moons ? 'Andere Zentralkörper' : 'Zwei Monde'}</h3><div class="tbl-wrap"><table class="w9-tab">${head2}${moonRows}</table></div>
+        <h3>${moons ? 'Andere Zentralkörper' : 'Zwei Monde'}</h3><div class="tbl-wrap"><table class="w9-tab">${headM}${moonRows}</table></div>
         <p class="muted">${moons ? 'Planeten: immer etwa 1. Mond und Io: ganz andere Werte, sie kreisen nicht um die Sonne.' : open ? 'Planeten: immer etwa 1. Und die Monde?' : 'Die Fragezeichen füllen sich, sobald du selbst gerechnet hast.'}</p>`;
       ctx.setHelp({ values: {} });
     }
@@ -266,6 +283,7 @@
       side.innerHTML = '';
       if (stopAnim) { stopAnim(); stopAnim = null; }
       dyn = null;
+      svg.classList.remove('w9-draw');
       stage.hidden = cap.hidden = id === 'tabelle';
       if (id === 'faden') { side.append(e1Sl, h('div', { class: 'w9-tools' }, penL, penR), out1); drawFaden(); }
       if (id === 'flaeche') { side.append(e2Sl, presets, out2); drawFlaeche(); stopAnim = loop(dt => tickFlaeche(dt)); }
@@ -298,7 +316,7 @@
       }
       if (T.kind === 'sun') {
         const card = W9Draw.taskCard({ q: T.q, label: 'Sonne setzen', task: T.task, done, doneTry: 'in einem Brennpunkt', doneFb: T.why });
-        askCtx(card, { options: SUN_NAMES.slice() }, false);
+        askCtx(card, { options: SUN_NAMES.slice(), lab: false }, false);
         if (!done) {
           card.ownMiss = true; // Antippen in der Zeichnung liegt außerhalb der Karte: Fehlversuche selbst zählen
           sunPick = i => {
@@ -306,6 +324,7 @@
             card.fb.innerHTML = '';
             if (i === 1 || i === 2) {
               sunPick = sunMode = null;
+              lockE(false);
               drawFaden();
               if (card.solve(SUN_NAMES[i], T.why, true, {}, 'Richtig!')) onDone();
               return;
@@ -342,6 +361,7 @@
       const want = k === 2 && sunPick ? sunPick : null;
       const changed = want !== sunMode;
       sunMode = want;
+      lockE(!!want);
       if (T && T.st !== S.station && solvedN() < TASKS.length) setStation(T.st, false);
       else if (changed) drawFaden();
     }
