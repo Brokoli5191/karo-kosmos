@@ -71,7 +71,7 @@
       hint: '$t_{Erde} = 12/0,6$, dann durch $γ$.', solution: '$t_{Erde} = 20$ J, $τ = 20/1,25 = 16$ J' },
     { world: 'w4', mode: 'raumschiff', q: 'Gleiche Reise (12 Lj im Erdsystem, $0,6\\,c$, $γ = 1,25$): Wie lang ist die Strecke Erde–Stern für die **Besatzung**?', unit: 'Lj', answer: 9.6, tol: .1,
       checks: [{ test: v => Math.abs(v - 12) < .1, msg: 'Strecke für die Besatzung nicht kontrahiert! Für sie bewegen sich Erde und Stern.' }, { test: v => Math.abs(v - 15) < .1, msg: 'Durch $γ$, nicht mal $γ$.' }],
-      hint: '$s_{Schiff} = s/γ$', solution: '$12/1,25 = 9,6$ Lj; Gegenprobe $9,6/0,6 = 16$ J ✓' },
+      hint: '$s_{Schiff} = s/γ$', solution: '$s_{Schiff} = \\frac{12}{1,25} = 9,6$ Lj; Gegenprobe $\\frac{9,6}{0,6} = 16$ J ✓' },
     { world: 'w4', mode: 'zwillinge', q: 'Zweistein fliegt mit $0,8\\,c$ ($γ = \\frac{5}{3}$) zu einem Stern, der im Erdsystem 6 Lj entfernt ist, und sofort zurück. Um wie viele Jahre ist er beim Wiedersehen jünger als sein Zwilling auf der Erde?', unit: 'Jahre', answer: 6, tol: .1,
       checks: [{ test: v => Math.abs(v - 9) < .1, msg: '9 J ist Zweisteins Bordzeit. Gefragt ist der Unterschied.' }, { test: v => Math.abs(v - 15) < .1, msg: '15 J ist die Erdzeit. Gefragt ist der Unterschied.' }, { test: v => Math.abs(v - 10) < .1, msg: 'Das wäre $t_{Erde}·(γ − 1)$. Richtig: $t_{Erde}·(1 − 1/γ)$.' }],
       hint: '$t_{Erde} = 2·6/0,8$, dann $τ = t_{Erde}/γ$.', solution: '$t_{Erde} = 15$ J, $τ = 9$ J, Unterschied $6$ J' },
@@ -97,10 +97,10 @@
       hint: '$τ = t_{Erde}/γ$', solution: '$τ = 10/1,25 = 8$ J' },
     { type: 'num', pts: 2, q: '**Schritt 5, Gegenprobe im Schiffssystem:** Wie lang ist die Strecke Erde–Stern für die Besatzung? (Prüf danach selbst: Strecke durch $0,6\\,c$ muss die Bordzeit ergeben.)', unit: 'Lj', answer: 4.8, tol: .05,
       checks: [{ test: v => Math.abs(v - 6) < .05, msg: 'Strecke für die Besatzung nicht kontrahiert!' }, { test: v => Math.abs(v - 7.5) < .05, msg: 'Durch $γ$, nicht mal $γ$.' }],
-      hint: '$s_{Schiff} = s/γ$', solution: '$6/1,25 = 4,8$ Lj; $4,8/0,6 = 8$ J ✓' },
+      hint: '$s_{Schiff} = s/γ$', solution: '$s_{Schiff} = \\frac{6}{1,25} = 4,8$ Lj; Gegenprobe $\\frac{4,8}{0,6} = 8$ J ✓' },
     { type: 'num', pts: 2, q: '**Schritt 6:** Laut Besatzung zeigt die Erduhr bei der Ankunft „jetzt“ $8/γ = 6,4$ J, die Sternuhr direkt neben dem Schiff aber 10 J. Um wie viele Jahre geht die Sternuhr laut Besatzung der Erduhr vor?', unit: 'Jahre', answer: 3.6, tol: .05,
       checks: [{ test: v => Math.abs(v - 7.2) < .05, msg: 'Ohne Umkehr gibt es keinen doppelten Sprung: Sternuhr minus Erduhr.' }, { test: v => Math.abs(v - 10) < .05, msg: '10 J zeigt die Sternuhr selbst. Gefragt ist ihr Vorsprung.' }, { test: v => Math.abs(v - 6.4) < .05, msg: '6,4 J zeigt die Erduhr „jetzt“. Gefragt ist der Unterschied.' }],
-      hint: 'Sternuhr minus Erduhr „jetzt“.', solution: '$10 − 6,4 = 3,6$ J; das ist der Vorlauf der hinteren Uhr (Bonus-Formel: $v·L_0/c^2 = 0,6·6 = 3,6$ J) ✓' }
+      hint: 'Sternuhr minus Erduhr „jetzt“.', solution: '$\\text{Sternuhr} − \\text{Erduhr} = 10 − 6,4 = 3,6$ J; das ist der Vorlauf der hinteren Uhr (Bonus-Formel: $v·L_0/c^2 = 0,6·6 = 3,6$ J) ✓' }
   ];
 
   const EXPLAIN = [
