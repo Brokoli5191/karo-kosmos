@@ -120,11 +120,22 @@
       sprite('earth', xE, track, s);
       sprite('sun', xS, track, s);
       sprite('rocket', xShip, track - 20, s === 3 ? 2.5 : 1.5, Math.PI / 2);
-      if (which === 'ship' && xE < x0 + 4) label(x0 + 34, track + 4, '← Erde', '#c3d0ff', '600 12px "Pixelify Sans", monospace');
       const f = '600 12px "Pixelify Sans", monospace';
       label(xShip, track - 40, `Borduhr ${jT(tau)}`, '#ff9d97', f);
-      label(xE, track + 30, `Erde ${jT(readE)}`, '#c3d0ff', f);
-      label(xS, track + 30, `Stern ${jT(readS)}`, '#ffd34d', f);
+      // Erde und Stern in einer Zeile. Liegt die Erde links außerhalb, steht ihre Anzeige mit „←“ am Rand.
+      // Würden sich die Anzeigen überdecken, stehen sie als Paar nebeneinander (Erde links, Stern rechts).
+      const off = xE < x0 + 4;
+      const tE = `${off ? '← ' : ''}Erde ${jT(readE)}`, tS = `Stern ${jT(readS)}`;
+      c.font = f; c.textAlign = 'left';
+      const wE = c.measureText(tE).width, wS = c.measureText(tS).width, gap = 10;
+      const fit = (l, tw) => Math.max(x0 + 6, Math.min(x0 + w - 6 - tw, l));
+      let lE = fit(off ? x0 + 6 : xE - wE / 2, wE), lS = fit(xS - wS / 2, wS);
+      if (lE + wE + gap > lS) {
+        lE = off ? x0 + 6 : fit((xE + xS) / 2 - (wE + gap + wS) / 2, wE + gap + wS);
+        lS = lE + wE + gap;
+      }
+      c.fillStyle = '#c3d0ff'; c.fillText(tE, lE, track + 30);
+      c.fillStyle = '#ffd34d'; c.fillText(tS, lS, track + 30);
       const ry = track + 46;
       c.strokeStyle = accent; c.lineWidth = 1.5; c.setLineDash([5, 5]);
       c.beginPath(); c.moveTo(xE, ry); c.lineTo(xS, ry); c.stroke(); c.setLineDash([]);

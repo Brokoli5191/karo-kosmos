@@ -50,8 +50,9 @@
     const timeSlider = h('input', { type: 'range', min: 0, max: 1000, step: 1, value: 0, id: 'tw-t', 'aria-label': 'Erdzeit' });
     timeSlider.addEventListener('input', () => { playing = false; syncPlay(); T = +timeSlider.value / 1000 * tw.tEarth; jumpT = -1; jumpDone = T >= tw.halfEarth; });
     syncPlay();
-    const lSlider = slider({ id: 'tw-l', label: 'Entfernung $L$ des Sterns', min: 1, max: 20, step: .5, value: L, show: x => fmt(x, 1) + ' Lj', oninput: x => { L = x; recalc(); renderAll(); } });
-    const vSlider = slider({ id: 'tw-v', label: 'Geschwindigkeit $v$', min: .1, max: .99, step: .005, value: beta, show: b => fmt(b, 3) + ' c', oninput: b => { beta = b; recalc(); renderAll(); } });
+    let lFixed = false, vFixed = false; // gesperrte Regler: „(fest)“ neben dem Wert
+    const lSlider = slider({ id: 'tw-l', label: 'Entfernung $L$ des Sterns', min: 1, max: 20, step: .5, value: L, show: x => fmt(x, 1) + ' Lj' + (lFixed ? ' (fest)' : ''), oninput: x => { L = x; recalc(); renderAll(); } });
+    const vSlider = slider({ id: 'tw-v', label: 'Geschwindigkeit $v$', min: .1, max: .99, step: .005, value: beta, show: b => fmt(b, 3) + ' c' + (vFixed ? ' (fest)' : ''), oninput: b => { beta = b; recalc(); renderAll(); } });
     const greetBtn = h('button', { class: 'chip', type: 'button', 'aria-pressed': 'false' }, 'Bonus: Geburtstagsgrüße');
     greetBtn.addEventListener('click', () => { greet = !greet; greetBtn.setAttribute('aria-pressed', String(greet)); Sound.play('click'); renderAll(); });
     const lockNote = h('p', { class: 'muted' });
@@ -139,8 +140,10 @@
       c.strokeStyle = cols.pencil; c.lineWidth = 2;
       c.beginPath(); c.moveTo(tl0, yE); c.lineTo(TX(tw.tEarth), yE); c.stroke();
       c.beginPath(); c.moveTo(tl0, yZ); c.lineTo(TX(tw.tau), yZ); c.stroke();
-      const tickStep = tw.tEarth > 60 ? 20 : tw.tEarth > 30 ? 10 : tw.tEarth > 12 ? 5 : 2;
+      // Teilstriche: so weit auseinander, dass die längste Jahreszahl plus Luft dazwischen passt
       c.font = '11px "Pixelify Sans", monospace'; c.fillStyle = cols.pencil; c.textAlign = 'center';
+      const need = Math.max(28, c.measureText(fmt(tw.tEarth, 0)).width + 12) * tw.tEarth / (tl1 - tl0);
+      const tickStep = [2, 5, 10, 20, 50, 100, 200, 500].find(s => s >= need) || 1000;
       for (let t = 0; t <= tw.tEarth + 1e-9; t += tickStep) {
         c.beginPath(); c.moveTo(TX(t), yE - 4); c.lineTo(TX(t), yE + 4); c.stroke();
         c.fillText(fmt(t, 0), TX(t), yE + 16);
@@ -232,6 +235,10 @@
       if (lock.beta !== undefined && beta !== lock.beta) { beta = lock.beta; vSlider.set(beta); changed = true; }
       lSlider.input.disabled = lock.L !== undefined;
       vSlider.input.disabled = lock.beta !== undefined;
+      if (lFixed !== (lock.L !== undefined) || vFixed !== (lock.beta !== undefined)) {
+        lFixed = lock.L !== undefined; vFixed = lock.beta !== undefined;
+        lSlider.set(L); vSlider.set(beta); // Anzeige mit bzw. ohne „(fest)“
+      }
       lockNote.textContent = lock.L !== undefined || lock.beta !== undefined ? 'Für diese Frage sind manche Regler fest. Im freien Spiel ist alles frei.' : '';
       if (changed) recalc();
     }

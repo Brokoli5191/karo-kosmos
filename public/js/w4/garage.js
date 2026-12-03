@@ -48,7 +48,8 @@
       viewBtns[k] = b;
       viewSeg.append(b);
     });
-    const vSlider = slider({ id: 'gar-v', label: 'Geschwindigkeit $v$', min: .3, max: .95, step: .01, value: beta, show: b => `${fmt(b, 2)} c`, oninput: b => { beta = b; g = G(); p = 0; lastT = null; flash = { E1: 0, E2: 0 }; renderValues(); } });
+    let vFixed = false; // gesperrter Regler: „(fest)“ neben dem Wert
+    const vSlider = slider({ id: 'gar-v', label: 'Geschwindigkeit $v$', min: .3, max: .95, step: .01, value: beta, show: b => `${fmt(b, 2)} c${vFixed ? ' (fest)' : ''}`, oninput: b => { beta = b; g = G(); p = 0; lastT = null; flash = { E1: 0, E2: 0 }; renderValues(); } });
     const timeSlider = h('input', { type: 'range', min: 0, max: 1000, step: 1, value: 0, id: 'gar-t', 'aria-label': 'Zeit im gewählten System' });
     const playBtn = h('button', { class: 'btn small primary', type: 'button' });
     const syncPlay = () => { playBtn.textContent = playing ? 'Pause' : 'Abspielen'; };
@@ -108,9 +109,9 @@
       c.beginPath(); c.arc(cx, cy, 11, 0, Math.PI * 2); c.fill(); c.stroke();
       const a = -Math.PI / 2 + (ns(reading) / 40) * Math.PI * 2;
       c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + 8 * Math.cos(a), cy + 8 * Math.sin(a)); c.stroke();
-      c.font = '600 12px "Pixelify Sans", monospace'; c.fillStyle = col; c.textAlign = 'center';
-      c.fillText(W4.ns(reading), cx, cy - 15 - dy);
-      c.textAlign = 'left';
+      c.font = '600 12px "Pixelify Sans", monospace'; c.fillStyle = col; c.textAlign = 'left';
+      const t = W4.ns(reading), tw = c.measureText(t).width;
+      c.fillText(t, Math.max(4, Math.min(S.w - 4 - tw, cx - tw / 2)), cy - 15 - dy); // nie über den Rand
     }
 
     function draw(dt) {
@@ -164,9 +165,18 @@
       };
       gate(xe, entClosed, flash.E1);
       gate(xx, !exOpen, flash.E2);
-      c.font = '12px "Patrick Hand", cursive'; c.fillStyle = cols.pencil; c.textAlign = 'center';
-      c.fillText('Einfahrt', xe, road + 14); c.fillText('Ausfahrt', xx, road + 14);
-      c.textAlign = 'left';
+      /** Text ganz im Bild (align wie bei fillText); zurück kommen linker und rechter Rand */
+      const put = (t, x, y, align = 'center') => {
+        const tw = c.measureText(t).width;
+        const l = Math.max(4, Math.min(W - 4 - tw, align === 'center' ? x - tw / 2 : align === 'right' ? x - tw : x));
+        c.textAlign = 'left'; c.fillText(t, l, y);
+        return [l, l + tw];
+      };
+      // Schmale Garage (hohes v im Autosystem): Einfahrt links vom Tor, Ausfahrt rechts davon, nie ineinander
+      c.font = '12px "Patrick Hand", cursive'; c.fillStyle = cols.pencil;
+      const narrow = xx - xe < 70;
+      const [, entR] = put('Einfahrt', narrow ? xe + 3 : xe, road + 14, narrow ? 'right' : 'center');
+      put('Ausfahrt', Math.max(narrow ? xx - 3 : xx - c.measureText('Ausfahrt').width / 2, entR + 6), road + 14, 'left');
 
       // Auto
       const xr = X(sc.rear), xf = X(sc.front), ch = Math.min(30, gh * .45), cy = road - ch - 7;
@@ -178,20 +188,25 @@
       [xr + (xf - xr) * .2, xr + (xf - xr) * .8].forEach(wx => { c.beginPath(); c.arc(wx, road - 6, 6, 0, Math.PI * 2); c.fill(); });
       c.fillStyle = cols.red; c.fillRect(xr - 2, cy + 6, 4, 7);           // Rücklicht
       c.fillStyle = cols.beam; c.fillRect(xf - 2, cy + 6, 4, 7);          // Scheinwerfer
-      // Bewegungspfeil
-      c.strokeStyle = cols.red; c.fillStyle = cols.red; c.lineWidth = 2;
-      const arrow = (x1, x2, y) => { c.beginPath(); c.moveTo(x1, y); c.lineTo(x2, y); c.stroke(); const d = Math.sign(x2 - x1); c.beginPath(); c.moveTo(x2, y); c.lineTo(x2 - d * 7, y - 4); c.lineTo(x2 - d * 7, y + 4); c.closePath(); c.fill(); c.font = 'italic 14px "STIX Two Text", serif'; c.fillText('v', (x1 + x2) / 2 - 3, y - 6); };
-      if (view === 'garage') arrow(xf + 6, xf + 34, cy + ch / 2);
-      else arrow(xe - 6, xe - 34, top - 22);
-
       // Längen
       c.font = '13px "Patrick Hand", cursive';
       const lenTxt = (v, own) => (own ? `${W4.num(v, 2)} m (Eigenlänge)` : revealLen() ? `${W4.num(v, 2)} m` : '? m');
-      c.fillStyle = cols.ink; c.textAlign = 'center';
-      c.fillText('Auto: ' + lenTxt(sc.carLen, view === 'car'), Math.max(64, Math.min(W - 64, (xr + xf) / 2)), road + 30);
+      c.fillStyle = cols.ink;
+      put('Auto: ' + lenTxt(sc.carLen, view === 'car'), (xr + xf) / 2, road + 30);
       c.fillStyle = cols.pencil;
-      c.fillText('Garage: ' + lenTxt(sc.garLen, view === 'garage'), Math.max(70, Math.min(W - 70, (xe + xx) / 2)), top - 22);
-      c.textAlign = 'left';
+      const [gL, gR] = put('Garage: ' + lenTxt(sc.garLen, view === 'garage'), (xe + xx) / 2, top - 22);
+
+      // Bewegungspfeil: ganz im Bild, nie über der Garagen-Beschriftung
+      c.strokeStyle = cols.red; c.fillStyle = cols.red; c.lineWidth = 2;
+      const arrow = (x1, x2, y) => { c.beginPath(); c.moveTo(x1, y); c.lineTo(x2, y); c.stroke(); const d = Math.sign(x2 - x1); c.beginPath(); c.moveTo(x2, y); c.lineTo(x2 - d * 7, y - 4); c.lineTo(x2 - d * 7, y + 4); c.closePath(); c.fill(); c.font = 'italic 14px "STIX Two Text", serif'; c.fillText('v', (x1 + x2) / 2 - 3, y - 6); };
+      if (view === 'garage') {
+        if (xf + 34 <= W - 4) arrow(xf + 6, xf + 34, cy + ch / 2);
+        else arrow(xf - 32, xf - 4, cy - 10); // am rechten Rand: über dem Auto
+      } else {
+        const x1 = Math.min(xe, gL) - 6;
+        if (x1 - 28 >= 4) arrow(x1, x1 - 28, top - 22);
+        else { const x2 = Math.max(xx, gR) + 6; arrow(x2 + 28, x2, top - 22); } // am linken Rand: rechts neben der Garage
+      }
 
       // Tor-Uhren (bei schmaler Garage versetzt, damit sich die Anzeigen nicht überlappen)
       const tight = Math.abs(xx - xe) < 64;
@@ -266,7 +281,9 @@
     function lockSlider(locked) {
       vSlider.input.disabled = locked;
       lockNote.hidden = !locked;
-      if (locked && beta !== B0) { beta = B0; vSlider.set(B0); g = G(); renderValues(); }
+      vFixed = locked;
+      if (locked && beta !== B0) { beta = B0; g = G(); renderValues(); }
+      vSlider.set(beta); // Anzeige mit bzw. ohne „(fest)“
     }
     const sliderLocked = () => mode === 0 && solvedN < 9 && !finished;
 
