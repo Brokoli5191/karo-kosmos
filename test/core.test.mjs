@@ -107,7 +107,7 @@ test('Ausgabe: wissenschaftlich, gültige Stellen, passende Vorsilbe (nie „0 �
   assert.equal(fmtSci(4.6e14, 2), '4,6·10¹⁴');
   assert.equal(fmtSci(7.27e-5), '7,27·10⁻⁵');
   assert.equal(fmtSci(9.996e5, 3), '1·10⁶');
-  assert.equal(fmtSci(-2.9e-3, 2), '-2,9·10⁻³');
+  assert.equal(fmtSci(-2.9e-3, 2), '−2,9·10⁻³');
   assert.equal(fmtSci(5.5, 2), '5,5');
   assert.equal(fmtSig(0.004567), '0,00457');
   assert.equal(fmtSig(2.5), '2,5');
@@ -133,4 +133,23 @@ test('Ausgabe: wissenschaftlich, gültige Stellen, passende Vorsilbe (nie „0 �
   assert.equal(fmtFix(1234.5, 1), '1234,5');
   assert.equal(ns(fmt(12911)), '12 911');
   assert.equal(ns(fmtFix(10000, 0)), '10 000');
+});
+
+test('Minuszeichen: Ausgabe mit U+2212, nie „−0“, und die Eingabe liest es zurück', () => {
+  assert.equal(fmt(-1.2), '−1,2');
+  assert.equal(fmt(-0.001, 2), '0');
+  assert.equal(fmt(-0, 2), '0');
+  assert.equal(fmtFix(-3.456, 1), '−3,5');
+  assert.equal(fmtFix(-0.04, 1), '0,0');
+  assert.equal(fmtSig(-0.004567), '−0,00457');
+  assert.equal(fmtSig(-2.9e-9), '−2,9·10⁻⁹');
+  assert.equal(fmtQty(-1.2e-9, 's').replace(/ /g, ' '), '−1,2 ns');
+  assert.equal(fmtSci(-Infinity), '−∞');
+  for (const f of [fmt(-1.2), fmtSci(-2.9e-3, 2), fmtSig(-34.5), fmtQty(-1.2e-9, 's'), fmtFix(-7.25, 2)]) {
+    assert.ok(!f.includes('-'), f);
+    assert.ok(Number.isFinite(parseNum(f)), `${f} lesbar`);
+  }
+  near(parseNum(fmt(-1.2)), -1.2);
+  near(parseNum(fmtSci(-2.9e-3, 2)), -2.9e-3);
+  near(toUnit(parseQty(fmtQty(-1.2e-9, 's')), 'ns').value, -1.2);
 });

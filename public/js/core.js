@@ -231,11 +231,16 @@ function shuffle(arr) {
 function fmt(x, digits = 2) {
   if (x === Infinity) return '∞';
   if (!Number.isFinite(x)) return '–';
-  return x.toLocaleString('de-AT', { maximumFractionDigits: digits, minimumFractionDigits: 0, useGrouping: 'min2' });
+  return realMinus(x.toLocaleString('de-AT', { maximumFractionDigits: digits, minimumFractionDigits: 0, useGrouping: 'min2' }));
 }
 function fmtFix(x, digits = 2) {
   if (!Number.isFinite(x)) return x === Infinity ? '∞' : '–';
-  return x.toLocaleString('de-AT', { maximumFractionDigits: digits, minimumFractionDigits: digits, useGrouping: 'min2' });
+  return realMinus(x.toLocaleString('de-AT', { maximumFractionDigits: digits, minimumFractionDigits: digits, useGrouping: 'min2' }));
+}
+/** Echtes Minuszeichen (U+2212) statt Bindestrich; „−0“ (Rundung kleiner Negativzahlen, −0) wird zu „0“. */
+function realMinus(s) {
+  s = s.replace(/-/g, '−');
+  return /^−0(,0*)?$/.test(s) ? s.slice(1) : s;
 }
 
 /* ---------------- Zahlen und Einheiten aus Eingaben lesen ----------------
