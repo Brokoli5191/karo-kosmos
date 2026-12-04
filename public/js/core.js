@@ -7,11 +7,19 @@
 
 const APP = {
   name: 'Karo & Kosmos',
-  version: '1.8.0',
+  version: '1.8.1',
   date: '03.12.2026'
 };
 
 const CHANGELOG = [
+  {
+    v: '1.8.1', date: '04.12.2026', items: [
+      '**Schularbeit:** Deine Prozente werden nie mehr über eine Notengrenze aufgerundet. 89,7 % steht jetzt als 89,7 % da und nicht als 90 %, und die Sterne passen zur Zahl.',
+      '**Fehlerjagd:** Die Liste der typischen Fehler verrät dir nichts mehr im Voraus. Sie erscheint erst, wenn du alle Fehler gefunden hast.',
+      '**Welt 5:** Die richtige Antwort ist nicht mehr auffällig oft die kürzeste.',
+      '**Kleinigkeiten:** Beim Abschluss steht jetzt „Ein Fehlversuch“ oder „2 Fehlversuche“. Negative Zahlen haben ein echtes Minuszeichen (−1,2 ns). Frag Claude bekommt im Comic von Welt 4 die Bildtexte ohne die Rezept-Nummern.'
+    ]
+  },
   {
     v: '1.8.0', date: '04.12.2026', items: [
       '**Welt 9 komplett:** Weltbilder und die Kepler’schen Gesetze, von der runden Erde bis zur Ellipsenbahn. Comic, Beweis-Sammler, Eratosthenes-Experiment, Planetarium, Kepler-Labor, Zeitstrahl-Sortierer, Rechen-Trainer, Fehlerjagd, Schularbeit und Spickzettel.',
