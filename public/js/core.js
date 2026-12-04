@@ -7,11 +7,20 @@
 
 const APP = {
   name: 'Karo & Kosmos',
-  version: '1.7.0',
+  version: '1.8.0',
   date: '03.12.2026'
 };
 
 const CHANGELOG = [
+  {
+    v: '1.8.0', date: '04.12.2026', items: [
+      '**Welt 9 komplett:** Weltbilder und die Kepler’schen Gesetze, von der runden Erde bis zur Ellipsenbahn. Comic, Beweis-Sammler, Eratosthenes-Experiment, Planetarium, Kepler-Labor, Zeitstrahl-Sortierer, Rechen-Trainer, Fehlerjagd, Schularbeit und Spickzettel.',
+      'Im Eratosthenes-Experiment stellst du den Schattenwinkel selbst ein und rechnest wie vor über 2000 Jahren den Erdumfang aus, auch mit der unsicheren Länge eines Stadions.',
+      'Im Planetarium läuft die Mars-Schleife einmal mit der Sonne und einmal mit der Erde in der Mitte. Du findest heraus, warum die Schleife allein noch nicht zwischen den Weltbildern entscheidet.',
+      'Im Kepler-Labor zeichnest du Ellipsen mit Faden und Nadeln, vergleichst gleiche Flächen und prüfst $T^2/a^3$ für die Planeten. Dazu kommt die Falle mit dem Mond.',
+      'Die Schularbeit wiederholt auch Stoff aus Welt 1 und 2, danach ist der Spickzettel frei.'
+    ]
+  },
   {
     v: '1.7.0', date: '03.12.2026', items: [
       '**Welt 7 komplett:** Wien’sches Verschiebungsgesetz, Hertzsprung-Russell-Diagramm und das Leben der Sterne. Comic, Schwarzer-Strahler-Labor, Wien-Rechner, HRD-Sortierspiel, Sternleben-Zeitreise, Zukunft der Sonne, Stern-Detektiv, Fehlerjagd, Schularbeit und Spickzettel.',
