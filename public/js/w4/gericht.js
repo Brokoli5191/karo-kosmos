@@ -210,7 +210,7 @@
           fin.addEventListener('click', () => {
             if (finished) return;
             finished = true; fin.disabled = true;
-            ctx.finish(starsFrom(mistakes, 1, 4), `Alle Paradoxa abgewiesen! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Kein einziges Fehlurteil.'}`);
+            ctx.finish(starsFrom(mistakes, 1, 4), `Alle Paradoxa abgewiesen! ${missText(mistakes, 'Kein einziges Fehlurteil.')}`);
             Progress.clearPart('w4', 'gericht');
           });
           last.add(h('div', { class: 'row' }, fin));

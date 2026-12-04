@@ -118,7 +118,7 @@
     const F = D.flow({
       ctx, mode: 'lamp', total: STEPS.length, label: 'Auftrag', stars: [1, 3],
       extra: () => ({ beta, view }),
-      msg: m => `Lampen-Labor geschafft! ${m ? m + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Die Definition der Gleichzeitigkeit steht jetzt im Formelheft.`,
+      msg: m => `Lampen-Labor geschafft! ${missText(m)} Die Definition der Gleichzeitigkeit steht jetzt im Formelheft.`,
       make: (j, done, next, F) => {
         const S = STEPS[j];
         if (S.kind === 'run') {

@@ -109,3 +109,13 @@ test('fmtSig/fmtQty: erst runden, dann Schreibweise und Einheit wählen', () => 
   assert.match(fmtSig(12300), /^12\s300$/);
   assert.equal(fmtSig(0.0015), '0,0015');
 });
+
+test('missText: Einzahl, Mehrzahl, eigener Text bei null', () => {
+  const { missText } = vm.runInContext('({ missText })', ctx);
+  assert.equal(missText(0), 'Alles auf Anhieb.');
+  assert.equal(missText(0, 'Ohne Fehler.'), 'Ohne Fehler.');
+  assert.equal(missText(undefined), 'Alles auf Anhieb.');
+  assert.equal(missText(1), 'Ein Fehlversuch.');
+  assert.equal(missText(2), '2 Fehlversuche.');
+  assert.equal(missText(11, 'x'), '11 Fehlversuche.');
+});

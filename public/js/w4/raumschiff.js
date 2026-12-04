@@ -307,7 +307,7 @@
       onAll: (last, fresh) => {
         if (fresh) {
           finished = true;
-          ctx.finish(starsFrom(mistakes, 1, 3), `Sternreise geschafft! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Die Reiseformeln stehen jetzt im Formelheft.`);
+          ctx.finish(starsFrom(mistakes, 1, 3), `Sternreise geschafft! ${missText(mistakes)} Die Reiseformeln stehen jetzt im Formelheft.`);
           tabBar.markDone(0);
           Progress.clearPart('w4', 'raumschiff');
         }

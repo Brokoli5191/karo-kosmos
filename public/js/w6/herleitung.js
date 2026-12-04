@@ -82,7 +82,7 @@
         label: 'Teil', defs, P,
         onAll: () => {
           const m = K.mistakesOf(st);
-          ctx.finish(starsFrom(m, 1, 4), `Herleitungen sitzen! ${m ? m + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Jetzt kannst du $v_{schein}$ in der Schularbeit selbst herleiten.`);
+          ctx.finish(starsFrom(m, 1, 4), `Herleitungen sitzen! ${missText(m)} Jetzt kannst du $v_{schein}$ in der Schularbeit selbst herleiten.`);
           P.end();
         }
       }).el,

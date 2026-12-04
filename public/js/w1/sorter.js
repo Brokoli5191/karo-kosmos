@@ -125,7 +125,7 @@
           h('span', { class: 'pixel' }, `${b.name} ${b.sub}`),
           h('ul', { class: 'clog' }, ...deck.filter(C => C.cat === b.id).map(c => h('li', { html: rich(c.t) })))))));
       Progress.clearPart('w1', 'sorter');
-      ctx.finish(starsFrom(mistakes, 1, 4), `Sortiert! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Ohne einen einzigen Fehler.'} Die beiden Postulate stehen jetzt im Formelheft.`);
+      ctx.finish(starsFrom(mistakes, 1, 4), `Sortiert! ${missText(mistakes, 'Ohne einen einzigen Fehler.')} Die beiden Postulate stehen jetzt im Formelheft.`);
       summary.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
     }
 

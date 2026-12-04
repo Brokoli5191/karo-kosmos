@@ -245,7 +245,7 @@
       onSolved: k => { if (k === LAST) renderVals(); },
       onAll: () => {
         const m = K.mistakesOf(st);
-        ctx.finish(starsFrom(m, 1, 3), `Stab-Labor geschafft! ${m ? m + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} „Sehen ≠ Messen“ steht jetzt im Formelheft.`);
+        ctx.finish(starsFrom(m, 1, 3), `Stab-Labor geschafft! ${missText(m)} „Sehen ≠ Messen“ steht jetzt im Formelheft.`);
         P.end();
       }
     }).el);

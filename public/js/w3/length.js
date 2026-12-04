@@ -216,7 +216,7 @@
       ctx, mode: 'length', total: Q.length + 1, label: 'Frage', stars: [1, 4],
       // Neue Frage am Schirm: Labor in ihre Version und ihr System (nicht nach dem Lösen zurückspringen)
       onShow: i => { if (i === shownAt) return; shownAt = i; if (i >= 0 && i < Q.length) setVer(Q[i].v, true, Q[i].f); },
-      msg: m => `Zuglänge aufgelöst! ${m ? m + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Das Rätsel aus Welt 2 ist geknackt.`,
+      msg: m => `Zuglänge aufgelöst! ${missText(m)} Das Rätsel aus Welt 2 ist geknackt.`,
       make: (j, done, next, F) => {
         const onDone = () => next();
         if (j < Q.length) {

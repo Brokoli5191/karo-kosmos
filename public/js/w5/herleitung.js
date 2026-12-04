@@ -68,7 +68,7 @@
     ctx.setHelp({ task: 'Herleitung der Schallformeln des Dopplereffekts: Eine Quelle mit der Frequenz f und ein Ohr, die Luft ruht (Schallgeschwindigkeit c). Einmal bewegt sich die Quelle mit v, einmal das Ohr.' });
     const F = W5Kit.flow({
       ctx, mode: 'herleitung', steps: STEPS, label: 'Aufgabe', stars: [1, 4],
-      msg: m => `Herleitungen sitzen! ${m ? m + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Du kannst jetzt alle vier Schallformeln begründen.`
+      msg: m => `Herleitungen sitzen! ${missText(m)} Du kannst jetzt alle vier Schallformeln begründen.`
     });
     root.append(
       W5Kit.say(W5Kit.WHO.prof, 'Die Mitschrift hat zum Dopplereffekt keine Herleitung, also bauen wir sie selbst: Jeder Schritt darf nur verwenden, was vorher schon dasteht. Die grauen Hinweise **| …** sagen dir, was umgeformt wird.'),

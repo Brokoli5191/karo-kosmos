@@ -302,7 +302,7 @@
       onAll: (last, fresh) => {
         if (!fresh) return;
         finished = true;
-        ctx.finish(starsFrom(mistakes, 0, 2), `Lichtuhr gemeistert! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alle Einstellungen auf Anhieb.'} Die Zeitdilatation ist jetzt im Formelheft.`);
+        ctx.finish(starsFrom(mistakes, 0, 2), `Lichtuhr gemeistert! ${missText(mistakes, 'Alle Einstellungen auf Anhieb.')} Die Zeitdilatation ist jetzt im Formelheft.`);
         tabBar.markDone(0);
         Progress.clearPart('w2', 'lightclock');
         last.add(h('div', { class: 'note', html: rich('**Alle Missionen geschafft!** Im freien Spiel kannst du weiter experimentieren.') }));

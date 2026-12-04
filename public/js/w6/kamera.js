@@ -238,7 +238,7 @@
       onSolved: () => refresh(),
       onAll: () => {
         const m = K.mistakesOf(st);
-        ctx.finish(starsFrom(m, 1, 3), `Laufzeit-Kamera geschafft! ${m ? m + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Die Lichtlaufzeit $t = s/c$ ist jetzt im Formelheft.`);
+        ctx.finish(starsFrom(m, 1, 3), `Laufzeit-Kamera geschafft! ${missText(m)} Die Lichtlaufzeit $t = s/c$ ist jetzt im Formelheft.`);
         P.end();
       }
     }).el);

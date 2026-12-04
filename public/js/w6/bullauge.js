@@ -239,7 +239,7 @@
       onAll: () => {
         const m = K.mistakesOf(st);
         showTail();
-        ctx.finish(starsFrom(m, 1, 3), `Bonus geschafft! ${m ? (m === 1 ? 'Ein Fehlversuch.' : m + ' Fehlversuche.') : 'Alles auf Anhieb.'} Aberration, Doppler-Farben und Terrell-Drehung kennst du jetzt auch.`);
+        ctx.finish(starsFrom(m, 1, 3), `Bonus geschafft! ${missText(m)} Aberration, Doppler-Farben und Terrell-Drehung kennst du jetzt auch.`);
         P.end();
       }
     }).el);

@@ -509,6 +509,9 @@ function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
 /** Sterne aus Fehlerzahl: 0..a → 3, ..b → 2, sonst 1 */
 function starsFrom(mistakes, a = 0, b = 2) { return mistakes <= a ? 3 : mistakes <= b ? 2 : 1; }
 
+/** Fehlversuche als Satz: 'Ein Fehlversuch.' / 'n Fehlversuche.' / none (bei 0) */
+function missText(m, none = 'Alles auf Anhieb.') { return m ? (m === 1 ? 'Ein Fehlversuch.' : m + ' Fehlversuche.') : none; }
+
 /** Sicheres Canvas mit DPR-Skalierung, passt sich der Breite an */
 function makeCanvas(parent, aspect = .75, maxH = 520) {
   const cv = h('canvas', { class: 'px stage-cv' });

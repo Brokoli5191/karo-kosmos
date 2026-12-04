@@ -185,7 +185,7 @@
     const F = D.flow({
       ctx, mode: 'errors', total: ITEMS.length * 2, label: 'Frage', stars: [1, 4],
       make: (j, done, next, F) => (j % 2 ? reasonCard : lineCard)(Math.floor(j / 2), done, next, F),
-      msg: m => `Fehlerjagd geschafft! ${m ? m + ' Fehlversuch(e).' : 'Alle Fehler auf Anhieb gefunden.'} Beide Merksätze kennst du jetzt in der korrigierten Form.`
+      msg: m => `Fehlerjagd geschafft! ${missText(m, 'Alle Fehler auf Anhieb gefunden.')} Beide Merksätze kennst du jetzt in der korrigierten Form.`
     });
     ctx.setHelp({ task: 'Fehlersuche zur Relativität der Gleichzeitigkeit: Von je drei Aussagen ist genau eine falsch. Sie finden und begründen, warum sie falsch ist.', values: {} });
     root.append(

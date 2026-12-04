@@ -141,7 +141,7 @@
     F = W5Kit.flow({
       ctx, mode: 'licht', steps: STEPS, label: 'Frage', stars: [1, 3],
       extra: () => ({ beta, dir, medium, bonus }),
-      msg: m => `Schall gegen Licht geschafft! ${m ? m + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Die beiden Lichtformeln stehen jetzt im Formelheft.`,
+      msg: m => `Schall gegen Licht geschafft! ${missText(m)} Die beiden Lichtformeln stehen jetzt im Formelheft.`,
       onShow: at => { curAt = at; if (ready) applyStep(); }
     });
     function applyStep() {

@@ -340,7 +340,7 @@
       onAll: (last, fresh) => {
         if (fresh) {
           finished = true;
-          ctx.finish(starsFrom(mistakes, 1, 3), `Zwillings-Reise geschafft! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Altersunterschied und Gleichzeitigkeitssprung stehen jetzt im Formelheft.`);
+          ctx.finish(starsFrom(mistakes, 1, 3), `Zwillings-Reise geschafft! ${missText(mistakes)} Altersunterschied und Gleichzeitigkeitssprung stehen jetzt im Formelheft.`);
           tabBar.markDone(0);
           Progress.clearPart('w4', 'zwillinge');
         }

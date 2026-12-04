@@ -279,7 +279,7 @@
     const F = D.flow({
       ctx, mode: 'clocks', total: STEPS.length, label: 'Auftrag', stars: [1, 3],
       extra: () => ({ beta, view }),
-      msg: m => `Uhrenkette geschafft! ${m ? m + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Hintere Uhren gehen vor – und keine ist falsch gestellt. Die Bonus-Formel $Δt = v·L_0/c^2$ steht jetzt im Formelheft.`,
+      msg: m => `Uhrenkette geschafft! ${missText(m)} Hintere Uhren gehen vor – und keine ist falsch gestellt. Die Bonus-Formel $Δt = v·L_0/c^2$ steht jetzt im Formelheft.`,
       make: (j, done, next, F) => {
         const S = STEPS[j];
         if (S.kind === 'run') {

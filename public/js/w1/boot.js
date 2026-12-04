@@ -256,7 +256,7 @@
         if (finished) return;
         finished = true;
         done.disabled = true;
-        ctx.finish(starsFrom(mistakes, 1, 3), `Boot-Rennen geschafft! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alles auf Anhieb richtig.'} Im freien Spiel kannst du weiter experimentieren.`);
+        ctx.finish(starsFrom(mistakes, 1, 3), `Boot-Rennen geschafft! ${missText(mistakes, 'Alles auf Anhieb richtig.')} Im freien Spiel kannst du weiter experimentieren.`);
         tabBar.markDone(0);
         Progress.clearPart('w1', 'boot');
       });

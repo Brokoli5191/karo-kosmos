@@ -232,7 +232,7 @@
           if (finished) return;
           finished = true;
           fin.disabled = true;
-          ctx.finish(starsFrom(mistakes, 1, 4), `Fehlerjagd geschafft! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alle Fehler auf Anhieb gefunden.'} Die Stolperfallen kennst du jetzt.`);
+          ctx.finish(starsFrom(mistakes, 1, 4), `Fehlerjagd geschafft! ${missText(mistakes, 'Alle Fehler auf Anhieb gefunden.')} Die Stolperfallen kennst du jetzt.`);
           Progress.clearPart('w2', 'errors');
         });
         last.add(h('div', { class: 'row' }, fin));

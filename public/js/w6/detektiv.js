@@ -154,7 +154,7 @@
         label: 'Frage', defs, P, again: 'Neue Fälle mit anderen Zahlen',
         onAll: () => {
           const m = K.mistakesOf(st);
-          ctx.finish(starsFrom(m, 2, 5), `Detektiv-Arbeit geschafft! ${m ? m + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Du trennst jetzt sauber: gesehen oder gemessen?`);
+          ctx.finish(starsFrom(m, 2, 5), `Detektiv-Arbeit geschafft! ${missText(m)} Du trennst jetzt sauber: gesehen oder gemessen?`);
           P.end();
         }
       }).el,

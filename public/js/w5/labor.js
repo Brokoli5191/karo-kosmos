@@ -208,7 +208,7 @@
     Fl = W5Kit.flow({
       ctx, mode: 'labor', steps, label: 'Auftrag', stars: [1, 3],
       extra: () => ({ tab, mode, v, vB, d }),
-      msg: m => `Labor geschafft! ${m ? m + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Die vier Schallformeln stehen jetzt im Formelheft.`,
+      msg: m => `Labor geschafft! ${missText(m)} Die vier Schallformeln stehen jetzt im Formelheft.`,
       onShow: at => { curAt = at; if (ready) applyStep(); }
     });
     /** Labor passend zur Frage am Schirm: Teil, verborgene Werte, gesperrtes Abspielen, nötige Einstellung */

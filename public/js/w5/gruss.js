@@ -150,7 +150,7 @@
     F = W5Kit.flow({
       ctx, mode: 'gruss', steps: STEPS, label: 'Frage', stars: [1, 3],
       extra: () => ({ seed }),
-      msg: m => `Grüße gezählt! ${m ? m + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} 20 und 12: Der Dopplereffekt bestätigt das Zwillingsparadoxon.`,
+      msg: m => `Grüße gezählt! ${missText(m)} 20 und 12: Der Dopplereffekt bestätigt das Zwillingsparadoxon.`,
       onShow: at => { curAt = at; if (ready) applyStep(); }
     });
     const lab = labSplit([stage, legendP, counts], [ctrl, F.tally, F.el]);

@@ -421,7 +421,7 @@
       onAll: (last, fresh) => {
         if (fresh) {
           finished = true;
-          ctx.finish(starsFrom(mistakes, 1, 3), `Garagen-Paradoxon gelöst! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Beide haben recht – Gleichzeitigkeit ist relativ.`);
+          ctx.finish(starsFrom(mistakes, 1, 3), `Garagen-Paradoxon gelöst! ${missText(mistakes)} Beide haben recht – Gleichzeitigkeit ist relativ.`);
           tabBar.markDone(0);
           Progress.clearPart('w4', 'garage');
         }

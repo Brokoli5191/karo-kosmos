@@ -151,7 +151,7 @@
         label: 'Schritt', defs, P,
         onAll: () => {
           const m = K.mistakesOf(st);
-          ctx.finish(starsFrom(m, 2, 5), `Fehlerjagd geschafft! ${m ? m + ' Fehlversuch(e).' : 'Alle Fehler auf Anhieb gefunden.'} Die vier Fallen dieser Welt kennst du jetzt.`);
+          ctx.finish(starsFrom(m, 2, 5), `Fehlerjagd geschafft! ${missText(m, 'Alle Fehler auf Anhieb gefunden.')} Die vier Fallen dieser Welt kennst du jetzt.`);
           P.end();
         }
       }).el,

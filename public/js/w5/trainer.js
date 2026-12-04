@@ -140,7 +140,7 @@
     const F = W5Kit.flow({
       ctx, mode: 'trainer', steps, label: 'Schritt', stars: [2, 5], review: false,
       extra: () => ({ seed }),
-      msg: m => `Rechen-Trainer geschafft! ${m ? m + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Beim nächsten Mal kommen neue Zahlen.`
+      msg: m => `Rechen-Trainer geschafft! ${missText(m)} Beim nächsten Mal kommen neue Zahlen.`
     });
     root.append(...[
       W5Kit.say(W5Kit.WHO.prof, 'Sechs Aufgaben mit Zufallszahlen. Jede in zwei Schritten: **erst die Formel wählen, dann rechnen.** Frag dich immer: Schall oder Licht? Wer bewegt sich gegenüber der Luft? Nähern oder entfernen? Und rechne $v$ in m/s um.'),

@@ -187,7 +187,7 @@
             if (finished) return;
             finished = true;
             fin.disabled = true;
-            ctx.finish(starsFrom(mistakes, 0, 2), `γ-Werkstatt geschafft! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alles auf Anhieb richtig.'} $γ$ und $v(γ)$ sind jetzt im Formelheft.`);
+            ctx.finish(starsFrom(mistakes, 0, 2), `γ-Werkstatt geschafft! ${missText(mistakes, 'Alles auf Anhieb richtig.')} $γ$ und $v(γ)$ sind jetzt im Formelheft.`);
             tabBar.markDone(1);
             Progress.clearPart('w2', 'gamma');
             last.add(h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { tabBar.select(2); tab = 2; show(); } }, 'Zu den Grenzfällen')));

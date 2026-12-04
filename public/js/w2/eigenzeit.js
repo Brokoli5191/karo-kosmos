@@ -204,7 +204,7 @@
             if (finished) return;
             finished = true;
             fin.disabled = true;
-            ctx.finish(starsFrom(mistakes, 1, 4), `Eigenzeit-Detektiv geschafft! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alle Fälle auf Anhieb richtig.'} Du erkennst jetzt, wem die Uhr gehört.`);
+            ctx.finish(starsFrom(mistakes, 1, 4), `Eigenzeit-Detektiv geschafft! ${missText(mistakes, 'Alle Fälle auf Anhieb richtig.')} Du erkennst jetzt, wem die Uhr gehört.`);
             Progress.clearPart('w2', 'eigenzeit');
             last.add(h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { Sound.play('click'); restart(); } }, 'Neu starten mit anderen Zahlen')));
           });

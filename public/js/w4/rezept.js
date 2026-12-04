@@ -325,7 +325,7 @@
     }
     function finish() {
       finished = true;
-      ctx.finish(starsFrom(mistakes, 2, 6), `Rezept-Trainer geschafft! ${mistakes ? mistakes + ' Fehlversuch(e) in allen Schritten zusammen.' : 'Alle Schritte auf Anhieb.'} Das Rezept sitzt.`);
+      ctx.finish(starsFrom(mistakes, 2, 6), `Rezept-Trainer geschafft! ${mistakes ? (mistakes === 1 ? 'Insgesamt ein Fehlversuch.' : `Insgesamt ${mistakes} Fehlversuche.`) : 'Alle Schritte auf Anhieb.'} Das Rezept sitzt.`);
       Progress.clearPart('w4', 'rezept');
       doneScreen();
     }

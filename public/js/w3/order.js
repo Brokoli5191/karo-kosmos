@@ -109,7 +109,7 @@
     const F = D.flow({
       ctx, mode: 'order', total: QS.length, label: 'Frage', make, stars: [1, 4], review: false,
       extra: () => ({ seed }),
-      msg: m => `Reihenfolge-Richter geschafft! ${m ? m + ' Fehlversuch(e).' : 'Alle Urteile auf Anhieb.'} Die Regel $Δx > c·Δt$ steht jetzt im Formelheft.`
+      msg: m => `Reihenfolge-Richter geschafft! ${missText(m, 'Alle Urteile auf Anhieb.')} Die Regel $Δx > c·Δt$ steht jetzt im Formelheft.`
     });
     ctx.setHelp({ task: 'Kausalität und Reihenfolge von Ereignissen: Zwei Ereignisse mit Abstand Δx und Zeitabstand Δt. Ist Δx > c·Δt, hängt die Reihenfolge vom Inertialsystem ab (gleichzeitig im IS mit v = c²·Δt/Δx); ist Δx ≤ c·Δt, ist sie in allen Inertialsystemen gleich.', values: {} });
     root.append(...[

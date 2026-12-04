@@ -277,7 +277,7 @@
           if (finished) return;
           finished = true;
           fin.disabled = true;
-          ctx.finish(starsFrom(mistakes, 0, 2), `Myon-Mission geschafft! ${mistakes ? mistakes + ' Fehlversuch(e).' : 'Alle Fragen auf Anhieb richtig.'} Beide Sichten liefern dasselbe Ergebnis.`);
+          ctx.finish(starsFrom(mistakes, 0, 2), `Myon-Mission geschafft! ${missText(mistakes, 'Alle Fragen auf Anhieb richtig.')} Beide Sichten liefern dasselbe Ergebnis.`);
           Progress.clearPart('w2', 'myon');
         });
         last.add(h('div', { class: 'row' }, fin));

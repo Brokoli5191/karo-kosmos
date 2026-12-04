@@ -173,7 +173,7 @@
     const F = W5Kit.flow({
       ctx, mode: 'spektrum', steps, label: 'Frage', stars: [2, 5], review: false,
       extra: () => ({ seed }),
-      msg: m => `Detektiv-Arbeit erledigt! ${m ? m + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Die Formel für die Rotverschiebung steht jetzt im Formelheft.`
+      msg: m => `Detektiv-Arbeit erledigt! ${missText(m)} Die Formel für die Rotverschiebung steht jetzt im Formelheft.`
     });
     root.append(...[
       W5Kit.say(W5Kit.WHO.prof, 'Jedes Atom hat seine eigenen Linien, wie ein Fingerabdruck: Wasserstoff zum Beispiel Hα bei **656,3 nm**. Vergleiche das Labor mit dem Stern: Wohin ist die Linie gewandert, und wie weit? Die **Lupe** zeigt kleine Verschiebungen. Für $v ≪ c$ gilt $z = \\frac{Δλ}{λ} ≈ \\frac{v}{c}$.'),

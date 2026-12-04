@@ -221,7 +221,7 @@
     const F = D.flow({
       ctx, mode: 'signal', total: 6, label: 'Aufgabe', make, stars: [1, 3], review: false,
       extra: () => ({ seed, rev: [...rev] }),
-      msg: m => `Sehen oder Passieren geschafft! ${m ? m + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} Merke: Nach dem Herausrechnen der Laufzeit bleibt der Unterschied zwischen den Systemen.`
+      msg: m => `Sehen oder Passieren geschafft! ${missText(m)} Merke: Nach dem Herausrechnen der Laufzeit bleibt der Unterschied zwischen den Systemen.`
     });
     ctx.setHelp({ task: 'Zeitpunkte von Ereignissen aus Lichtsignalen bestimmen: Zeitpunkt des Ereignisses = Ankunftszeit des Lichts minus Laufzeit (Abstand/c), dann über Gleichzeitigkeit urteilen – am Bahnsteig und für zwei Beobachter in verschiedenen Inertialsystemen.', values: {} });
     root.append(...[

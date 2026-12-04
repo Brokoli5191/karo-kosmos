@@ -204,7 +204,7 @@
         const m = K.mistakesOf(st);
         tabBar.markDone(0);
         refreshLock(); renderFree();
-        ctx.finish(starsFrom(m, 1, 4), `Überlicht-Rätsel geschafft! ${m ? m + ' Fehlversuch(e).' : 'Alles auf Anhieb.'} $v_{schein} = \\frac{v}{1 − v/c}$ ist jetzt im Formelheft.`);
+        ctx.finish(starsFrom(m, 1, 4), `Überlicht-Rätsel geschafft! ${missText(m)} $v_{schein} = \\frac{v}{1 − v/c}$ ist jetzt im Formelheft.`);
         P.end();
       }
     });

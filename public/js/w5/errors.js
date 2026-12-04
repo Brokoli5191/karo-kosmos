@@ -185,7 +185,7 @@
     const classics = why('**Die Klassiker beim Dopplereffekt:** Lichtgeschwindigkeit in der Schallformel · Formel für Quelle und Beobachter verwechselt · Vorzeichen (Kontrolle: nähern ⇒ höher) · „der Ton wird immer höher“ · „lauter ist höher“ · Licht mit der Schallformel · $z ≈ v/c$ bei großem $v$ · beim Radar den Faktor 2 vergessen.', 'Die Klassiker');
     const F = W5Kit.flow({
       ctx, mode: 'errors', steps: STEPS, label: 'Schritt', stars: [2, 5],
-      msg: m => `Fehlerjagd geschafft! ${m ? m + ' Fehlversuch(e).' : 'Alle Fehler auf Anhieb gefunden.'} Die Stolperfallen kennst du jetzt.`,
+      msg: m => `Fehlerjagd geschafft! ${missText(m, 'Alle Fehler auf Anhieb gefunden.')} Die Stolperfallen kennst du jetzt.`,
       onShow: (at, F2) => { classics.hidden = !(F2.readOnly || F2.n >= STEPS.length); }
     });
     root.append(
