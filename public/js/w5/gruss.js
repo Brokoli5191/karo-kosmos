@@ -91,8 +91,8 @@
         q: 'Einstein empfängt insgesamt 12 Grüße, Zweistein 20. Was zeigt diese Zählung?',
         task: 'Zwillinge: Einstein bleibt auf der Erde, Zweistein fliegt mit 0,8·c zu einem Stern in 8 Lichtjahren und zurück. Jeder schickt pro eigenem Jahr einen Lichtgruß. Einstein empfängt insgesamt 12 Grüße, Zweistein 20. Was zeigt diese Zählung?',
         opts: [
-          { t: 'Einstein ist 20 Jahre gealtert, Zweistein nur 12.', ok: true, why: 'Genau. Jeder Gruß steht für ein Lebensjahr des Absenders: Zweistein zählt 20 von Einstein, Einstein 12 von Zweistein. Das Zwillingsparadoxon, mit Licht nachgezählt.' },
-          { t: 'Beide sind gleich alt, nur die Grüße kamen ungleich an.', why: 'Am Ende sind alle Grüße angekommen: 20 gegen 12. Die Zahl der Grüße ist die Zahl der Geburtstage, sie sind nicht gleich alt.' },
+          { t: 'Einstein ist um 20 Jahre gealtert, Zweistein nur um 12 Jahre.', ok: true, why: 'Genau. Jeder Gruß steht für ein Lebensjahr des Absenders: Zweistein zählt 20 von Einstein, Einstein 12 von Zweistein. Das Zwillingsparadoxon, mit Licht nachgezählt.' },
+          { t: 'Beide sind gleich alt, nur die Grüße kamen ungleich schnell an.', why: 'Am Ende sind alle Grüße angekommen: 20 gegen 12. Die Zahl der Grüße ist die Zahl der Geburtstage, sie sind nicht gleich alt.' },
           { t: 'Ein Teil von Zweisteins Grüßen ging unterwegs verloren.', why: 'Kein Gruß geht verloren. Zweistein hat nur 12 abgeschickt, weil für ihn nur 12 Jahre vergangen sind.' }
         ], hint: 'Jeder schickt pro eigenem Jahr genau einen Gruß.' },
       { kind: 'num', trip: 'transfer', label: 'Transfer', hide: ['see', 'zTurn', ...E],

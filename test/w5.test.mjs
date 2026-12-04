@@ -287,6 +287,40 @@ test('Alle Multiple-Choice-Fragen der Welt: richtige Antwort höchstens in jeder
   }
 });
 
+/** Anteil der Fragen, bei denen die richtige Antwort strikt die kürzeste ist */
+function shortestShare(list) {
+  let n = 0, shortest = 0;
+  for (const opts of list) {
+    n++;
+    const ok = lenOf(opts.find(o => o.ok).t), other = Math.min(...opts.filter(o => !o.ok).map(o => lenOf(o.t)));
+    if (ok < other) shortest++;
+  }
+  return shortest / n;
+}
+
+test('Alle Multiple-Choice-Fragen der Welt: richtige Antwort höchstens bei 35 % strikt die kürzeste und manchmal die längste', () => {
+  const mcOf = steps => steps.filter(S => S.kind === 'mcq').map(S => S.opts);
+  const fixed = [...W5.comic.filter(p => p.q).map(p => p.q.opts), ...mcOf(W5.labor), ...mcOf(W5.herleitung), ...mcOf(W5.licht),
+    ...W5.errors.map(I => I.reason.opts), ...W5.boss.MC.map(m => m.opts)];
+  const groups = {
+    'feste Karten': fixed,
+    Trainer: SEEDS(200).flatMap(s => mcOf(trainerSteps(s))),
+    Spektrum: SEEDS(200).flatMap(s => mcOf(spektrumSteps(s))),
+    Grußkarten: [0, 1, 2, 3, 4, 5].flatMap(i => mcOf(grussSteps(i)))
+  };
+  for (const [name, list] of Object.entries(groups)) {
+    assert.ok(list.length >= 10, `${name}: nur ${list.length} Listen`);
+    assert.ok(shortestShare(list) <= .35, `${name}: richtige Antwort in ${Math.round(shortestShare(list) * 100)} % der Fragen strikt die kürzeste`);
+  }
+  const pooled = Object.values(groups).flat();
+  assert.ok(shortestShare(pooled) <= .35, `Welt 5 gesamt: ${Math.round(shortestShare(pooled) * 100)} % strikt die kürzeste`);
+  // Je Karte (feste Karten, ein Durchgang der Zufallsmodi): auch einzelne Kartenarten dürfen das Muster nicht haben
+  const run = oneRun(7).flatMap(([, steps]) => mcOf(steps));
+  assert.ok(shortestShare([...fixed, ...run]) <= .35, `ein Durchgang: ${Math.round(shortestShare([...fixed, ...run]) * 100)} % strikt die kürzeste`);
+  const longN = fixed.filter(opts => lenOf(opts.find(o => o.ok).t) > Math.max(...opts.filter(o => !o.ok).map(o => lenOf(o.t)))).length;
+  assert.ok(longN >= 3, `richtige Antwort nur in ${longN} festen Karten die längste`);
+});
+
 /* ---------------- Schall-Aufgaben: Formeln klar getrennt, Toleranz 1 %, falsche Formel erkannt ----------------
    Gerechnet wie in der Schule: Faktor auf 3 geltende Ziffern, Ergebnis auf 3 geltende Ziffern. */
 const r3 = x => Number(x.toPrecision(3));

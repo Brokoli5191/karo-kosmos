@@ -47,9 +47,9 @@
   /* ---------- Fälle → Fragen ---------- */
   function dirOpts(away, ctxWho) {
     return [
-      { t: `${ctxWho} entfernt sich von uns: Rotverschiebung.`, ok: away, why: away ? 'Richtig: $λ\' > λ$, die Linie ist zum roten Ende verschoben – die Quelle entfernt sich.' : 'Bei Rotverschiebung wäre $λ\'$ größer als im Labor. Hier ist $λ\'$ kleiner.' },
-      { t: `${ctxWho} kommt auf uns zu: Blauverschiebung.`, ok: !away, why: !away ? 'Richtig: $λ\' < λ$, die Linie ist zum blauen Ende verschoben – die Quelle kommt näher.' : 'Bei Blauverschiebung wäre $λ\'$ kleiner als im Labor. Hier ist $λ\'$ größer.' },
-      { t: `${ctxWho} ist heißer, das verschiebt die Linie.`, why: 'Die Lage einer Linie hängt vom Atom ab (Wasserstoff bleibt Wasserstoff), nicht von der Temperatur. Verschoben wird sie durch die Bewegung in Blickrichtung.' }
+      { t: `${ctxWho} entfernt sich von uns: Die Linie liegt bei größerer Wellenlänge als im Labor, das ist Rotverschiebung.`, ok: away, why: away ? 'Richtig: $λ\' > λ$, die Linie ist zum roten Ende verschoben – die Quelle entfernt sich.' : 'Bei Rotverschiebung wäre $λ\'$ größer als im Labor. Hier ist $λ\'$ kleiner.' },
+      { t: `${ctxWho} kommt auf uns zu: Die Linie liegt bei kleinerer Wellenlänge als im Labor, das ist Blauverschiebung.`, ok: !away, why: !away ? 'Richtig: $λ\' < λ$, die Linie ist zum blauen Ende verschoben – die Quelle kommt näher.' : 'Bei Blauverschiebung wäre $λ\'$ kleiner als im Labor. Hier ist $λ\'$ größer.' },
+      { t: `${ctxWho} ist heißer, und die höhere Temperatur verschiebt die Linie im Spektrum.`, why: 'Die Lage einer Linie hängt vom Atom ab (Wasserstoff bleibt Wasserstoff), nicht von der Temperatur. Verschoben wird sie durch die Bewegung in Blickrichtung.' }
     ];
   }
 
@@ -147,9 +147,9 @@
         ], hint: '$z = \\frac{λ\' − λ}{λ}$.', solution: `$z = \\frac{λ' − λ}{λ} = \\frac{${fmt(lamO, 1)} − ${lam}}{${lam}} = ${fmt(S5.z, 2)}$` });
       steps.push({ kind: 'mcq', label: 'Fall 5 · Näherung?', q: `${t5} Die Rotverschiebung ist $z = ${fmt(S5.z, 2)}$. Darf man hier die Geschwindigkeit mit $v ≈ z·c$ ausrechnen?`, pre,
         opts: [
-          { t: 'Nein, $z ≈ v/c$ gilt nur, solange $v ≪ c$ ist.', ok: true, why: `Die Näherung $z ≈ v/c$ stammt aus kleinen Geschwindigkeiten. Hier gäbe sie $v ≈ ${fmt(S5.z, 2)}·c$${S5.z > 1 ? ', schneller als Licht' : S5.z === 1 ? ', also genau Lichtgeschwindigkeit, für ein Raumschiff unmöglich' : ''}. Exakt gilt $1 + z = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$.` },
-          { t: 'Ja, $z ≈ v/c$ gilt bei jeder Geschwindigkeit.', why: 'Schon bei $v = 0{,}5·c$ ist exakt $z ≈ 0{,}73$, nicht $0{,}5$. Für große $v$ braucht man die exakte Formel.' },
-          { t: 'Ja, aber nur, wenn sich die Quelle entfernt.', why: 'Die Richtung ist nicht das Problem: Die Näherung gilt beim Nähern und beim Entfernen, aber nur für $v ≪ c$.' }
+          { t: 'Nein, $z ≈ v/c$ gilt nur für $v ≪ c$, für große $v$ braucht man die exakte Formel.', ok: true, why: `Die Näherung $z ≈ v/c$ stammt aus kleinen Geschwindigkeiten. Hier gäbe sie $v ≈ ${fmt(S5.z, 2)}·c$${S5.z > 1 ? ', schneller als Licht' : S5.z === 1 ? ', also genau Lichtgeschwindigkeit, für ein Raumschiff unmöglich' : ''}. Exakt gilt $1 + z = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$.` },
+          { t: 'Ja, $z ≈ v/c$ gilt bei jeder Geschwindigkeit, auch nahe an der Lichtgeschwindigkeit.', why: 'Schon bei $v = 0{,}5·c$ ist exakt $z ≈ 0{,}73$, nicht $0{,}5$. Für große $v$ braucht man die exakte Formel.' },
+          { t: 'Ja, aber nur, wenn sich die Quelle entfernt, beim Annähern gilt sie nicht.', why: 'Die Richtung ist nicht das Problem: Die Näherung gilt beim Nähern und beim Entfernen, aber nur für $v ≪ c$.' }
         ], hint: 'Wofür steht das „≈“ in $z ≈ v/c$?',
         after: 'Exakt gilt $1 + z = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$. Für $v ≪ c$ ist das ungefähr $1 + \\frac{v}{c}$. Bei Sternen (einige 10 bis 100 km/s) ist der Unterschied winzig.' });
       steps.push({ kind: 'num', label: 'Fall 5 · Geschwindigkeit', q: `${t5} Umgestellt gilt für Licht exakt: $\\frac{v}{c} = \\frac{k^2 − 1}{k^2 + 1}$ mit $k = \\frac{λ'}{λ}$. Wie schnell entfernt sich Zweistein? Gib $v$ als Vielfaches von $c$ an.`, pre, unit: '$c$', answer: S5.beta, rel: .02,
