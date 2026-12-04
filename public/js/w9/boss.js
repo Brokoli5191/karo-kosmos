@@ -232,7 +232,7 @@
       if (submitted) return;
       const got = Math.round(Object.values(pts).reduce((a, b) => a + b, 0) * 100) / 100;
       // Rundungsrauschen weg, bevor abgerundet wird: 33,3 von 37 Punkten sind genau 90 %, nicht 89,99999…
-      const pct = Math.round(100 * got / TOTAL * 1e6) / 1e6;
+      const pct = bossPct(got, TOTAL);
       const grade = GRADES.find(g => pct >= g[0])[1];
       const stars = pct >= 90 ? 3 : pct >= 70 ? 2 : 1;
       const weak = {};
@@ -240,7 +240,7 @@
       result.innerHTML = '';
       result.append(h('div', { class: 'sheet stack grade-card', style: { position: 'relative' } },
         h('h2', {}, 'Ergebnis'),
-        h('div', { class: 'big-num' }, `${fmt(got, 2)} / ${TOTAL} Punkte · ${fmt(Math.floor(pct * 10) / 10, 1)} %`),
+        h('div', { class: 'big-num' }, `${fmt(got, 2)} / ${TOTAL} Punkte · ${bossPctText(pct)} %`),
         h('div', { class: 'grade pixel' }, grade),
         h('p', { class: 'muted' }, 'Notenschlüssel nur als Beispiel (87,5 / 75 / 62,5 / 50 %). Deine Lehrkraft legt ihren eigenen fest.'),
         Object.keys(weak).length ? h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Zum Wiederholen:'),

@@ -198,7 +198,7 @@ test('Fehlversuche zählen sofort: liveMiss statt Zählen beim Lösen', () => {
   assert.match(b, /onMiss: \(\) => addMiss\('d0'\)\(1\)/);
   assert.match(b, /derPts\(missOf\('d0'\)\)/);
   // Prozent abgerundet: nie über einer Stern- oder Notengrenze, die nicht erreicht ist
-  assert.match(b, /fmt\(Math\.floor\(pct \* 10\) \/ 10, 1\)/);
+  assert.match(b, /bossPctText\(pct\)/);
 });
 
 test('Lichtuhr: Zielfenster ±0,005 trennt richtig und falsch, Start bei 0,3 c löst keine Mission', () => {

@@ -119,3 +119,26 @@ test('missText: Einzahl, Mehrzahl, eigener Text bei null', () => {
   assert.equal(missText(2), '2 Fehlversuche.');
   assert.equal(missText(11, 'x'), '11 Fehlversuche.');
 });
+
+test('bossPct: Schwellen ohne Gleitkomma-Rauschen, Anzeige abgerundet, alle neun Schularbeiten benutzen den Helfer', () => {
+  const { bossPct, bossPctText } = vm.runInContext('({ bossPct, bossPctText })', ctx);
+  const stars = p => (p >= 90 ? 3 : p >= 70 ? 2 : 1);
+  // genau 90 % aus einer Bruchsumme: 0,1 + 0,2 + … trifft sonst 89,99999999
+  let got = 0; for (let i = 0; i < 333; i++) got += 0.1; // 33,3 (mit Rauschen)
+  assert.notEqual(100 * got / 37, 90);
+  assert.equal(bossPct(got, 37), 90);
+  assert.equal(stars(bossPct(got, 37)), 3);
+  assert.equal(bossPctText(bossPct(got, 37)), '90,0');
+  // 89,96 % bleibt unter der Grenze und zeigt 89,9 (nicht 90)
+  assert.equal(stars(bossPct(89.96, 100)), 2);
+  assert.equal(bossPctText(bossPct(89.96, 100)), '89,9');
+  assert.equal(bossPctText(bossPct(74.6, 100)), '74,6');
+  assert.equal(bossPctText(bossPct(57.3, 100)), '57,3');
+  assert.equal(bossPctText(bossPct(37, 37)), '100,0');
+  assert.equal(bossPctText(bossPct(0, 37)), '0,0');
+  for (let w = 1; w <= 9; w++) {
+    const s = fs.readFileSync(new URL(`../public/js/w${w}/boss.js`, import.meta.url), 'utf8');
+    assert.ok(s.includes('const pct = bossPct(got, TOTAL);') && s.includes('${bossPctText(pct)} %'), `W${w}: Boss ohne gemeinsamen Prozent-Helfer`);
+    assert.ok(!/fmt\(pct,/.test(s), `W${w}: Prozent darf nicht gerundet angezeigt werden`);
+  }
+});

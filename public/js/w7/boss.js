@@ -241,7 +241,7 @@
     submit.addEventListener('click', () => {
       if (submitted) return;
       const got = Object.values(pts).reduce((a, b) => a + b, 0);
-      const pct = 100 * got / TOTAL;
+      const pct = bossPct(got, TOTAL);
       const grade = GRADES.find(g => pct >= g[0])[1];
       const stars = pct >= 90 ? 3 : pct >= 70 ? 2 : 1;
       const weak = {};
@@ -249,7 +249,7 @@
       result.innerHTML = '';
       result.append(h('div', { class: 'sheet stack grade-card', style: { position: 'relative' } },
         h('h2', {}, 'Ergebnis'),
-        h('div', { class: 'big-num' }, `${fmt(got, 2)} / ${TOTAL} Punkte · ${fmt(Math.floor(pct * 10) / 10, 1)} %`),
+        h('div', { class: 'big-num' }, `${fmt(got, 2)} / ${TOTAL} Punkte · ${bossPctText(pct)} %`),
         h('div', { class: 'grade pixel' }, grade),
         h('p', { class: 'muted' }, 'Notenschlüssel nur als Beispiel (87,5 / 75 / 62,5 / 50 %). Deine Lehrkraft legt ihren eigenen fest.'),
         Object.keys(weak).length ? h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Zum Wiederholen:'),
