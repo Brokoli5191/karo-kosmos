@@ -346,7 +346,7 @@
       Store.save();
     }
     // Für Claude ohne die Spiel-Etiketten „Rezept, Schritt n“ (Claude kennt die sechs Schritte nicht); im Comic bleiben sie sichtbar
-    const askCap = cap => plain(cap).replace(/(?:Rezept, )?Schritte? \d+(?: und \d+)?(?:, \S+ Teil)?(?:: |, )(\S)/g, (m, c) => c.toUpperCase());
+    const askCap = cap => plain(cap).replace(/(?:Rezept, )?Schritte? \d+(?: und \d+)?(?:, \S+ Teil)?(?:: |, )(\S)/g, (m, c) => (/[a-zäöü]/.test(c) ? c.toUpperCase() : c));
     const sayEl = say => (say ? profSays(say.html, { scale: 2, who: say.who, sprite: say.sprite, over: say.over }) : null);
 
     function show(dir = 0) {
