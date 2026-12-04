@@ -197,10 +197,13 @@
       return askCtx(card, { lab: false }, false);
     }
 
+    // Die Liste der Klassiker verrät die Fehler: erst nach der letzten Frage (und beim Nachlesen)
+    const classics = why('**Die sechs Klassiker von Welt 4:** „ist ja symmetrisch“, „die Beschleunigung bremst die Uhr“, „beim Garagen-Paradoxon hat einer unrecht“, „Längenkontraktion ist nur optisch“, Eigenzeit beim falschen Zwilling und die nicht kontrahierte Strecke für die Besatzung. Dazu: Größen aus zwei Systemen mischen. Gegen fast alle hilft das Rezept – vor allem die Gegenprobe.', 'Die Klassiker');
+    classics.hidden = solvedN < TOTAL;
     const F = qFlow({
       label: 'Frage', total: TOTAL, solved: solvedN, at,
       make: (j, done, next) => (j % 2 ? reasonCard : lineCard)(Math.floor(j / 2), done, next),
-      save: o => { solvedN = o.n; at = o.at; persist(); },
+      save: o => { solvedN = o.n; at = o.at; persist(); classics.hidden = solvedN < TOTAL; },
       onAll: (last, fresh) => {
         if (ctx.done() && !fresh) { last.add(h('div', { class: 'note', html: rich('**Alle Fehler gefunden!** Die Stolperfallen der Verknüpfungsaufgaben kennst du jetzt.') })); return; }
         const fin = h('button', { class: 'btn primary', type: 'button' }, 'Fertig');
@@ -217,7 +220,8 @@
     root.append(
       profSays('In jeder Karte ist **genau eine** Zeile falsch. Tippe zuerst die falsche Zeile an – dann begründe, warum sie falsch ist. Die Fehler sind die Klassiker bei Verknüpfungsaufgaben.', { scale: 2 }),
       h('div', { class: 'w4-head' }, h('span', { class: 'pixel' }, 'Fehlerjagd'), tally), F.el,
-      why('**Die sechs Klassiker von Welt 4:** „ist ja symmetrisch“, „die Beschleunigung bremst die Uhr“, „beim Garagen-Paradoxon hat einer unrecht“, „Längenkontraktion ist nur optisch“, Eigenzeit beim falschen Zwilling und die nicht kontrahierte Strecke für die Besatzung. Dazu: Größen aus zwei Systemen mischen. Gegen fast alle hilft das Rezept – vor allem die Gegenprobe.', 'Die Klassiker'));
+      classics
+    );
     showTally();
   });
 })();

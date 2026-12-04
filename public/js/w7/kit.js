@@ -263,7 +263,7 @@ const W7 = (() => {
    * „Fertig“ (nach der letzten Frage): ctx.finish, dann Progress.clearPart – danach wird nichts mehr gespeichert.
    * review: Kommt man nach dem Abschluss ohne Zwischenstand zurück, stehen alle Fragen gelöst da (nur lesen,
    * nichts wird gespeichert), mit „Nochmal von vorne“. review: false (Zufallsaufgaben): gleich ein neuer Durchgang.
-   * again() = Startwerte einer Wiederholung (z. B. neuer Seed). onShow(i) meldet die Frage am Schirm.
+   * again() = Startwerte einer Wiederholung (z. B. neuer Seed). onShow(i, F) meldet die Frage am Schirm.
    */
   function flow({ ctx, mode, total, label = 'Frage', make, stars = [1, 3], msg, extra = null, review = true, onShow = null, onFinish = null, again = null, againLabel = 'Nochmal von vorne' }) {
     const key = 'w7/' + mode;
@@ -307,7 +307,7 @@ const W7 = (() => {
         if (!done && !el._ownMiss) liveMiss(el, F.miss);
         return el;
       },
-      save: s => { F.n = s.n; F.at = s.at; F.persist(); if (onShow) onShow(s.at); },
+      save: s => { F.n = s.n; F.at = s.at; F.persist(); if (onShow) onShow(s.at, F); },
       onAll: (last, isFresh) => {
         if (F.readOnly && !isFresh) {
           addTo(last, h('div', { class: 'note stack-s' }, h('div', { html: rich('**Alles gelöst.** Mit „Zurück“ kannst du jede Frage nochmal ansehen und dazu Claude fragen.') }),
@@ -332,7 +332,7 @@ const W7 = (() => {
     F.el = Q.el; F.st = Q.st; F.q = Q;
     F.cur = () => Q.st.index;
     showTally();
-    if (onShow) onShow(Q.st.index);
+    if (onShow) onShow(Q.st.index, F);
     return F;
   }
 

@@ -180,15 +180,19 @@
       W8.scene(card, `Karte ${i + 1}: die falsche Zeile`, rich(I.lines[I.wrong].t));
       return W8.own(card);
     }
+    // Die Liste der Fallen verrät die Fehler: erst nach der letzten Frage (und beim Nachlesen)
+    const classics = why('**Die fünf Fallen:** (1) Im Inertialsystem gibt es keine Zentrifugalkraft. (2) Die losgelassene Kugel fliegt tangential, nicht radial. (3) Den Badewannen-Wirbel bestimmt nicht Coriolis. (4) Nordhalbkugel rechts, Südhalbkugel links. (5) $F = 2·m·v·ω$ gilt nur für $v ⟂ ω$.', 'Die Fallen dieser Welt');
     const F = W8.flow({
       ctx, mode: 'errors', total: ITEMS.length * 2, label: 'Frage', stars: [1, 4],
+      onShow: (at, F2) => { classics.hidden = !(F2.readOnly || F2.n >= ITEMS.length * 2); },
       make: (j, done, next) => (j % 2 ? reasonCard : findCard)(Math.floor(j / 2), done, next),
       msg: m => `Fehlerjagd geschafft! ${m ? `${m} Fehlversuch${m === 1 ? '' : 'e'}.` : 'Alle Fehler auf Anhieb gefunden.'} Die Fallen dieser Welt kennst du jetzt.`
     });
     root.append(
-      W8.say(W8.PROF, 'In jeder Karte ist **genau eine** Zeile falsch. Tipp sie an – danach begründest du, warum sie falsch ist. Die Klassiker dieser Welt: Zentrifugalkraft im Inertialsystem, die Kugel „fliegt nach außen“, Badewanne, Nord und Süd, Coriolis blind angewendet.'),
+      W8.say(W8.PROF, 'In jeder Karte ist **genau eine** Zeile falsch. Tipp sie an – danach begründest du, warum sie falsch ist. Die typischen Fallen dieser Welt siehst du erst nach der letzten Karte.'),
       F.tally, F.el,
-      why('**Die fünf Fallen:** (1) Im Inertialsystem gibt es keine Zentrifugalkraft. (2) Die losgelassene Kugel fliegt tangential, nicht radial. (3) Den Badewannen-Wirbel bestimmt nicht Coriolis. (4) Nordhalbkugel rechts, Südhalbkugel links. (5) $F = 2·m·v·ω$ gilt nur für $v ⟂ ω$.', 'Die Fallen dieser Welt'));
+      classics
+    );
   }
   render.data = { ITEMS };
   registerMode('w8', 'errors', render);

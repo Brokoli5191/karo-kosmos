@@ -175,7 +175,7 @@ const W8 = (() => {
    * danach wird nichts mehr gespeichert. Kommt man nach dem Abschluss ohne Zwischenstand zurück, stehen alle Fragen
    * gelöst da (nur ansehen, nichts wird gespeichert), dazu „Nochmal von vorne“ für eine echte Wiederholung.
    * review: false (Zufallsaufgaben) beginnt dann gleich frisch; again = Knopf für eine neue Runde nach „Fertig“.
-   * onShow(i) meldet, welche Frage gerade am Schirm steht (z. B. damit ein Labor mitschaltet).
+   * onShow(i, F) meldet, welche Frage gerade am Schirm steht (z. B. damit ein Labor mitschaltet).
    */
   function flow({ ctx, mode, total, label = 'Frage', make, stars = [1, 4], msg, extra = null, review = true, again = '', onShow = null }) {
     const key = 'w8/' + mode;
@@ -202,7 +202,7 @@ const W8 = (() => {
         if (!done && !F.readOnly) liveMiss(el, F.miss);
         return el;
       },
-      save: s => { F.n = s.n; F.at = s.at; F.persist(); if (onShow) onShow(s.at); },
+      save: s => { F.n = s.n; F.at = s.at; F.persist(); if (onShow) onShow(s.at, F); },
       onAll: (last, isFresh) => {
         if (F.readOnly && !isFresh) {
           last.add(h('div', { class: 'note stack-s' }, h('div', { html: rich('**Alles gelöst.** Mit „Zurück“ kannst du jede Frage nochmal ansehen und dazu Claude fragen.') }),
@@ -225,7 +225,7 @@ const W8 = (() => {
     });
     F.el = Q.el; F.st = Q.st; F.q = Q;
     showTally();
-    if (onShow) onShow(Q.st.index);
+    if (onShow) onShow(Q.st.index, F);
     return F;
   }
   /**

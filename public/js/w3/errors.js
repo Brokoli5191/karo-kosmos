@@ -182,9 +182,15 @@
       return D.own(card);
     }
 
+    // Merksätze und Klassiker verraten die Fehler: erst nach der letzten Frage (und beim Nachlesen)
+    const classics = [
+      why('**Merksatz 1, korrigiert:** Sind zwei Ereignisse an verschiedenen Orten in einem IS gleichzeitig, dann sind sie in keinem IS gleichzeitig, dessen Bewegung einen Anteil entlang ihrer Verbindungslinie hat.<br>**Merksatz 2, korrigiert:** Sind zwei Ereignisse nicht gleichzeitig und ist $Δx > c·Δt$, dann sind sie in einem IS mit $v = c^2·Δt/Δx$ gleichzeitig. Ist $Δx ≤ c·Δt$, ist die Reihenfolge in allen IS gleich.', 'Die Merksätze, korrigiert'),
+      why('**Die Klassiker:** Merksatz 1 zu absolut (selber Ort, quer), Merksatz 2 nur für $Δx > c·Δt$, „nur ein Laufzeit-Effekt“, „Ursache und Wirkung tauschen“, „Zuguhren falsch gestellt“, „die vordere Uhr geht vor“, „quer wird es auch relativ“ und $200\\,\\text{ns}$ statt $250\\,\\text{ns}$ beim Lampen-Unterschied.', 'Die Stolperfallen')
+    ];
     const F = D.flow({
       ctx, mode: 'errors', total: ITEMS.length * 2, label: 'Frage', stars: [1, 4],
       make: (j, done, next, F) => (j % 2 ? reasonCard : lineCard)(Math.floor(j / 2), done, next, F),
+      onShow: (at, F2) => classics.forEach(c => { c.hidden = !(F2.readOnly || F2.n >= ITEMS.length * 2); }),
       msg: m => `Fehlerjagd geschafft! ${missText(m, 'Alle Fehler auf Anhieb gefunden.')} Beide Merksätze kennst du jetzt in der korrigierten Form.`
     });
     ctx.setHelp({ task: 'Fehlersuche zur Relativität der Gleichzeitigkeit: Von je drei Aussagen ist genau eine falsch. Sie finden und begründen, warum sie falsch ist.', values: {} });
@@ -192,7 +198,7 @@
       h('div', { class: 'w3-rail', 'aria-hidden': 'true' }),
       profSays('In jeder Karte ist **genau eine** Zeile falsch. Tippe sie an – dann begründe, warum sie falsch ist. Achtung: Auch Sätze aus der Mitschrift können zu ungenau sein.', { scale: 2 }),
       F.tally, F.el,
-      why('**Merksatz 1, korrigiert:** Sind zwei Ereignisse an verschiedenen Orten in einem IS gleichzeitig, dann sind sie in keinem IS gleichzeitig, dessen Bewegung einen Anteil entlang ihrer Verbindungslinie hat.<br>**Merksatz 2, korrigiert:** Sind zwei Ereignisse nicht gleichzeitig und ist $Δx > c·Δt$, dann sind sie in einem IS mit $v = c^2·Δt/Δx$ gleichzeitig. Ist $Δx ≤ c·Δt$, ist die Reihenfolge in allen IS gleich.', 'Die Merksätze, korrigiert'),
-      why('**Die Klassiker:** Merksatz 1 zu absolut (selber Ort, quer), Merksatz 2 nur für $Δx > c·Δt$, „nur ein Laufzeit-Effekt“, „Ursache und Wirkung tauschen“, „Zuguhren falsch gestellt“, „die vordere Uhr geht vor“, „quer wird es auch relativ“ und $200\\,\\text{ns}$ statt $250\\,\\text{ns}$ beim Lampen-Unterschied.', 'Die Stolperfallen'));
+      ...classics
+    );
   });
 })();

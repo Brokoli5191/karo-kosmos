@@ -217,10 +217,13 @@
       return card;
     }
 
+    // Die Liste der Klassiker verrät die Fehler: erst nach der letzten Frage (und beim Nachlesen)
+    const classics = why('**Fehler finden ist lernen.** Die häufigsten Stolperfallen: fehlende Quadrate ($d = e^2 − s^2$), falsche Richtung von $γ$ ($Δt\'\' = Δt\'/γ$), $L = L_0·γ$, Kontraktion quer zur Bewegung und die Eigenzeit beim falschen Beobachter. Wer diese fünf erkennt, hat viel gewonnen.', 'Die fünf Klassiker');
+    classics.hidden = solvedN < TOTAL;
     const F = qFlow({
       label: 'Frage', total: TOTAL, solved: solvedN, at,
       make: (j, done, next) => (j % 2 ? reasonCard : lineCard)(Math.floor(j / 2), done, next),
-      save: o => { solvedN = o.n; at = o.at; persist(); },
+      save: o => { solvedN = o.n; at = o.at; persist(); classics.hidden = solvedN < TOTAL; },
       onAll: (last, fresh) => {
         if (readOnly && !fresh) {
           last.add(h('div', { class: 'note stack-s' }, h('div', { html: rich('**Alle Fehler gefunden!** Die Stolperfallen kennst du jetzt.') }),
@@ -242,7 +245,7 @@
       profSays('In jeder Karte ist **genau eine** Zeile falsch. Tippe zuerst die falsche Zeile an – dann begründe, warum sie falsch ist. Manche Fehler stammen direkt aus der Mitschrift.', { scale: 2 }),
       tally, F.el,
       h('p', { class: 'muted', html: rich('Kontrollfrage: **Relativ zu wem bewegt sich die Uhr? Der misst die längere Zeit.**') }),
-      why('**Fehler finden ist lernen.** Die häufigsten Stolperfallen: fehlende Quadrate ($d = e^2 − s^2$), falsche Richtung von $γ$ ($Δt\'\' = Δt\'/γ$), $L = L_0·γ$, Kontraktion quer zur Bewegung und die Eigenzeit beim falschen Beobachter. Wer diese fünf erkennt, hat viel gewonnen.', 'Die fünf Klassiker')
+      classics
     );
     showTally();
   });

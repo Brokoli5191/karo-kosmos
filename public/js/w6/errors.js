@@ -145,6 +145,9 @@
     const st = P.st;
     ctx.setHelp({ task: 'Aussagen zur optischen Verzerrung: In jeder Gruppe von drei Aussagen ist genau eine falsch. Sie soll gefunden und begründet werden.' });
     const defs = ITEMS.flatMap((I, k) => [markDef(I, k), reasonDef(I, k)]);
+    // Die Liste der Fallen verrät die Fehler: erst nach der letzten Frage (und beim Nachlesen)
+    const classics = why('**Die vier Fallen:** „Wir sehen die Längenkontraktion direkt.“ – „Scheinbare Überlichtgeschwindigkeit widerlegt die Relativitätstheorie.“ – „Was ich sehe, passiert jetzt.“ – „Die Verzerrung ist die Längenkontraktion.“ Gegen alle hilft derselbe Satz: **Sehen ≠ Messen.**', 'Die vier Fallen');
+    classics.hidden = !P.readOnly;
     root.append(
       profSays('In jeder Karte ist **genau eine** Zeile falsch. Tippe sie an, dann begründe auf der nächsten Karte, warum. Dabei sind die vier großen Fallen dieser Welt.', { scale: 2 }),
       K.series({
@@ -153,8 +156,10 @@
           const m = K.mistakesOf(st);
           ctx.finish(starsFrom(m, 2, 5), `Fehlerjagd geschafft! ${missText(m, 'Alle Fehler auf Anhieb gefunden.')} Die vier Fallen dieser Welt kennst du jetzt.`);
           P.end();
+          classics.hidden = false;
         }
       }).el,
-      why('**Die vier Fallen:** „Wir sehen die Längenkontraktion direkt.“ – „Scheinbare Überlichtgeschwindigkeit widerlegt die Relativitätstheorie.“ – „Was ich sehe, passiert jetzt.“ – „Die Verzerrung ist die Längenkontraktion.“ Gegen alle hilft derselbe Satz: **Sehen ≠ Messen.**', 'Die vier Fallen'));
+      classics
+    );
   });
 })();

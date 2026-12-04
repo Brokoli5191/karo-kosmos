@@ -156,8 +156,11 @@
 
     root.append(profSays('In jeder Karte ist **genau eine** Zeile falsch. Tippe zuerst die falsche Zeile an – dann begründe, warum sie falsch ist. Darunter sind alle typischen Fallen dieser Welt.', { scale: 2 }));
     ctx.setHelp({ task: 'Fehlersuche zu Wien’schem Gesetz, Hertzsprung-Russell-Diagramm und Lebenswegen der Sterne: Von je drei Aussagen ist genau eine falsch. Sie finden und begründen, warum sie falsch ist.', values: {} });
+    // Die Liste der Klassiker verrät die Fehler: erst nach der letzten Frage (und beim Nachlesen)
+    const classics = why('**Die Klassiker:** „Rote Sterne sind heißer“, die Temperaturachse im HRD verkehrt lesen, „die Sonne wird eine Supernova“, „größere Masse heißt längeres Leben“, nm statt m und °C statt K beim Einsetzen, und „Wien sagt die Farbe“. Wer diese Fallen kennt, rechnet und begründet sicher.', 'Die Fallen dieser Welt');
     const F = W7.flow({
       ctx, mode: 'errors', total: 2 * N, label: 'Frage', stars: [2, 5],
+      onShow: (at, F2) => { classics.hidden = !(F2.readOnly || F2.n >= 2 * N); },
       extra: () => ({ seed }), again: () => ({ seed: W7.newSeed() }),
       msg: m => `Fehlerjagd geschafft! ${m ? `${m} Fehlversuch${m === 1 ? '' : 'e'}.` : 'Alle Fehler auf Anhieb gefunden.'} Die Fallen dieser Welt kennst du jetzt.`,
       make: (i, done, api) => {
@@ -168,7 +171,8 @@
       }
     });
     root.append(F.tally, F.el,
-      why('**Die Klassiker:** „Rote Sterne sind heißer“, die Temperaturachse im HRD verkehrt lesen, „die Sonne wird eine Supernova“, „größere Masse heißt längeres Leben“, nm statt m und °C statt K beim Einsetzen, und „Wien sagt die Farbe“. Wer diese Fallen kennt, rechnet und begründet sicher.', 'Die Fallen dieser Welt'));
+      classics
+    );
   });
 
   W7.data.errors = ITEMS;

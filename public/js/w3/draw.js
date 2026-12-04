@@ -215,7 +215,7 @@ const W3Draw = (() => {
    * Fragen-Folge eines Modus mit Zwischenstand in parts['w3/<mode>'] = { n, at, mistakes, …extra() }.
    * make(j, done, next, F) baut Frage j. Fehlversuche in offenen Karten zählt liveMiss sofort (F.miss),
    * onDone der Karten ruft nur noch next(). F.persist() speichert,
-   * onShow(i) meldet, welche Frage gerade am Schirm steht (z. B. damit ein Labor mitschaltet).
+   * onShow(i, F) meldet, welche Frage gerade am Schirm steht (z. B. damit ein Labor mitschaltet).
    * Nach „Fertig“: ctx.finish, Progress.clearPart, danach wird nichts mehr gespeichert.
    * Kommt man nach dem Abschluss ohne Zwischenstand zurück, stehen alle Fragen gelöst da (readOnly),
    * außer review: false (Zufallsaufgaben: der Modus zeigt dann selbst einen Abschluss-Bildschirm).
@@ -239,7 +239,7 @@ const W3Draw = (() => {
     const Q = qFlow({
       label, total, solved: F.n, at: F.at,
       make: (j, done, next) => { const el = make(j, done, next, F); if (!done) liveMiss(el, F.miss); return el; },
-      save: s => { F.n = s.n; F.at = s.at; F.persist(); if (onShow) onShow(s.at); },
+      save: s => { F.n = s.n; F.at = s.at; F.persist(); if (onShow) onShow(s.at, F); },
       onAll: (last, isFresh) => {
         if (F.readOnly && !isFresh) {
           last.add(h('div', { class: 'note stack-s' }, h('div', { html: rich('**Alles gelöst.** Du kannst jede Frage mit „Zurück“ nochmal ansehen und dazu Claude fragen.') }),
@@ -260,7 +260,7 @@ const W3Draw = (() => {
     });
     F.el = Q.el; F.st = Q.st; F.q = Q;
     showTally();
-    if (onShow) onShow(Q.st.index);
+    if (onShow) onShow(Q.st.index, F);
     return F;
   }
 
