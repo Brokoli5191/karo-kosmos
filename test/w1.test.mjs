@@ -125,5 +125,5 @@ test('Labor-Bauteile: die Kachel-Regel trifft nicht das Punkte-Kästchen der Sch
   const css = fs.readFileSync(new URL('../public/css/w1.css', import.meta.url), 'utf8');
   // Jede Regel, die mit .part beginnt, schließt .pbox aus. Nicht über .tray binden: Der Geist beim Ziehen hängt am body.
   assert.ok(!/(^|[,}]\s*)\.part(?!:not\(\.pbox\))[\s{.:]/m.test(css), 'ungebundene .part-Regel gefunden');
-  assert.match(css, /\.part:not\(\.pbox\) \{/);
+  assert.match(css, /\.part:not\(\.pbox\):where\(#app\[data-world="w1"\] \.part, body > \.part\) \{/); // auf W1 beschränkt, der Geist am body bleibt erfasst
 });

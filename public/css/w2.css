@@ -33,41 +33,6 @@
 .limit-card .limit-fx { font-family: var(--font-math); color: var(--ink); font-size: 1.05rem; }
 .limit-card p { margin: 0; font-size: .98rem; }
 
-/* Fehlerjagd */
-.err-lines { display: flex; flex-direction: column; gap: 10px; }
-.err-line {
-  position: relative;
-  display: block;
-  width: 100%;
-  min-height: 52px;
-  padding: 12px 14px;
-  text-align: left;
-  border: 0;
-  background: var(--sheet);
-  color: var(--text);
-  font-family: var(--font-hand);
-  font-size: 1.08rem;
-  line-height: 1.35;
-  border-radius: 10px;
-  box-shadow: 2px 3px 0 var(--shade);
-  cursor: pointer;
-}
-.err-line::before {
-  content: "";
-  position: absolute; inset: 0;
-  border: 2px solid var(--pencil);
-  border-radius: inherit;
-  filter: url(#wobble2);
-  pointer-events: none;
-}
-.err-line:hover { background: var(--ink-wash); }
-.err-line.ok { background: var(--ink-wash); }
-.err-line.ok::before { border-color: var(--ok); border-width: 3px; }
-.err-line.bad { background: var(--red-wash); text-decoration: line-through; text-decoration-color: var(--red); text-decoration-thickness: 2px; }
-.err-line.bad::before { border-color: var(--red); border-width: 3px; }
-.err-line.dim { opacity: .5; }
-.err-line[disabled] { cursor: default; }
-
 /* Zug: etwas Luft für die Beschriftungen */
 .train-wrap { margin-bottom: 4px; }
 .train-wrap + .stack-s { margin-top: 10px; }
@@ -75,7 +40,6 @@
 /* Kleine Korrektur für sehr schmale Geräte */
 @media (max-width: 380px) {
   .limit-card { padding: 12px 10px; }
-  .err-line { font-size: 1.02rem; }
 }
 
 /* Alltags-Tabelle: auf schmalen Geräten als Karten statt gequetschter Spalten */
