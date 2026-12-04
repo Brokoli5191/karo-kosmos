@@ -345,12 +345,14 @@
       Store.data.parts['w4/comic'] = { page: idx, solved: [...solved], mistakes };
       Store.save();
     }
+    // Für Claude ohne die Spiel-Etiketten „Rezept, Schritt n“ (Claude kennt die sechs Schritte nicht); im Comic bleiben sie sichtbar
+    const askCap = cap => plain(cap).replace(/(?:Rezept, )?Schritte? \d+(?: und \d+)?(?:, \S+ Teil)?(?:: |, )(\S)/g, (m, c) => c.toUpperCase());
     const sayEl = say => (say ? profSays(say.html, { scale: 2, who: say.who, sprite: say.sprite, over: say.over }) : null);
 
     function show(dir = 0) {
       const P = PANELS[idx];
       // Ohne Frage-Karte bekommt Claude nur den Bildtext (keine Bildnummer: Claude kennt das Spiel nicht)
-      ctx.setHelp({ task: plain(P.cap), answer: '', feedback: '', values: {} });
+      ctx.setHelp({ task: askCap(P.cap), answer: '', feedback: '', values: {} });
       stage.innerHTML = '';
       const sceneEl = h('div', { class: 'scene', html: SCENES[P.s](solved.has(idx)) });
       // sayAfter: Die Sprechblase verrät die Antwort der Vorhersage – sie erscheint erst, wenn die Frage gelöst ist
@@ -364,7 +366,7 @@
         // Gelöste Fragen bleiben als gelöste Karte stehen (auch nach dem Neuladen), mit eigenem Kontext
         const card = mcq({
           q: P.q.q, label: P.q.label || 'Vorhersage', opts: P.q.opts, hint: P.q.hint, compact: true,
-          task: P.q.ctx || P.q.q, done: solved.has(idx),
+          task: askCap(P.q.ctx || P.q.q), done: solved.has(idx),
           onDone: (first, m) => {
             if (!P.bonus) mistakes += m; // Bonus zählt nicht für die Sterne
             solved.add(idx);
