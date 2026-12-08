@@ -7,11 +7,21 @@
 
 const APP = {
   name: 'Karo & Kosmos',
-  version: '1.8.2',
+  version: '1.9.0',
   date: '08.12.2026'
 };
 
 const CHANGELOG = [
+  {
+    v: '1.9.0', date: '08.12.2026', items: [
+      '**Mein Fehlerheft:** Jede Aufgabe, die du falsch beantwortest, landet von selbst im Fehlerheft. Du findest es auf der Weltkarte neben dem Formelheft. Unter „Wiederholen“ bekommst du bis zu zehn davon gemischt. Beantwortest du eine Aufgabe zweimal hintereinander auf Anhieb richtig, wird sie gestrichen. Mit Login ist das Heft auf allen Geräten gleich.',
+      '**Mehr Gefühl beim Antworten:** Der RICHTIG-Stempel knallt mit Tintenspritzern aufs Blatt, ein blauer Haken zeichnet sich ein. Bei einem Fehler kringelt ein roter Kuli die Antwort ein. Nach 3, 5 und 10 richtigen Antworten in Folge klebt ein Zettel am Rand.',
+      '**Abschluss:** Die Sterne fliegen einzeln in die Anzeige, dazu Konfetti aus Papierschnipseln. Neue Formeln schreiben sich ins Heft. Schaffst du eine Welt, zeichnet sich auf der Karte der Weg zur nächsten, eine kleine Figur läuft mit, und es gibt den Stempel „WELT GESCHAFFT“.',
+      '**Prof Gamma, Einstein und Zweistein** blinzeln jetzt und reagieren auf deine Antworten: Sie freuen sich, grübeln mit oder zeigen den Daumen hoch.',
+      '**Kleinigkeiten:** Die Seiten blättern beim Wechseln um, Knöpfe sinken beim Drücken ein, Regler haben einen Bleistiftstummel als Griff, und auf der Karte zeigt ein Pin, wo du gerade stehst.',
+      '**Einstellungen:** Unter „Effekte“ wählst du voll, dezent oder aus. Wünscht dein Gerät weniger Bewegung, sind die Effekte von selbst dezent.'
+    ]
+  },
   {
     v: '1.8.2', date: '08.12.2026', items: [
       '**Sprechblasen:** Der Zipfel sitzt jetzt sauber auf der Kante und zeigt auf den Mund. Kein Loch, keine doppelte Linie, auch der Schatten läuft ohne Lücke mit.',

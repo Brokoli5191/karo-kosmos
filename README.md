@@ -15,7 +15,9 @@ public/            statische Dateien (werden 1:1 ausgeliefert, kein Build-Schrit
   js/sync.js       Local-first-Sync mit /api/progress
   js/ui.js         Bausteine: Fragen (mcq, numq, qcard, orderq, gapq, explainq), Frage-Stepper (qSteps, qFlow),
                    Drag & Drop, Regler, Stempel, „Frag Claude“ (askCtx, askTry, askText)
-  js/screens.js    Weltkarte, Welt-Übersicht, Modus-Rahmen, Formelheft (Fenster am Handy, Spalte ab 1100 px), Info
+  js/fx.js         Haptik, Ton-Anbindung an die Bedienung, Effekte (Fx: voll/dezent/aus), reagierende Figuren (Figures)
+  js/fehlerheft.js Mein Fehlerheft: falsch beantwortete Aufgaben sammeln, Runde „Wiederholen“
+  js/screens.js    Weltkarte, Welt-Übersicht, Modus-Rahmen, Formelheft (Fenster am Handy, Spalte ab 1100 px), Fehlerheft, Info
   js/w1/*.js       Welt 1: w1.js meldet Welt, Modi und Formeln an, jede weitere Datei ist ein Modus
   js/w2/*.js       Welt 2: γ, Zeitdilatation, Längenkontraktion; physics.js ist auch in Node testbar
   js/w3/*.js       Welt 3: Relativität der Gleichzeitigkeit; physics.js (Node-testbar), draw.js (gemeinsame Zeichenhilfen)
@@ -24,6 +26,7 @@ public/            statische Dateien (werden 1:1 ausgeliefert, kein Build-Schrit
 src/worker.js      Worker: /api/* (Login, Fortschritt, Reset) mit eigener Prüfung des Access-JWT
 test/              node --test (Merge-Regeln, Sync mit zwei Geräten, Eingaben/Einheiten, UI-Bausteine ohne DOM,
                    JWT-Prüfung, Physik, Aufgaben und Registry der Welten)
+scripts/ui-check.cjs  Browser-Prüfung mit Playwright (Sprechblasen, Konsole, rAF-Schleifen, Konfetti-Bildrate)
 wrangler.jsonc     Worker + Static Assets, /api/* läuft immer zuerst durch den Worker
 ```
 
@@ -42,6 +45,8 @@ wrangler.jsonc     Worker + Static Assets, /api/* läuft immer zuerst durch den 
 - Labore mit Bühne und Fragen: `labSplit(sim, side)`. Am Laptop steht die Simulation links neben Reglern und Frage und bleibt beim Scrollen stehen, solange sie ganz auf den Schirm passt. Am Handy bleibt alles untereinander. Stehen die Teile am Handy in anderer Reihenfolge (Reiter über der Bühne, Frage zwischen Bühne und Reglern), gibt der dritte Parameter `phone` diese Reihenfolge vor. `makeCanvas` nimmt als Höchsthöhe auch eine Funktion, damit die Bühne nebeneinander niedriger sein kann. Canvas-Modi, die nur bei Änderungen zeichnen, brauchen `state.onResize`. Fragetexte verweisen nicht mit „oben“ oder „unten“ auf die Simulation.
 - Zwischenstand eines Modus in `Store.data.parts['wN/modus']` speichern (Android-Zurück-Geste darf nichts kosten). Den Schlüssel `t` setzt `Store.save()` selbst, ein Modus darf ihn nicht für eigene Daten verwenden. Beim Abschluss `Progress.clearPart(w, m)` aufrufen: Zwischenstand und Erklär-Entwürfe des Modus werden auf allen Geräten leer, eine Wiederholung beginnt frisch. Nach dem Abschluss nichts mehr speichern.
 - Sprachregel: Relativistische Effekte werden **gemessen**, nicht „gesehen“ („sehen“ nur für Doppler und optische Verzerrung). Statt „bewegter Beobachter“: „der Beobachter, relativ zu dem sich X bewegt“. „um den Faktor γ“ bzw. „auf L₀/γ“, nie „um γ“.
+- **Ton, Haptik, Effekte:** Rückmeldungen immer über `stamp(card, ok)` geben. Daran hängen Ton, Vibration, Serie, Effekte, die Reaktion der Figuren und das Fehlerheft. Klänge nur über `Sound.play(name, { pitch, pan, vol, when })` bzw. `Sound.hold`, eigene Klänge einer Welt mit `Sound.register` am Ende von `wN.js`. Ein Klang, der nur Stimmung macht und keine Physik zeigt, wird im Modus so beschriftet. Effekte animieren nur `transform` und `opacity`, dauern höchstens 600 ms und beachten `Fx.level()`.
+- **Fehlerheft:** Aufgaben über `mcq`, `numq`, `orderq` oder `gapq` kommen von selbst wieder, auch Zufallsaufgaben mit ihren Werten. Dafür müssen die Aufgabendaten reine Daten sein. Funktionen (z. B. `checks`) fallen beim Wiederholen weg.
 - Version und Changelog in `public/js/core.js` hochzählen.
 - Beispiele aus dem Schulbuch: Liegen keine Fotos der Buchseiten im Projekt, wird ein Standardbeispiel gebaut und im Spiel als „Standardbeispiel“ gekennzeichnet (Welt 4: Garage, Sternreise, Station).
 
@@ -52,6 +57,7 @@ wrangler.jsonc     Worker + Static Assets, /api/* läuft immer zuerst durch den 
 - Der Worker prüft das JWT aus `Cf-Access-Jwt-Assertion` selbst (RS256 gegen JWKS, iss, aud, exp). Schlüssel in KV ist die E-Mail.
 - Merge statt Überschreiben (siehe `public/js/merge.js`), Schreiben nur bei echten Änderungen, gebündelt nach ca. 3 s.
 - `modes` (echter Fortschritt) sind monoton: done per ODER, Sterne und last per Maximum. `parts` (Zwischenstände) sind Last-Write-Wins pro Schlüssel über den Zeitstempel `t`, den `Store.save()` setzt.
+- `fehler` (Fehlerheft) ist Last-Write-Wins pro Eintrag über `t`. Gestrichene Einträge bleiben als Grabstein `{ t, x: 1 }`, damit das Streichen auch auf den anderen Geräten ankommt.
 - Reset über den Zähler `epoch` statt über Uhrzeiten: Ein Reset mit Konto (auch offline) setzt `epoch = bekannte Server-Epoch + 1`. Höhere Epoch gewinnt komplett, Gleichstand wird gemergt, die Epoch sinkt nie.
 
 ## Deploy
@@ -69,4 +75,10 @@ Ohne Worker gibt es lokal keinen Sync (Status „Nicht angemeldet“), sonst lä
 
 ```bash
 node --test
+```
+
+Browser-Prüfung (Server wie oben, aber auf Port 8765; braucht ein installiertes `playwright`):
+
+```bash
+node scripts/ui-check.cjs
 ```
