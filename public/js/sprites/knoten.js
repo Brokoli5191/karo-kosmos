@@ -80,8 +80,9 @@ const KN = (() => {
 SpriteAnim.define('iW1', () => {
   const B = KN.base('iW1');
   const path = [[1, 7], [3, 7], [5, 7], [8, 7], [10, 7], [6, 4], [6, 2], [6, 10]];
+  /* Puls 2 px lang (waagrecht nach rechts, senkrecht nach unten), damit er bei Skala 2 trägt */
   return { loop: { fps: 8, loop: true, frames: path.map(([x, y], i) =>
-    KN.fr(B, [[x, y, 'r']].concat(i === 7 ? [[5, 13, 'w'], [6, 13, 'w'], [7, 13, 'w']] : []))) } };
+    KN.fr(B, [[x, y, 'r'], i < 5 ? [x + 1, y, 'r'] : [x, y + 1, 'r']].concat(i === 7 ? [[5, 13, 'w'], [6, 13, 'w'], [7, 13, 'w']] : []))) } };
 });
 
 /* W2 Uhr: ein roter Sekundenpunkt tickt um das Zifferblatt */
@@ -91,17 +92,20 @@ SpriteAnim.define('iW2', () => {
   return { loop: { fps: 8, loop: true, frames: ring.map(([x, y]) => KN.fr(B, [[x, y, 'r']])) } };
 });
 
-/* W3 Blitz: lädt orange, flammt weiß auf, die Funken verglühen */
+/* W3 Blitz: lange Ruhe, dann lädt er orange, schimmert sanft auf (Creme statt Weiß, Frame für Frame nur
+   1–2 Farbstufen Unterschied, kein Hell-Dunkel-Sprung) und glimmt aus. Aufflammen nur alle ca. 2,4 s. */
 SpriteAnim.define('iW3', () => {
   const B = KN.base('iW3');
-  return { loop: { fps: 8, loop: true, frames: [
-    B,
+  const rest = Array(12).fill(B);                          // 1,5 s Ruhe
+  return { loop: { fps: 8, loop: true, frames: rest.concat([
     KN.fr(B, [], { y: 'Y' }),
-    KN.fr(B, [[9, 3, 'c'], [2, 6, 'c']], { y: 'w' }),
-    KN.fr(B, [[11, 5, 'c'], [1, 8, 'c'], [9, 3, 'C']], { y: 'w' }),
-    KN.fr(B, [[11, 5, 'C']]),
-    KN.fr(B, [[1, 8, 'C']], { y: 'p' })
-  ] } };
+    KN.fr(B, [[9, 3, 'c'], [2, 6, 'c']], { y: 'o' }),
+    KN.fr(B, [[9, 3, 'c'], [2, 6, 'c']], { y: 'Y' }),
+    KN.fr(B, [[11, 5, 'c'], [1, 8, 'c'], [9, 3, 'C']], { y: 'p' }),
+    KN.fr(B, [[11, 5, 'C'], [1, 8, 'C']], { y: 'y' }),
+    KN.fr(B, [[1, 8, 'C']], { y: 'Y' }),
+    KN.fr(B, [], { y: 'y' })
+  ]) } };
 });
 
 /* W4 Raumschiff: Flamme flackert, der Rumpf hebt sich 1 px und sackt zurück */
@@ -121,14 +125,15 @@ SpriteAnim.define('iW4', () => {
 SpriteAnim.define('iW5', () => {
   const B = KN.base('iW5');
   const bar = s => s.split('').map((c, i) => [1 + i, 12, c]);
+  const WV = { k: 'B' };                                   // Wellenlinien in Mittelton: trägt auf hellem und dunklem Grund
   const A = 'rrrrrrrbbbbbb', Z = 'bbbbbbbrrrrrr', T = 'rbrbrbrbrbrbr', T2 = 'brbrbrbrbrbrb';
   return { loop: { fps: 8, loop: true, frames: [
-    KN.fr(B, bar(A).concat([[0, 12, 'y']])),
-    KN.fr(B, bar(A).concat([[0, 12, 'w']])),
-    KN.fr(B, bar(T)),
-    KN.fr(B, bar(Z).concat([[13, 12, 'y']])),
-    KN.fr(B, bar(Z).concat([[13, 12, 'w']])),
-    KN.fr(B, bar(T2))
+    KN.fr(B, bar(A).concat([[0, 12, 'y']]), WV),
+    KN.fr(B, bar(A).concat([[0, 12, 'w']]), WV),
+    KN.fr(B, bar(T), WV),
+    KN.fr(B, bar(Z).concat([[13, 12, 'y']]), WV),
+    KN.fr(B, bar(Z).concat([[13, 12, 'w']]), WV),
+    KN.fr(B, bar(T2), WV)
   ] } };
 });
 
@@ -139,8 +144,9 @@ SpriteAnim.define('iW6', () => {
     B,
     KN.fr(B, [[5, 5, 'B']]),
     KN.fr(B, [[5, 5, 'B'], [6, 5, 'B'], [5, 6, 'B']]),
-    KN.fr(B, [[5, 5, 'w'], [6, 5, 'B'], [5, 6, 'B']]),
-    KN.fr(B, [[5, 5, 'w'], [6, 6, 'w']], { b: 'c' }),
+    KN.fr(B, [[5, 5, 'y'], [6, 5, 'B'], [5, 6, 'B']]),
+    KN.fr(B, [[5, 5, 'w'], [6, 6, 'w'], [6, 5, 'y'], [5, 6, 'y']], { b: 'c' }),
+    KN.fr(B, [[5, 5, 'w'], [6, 6, 'p'], [6, 5, 'y'], [5, 6, 'y']], { b: 'c' }),
     KN.fr(B, [[5, 5, 'w']], { b: 'B' }),
     KN.fr(B, [[5, 5, 'B']]),
     KN.fr(B, [[6, 5, 'B']])
@@ -163,15 +169,16 @@ SpriteAnim.define('iW8', () => {
   const o = [[6, 3], [8, 4], [9, 6], [8, 8], [6, 9], [4, 8], [3, 6], [4, 4]];
   return { loop: { fps: 8, loop: true, frames: o.map(([x, y], i) => {
     const [ox, oy] = o[(i + 4) % 8];
-    return KN.fr(B, [[x, y, 'r'], [x + 1, y, 'r'], [x, y + 1, 'r'], [x + 1, y + 1, 'R'], [ox, oy, 'y']]);
+    return KN.fr(B, [[x, y, 'r'], [x + 1, y, 'r'], [x, y + 1, 'r'], [x + 1, y + 1, 'R'], [ox, oy, 'y']], { k: 'C' });
   }) } };
 });
 
 /* W9 Planetenbahn: der Mond kreist auf der Bahn */
 SpriteAnim.define('iW9', () => {
   const B = KN.clear(KN.base('iW9'), [[12, 5], [13, 5], [12, 6], [13, 6]]);
-  const P = [[6, 0], [10, 1], [12, 3], [13, 5], [9, 7], [5, 7], [1, 6], [0, 3]];
-  return { loop: { fps: 8, loop: true, frames: P.map(([x, y]) => KN.fr(B, [[x, y, 'b'], [x + 1, y, 'b'], [x, y + 1, 'b'], [x + 1, y + 1, 'B']])) } };
+  /* 8 Punkte mit gleichem Bogenabstand (je 4–5 px); Bahnlinie in Mittelton B (trägt auf hell und dunkel) */
+  const P = [[6, 0], [10, 1], [13, 3], [12, 6], [8, 7], [4, 7], [1, 5], [2, 1]];
+  return { loop: { fps: 8, loop: true, frames: P.map(([x, y]) => KN.fr(B, [[x, y, 'b'], [x + 1, y, 'b'], [x, y + 1, 'b'], [x + 1, y + 1, 'B']], { k: 'B' })) } };
 });
 
 /* ---------------- B: Modus-Icons ---------------- */
@@ -271,7 +278,7 @@ SpriteAnim.define('mpFlag', () => {
 SpriteAnim.define('mpPad', () => {
   const G = Pix.swap(Pix.rows('mpPad'), { w: 'p' });
   const dots = (xs1, xs3) => xs1.map(x => [x, 1, 'y']).concat(xs3.map(x => [x, 3, 'y']));
-  return { glow: { fps: 8, loop: true, frames: [
+  return { glow: { fps: 4, loop: true, frames: [
     Pix.set(G, dots([4, 10, 15], [2, 9, 14])),
     Pix.set(G, dots([3, 8, 13], [1, 7, 17])),
     Pix.set(G, dots([6, 12, 16], [3, 11, 16]))

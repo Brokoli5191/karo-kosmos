@@ -110,29 +110,29 @@ Object.assign(SPR, {
 /* ---------- Partikel ---------- */
 SpriteAnim.define('pt', () => ({
   dust: { fps: 10, frames: [
-    ['.......', '.......', '.......', '...W...', '..LWg..'],
-    ['.......', '.......', '..LWL..', '.LWWWg.', '.gLWgL.'],
-    ['.......', '..LW.L.', '.LWWWWg', 'LgLWWgL', '.g.gg..'],
-    ['.......', '.L...L.', 'L.WW.gL', '.gLWgL.', '..g.g..'],
-    ['.......', '.......', 'L.....L', '.g...g.', '.......']
+    ['.......', '.......', '.......', '...L...', '..gLg..'],
+    ['.......', '.......', '..gLg..', '.gLLLg.', '.ggLgg.'],
+    ['.......', '..gL.g.', '.gLLLLg', 'gLgLLgg', '.g.gg..'],
+    ['.......', '.g...g.', 'g.LL.gg', '.gLLgg.', '..g.g..'],
+    ['.......', '.......', 'g.....g', '.g...g.', '.......']
   ] },
   spark: { fps: 12, frames: [
-    ['.....', '..w..', '.ywy.', '..w..', '.....'],
-    ['..y..', '..w..', 'ywwwy', '..w..', '..y..'],
+    ['.....', '..y..', '.yYy.', '..y..', '.....'],
+    ['..y..', '..Y..', 'yYwYy', '..Y..', '..y..'],
     ['..Y..', '.....', 'Y.y.Y', '.....', '..Y..'],
     ['.....', '.....', '..Y..', '.....', '.....']
   ] },
   ink: { fps: 10, frames: [
-    ['.....', '.....', '..b..', '.....', '.....'],
-    ['.....', '..k..', '.kbk.', '..k..', '.....'],
-    ['k.k.k', '.kbk.', 'kbbbk', '.kbk.', 'k.k.k'],
-    ['k...k', '.....', '..b..', '.....', 'k...k']
+    ['.....', '.....', '..B..', '.....', '.....'],
+    ['.....', '..b..', '.bBb.', '..b..', '.....'],
+    ['b.b.b', '.bBb.', 'bBBBb', '.bBb.', 'b.b.b'],
+    ['b...b', '.....', '..B..', '.....', 'b...b']
   ] },
   stars: { fps: 10, frames: [
-    ['.......', '.......', '...y...', '..ywy..', '...y...', '.......', '.......'],
-    ['...y...', '...y...', '..ywy..', 'yywwwyy', '..ywy..', '...y...', '...y...'],
-    ['...w...', '...w...', '...y...', 'wyywyyw', '...y...', '...w...', '...w...'],
-    ['.......', '.......', '..y.y..', '...w...', '..y.y..', '.......', '.......']
+    ['.......', '.......', '...Y...', '..YwY..', '...Y...', '.......', '.......'],
+    ['...y...', '...Y...', '..YwY..', 'yYYwYYy', '..YwY..', '...Y...', '...y...'],
+    ['...Y...', '...y...', '...Y...', 'YyYwYyY', '...Y...', '...y...', '...Y...'],
+    ['.......', '.......', '..Y.Y..', '...Y...', '..Y.Y..', '.......', '.......']
   ] },
   smoke: { fps: 8, frames: [
     ['.......', '.......', '.......', '..LL...', '.LggL..', '.GggG..', '..GG...'],
@@ -172,7 +172,7 @@ SpriteAnim.define('itScroll', () => {
   };
   const glint = i => {
     const [x, y] = [[3, 2], [5, 4], [7, 6], [9, 8]][i];
-    const cells = [[x, y, 'w'], [x - 1, y + 1, 'W']].filter(([cx, cy]) => 'pS'.includes(B[cy][cx]));
+    const cells = [[x, y, 'y'], [x - 1, y + 1, 'Y'], [x + 1, y - 1, 'Y']].filter(([cx, cy]) => B[cy] && 'pS'.includes(B[cy][cx]));
     return Pix.set(B, cells);
   };
   return {
@@ -210,11 +210,14 @@ SpriteAnim.define('lock', () => {
   const B = Pix.rows('lock'), body = B.slice(4);
   const shackle = rows => rows.concat(body);
   return {
-    open: { fps: 10, frames: [
+    /* Bügel hebt sich aus dem Rumpf (Lücke 1, dann 2 Zeilen), schwenkt zur Seite und bleibt am linken Bein hängen */
+    open: { fps: 9, frames: [
       B,
       shackle(['...kkkk...', '..kGggGk..', '..kg..gk..', '..........']),
-      shackle(['...kkkk...', '..kGggGk..', '..kg..gk..', '..kg......']),
-      shackle(['....kkkk..', '...kGggGk.', '..kg...gk.', '..kg......'])
+      shackle(['...kkkk...', '..kGggGk..', '..........', '..........']),
+      shackle(['..kkkk....', '.kGggGk...', '.kg..gk...', '.kg.......']),
+      shackle(['.kkkk.....', 'kGggGk....', 'kg..gk....', 'kg........']),
+      shackle(['.kkkk.....', 'kGggGk....', 'kg..gk....', 'kg........'])
     ] },
     rattle: { fps: 12, frames: [Pix.shift(B, -1, 0), Pix.shift(B, 1, 0), B] }
   };
@@ -235,13 +238,13 @@ SpriteAnim.define('itChain', () => {
 
 /* ---------- Weiter-Pfeil (7×4) ---------- */
 SpriteAnim.define('arrowNext', () => {
-  const B = Pix.rows('arrowNext');
-  return { bob: { fps: 4, loop: true, frames: [B, ['.......', 'kkkkkkk', '.kbbbk.', '..kbk..']] } };
+  const B = Pix.swap(Pix.rows('arrowNext'), { b: 'B' });   // Füllung B statt b: trägt auch auf dunklem Grund
+  return { bob: { fps: 4, loop: true, frames: [B, ['.......', 'kkkkkkk', '.kBBBk.', '..kBk..']] } };
 });
 
 /* ---------- Musik / Ton (12×10) ---------- */
 SpriteAnim.define('note', () => {
-  const B = Pix.rows('note');
+  const B = Pix.swap(Pix.rows('note'), { b: 'B' });        // Balken in B: trägt auch auf dunklem Grund
   const drop = (x0, x1, stem) => {
     const part = B.slice(5, 9).map(r => r.slice(x0, x1 + 1));
     let r = B.map((s, y) => (y >= 5 && y <= 8) ? s.slice(0, x0) + '.'.repeat(x1 - x0 + 1) + s.slice(x1 + 1) : s);
@@ -257,11 +260,11 @@ SpriteAnim.define('speaker', () => {
 
 /* ---------- Sanduhr ---------- */
 SpriteAnim.define('itHourglass', () => ({
-  loop: { fps: 8, loop: true, frames: [itGlass(4, 0, 0), itGlass(3, 1, 1), itGlass(2, 2, 0), itGlass(2, 2, 1), itGlass(1, 3, 0), itGlass(0, 4, 0)] }
+  loop: { fps: 8, loop: true, frames: [itGlass(4, 0, 0), itGlass(3, 1, 1), itGlass(3, 1, 2), itGlass(2, 2, 1), itGlass(2, 2, 2), itGlass(1, 3, 1), itGlass(1, 3, 2), itGlass(0, 4, 0), itGlass(0, 4, 0)] }
 }));
 
 /* ---------- Offline-Wolke ---------- */
 SpriteAnim.define('itOffline', () => {
   const B = Pix.rows('itOffline');
-  return { loop: { fps: 8, loop: true, frames: [B, itCloud, Pix.swap(B, { y: 'w' })] } };
+  return { loop: { fps: 8, loop: true, frames: [B, B, B, B, B, B, B, B, itCloud, B, B, Pix.swap(B, { y: 'Y' }), B, B] } };
 });
