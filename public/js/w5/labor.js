@@ -541,7 +541,6 @@
       stopLoop(); SA.dispose(); SB.dispose(); stopTone();
       SA.cv.removeEventListener('pointerdown', onDown); SA.cv.removeEventListener('pointermove', onMove);
       SA.cv.removeEventListener('pointerup', onUp); SA.cv.removeEventListener('pointercancel', onUp);
-      if (ac) { try { ac.close(); } catch (e) { /* egal */ } ac = null; }
     };
   });
 })();
