@@ -1,5 +1,7 @@
 # Kern-API 2.0 (Vertrag zwischen Lead und Agenten)
 
+**Eingefroren** zu Beginn von Phase 4. Ab hier ändert der Lead die API nur noch additiv; braucht eine Welt mehr, meldet sie es als Anforderung (Format: Befund/Änderung · Ort · Beleg · Status).
+
 Alles global (klassische Skripte, kein Modul-System). Ladereihenfolge in `index.html`:
 `merge → core → sync → sprites → ui → fx → motion → fehlerheft → screens → wN/* → music → erfolge → title → sprites/*.js → main`.
 Stufen: `Fx.level()` = `'voll' | 'dezent' | 'aus'` (auto: `prefers-reduced-motion` → dezent). `<html data-fx="…">` spiegelt sie für CSS.
@@ -32,6 +34,8 @@ SpriteAnim.define('prof', () => ({          // Funktion: wird erst beim ersten G
 - `motion` (CSS, in ganzen Sprite-Pixeln): `'jump'` (Sprung mit Landung), `'hop'` (kleiner Hüpfer), `'trip'` (Stolpern seitlich), `'bob'` (1 px auf/ab).
 - Paletten-Varianten (Zweistein = Prof mit `{ h: '#ffd43b', H: '#dfa000' }`) brauchen keine eigenen Frames.
 - Werkzeuge zum Ableiten von Frames aus dem Basis-Sprite: `Pix.rows(name)`, `Pix.set(rows, [[x, y, 'c'], …])`, `Pix.shift(rows, dx, dy)`, `Pix.flipX(rows)`, `Pix.swap(rows, {a: 'b'})`, `Pix.blank(w, h)`, `Pix.paste(rows, part, x, y)`, `Pix.size(rows) → [w, h]`.
+- Sprung: Hocke nur in den ersten `lift` Frames (Standard 1), danach Luft-Frames bis `land`. Optional `lift: n` in der Definition.
+- Nachtpapier: Der Renderer zeichnet dunkle Randpixel und die Auto-Kontur automatisch hell (`Sprites.DARK_EDGE`). Keine eigenen Nacht-Varianten zeichnen.
 - Nicht-Figuren (Icons, Knoten-Loops, Orden): gleiches Format, Name frei (`SpriteAnim.define('iW2', () => ({ loop: {...} }))`).
 - Neue statische Sprites: `Object.assign(SPR, { name: [...] })` in derselben Datei.
 
@@ -41,6 +45,8 @@ SpriteAnim.define('prof', () => ({          // Funktion: wird erst beim ersten G
 - `Anim.has('w7resi.wave')`, `Anim.stop(el)` (zurück zu idle), `Anim.list()` (alle Definitionen).
 - SVG-Szenen: `Sprites.svgAnim(name, anim, x, y, scale, over?)` → `<svg>`-Schnipsel mit laufender Frame-Animation.
 - Antippen von Figuren: zufällige Animation + kurzer Spruch kommt zentral (`Figures.poke`). Eigene Sprüche: `Figures.lines['w7resi'] = ['…', …]`.
+- Mienen: `Figures.set(img, 'happy'|'ponder'|'amazed'|'thumbs', ms)`, `Figures.react(mood)` (alle sichtbaren), `Figures.cheer()`. Figuren ohne Mienen-Sprites spielen die passende Animation (`Figures.MOOD_ANIM`). Antworten (`kk-answer`) reagieren zentral, nichts selbst nachbauen.
+- Themenwechsel tauscht Bildquellen an Ort und Stelle (`Sprites.retheme`); Welt-Code muss nichts neu zeichnen, außer er malt Sprites selbst auf ein Canvas (dann beim nächsten Frame neu über `Sprites.canvas`).
 
 ## 4. Partikel (Canvas-Ebene `#px-layer`, ohne Zeiger, ohne Glättung)
 - `Particles.burst(x, y, type, n, opts)` – x, y in **Viewport-Pixeln** (`getBoundingClientRect`). Typen: `dust, spark, ink, stars, smoke, confetti, chain`.
@@ -48,6 +54,7 @@ SpriteAnim.define('prof', () => ({          // Funktion: wird erst beim ersten G
 - `Particles.define(type, { spawn(p, opts), step(p, dt) → bool lebt, draw(ctx, p, k) })` – eigene Typen (Welt-Ambient, Feiern). Zeichnen nur ganzzahlig (`Math.round`), Farben aus der Weltpalette.
 - `Particles.ambient(type | null, { rate })` – Ambient der Welt; ruhiger auf Lesebildschirmen (`Particles.calm(true)`).
 - Stufen: dezent = halbe Menge, aus = keine Partikel.
+- Die Ebene rechnet in CSS-Pixeln (1 Canvas-Pixel = 1 CSS-Pixel, `pixelated`), 1 Sprite-Pixel = `Particles.U` = 2 CSS-Pixel. Frames werden beim Laden vorgewärmt.
 
 ## 5. Übergänge
 `Transition.run(kind, fn, { x, y })` – `kind` ∈ `iris, mosaic, checker, wipe, fade`; `fn` läuft bei voller Deckung; gesamt ≤ 350 ms; dezent → fade, aus → sofort.
@@ -82,7 +89,13 @@ Moduskarte darf `music: 'calm' | 'lively'` tragen (sonst: comic/spick ruhig, bos
 
 ## 10. Ereignisse (document)
 `kk-answer {ok, container, el, streak}` · `kk-mode-done {world, mode, stars, firstTime, grade, mistakes, bestStreak, ms}` ·
-`kk-world-done {world}` · `kk-fehler {count}` · `kk-sound` · `kk-music` · `kk-erfolg {id}`.
+`kk-world-done {world}` · `kk-fehler {count}` · `kk-fehler-weg {id}` · `kk-sound` · `kk-music` · `kk-erfolg {id, silent}`.
+
+## 10a. Abschluss eines Modus
+`ctx.finish(stars, msg)` wie bisher (ruft `finishMode`). Der Kern inszeniert: Sterne fliegen ein, neue Formeln kommen als Item-Get (Schriftrolle),
+Welt neu geschafft = Fanfare + `Fx.celebrate(wN)` + Musik-Belohnung. Schularbeit: Trommelwirbel, Punkte zählen hoch, Note als Pixel-Stempel.
+Dafür muss die Boss-Meldung das Format `… X von N Punkten (Note (n)) …` behalten (alle Welten tun das). Meldung und Knöpfe sind sofort da.
+Welten bauen keinen eigenen Abschluss-Dialog und kein eigenes Konfetti.
 
 ## 11. Erfolge
 `Erfolge.LIST`, `Erfolge.has(id)`, `Erfolge.unlock(id)`. Speicher `Store.data.erfolge = { id: t }`, Sync monoton (Vereinigung, kleinster Zeitstempel).
