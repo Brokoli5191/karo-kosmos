@@ -363,6 +363,9 @@ Router.add('info', root => {
   vol.addEventListener('input', () => { Sound.setVolume(vol.value / 100); volOut.textContent = vol.value + ' %'; });
   vol.addEventListener('change', () => { Store.save(); Sound.play('bell', { force: true }); });
   const volWrap = h('div', { class: 'slider' }, h('label', { class: 'lab', for: 'set-vol' }, h('span', {}, 'Lautstärke'), volOut), vol);
+  const vibChips = Haptics.supported()
+    ? chips('Vibration', [[true, 'Vibration an'], [false, 'Vibration aus']], () => s.vibrate !== false, k => { s.vibrate = k; Store.save(); if (k) Haptics.buzz('right'); })
+    : h('p', { class: 'muted' }, 'Dieses Gerät kann nicht vibrieren (z. B. iPhone).');
 
   const resetWrap = h('div', { class: 'row' });
   const resetBtn = h('button', { class: 'btn red small' }, 'Fortschritt löschen');
@@ -379,6 +382,7 @@ Router.add('info', root => {
       h('h2', {}, 'Einstellungen'),
       h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Papier'), themeChips),
       h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Ton'), soundChips, volWrap),
+      h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Vibration'), vibChips),
 
       h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Sync'), h('p', { class: 'muted' }, 'Spielen geht ohne Login. Angemeldet hast du am PC und am Handy denselben Stand.'), (infoSync = syncStatusEl(true))),
       h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Speicher'),

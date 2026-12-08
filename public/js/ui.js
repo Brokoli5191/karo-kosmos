@@ -603,9 +603,10 @@ function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
   const grade = modeId === 'boss' ? +((/\((\d)\)/.exec(msg) || [])[1] || 0) : 0;
   const worldNow = !worldWasDone && worldComplete(worldId);
   Sound.play(grade ? 'grade' : worldNow ? 'worldDone' : 'modeDone', { grade });
+  Haptics.buzz('modeDone');
   const shownStars = starless ? 0 : stars;
   const t0 = grade ? 1.2 : worldNow ? 1.5 : 1.05;
-  for (let k = 1; k <= shownStars; k++) { Sound.play('star', { n: k, when: t0 + (k - 1) * .28, force: true }); }
+  for (let k = 1; k <= shownStars; k++) { Sound.play('star', { n: k, when: t0 + (k - 1) * .28, force: true }); setTimeout(() => Haptics.buzz('star'), (t0 + (k - 1) * .28) * 1000); }
   if (res.newFormulas.length) Sound.play('formula', { when: t0 + shownStars * .28 + .1 });
   confetti();
   const formulas = allFormulas().filter(f => res.newFormulas.includes(f.id));

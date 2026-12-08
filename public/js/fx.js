@@ -1,9 +1,20 @@
 'use strict';
 /* =====================================================================
-   Gefühl: Ton-Anbindung an die UI, Rückmeldung (Juice).
+   Gefühl: Ton-Anbindung an die UI, Rückmeldung (Juice), Haptik.
    Alles hängt sich zentral ein (Delegation, stamp(), Router-Hooks), damit
    die Welten nichts davon wissen müssen. Nichts hier blockiert eine Eingabe.
    ===================================================================== */
+
+/* ---------------- Haptik (Android; iOS hat kein navigator.vibrate) ---------------- */
+const Haptics = {
+  PATTERN: { right: 12, wrong: [30, 40, 30], star: 8, modeDone: [20, 30, 60] },
+  supported() { return typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function'; },
+  on() { return this.supported() && Store.data.settings.vibrate !== false; },
+  buzz(name) {
+    if (!this.on()) return;
+    try { navigator.vibrate(this.PATTERN[name] || name); } catch (e) { /* egal */ }
+  }
+};
 
 /* ---------------- Rückmeldung: richtig / falsch, Serien ----------------
    stamp(card, ok) ist der eine Punkt, an dem jede Antwort im Spiel bewertet wird. */
@@ -14,6 +25,7 @@ const Juice = {
     if (ok) {
       this.streak++;
       Sound.play('right');
+      Haptics.buzz('right');
       if (this.streak === 3 || this.streak === 5 || this.streak === 10) {
         const level = this.streak;
         Sound.play('streak', { level, when: .38 });
@@ -21,6 +33,7 @@ const Juice = {
     } else {
       this.streak = 0;
       Sound.play('wrong');
+      Haptics.buzz('wrong');
     }
     document.dispatchEvent(new CustomEvent('kk-answer', { detail: { ok, container, el: this.pick(container, ok), streak: this.streak } }));
   },
