@@ -526,7 +526,7 @@ const FIGURES = [
   { fig: 'einstein', who: 'Einstein' }, { fig: 'karo', who: 'Spielfigur (Karo)' },
   { fig: 'michelson', who: 'Michelson' }, { fig: 'morley', who: 'Morley' }, { fig: 'w5sani', who: 'Sanitäterin (W5)' },
   { fig: 'w7resi', who: 'Schmiedin Resi (W7)' }, { fig: 'w8foucault', who: 'Léon Foucault (W8)' },
-  { fig: 'w9tycho', who: 'Tycho Brahe (W9)' }, { fig: 'w9galilei', who: 'Galilei (W9)' }, { fig: 'w9kepler', who: 'Kepler (W9)' }
+  { fig: 'w9erato', who: 'Eratosthenes (W9)' }, { fig: 'w9tycho', who: 'Tycho Brahe (W9)' }, { fig: 'w9galilei', who: 'Galilei (W9)' }, { fig: 'w9kepler', who: 'Kepler (W9)' }
 ];
 const FIG_REQUIRED = ['idle', 'blink', 'talk', 'jump', 'ponder', 'amazed', 'trip', 'wave', 'walk'];
 const KARO_EXTRA = ['walkN', 'walkS', 'walkE'];
