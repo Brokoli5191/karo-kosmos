@@ -765,6 +765,11 @@ for (const [n, moods] of Object.entries(FIG_MOODS)) {
     OUTLINE[n + '_' + m] = OUTLINE[n];
   }
 }
+/* Abgleich mit den Animationen (Pixel-Review IT-3, KN-2): Linien und Füllungen im Mittelton tragen auf Tag- und
+   Nachtpapier. Ohne diesen Abgleich spränge die Farbe beim Wechsel Standbild ↔ Animation. */
+for (const [n, sw] of [['iW5', { k: 'B' }], ['iW8', { k: 'C' }], ['iW9', { k: 'B' }], ['arrowNext', { b: 'B' }], ['note', { b: 'B' }]]) {
+  if (SPR[n]) SPR[n] = SPR[n].map(r => r.replace(/./g, ch => sw[ch] || ch));
+}
 
 /* ---------------- Werkzeuge für Frames (Pixel-Art-Agenten) ----------------
    Alle Funktionen arbeiten auf Zeilen-Arrays wie in SPR und geben neue Arrays zurück. */
