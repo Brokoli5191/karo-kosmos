@@ -269,7 +269,7 @@ const Fx = {
     }, 600);
     setTimeout(() => cv.remove(), 650);
   },
-  /* ---- Formel freigeschaltet: Formel schreibt sich ins Heft (Wischblende mit Stiftspitze) + Glitzern ---- */
+  /* ---- Erster Abschluss: die Formeln des Modus schreiben sich ins Heft (Wischblende mit Stiftspitze) + Glitzern ---- */
   writeIn(el, delayMs = 0) {
     if (!el || !this.on()) return;
     el.classList.add('fx-write', this.full() ? 'go' : 'soft');

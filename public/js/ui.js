@@ -613,7 +613,7 @@ function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
     h('p', { html: rich(msg || `Du hast **${esc(m.title)}** abgeschlossen.`) }),
     res.improved && !res.firstTime && !starless ? h('p', { class: 'muted' }, 'Neuer Bestwert!') : null,
     formulas.length ? h('div', { class: 'note stack-s', style: { textAlign: 'left' } },
-      h('div', { class: 'pixel ink' }, formulas.length === 1 ? 'Neu im Formelheft:' : 'Neu im Formelheft:'),
+      h('div', { class: 'pixel ink' }, formulas.length === 1 ? 'Diese Formel hast du geübt:' : 'Diese Formeln hast du geübt:'),
       ...fBlocks
     ) : null,
     h('div', { class: 'row', style: { justifyContent: 'center' } },

@@ -14,9 +14,10 @@ const APP = {
 const CHANGELOG = [
   {
     v: '1.9.0', date: '08.12.2026', items: [
+      '**Formelheft komplett:** Im Formelheft stehen jetzt von Anfang an alle Formeln, so wie in deinem Schulheft und bei der Schularbeit. Unter jeder Formel steht, in welchem Modus du sie übst.',
       '**Mein Fehlerheft:** Jede Aufgabe, die du falsch beantwortest, landet von selbst im Fehlerheft. Du findest es auf der Weltkarte neben dem Formelheft. Unter „Wiederholen“ bekommst du bis zu zehn davon gemischt. Beantwortest du eine Aufgabe zweimal hintereinander auf Anhieb richtig, wird sie gestrichen. Mit Login ist das Heft auf allen Geräten gleich.',
       '**Mehr Gefühl beim Antworten:** Der RICHTIG-Stempel knallt mit Tintenspritzern aufs Blatt, ein blauer Haken zeichnet sich ein. Bei einem Fehler kringelt ein roter Kuli die Antwort ein. Nach 3, 5 und 10 richtigen Antworten in Folge klebt ein Zettel am Rand.',
-      '**Abschluss:** Die Sterne fliegen einzeln in die Anzeige, dazu Konfetti aus Papierschnipseln. Neue Formeln schreiben sich ins Heft. Schaffst du eine Welt, zeichnet sich auf der Karte der Weg zur nächsten, eine kleine Figur läuft mit, und es gibt den Stempel „WELT GESCHAFFT“.',
+      '**Abschluss:** Die Sterne fliegen einzeln in die Anzeige, dazu Konfetti aus Papierschnipseln. Beim ersten Abschluss schreiben sich die Formeln des Modus ins Heft. Schaffst du eine Welt, zeichnet sich auf der Karte der Weg zur nächsten, eine kleine Figur läuft mit, und es gibt den Stempel „WELT GESCHAFFT“.',
       '**Prof Gamma, Einstein und Zweistein** blinzeln jetzt und reagieren auf deine Antworten: Sie freuen sich, grübeln mit oder zeigen den Daumen hoch.',
       '**Kleinigkeiten:** Die Seiten blättern beim Wechseln um, Knöpfe sinken beim Drücken ein, Regler haben einen Bleistiftstummel als Griff, und auf der Karte zeigt ein Pin, wo du gerade stehst.',
       '**Einstellungen:** Unter „Effekte“ wählst du voll, dezent oder aus. Wünscht dein Gerät weniger Bewegung, sind die Effekte von selbst dezent.'
@@ -528,16 +529,14 @@ const Progress = {
   key: (w, m) => `${w}/${m}`,
   mode(w, m) { return Store.data.modes[this.key(w, m)] || { done: false, stars: 0 }; },
   isDone(w, m) { return !!this.mode(w, m).done; },
-  /** Modus abschließen. Gibt zurück, ob neu und welche Formeln neu frei sind. */
+  /** Modus abschließen. Gibt zurück, ob neu und welche Formeln zu diesem Modus gehören (nur beim ersten Abschluss). */
   complete(w, m, stars) {
     const k = this.key(w, m);
     const before = Store.data.modes[k] || { done: false, stars: 0 };
-    const formulasBefore = unlockedFormulaIds();
     const rec = { done: true, stars: Math.max(before.stars || 0, stars || 0), last: Date.now() };
     Store.data.modes[k] = rec;
     Store.save();
-    const after = unlockedFormulaIds();
-    const fresh = [...after].filter(id => !formulasBefore.has(id));
+    const fresh = before.done ? [] : allFormulas().filter(f => f.world === w && f.unlock === m).map(f => f.id);
     return { firstTime: !before.done, improved: rec.stars > (before.stars || 0), stars: rec.stars, newFormulas: fresh };
   },
   part(w, m, p) { return !!(Store.data.parts[this.key(w, m)] || {})[p]; },
@@ -624,11 +623,8 @@ function allFormulas() {
   }
   return out;
 }
-function unlockedFormulaIds() {
-  const s = new Set();
-  for (const f of allFormulas()) if (Progress.isDone(f.world, f.unlock)) s.add(f.id);
-  return s;
-}
+/** Alle Formeln stehen von Anfang an im Heft – wie im echten Schulheft und in der Schularbeit. */
+function unlockedFormulaIds() { return new Set(allFormulas().map(f => f.id)); }
 
 /* ---------------- Formel-Renderer (Mini-TeX → HTML) ----------------
    Unterstützt: \frac{a}{b}, \sqrt{x}, ^{..} ^x, _{..} _x, \text{..}, \, (schmal), \; (Abstand)
