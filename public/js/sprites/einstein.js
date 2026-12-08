@@ -63,7 +63,7 @@ SpriteAnim.define('einstein', () => {
   const F = (...g) => P(B, ...g);
 
   /* ---- idle: ruhig atmen, Haar wippt, Schalk-Grinsen ---- */
-  const idle = [B, hairB(B), B, F(MOUTH.smirk, at('S', [[8, 4]])), hairB(F(MOUTH.smirk, at('S', [[8, 4]]))), sq1(B), sq1(B)];
+  const idle = [B, hairB(B), sq1(B), sq1(hairB(B))];
 
   /* ---- blink: halb – zu – halb (Pose wie idle 0) ---- */
   const blink = [F(EYE.half), F(EYE.shut), F(EYE.shut), F(EYE.half)];
@@ -146,7 +146,7 @@ SpriteAnim.define('einstein', () => {
   ];
 
   return {
-    idle: { fps: 4, loop: true, frames: idle },
+    idle: { fps: 3, loop: true, frames: idle },
     blink: { fps: 10, frames: blink },
     talk: { fps: 10, loop: true, frames: talk },
     jump: { fps: 10, frames: jump, motion: 'jump', land: 5 },

@@ -5,7 +5,7 @@ Augen (x 3/8, Zeile 4) und Mund (Zeile 7) an den Positionen der Mienen-Sprites. 
 
 | Animation | Frames | fps | motion/land | Beschreibung | Screenshot |
 |---|---|---|---|---|---|
-| idle | 7 | 4 (loop) | – | Haar wippt, Schalk-Grinsen mit Augenzwinkern, Atmen 1 px | /tmp/pixel-einstein/sheet.png |
+| idle | 4 | 3 (loop) | – | Atmen 1 px, Haar schwingt nach | /tmp/pixel-einstein/sheet.png |
 | blink | 4 | 10 | – | halb – zu – zu – halb, Pose wie idle 0 | sheet.png |
 | talk | 6 | 10 (loop) | – | Mundstellungen klein/weit/lächelnd, Nicken 1 px | sheet.png |
 | jump | 8 | 10 | jump / 5 | Ausholen tief, Abheben, Arme hoch, Haare fliegen, Landung gestaucht, Nachfedern | s3.png |
@@ -16,10 +16,10 @@ Augen (x 3/8, Zeile 4) und Mund (Zeile 7) an den Positionen der Mienen-Sprites. 
 | walk | 4 | 8 (loop) | – | Schritt auf der Stelle: Füße (Saum) wechseln, Arme gegengleich, Körper 1 px auf/ab | s2.png |
 | cheer | 8 | 10 | – | beide Arme hoch, Haare fliegen, Freude (zusätzlich) | s3.png |
 
-Gesamt: 10 Animationen, 64 Frames. Galerie-Screenshot: /tmp/pixel-einstein/gallery.png (Skala 4, alle Animationen laufen, keine Konsolenfehler außer einem 404 ohne Bezug).
+Gesamt: 10 Animationen, 61 Frames. Galerie-Screenshot: /tmp/pixel-einstein/gallery.png (Skala 4, alle Animationen laufen, keine Konsolenfehler außer einem 404 ohne Bezug).
 
 ## Prüfung
-`node scripts/sprite-check.cjs --fig einstein`: vollständig, ok. Hinweise: idle[6] = idle[5] und blink[2] = blink[1] (gewollte Haltezeit).
+`node scripts/sprite-check.cjs --fig einstein`: vollständig, ok. Hinweise: blink[2] = blink[1] (gewollte Haltezeit).
 `node --test`: 225 Tests grün.
 
 ## Offen / Anforderungen an den Lead
