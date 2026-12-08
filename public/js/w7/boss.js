@@ -259,7 +259,7 @@
             const mode = world.modes.find(x => x.id === m);
             return h('button', { class: 'btn small', onclick: () => Router.go(w + '-' + m) }, `Welt ${world.num || w.slice(1)}: ${mode ? mode.title : m}`);
           }))) : h('p', {}, 'Keine Schwachstellen. Stark!')));
-      const stp = h('div', { class: 'stamp stay' + (pct >= 50 ? '' : ' no') }, pct >= 50 ? grade.split(' (')[0].toUpperCase() : 'NOCHMAL!');
+      const stp = h('div', { class: 'stamp stay' + (pct >= 50 ? '' : ' no') }, h('span', { class: 'stamp-ink' }, pct >= 50 ? grade.split(' (')[0].toUpperCase() : 'NOCHMAL!'));
       $('.grade-card', result).append(stp);
       submitted = true;
       submit.disabled = true;

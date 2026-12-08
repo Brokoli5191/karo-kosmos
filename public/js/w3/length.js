@@ -208,7 +208,7 @@
         h('p', { html: rich('In Welt 2 hielt der Zug die Farbmarkierungen des Bahnhofs nicht für gleichzeitig. Jetzt ist klar, warum: **Gleichzeitigkeit ist relativ.** Beide messen die Länge des anderen kürzer, ohne Widerspruch.') }),
         h('p', { html: rich('**Ausblick:** Mit genau diesem Werkzeug – „gleichzeitig“ hängt vom IS ab – lösen wir in Welt 4 das Garagen-Paradoxon und das Zwillingsparadoxon.') }),
         h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', onclick: () => Router.go('w2-train') }, 'Zurück zum Rätsel in Welt 2')));
-      note.append(h('div', { class: 'stamp stay' }, 'GELÖST'));
+      note.append(h('div', { class: 'stamp stay' }, h('span', { class: 'stamp-ink' }, 'GELÖST')));
       return note;
     }
     let shownAt = -1;

@@ -274,7 +274,7 @@
       phase = 'done';
       fireBtn.disabled = false;
       const same = Math.abs(res.front - res.back) < .05;
-      stampEl = h('div', { class: 'stamp stay' + (same ? '' : ' no') }, same ? 'GLEICHZEITIG' : 'NICHT GLEICHZEITIG');
+      stampEl = h('div', { class: 'stamp stay' + (same ? '' : ' no') }, h('span', { class: 'stamp-ink' }, same ? 'GLEICHZEITIG' : 'NICHT GLEICHZEITIG'));
       hitBar.append(stampEl);
       Sound.play('stamp');
       renderValues();

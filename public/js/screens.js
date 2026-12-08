@@ -45,6 +45,7 @@ Router.add('karte', root => {
     h('div', { class: 'row tools' }, soundBtn(), themeBtn)
   );
 
+  const curWorld = (WORLD_INDEX.find(wi => isWorldPlayable(wi.id) && !worldComplete(wi.id)) || {}).id;
   const nodes = WORLD_INDEX.map((wi, idx) => {
     const playable = isWorldPlayable(wi.id);
     const st = Progress.worldStars(wi.id);
@@ -64,7 +65,8 @@ Router.add('karte', root => {
         toast(`Welt ${wi.num} ist noch in Arbeit.`);
       }
     });
-    return h('li', { class: `wnode ${idx % 2 ? 'zr' : 'zl'} ${playable ? 'open' : 'locked'}` }, btn);
+    if (wi.id === curWorld) btn.querySelector('.disc').append(frag('<i class="map-pin" aria-hidden="true"></i>'));
+    return h('li', { class: `wnode ${idx % 2 ? 'zr' : 'zl'} ${playable ? 'open' : 'locked'}${wi.id === curWorld ? ' cur' : ''}`, 'data-wid': wi.id }, btn);
   });
 
   const pageL = h('section', { class: 'page page-l', 'aria-label': 'Seite 1' },
@@ -87,6 +89,11 @@ Router.add('karte', root => {
     h('ol', { class: 'nodes', start: '6' }, nodes.slice(5)),
     extras
   );
+  const doodle = (cls, svg) => frag(`<svg class="doodle ${cls}" viewBox="0 0 32 32" aria-hidden="true">${svg}</svg>`);
+  pageL.append(doodle('d1', '<path d="M16 16m-3 0a3 3 0 1 0 6 0a6 6 0 1 0-12 0a9 9 0 1 0 18 0a12 12 0 1 0-24 0"/>'),
+    doodle('d2', '<path d="M16 3l3 9h9l-7 6 3 10-8-6-8 6 3-10-7-6h9z"/>'));
+  pageR.append(doodle('d3', '<ellipse cx="16" cy="16" rx="13" ry="5"/><ellipse cx="16" cy="16" rx="13" ry="5" transform="rotate(60 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="5" transform="rotate(-60 16 16)"/><circle cx="16" cy="16" r="2"/>'),
+    doodle('d4', '<path d="M4 26c6-2 8-14 14-16s6 6 10 2"/><path d="M24 8l4 4-5 1"/>'));
   const spread = h('div', { class: 'spread' }, pageL, h('div', { class: 'binding', 'aria-hidden': 'true' }), pageR);
 
   const syncNote = syncStatusEl();
@@ -120,7 +127,42 @@ Router.add('karte', root => {
         + `<path d="${d}" class="trail-path" mask="url(#${mid})"/>`;
     }
   }
-  requestAnimationFrame(drawTrails);
+  requestAnimationFrame(() => { drawTrails(); if (Fx.pendingWorld) { const wid = Fx.pendingWorld; Fx.pendingWorld = null; worldDoneFx(wid); } });
+  function worldDoneFx(wid) {
+    const i = WORLD_INDEX.findIndex(x => x.id === wid);
+    const from = $(`.wnode[data-wid="${wid}"]`, spread), next = WORLD_INDEX[i + 1];
+    const to = next && $(`.wnode[data-wid="${next.id}"]`, spread);
+    if (!from) return;
+    const stampIt = () => {
+      if (!from.isConnected) return;
+      const st = h('div', { class: 'stamp stay world-stamp', 'aria-hidden': 'true' }, h('span', { class: 'stamp-ink' }, 'WELT GESCHAFFT'));
+      from.style.position = 'relative'; from.append(st);
+      Fx.splat(st);
+      setTimeout(() => st.remove(), 2600);
+    };
+    const page = from.closest('.page');
+    if (!to || to.closest('.page') !== page || !Fx.full()) { setTimeout(stampIt, Fx.on() ? 150 : 0); return; }
+    // Teilstück der Spur zwischen den beiden Scheiben, durchgezogen nachgezeichnet
+    const pr = page.getBoundingClientRect();
+    const c = el => { const r = $('.disc', el).getBoundingClientRect(); return [r.left - pr.left + r.width / 2, r.top - pr.top + r.height / 2]; };
+    const [x0, y0] = c(from), [x1, y1] = c(to), my = (y0 + y1) / 2;
+    const svg = page.querySelector('svg.trail');
+    const seg = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    seg.setAttribute('d', `M${x0} ${y0} C${x0} ${my} ${x1} ${my} ${x1} ${y1}`);
+    seg.setAttribute('class', 'trail-new'); seg.setAttribute('pathLength', '1');
+    const base = svg.querySelector('.trail-path'); if (base) seg.setAttribute('mask', base.getAttribute('mask')); // Beschriftungen bleiben frei
+    svg.append(seg);
+    const L = seg.getTotalLength();
+    const walker = h('span', { class: 'walker', 'aria-hidden': 'true', html: Sprites.img('prof', 1) });
+    page.append(walker);
+    Fx.run(k => {
+      const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      const pt = seg.getPointAtLength(L * e);
+      walker.style.transform = `translate(${pt.x - 9}px, ${pt.y - 24 - Math.abs(Math.sin(k * Math.PI * 6)) * 3}px)`;
+      if (k >= 1) { walker.remove(); stampIt(); }
+    }, 600);
+    setTimeout(() => { walker.remove(); }, 900);
+  }
   const onR = () => drawTrails();
   window.addEventListener('resize', onR);
   document.fonts && document.fonts.ready.then(drawTrails).catch(() => {});
@@ -366,6 +408,11 @@ Router.add('info', root => {
   const vibChips = Haptics.supported()
     ? chips('Vibration', [[true, 'Vibration an'], [false, 'Vibration aus']], () => s.vibrate !== false, k => { s.vibrate = k; Store.save(); if (k) Haptics.buzz('right'); })
     : h('p', { class: 'muted' }, 'Dieses Gerät kann nicht vibrieren (z. B. iPhone).');
+  // Effekte: „auto“ = voll, außer das Gerät wünscht weniger Bewegung (dann dezent)
+  const fxChips = chips('Effekte', [['voll', 'voll'], ['dezent', 'dezent'], ['aus', 'aus']], () => Fx.level(), k => {
+    s.fx = k === (Fx.reduced() ? 'dezent' : 'voll') ? 'auto' : k; Store.save(); Fx.apply();
+  });
+  const fxNote = Fx.reduced() ? h('p', { class: 'muted' }, 'Dein Gerät wünscht weniger Bewegung, deshalb sind die Effekte von selbst dezent.') : null;
 
   const resetWrap = h('div', { class: 'row' });
   const resetBtn = h('button', { class: 'btn red small' }, 'Fortschritt löschen');
@@ -383,6 +430,7 @@ Router.add('info', root => {
       h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Papier'), themeChips),
       h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Ton'), soundChips, volWrap),
       h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Vibration'), vibChips),
+      h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Effekte'), fxChips, fxNote),
 
       h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Sync'), h('p', { class: 'muted' }, 'Spielen geht ohne Login. Angemeldet hast du am PC und am Handy denselben Stand.'), (infoSync = syncStatusEl(true))),
       h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Speicher'),

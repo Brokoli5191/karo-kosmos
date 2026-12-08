@@ -172,3 +172,26 @@ ul.clog { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column;
 .ask-ctx { max-height: 220px; overflow: auto; margin: 0; padding: 10px; white-space: pre-wrap; word-break: break-word; font: .85rem/1.4 ui-monospace, monospace; color: var(--text); background: var(--paper); border-radius: 6px; }
 .ask-btn { align-self: flex-start; }
 @media (max-width: 380px) { .ask-top { padding: 6px 8px; font-size: .9rem; } }
+
+/* ---------- Karte im Leerlauf: Randkritzeleien schweben, Pin über der aktuellen Welt ---------- */
+.doodle { position: absolute; width: 26px; height: 26px; fill: none; stroke: var(--pencil); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: .5; pointer-events: none; z-index: 0; }
+.doodle.d1 { left: 6px; bottom: 8px; }
+.doodle.d2 { right: 10px; bottom: 34%; width: 20px; height: 20px; }
+.doodle.d3 { right: 8px; top: 40px; }
+.doodle.d4 { left: 8px; bottom: 120px; }
+:root[data-fx="voll"] .doodle { animation: doodleBob 4.6s ease-in-out infinite; }
+:root[data-fx="voll"] .doodle.d2 { animation-duration: 5.4s; animation-delay: -1.2s; }
+:root[data-fx="voll"] .doodle.d3 { animation-duration: 6.1s; animation-delay: -2.5s; }
+:root[data-fx="voll"] .doodle.d4 { animation-duration: 5s; animation-delay: -.7s; }
+@keyframes doodleBob { 50% { transform: translateY(-3px) rotate(4deg); } }
+.map-pin {
+  position: absolute; left: 50%; top: -20px; width: 14px; height: 20px; margin-left: -7px; z-index: 2; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 10' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h5v1h1v4h-1v1h-1v1h-1v3h-1v-3h-1v-1h-1v-1h-1v-4h1z' fill='%231a1c33'/%3E%3Cpath d='M2 1h3v1h1v3h-1v1h-3v-1h-1v-3h1z' fill='%23d8343a'/%3E%3Cpath d='M2 2h1v1h-1z' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+:root[data-fx="voll"] .map-pin { animation: pinBob 1.6s ease-in-out infinite; }
+@keyframes pinBob { 50% { transform: translateY(-4px); } }
+.trail-new { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: fxDraw .6s ease-in-out forwards; }
+.walker { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; will-change: transform; }
+.walker img { display: block; width: 18px; height: 22px; }
+.world-stamp { top: -6px; right: auto; left: 40%; --rot: -8deg; }
+.world-stamp .stamp-ink { font-size: 1.1rem; }

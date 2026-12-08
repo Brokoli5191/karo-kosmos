@@ -1018,6 +1018,8 @@ const Router = {
     const wm = /^(w\d)(?:-|$)/.exec(raw);
     if (wm) app.dataset.world = wm[1]; else delete app.dataset.world;
     const st = this.stack;
+    if (typeof Fx !== 'undefined') Fx.stopAll(); // laufende Effekt-Schleifen enden mit der Seite
+    app.dataset.turn = st.length >= 2 && st[st.length - 2] === raw ? 'back' : 'fwd'; // Umblättern vor/zurück
     if (st.length >= 2 && st[st.length - 2] === raw) st.pop();
     else if (st[st.length - 1] !== raw) { if (this.replacing && st.length) st[st.length - 1] = raw; else st.push(raw); }
     this.replacing = false;

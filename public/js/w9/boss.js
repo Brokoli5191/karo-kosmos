@@ -251,7 +251,7 @@
             return h('button', { class: 'btn small', type: 'button', onclick: () => Router.go(w + '-' + m) }, `Welt ${world ? world.num : w.slice(1)}: ${mode ? mode.title : m}`);
           }))) : h('p', {}, 'Keine Schwachstellen. Stark!'),
         h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { Sound.play('click'); Router.render(); } }, 'Neue Schularbeit schreiben'))));
-      const stp = h('div', { class: 'stamp stay' + (pct >= 50 ? '' : ' no') }, pct >= 50 ? grade.split(' (')[0].toUpperCase() : 'NOCHMAL!');
+      const stp = h('div', { class: 'stamp stay' + (pct >= 50 ? '' : ' no') }, h('span', { class: 'stamp-ink' }, pct >= 50 ? grade.split(' (')[0].toUpperCase() : 'NOCHMAL!'));
       $('.grade-card', result).append(stp);
       submitted = true;
       submit.disabled = true;

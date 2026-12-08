@@ -154,7 +154,7 @@ function why(html, label = 'Warum?', open = false) {
 function stamp(container, ok, text) {
   if (!container) return;
   $$('.stamp:not(.stay)', container).forEach(s => s.remove());
-  const s = h('div', { class: 'stamp' + (ok ? '' : ' no'), 'aria-hidden': 'true' }, text || (ok ? 'RICHTIG!' : 'NOCHMAL!'));
+  const s = h('div', { class: 'stamp' + (ok ? '' : ' no'), 'aria-hidden': 'true' }, h('span', { class: 'stamp-ink' }, text || (ok ? 'RICHTIG!' : 'NOCHMAL!')));
   container.append(s);
   if (typeof Juice !== 'undefined') Juice.answer(!!ok, container); // Ton, Haptik, Serie, Prof, Effekte
   setTimeout(() => s.remove(), 2300);
@@ -432,6 +432,7 @@ const DnD = {
           ghost.style.height = rect.height + 'px';
           document.body.append(ghost);
           el.style.opacity = '.3';
+          Sound.play('lift');
         }
         ghost.style.left = (ev.clientX - ox) + 'px';
         ghost.style.top = (ev.clientY - oy) + 'px';
@@ -447,7 +448,10 @@ const DnD = {
         if (ghost) ghost.remove();
         el.style.opacity = '';
         if (hot) hot.classList.remove('drop-hot');
-        if (moved) { if (hot && onDrop) onDrop(hot); }
+        if (moved) {
+          if (hot) { Sound.play('snap'); if (typeof Fx !== 'undefined') Fx.pulse(hot, 'fx-snap', 240); if (onDrop) onDrop(hot); }
+          else Sound.play('flick');
+        }
         else if (onTap) onTap();
       };
       el.addEventListener('pointermove', move);
@@ -514,6 +518,7 @@ function sortable(list, { onChange } = {}) {
     Object.assign(ghost.style, { width: rect.width + 'px', left: rect.left + 'px', top: rect.top + 'px' });
     document.body.append(ghost);
     it.classList.add('placeholder');
+    Sound.play('lift');
     let lastY = e.clientY, scrollStop = null;
     const pid = e.pointerId;
     const place = y => {
@@ -545,6 +550,8 @@ function sortable(list, { onChange } = {}) {
       scrollStop();
       ghost.remove();
       it.classList.remove('placeholder');
+      Sound.play('snap');
+      if (typeof Fx !== 'undefined') Fx.pulse(it, 'fx-snap', 240);
       if (list.isConnected) changed();
     };
     document.addEventListener('pointermove', move, { passive: false });
@@ -553,34 +560,6 @@ function sortable(list, { onChange } = {}) {
   });
   renumber();
   return { renumber, items };
-}
-
-/* ---------------- Konfetti aus Pixeln ---------------- */
-function confetti() {
-  if (reduceMotion()) return;
-  const cv = h('canvas', { class: 'confetti' });
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
-  document.body.append(cv);
-  const ctx = cv.getContext('2d');
-  const cols = ['#2a46c9', '#d8343a', '#ffd43b', '#55b04f', '#7d9bf2'];
-  const ps = Array.from({ length: 90 }, () => ({
-    x: innerWidth / 2 + (Math.random() - .5) * 120, y: innerHeight * .35,
-    vx: (Math.random() - .5) * 520, vy: -Math.random() * 520 - 160,
-    s: 4 + Math.floor(Math.random() * 3) * 2, c: cols[Math.floor(Math.random() * cols.length)]
-  }));
-  let t = 0;
-  const stop = loop(dt => {
-    t += dt;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
-    for (const p of ps) {
-      p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
-      ctx.fillStyle = p.c;
-      ctx.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s);
-    }
-    if (t > 2.2) { stop(); cv.remove(); }
-  });
 }
 
 /* ---------------- Abschluss eines Modus ---------------- */
@@ -606,18 +585,33 @@ function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
   Haptics.buzz('modeDone');
   const shownStars = starless ? 0 : stars;
   const t0 = grade ? 1.2 : worldNow ? 1.5 : 1.05;
-  for (let k = 1; k <= shownStars; k++) { Sound.play('star', { n: k, when: t0 + (k - 1) * .28, force: true }); setTimeout(() => Haptics.buzz('star'), (t0 + (k - 1) * .28) * 1000); }
+  // Sterne starten leer und füllen sich einzeln, wenn der fliegende Stern landet (Ping + Summen genau dann)
+  const starBox = starless ? null : h('div', { html: starsHTML(0, 3, true) });
+  const slots = starBox ? $$('img', starBox) : [];
+  for (let k = 1; k <= shownStars; k++) {
+    const at = t0 + (k - 1) * .28;
+    Fx.flyStar(null, slots[k - 1], at * 1000 - 420, () => {
+      const img = slots[k - 1];
+      if (img && img.isConnected) { img.replaceWith(frag(Sprites.img('star', 4))); }
+    });
+    Sound.play('star', { n: k, when: at, force: true });
+    setTimeout(() => Haptics.buzz('star'), at * 1000);
+  }
+  if (starBox) starBox.firstChild.setAttribute('aria-label', `${shownStars} von 3 Sternen`);
   if (res.newFormulas.length) Sound.play('formula', { when: t0 + shownStars * .28 + .1 });
-  confetti();
+  Fx.confetti();
   const formulas = allFormulas().filter(f => res.newFormulas.includes(f.id));
-  const box = h('div', { class: 'modal tape stack center' },
+  const fBlocks = formulas.map(f => h('div', { html: `<b>${esc(f.title)}</b>${f.tex ? TeX.block(f.tex) : f.text ? `<div class="ftext">${rich(f.text)}</div>` : ''}` }));
+  fBlocks.forEach((el, i) => Fx.writeIn(el, Math.round((t0 + shownStars * .28 + .1) * 1000) + i * 250));
+  if (worldNow) Fx.pendingWorld = worldId; // Karte zeichnet beim nächsten Besuch den Weg zur nächsten Welt
+  const box = h('div', { class: 'modal tape stack center fx-page' },
     h('h2', { class: 'ink' }, 'Geschafft!'),
-    starless ? null : h('div', { html: starsHTML(stars, 3, true) }),
+    starBox,
     h('p', { html: rich(msg || `Du hast **${esc(m.title)}** abgeschlossen.`) }),
     res.improved && !res.firstTime && !starless ? h('p', { class: 'muted' }, 'Neuer Bestwert!') : null,
     formulas.length ? h('div', { class: 'note stack-s', style: { textAlign: 'left' } },
       h('div', { class: 'pixel ink' }, formulas.length === 1 ? 'Neu im Formelheft:' : 'Neu im Formelheft:'),
-      ...formulas.map(f => h('div', { html: `<b>${esc(f.title)}</b>${f.tex ? TeX.block(f.tex) : f.text ? `<div class="ftext">${rich(f.text)}</div>` : ''}` }))
+      ...fBlocks
     ) : null,
     h('div', { class: 'row', style: { justifyContent: 'center' } },
       h('button', { class: 'btn primary', onclick: () => Router.back(worldId) }, 'Zur Welt ' + w.num),

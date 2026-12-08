@@ -236,7 +236,7 @@ body::before {
   cursor: pointer;
   border-radius: var(--r-hand);
   box-shadow: 2px 3px 0 var(--shade);
-  transition: transform .12s ease, box-shadow .12s ease, background-color .12s;
+  transition: transform .08s ease-out, background-color .12s;
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
@@ -250,7 +250,7 @@ body::before {
   filter: url(#wobble);
   pointer-events: none;
 }
-.btn:active { transform: translate(1px, 2px); box-shadow: 0 1px 0 var(--shade); }
+.btn:active:not([disabled]) { transform: translateY(2px); box-shadow: 0 1px 0 var(--shade); }
 .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .btn[disabled] { opacity: .45; cursor: not-allowed; box-shadow: none; }
 .btn.primary { background: var(--ink); color: var(--sheet); }
@@ -391,8 +391,15 @@ img.px { display: inline-block; vertical-align: middle; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
-.screen-in { animation: screenIn .28s ease-out both; }
+.screen-in { animation: screenIn .24s ease-out both; }
+/* Bildschirmwechsel = kurzes Umblättern (≤ 250 ms), vorwärts von rechts, zurück von links */
+#app[data-turn="back"] > .screen-in { animation-name: screenInBack; }
+:root[data-fx="dezent"] .screen-in, :root[data-fx="aus"] .screen-in { animation: fadeIn .18s ease-out both; }
 @keyframes screenIn {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: perspective(1200px) translateX(18px) rotateY(-8deg); transform-origin: left center; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes screenInBack {
+  from { opacity: 0; transform: perspective(1200px) translateX(-18px) rotateY(8deg); transform-origin: right center; }
   to { opacity: 1; transform: none; }
 }

@@ -249,7 +249,7 @@
         h('p', { class: 'muted' }, 'Notenschlüssel nur als Beispiel (87,5 / 75 / 62,5 / 50 %). Deine Lehrkraft legt ihren eigenen fest.'),
         Object.keys(weak).length ? h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Zum Wiederholen:'),
           h('div', { class: 'row' }, ...Object.keys(weak).map(m => h('button', { class: 'btn small', onclick: () => Router.go('w1-' + m) }, W.modes.find(x => x.id === m).title)))) : h('p', {}, 'Keine Schwachstellen. Stark!')));
-      const stp = h('div', { class: 'stamp stay' + (pct >= 50 ? '' : ' no') }, pct >= 50 ? grade.split(' (')[0].toUpperCase() : 'NOCHMAL!');
+      const stp = h('div', { class: 'stamp stay' + (pct >= 50 ? '' : ' no') }, h('span', { class: 'stamp-ink' }, pct >= 50 ? grade.split(' (')[0].toUpperCase() : 'NOCHMAL!'));
       $('.grade-card', result).append(stp);
       submitted = true;
       submit.disabled = true;

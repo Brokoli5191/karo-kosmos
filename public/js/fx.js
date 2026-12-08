@@ -137,3 +137,182 @@ function askSoundOnce() {
   document.body.append(box);
 }
 document.addEventListener('kk-sound', () => { const a = $('.snd-ask'); if (a && Sound.asked) a.remove(); });
+
+/* =====================================================================
+   Visuelle Effekte. Regeln: ein Effekt ≤ 600 ms, Effektebene ohne Zeiger
+   (pointer-events: none), animiert werden nur transform und opacity,
+   Filter nur auf statische Umrisse, jede rAF-Schleife endet von selbst
+   und spätestens beim Bildschirmwechsel.
+   Stufen: voll · dezent (ohne Bewegung, nur Ein-/Ausblenden) · aus.
+   ===================================================================== */
+const Fx = {
+  stops: new Set(),
+  reduced() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); },
+  /** 'voll' | 'dezent' | 'aus' – „auto“ heißt: dezent, wenn das Gerät weniger Bewegung wünscht */
+  level() {
+    const v = Store.data.settings.fx;
+    if (v === 'voll' || v === 'dezent' || v === 'aus') return v;
+    return this.reduced() ? 'dezent' : 'voll';
+  },
+  full() { return this.level() === 'voll'; },
+  on() { return this.level() !== 'aus'; },
+  apply() { const d = document.documentElement; if (d && d.dataset) d.dataset.fx = this.level(); },
+  /** Ebene in Seitenkoordinaten (scrollt mit dem Inhalt) */
+  layer() {
+    let l = document.getElementById('fx-layer');
+    if (!l) { l = h('div', { id: 'fx-layer', 'aria-hidden': 'true' }); document.body.append(l); }
+    return l;
+  },
+  /** Element für ms in die Ebene setzen und danach entfernen */
+  put(el, ms = 600) { this.layer().append(el); setTimeout(() => el.remove(), ms); return el; },
+  box(el) { const r = el.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height, r }; },
+  /** CSS-Klasse für die Dauer einer Animation setzen */
+  pulse(el, cls, ms = 400) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); },
+  /** rAF-Schleife mit Höchstdauer; endet auch beim Bildschirmwechsel */
+  run(fn, maxMs = 600) {
+    let t = 0, stop = null;
+    stop = loop(dt => { t += dt * 1000; if (fn(Math.min(1, t / maxMs), dt) === false || t >= maxMs) end(); });
+    const end = () => { if (!stop) return; stop(); stop = null; this.stops.delete(end); };
+    this.stops.add(end);
+    return end;
+  },
+  stopAll() { for (const s of [...this.stops]) s(); },
+
+  /* ---- Richtig: blauer Haken, Strich für Strich, um die gewählte Antwort ---- */
+  check(el) {
+    if (!el || !this.on()) return;
+    const b = this.box(el), s = Math.min(34, Math.max(22, b.h * .8));
+    const svg = frag(`<svg class="fx-check${this.full() ? '' : ' soft'}" width="${s}" height="${s}" viewBox="0 0 24 24"><path pathLength="1" d="M4 13 L10 19 L21 5"/></svg>`);
+    Object.assign(svg.style, { left: (b.x + b.w - s * .9) + 'px', top: (b.y + (b.h - s) / 2) + 'px' });
+    this.put(svg, 600);
+  },
+  /* ---- Falsch: roter Kuli-Kringel um die Antwort, Karte wackelt, Radiergummi-Krümel ---- */
+  miss(el, card) {
+    if (!this.on()) return;
+    if (el) {
+      const b = this.box(el), pad = 6;
+      const w = b.w + 2 * pad, hh = b.h + 2 * pad;
+      const svg = frag(`<svg class="fx-ring${this.full() ? '' : ' soft'}" width="${w}" height="${hh}" viewBox="0 0 ${w} ${hh}"><path pathLength="1" d="M${w * .52} ${3} C${w - 2} ${2}, ${w - 1} ${hh - 3}, ${w * .5} ${hh - 2} C${3} ${hh - 1}, ${1} ${4}, ${w * .56} ${6}"/></svg>`);
+      Object.assign(svg.style, { left: (b.x - pad) + 'px', top: (b.y - pad) + 'px' });
+      this.put(svg, 600);
+      if (this.full()) for (let i = 0; i < 6; i++) {
+        const c = h('i', { class: 'fx-crumb' });
+        Object.assign(c.style, { left: (b.x + b.w * (.2 + Math.random() * .6)) + 'px', top: (b.y + b.h - 4) + 'px', '--dx': ((Math.random() - .5) * 40).toFixed(0) + 'px', '--rot': ((Math.random() - .5) * 200).toFixed(0) + 'deg', animationDelay: (Math.random() * 80).toFixed(0) + 'ms' });
+        this.put(c, 600);
+      }
+    }
+    if (card && this.full()) this.pulse(card, 'fx-shake', 320);
+  },
+  /* ---- Serie: Notizzettel „3er-Serie!“ klebt sich mit Klebeband an den Rand ---- */
+  streak(n) {
+    if (!this.on()) return;
+    const old = $('.fx-streak'); if (old) old.remove();
+    const el = h('div', { class: 'fx-streak note tape' + (this.full() ? '' : ' soft'), role: 'status' }, `${n}er-Serie!`);
+    document.body.append(el);
+    setTimeout(() => el.classList.add('out'), 1700);
+    setTimeout(() => el.remove(), 2050);
+  },
+  /* ---- Tintenspritzer am Stempel (Squash & Stretch macht das CSS) ---- */
+  splat(stampEl) {
+    if (!stampEl || !this.full()) return;
+    const b = this.box(stampEl);
+    for (let i = 0; i < 7; i++) {
+      const a = Math.random() * Math.PI * 2, d = 18 + Math.random() * 22;
+      const dot = h('i', { class: 'fx-ink' + (stampEl.classList.contains('no') ? ' red' : '') });
+      Object.assign(dot.style, { left: (b.x + b.w / 2) + 'px', top: (b.y + b.h / 2) + 'px', '--dx': (Math.cos(a) * (b.w / 2 + d)).toFixed(0) + 'px', '--dy': (Math.sin(a) * (b.h / 2 + d * .6)).toFixed(0) + 'px', '--s': (.5 + Math.random()).toFixed(2), animationDelay: '120ms' });
+      this.put(dot, 600);
+    }
+  },
+  /* ---- Sterne fliegen einzeln von der Aufgabe in die Sternanzeige ---- */
+  flyStar(from, toEl, delayMs, onLand) {
+    const land = () => { if (onLand) onLand(); };
+    if (!this.full() || !toEl) { setTimeout(land, delayMs); return; }
+    setTimeout(() => {
+      if (!toEl.isConnected) return land();
+      const t = this.box(toEl);
+      const img = frag(Sprites.img('star', 4));
+      const st = h('div', { class: 'fx-star' }, img);
+      const sx = from ? from.x : scrollX + innerWidth / 2, sy = from ? from.y : scrollY + innerHeight * .75;
+      Object.assign(st.style, { left: sx - 16 + 'px', top: sy - 16 + 'px', '--dx': (t.x + t.w / 2 - sx) + 'px', '--dy': (t.y + t.h / 2 - sy) + 'px' });
+      this.put(st, 460);
+      setTimeout(land, 420);
+    }, delayMs);
+  },
+  /* ---- Konfetti aus Papierschnipseln und Pixel-Sternen: ≤ 120 Teilchen, ≤ 600 ms ---- */
+  confetti() {
+    if (!this.full()) return;
+    const cv = h('canvas', { class: 'confetti' });
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = innerWidth, H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    document.body.append(cv);
+    const ctx = cv.getContext('2d');
+    const cols = ['#2a46c9', '#d8343a', '#ffd43b', '#55b04f', '#7d9bf2', '#fff6d8'];
+    const star = Sprites.canvas('star');
+    const N = Math.min(120, W < 500 ? 70 : 110);
+    const ps = Array.from({ length: N }, (_, i) => ({
+      x: W / 2 + (Math.random() - .5) * 140, y: H * .42,
+      vx: (Math.random() - .5) * 900, vy: -Math.random() * 700 - 250,
+      r: Math.random() * 6, vr: (Math.random() - .5) * 14,
+      w: 6 + Math.random() * 6, h: 3 + Math.random() * 4,
+      c: cols[i % cols.length], star: i % 7 === 0
+    }));
+    this.run((k, dt) => {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalAlpha = k < .7 ? 1 : 1 - (k - .7) / .3;
+      for (const p of ps) {
+        p.vy += 1500 * dt; p.vx *= .985; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+        if (p.star && star) { ctx.imageSmoothingEnabled = false; ctx.drawImage(star, Math.round(p.x), Math.round(p.y), 14, 14); continue; }
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.scale(1, Math.cos(p.r * 1.7)); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+      }
+    }, 600);
+    setTimeout(() => cv.remove(), 650);
+  },
+  /* ---- Formel freigeschaltet: Formel schreibt sich ins Heft (Wischblende mit Stiftspitze) + Glitzern ---- */
+  writeIn(el, delayMs = 0) {
+    if (!el || !this.on()) return;
+    el.classList.add('fx-write', this.full() ? 'go' : 'soft');
+    el.style.setProperty('--d', delayMs + 'ms');
+    if (!this.full()) return;
+    setTimeout(() => {
+      if (!el.isConnected) return;
+      const b = this.box(el);
+      for (let i = 0; i < 8; i++) {
+        const g = h('i', { class: 'fx-glint' });
+        Object.assign(g.style, { left: (b.x + Math.random() * b.w) + 'px', top: (b.y + Math.random() * b.h) + 'px', animationDelay: (Math.random() * 250).toFixed(0) + 'ms' });
+        this.put(g, 600);
+      }
+    }, delayMs + 350);
+  },
+  /* ---- Graphitspur am Regler ---- */
+  graphite(inp) {
+    if (!this.on()) return;
+    const b = this.box(inp);
+    const min = +inp.min || 0, max = inp.max === '' ? 100 : +inp.max;
+    const f = max > min ? (+inp.value - min) / (max - min) : 0;
+    const x = b.x + 15 + f * (b.w - 30);
+    const d = h('i', { class: 'fx-graphite' });
+    Object.assign(d.style, { left: x + 'px', top: (b.y + b.h / 2) + 'px' });
+    this.put(d, 600);
+  }
+};
+
+/* Anbindung: Rückmeldungen, Bildschirmwechsel, Regler, Drag & Drop */
+(() => {
+  if (typeof document === 'undefined') return;
+  Fx.apply();
+  document.addEventListener('kk-answer', e => {
+    const { ok, container, el, streak } = e.detail;
+    const st = container && $$('.stamp:not(.stay)', container).slice(-1)[0];
+    if (ok) { Fx.check(el && el !== container ? el : null); Fx.splat(st); if (streak === 3 || streak === 5 || streak === 10) setTimeout(() => Fx.streak(streak), 380); }
+    else Fx.miss(el && el !== container ? el : null, container);
+  });
+  let gT = 0;
+  document.addEventListener('input', e => {
+    const t = e.target;
+    if (!t || !t.matches || !t.matches('input[type="range"]')) return;
+    const now = performance.now();
+    if (now - gT > 45) { gT = now; Fx.graphite(t); }
+  }, true);
+})();

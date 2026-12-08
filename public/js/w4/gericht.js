@@ -174,7 +174,7 @@
     const scene = (card, k) => W4.scene(card, `Fall ${k + 1}: ${CASES[k].title}`, `**Kläger: ${CASES[k].who}.** ${CASES[k].claim}`);
     function verdictBox(K) {
       return h('div', { class: 'note court-verdict stack-s' }, h('span', { class: 'pixel ink' }, 'Urteil'), h('div', { html: rich(K.verdict) }),
-        h('div', { class: 'stamp stay', 'aria-hidden': 'true' }, 'ABGEWIESEN'));
+        h('div', { class: 'stamp stay', 'aria-hidden': 'true' }, h('span', { class: 'stamp-ink' }, 'ABGEWIESEN')));
     }
     /* Frage 1 je Fall: Welcher Effekt? */
     function effectCard(k, done, next) {
