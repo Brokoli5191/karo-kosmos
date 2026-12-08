@@ -7,11 +7,19 @@
 
 const APP = {
   name: 'Karo & Kosmos',
-  version: '1.8.1',
-  date: '03.12.2026'
+  version: '1.8.2',
+  date: '08.12.2026'
 };
 
 const CHANGELOG = [
+  {
+    v: '1.8.2', date: '08.12.2026', items: [
+      '**Sprechblasen:** Der Zipfel sitzt jetzt sauber auf der Kante und zeigt auf den Mund. Kein Loch, keine doppelte Linie, auch der Schatten läuft ohne Lücke mit.',
+      '**Ton „Papier & Pixel“:** Rascheln, Stift, Stempel und kleine Pixel-Fanfaren, alles live erzeugt. Beim ersten Start fragt dich das Spiel, ob du mit Ton spielen willst. Den Lautsprecher zum Stummschalten findest du oben auf jedem Bildschirm, die Lautstärke in den Einstellungen.',
+      '**Physik zum Hören:** In jeder Welt klingt das Experiment mit, zum Beispiel die tickenden Lichtuhren in Welt 2, die Blitze in Welt 3 oder die Sirene in Welt 5. Wo ein Klang nur Stimmung macht und keine Physik zeigt, steht das dabei.',
+      '**Vibration:** Auf Android-Handys spürst du richtige und falsche Antworten, jeden Stern und den Abschluss. Abschalten kannst du das in den Einstellungen.'
+    ]
+  },
   {
     v: '1.8.1', date: '04.12.2026', items: [
       '**Schularbeit:** Deine Prozente werden nie mehr über eine Notengrenze aufgerundet. 89,7 % steht jetzt als 89,7 % da und nicht als 90 %, und die Sterne passen zur Zahl.',
