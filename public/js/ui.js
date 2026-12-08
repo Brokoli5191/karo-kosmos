@@ -600,6 +600,7 @@ function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
   if (starBox) starBox.firstChild.setAttribute('aria-label', `${shownStars} von 3 Sternen`);
   if (res.newFormulas.length) Sound.play('formula', { when: t0 + shownStars * .28 + .1 });
   Fx.confetti();
+  Figures.react('amazed', 1200); setTimeout(() => Figures.react('thumbs', 2000), 1250);
   const formulas = allFormulas().filter(f => res.newFormulas.includes(f.id));
   const fBlocks = formulas.map(f => h('div', { html: `<b>${esc(f.title)}</b>${f.tex ? TeX.block(f.tex) : f.text ? `<div class="ftext">${rich(f.text)}</div>` : ''}` }));
   fBlocks.forEach((el, i) => Fx.writeIn(el, Math.round((t0 + shownStars * .28 + .1) * 1000) + i * 250));

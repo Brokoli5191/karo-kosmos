@@ -678,6 +678,43 @@ const SPR = {
 /* Sprites mit automatischer dunkler Kontur (damit helle Haare auf Papier sichtbar bleiben) */
 const OUTLINE = { prof: '#3b4057', michelson: '#3b4057', morley: '#3b4057', einstein: '#3b4057', boat: null };
 
+/* Mienen für Prof Gamma (auch Zweistein = Prof mit anderer Palette) und Einstein.
+   Gleiche Größe wie das Grundbild, nur Augen, Mund und Hand ändern sich: Ein Tausch des src verschiebt nichts. */
+const FIG_MOODS = (() => {
+  const at = (pts, c) => pts.map(([x, y]) => [x, y, c]);
+  // Prof: Augen 2×2 bei x 5–6 / 11–12, Zeile 6 (kk) und 7 (wk); Mund Zeile 13 (rr bei x 8–9)
+  const pClosed = [...at([[5, 6], [6, 6], [11, 6], [12, 6]], 's'), ...at([[5, 7], [6, 7], [11, 7], [12, 7]], 'k')];
+  const pSmile = [...at([[8, 13], [9, 13]], 's'), ...at([[6, 13], [11, 13]], 'r'), ...at([[7, 14], [8, 14], [9, 14], [10, 14]], 'r')];
+  const pThumb = [...at([[16, 10], [16, 11], [16, 12], [15, 13], [16, 13], [15, 14], [16, 14], [15, 15], [16, 15]], 's'), ...at([[17, 13], [17, 14], [17, 15]], 'S')];
+  // Einstein: Augen 1 px bei x 3 / 8, Zeile 4; Mund unter dem Schnurrbart Zeile 7
+  const eClosed = at([[3, 4], [8, 4]], 'S');
+  return {
+    prof: {
+      blink: pClosed,
+      happy: [...pClosed, ...pSmile],
+      ponder: [...at([[5, 7], [6, 7], [11, 7], [12, 7]], 'w'), ...at([[8, 13]], 's'), ...at([[9, 13], [10, 13], [11, 13]], 'r'),
+        ...at([[7, 15], [8, 15], [8, 14]], 's'), ...at([[9, 15]], 'S')],
+      amazed: [...at([[5, 7], [6, 7], [11, 7], [12, 7]], 'k'), ...at([[8, 13], [9, 13], [8, 14], [9, 14]], 'k')],
+      thumbs: [...pClosed, ...pSmile, ...pThumb]
+    },
+    einstein: {
+      blink: eClosed,
+      happy: [...eClosed, ...at([[4, 7], [5, 7], [6, 7], [7, 7]], 'r')],
+      ponder: [...at([[3, 4], [8, 4]], 's'), ...at([[4, 4], [9, 4]], 'k'), ...at([[7, 7]], 'S'), ...at([[7, 2], [8, 2], [9, 2]], 'q')],
+      amazed: at([[5, 7], [6, 7]], 'k'),
+      thumbs: [...eClosed, ...at([[4, 7], [5, 7], [6, 7], [7, 7]], 'r'), ...at([[10, 8], [10, 9], [9, 10], [10, 10], [9, 11], [10, 11]], 's'), ...at([[11, 10], [11, 11]], 'S')]
+    }
+  };
+})();
+for (const [n, moods] of Object.entries(FIG_MOODS)) {
+  for (const [m, cells] of Object.entries(moods)) {
+    const rows = SPR[n].map(r => r.split(''));
+    for (const [x, y, c] of cells) rows[y][x] = c;
+    SPR[n + '_' + m] = rows.map(r => r.join(''));
+    OUTLINE[n + '_' + m] = OUTLINE[n];
+  }
+}
+
 const Sprites = (() => {
   const cache = new Map();
   function canvas(name, over) {
@@ -720,7 +757,9 @@ const Sprites = (() => {
   function img(name, scale = 3, { cls = '', alt = '', over = null, title = '' } = {}) {
     const i = info(name, over);
     if (!i) return '';
-    return `<img class="px ${cls}" src="${i.url}" width="${i.w * scale}" height="${i.h * scale}" alt="${esc(alt)}"${alt ? '' : ' aria-hidden="true"'}${title ? ` title="${esc(title)}"` : ''}>`;
+    // Figuren mit Mienen tragen data-fig (und die Palette), damit Figures sie blinzeln und reagieren lassen kann
+    const fig = FIG_MOODS[name] ? ` data-fig="${name}"${over ? ` data-over="${esc(JSON.stringify(over))}"` : ''}` : '';
+    return `<img class="px ${cls}" src="${i.url}" width="${i.w * scale}" height="${i.h * scale}" alt="${esc(alt)}"${alt ? '' : ' aria-hidden="true"'}${title ? ` title="${esc(title)}"` : ''}${fig}>`;
   }
   function el(name, scale = 3, opts) { return frag(img(name, scale, opts)); }
   return { canvas, info, img, el };

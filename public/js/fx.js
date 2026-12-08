@@ -298,6 +298,45 @@ const Fx = {
   }
 };
 
+/* ---------------- Figuren: Blinzeln alle 4–7 s, Mienen als Reaktion (ca. 2 s) ----------------
+   Betrifft jedes <img data-fig> (Prof, Zweistein, Einstein) in Sprechblasen, Welt-Übersichten und Comics. */
+const Figures = {
+  MOODS: ['neutral', 'happy', 'ponder', 'amazed', 'thumbs'],
+  src(img, mood) {
+    let over = null;
+    try { over = img.dataset.over ? JSON.parse(img.dataset.over) : null; } catch (e) { over = null; }
+    const i = Sprites.info(mood === 'neutral' ? img.dataset.fig : img.dataset.fig + '_' + mood, over);
+    return i && i.url;
+  },
+  show(img, mood) {
+    const u = this.src(img, mood);
+    if (u && img.getAttribute('src') !== u) img.setAttribute('src', u);
+    img.dataset.mood = mood;
+  },
+  /** Miene für ms setzen, danach zurück zu neutral */
+  set(img, mood, ms = 2000) {
+    clearTimeout(img._moodT);
+    this.show(img, mood);
+    if (mood !== 'neutral') img._moodT = setTimeout(() => this.show(img, 'neutral'), ms);
+  },
+  visible() {
+    return $$('img[data-fig]').filter(im => { const r = im.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; });
+  },
+  react(mood, ms = 2000) { if (Fx.on()) this.visible().forEach((im, k) => setTimeout(() => this.set(im, mood, ms), k * 90)); },
+  /** ein Takt: fällige Figuren blinzeln (nur wenn neutral) */
+  tick(now) {
+    if (!Fx.on()) return;
+    for (const im of this.visible()) {
+      if (!im._blink) { im._blink = now + 4000 + Math.random() * 3000; continue; }
+      if (now < im._blink) continue;
+      im._blink = now + 4000 + Math.random() * 3000;
+      if ((im.dataset.mood || 'neutral') !== 'neutral') continue;
+      this.show(im, 'blink');
+      setTimeout(() => { if (im.dataset.mood === 'blink') this.show(im, 'neutral'); }, 140);
+    }
+  }
+};
+
 /* Anbindung: Rückmeldungen, Bildschirmwechsel, Regler, Drag & Drop */
 (() => {
   if (typeof document === 'undefined') return;
@@ -307,7 +346,10 @@ const Fx = {
     const st = container && $$('.stamp:not(.stay)', container).slice(-1)[0];
     if (ok) { Fx.check(el && el !== container ? el : null); Fx.splat(st); if (streak === 3 || streak === 5 || streak === 10) setTimeout(() => Fx.streak(streak), 380); }
     else Fx.miss(el && el !== container ? el : null, container);
+    Figures.react(ok ? (streak >= 3 ? 'thumbs' : 'happy') : 'ponder');
   });
+  // Blinzeltakt: ein Intervall für alle Figuren, ruht bei verstecktem Tab
+  if (typeof setInterval === 'function') setInterval(() => { if (!document.hidden) Figures.tick(performance.now()); }, 250);
   let gT = 0;
   document.addEventListener('input', e => {
     const t = e.target;
