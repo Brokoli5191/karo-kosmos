@@ -1157,6 +1157,7 @@ const Router = {
     if (wm) app.dataset.world = wm[1]; else delete app.dataset.world;
     const st = this.stack;
     if (typeof Fx !== 'undefined') Fx.stopAll(); // laufende Effekt-Schleifen enden mit der Seite
+    if (typeof Particles !== 'undefined') Particles.reset(); // Ambient gehört zum Bildschirm
     app.dataset.turn = st.length >= 2 && st[st.length - 2] === raw ? 'back' : 'fwd'; // Umblättern vor/zurück
     if (st.length >= 2 && st[st.length - 2] === raw) st.pop();
     else if (st[st.length - 1] !== raw) { if (this.replacing && st.length) st[st.length - 1] = raw; else st.push(raw); }

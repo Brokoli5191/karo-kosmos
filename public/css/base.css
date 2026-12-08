@@ -384,6 +384,14 @@ img.px { display: inline-block; vertical-align: middle; }
 @keyframes kk-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 calc(var(--u) * -1); } }
 @keyframes kk-rattle { 0%, 100% { translate: 0 0; } 20% { translate: var(--u) 0; } 40% { translate: calc(var(--u) * -1) 0; } 60% { translate: var(--u) 0; } 80% { translate: calc(var(--u) * -1) 0; } }
 :root[data-fx="aus"] img.px, :root[data-fx="aus"] .kk-svgf { animation: none !important; translate: none !important; }
+/* Hit-Stop (Fx.hitStop): Sprites halten kurz an, Eingaben laufen weiter */
+:root.kk-hitstop img.px, :root.kk-hitstop .kk-svgf { animation-play-state: paused !important; }
+/* Partikel- und Übergangsebene: ohne Zeiger, ohne Glättung */
+#px-layer { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 78; }
+.tr-layer { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 100; image-rendering: pixelated; }
+/* Fx.shake: Wackeln in ganzen Pixeln (nur Stufe voll) */
+.kk-shake { animation: kk-shake var(--shake-ms, 150ms) step-end 1; }
+@keyframes kk-shake { 0%, 100% { translate: 0 0; } 20% { translate: var(--shake, 2px) 0; } 40% { translate: calc(var(--shake, 2px) * -1) calc(var(--shake, 2px) * .5); } 60% { translate: calc(var(--shake, 2px) * .5) calc(var(--shake, 2px) * -.5); } 80% { translate: calc(var(--shake, 2px) * -.5) 0; } }
 
 /* Formeln */
 .m { font-family: var(--font-math); font-size: 1.02em; white-space: nowrap; color: inherit; }
@@ -418,6 +426,7 @@ img.px { display: inline-block; vertical-align: middle; }
 /* Bildschirmwechsel = kurzes Umblättern (≤ 250 ms), vorwärts von rechts, zurück von links */
 #app[data-turn="back"] > .screen-in { animation-name: screenInBack; }
 :root[data-fx="dezent"] .screen-in, :root[data-fx="aus"] .screen-in { animation: fadeIn .18s ease-out both; }
+:root[data-tr] .screen-in { animation: none; }
 @keyframes screenIn {
   from { opacity: 0; transform: perspective(1200px) translateX(18px) rotateY(-8deg); transform-origin: left center; }
   to { opacity: 1; transform: none; }

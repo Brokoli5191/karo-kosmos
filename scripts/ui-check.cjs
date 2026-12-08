@@ -24,7 +24,17 @@ const OUT = path.resolve(process.argv[2] || 'ui-check-out');
 fs.mkdirSync(OUT, { recursive: true });
 const fails = [];
 const check = (ok, msg) => { if (!ok) fails.push(msg); console.log((ok ? '  ok   ' : '  FAIL ') + msg); };
-const skipAsk = p => p.evaluate(() => { Store.data.settings.soundAsked = true; Store.save(); const a = document.querySelector('.snd-ask'); if (a) a.remove(); });
+const skipAsk = p => p.evaluate(() => {
+  Object.assign(Store.data.settings, { soundAsked: true, musicAsked: true, onboarded: true }); Store.save();
+  try { sessionStorage.setItem('kk.title', '1'); } catch (e) { /* egal */ }
+  document.querySelectorAll('.snd-ask, .kk-title, .onboard').forEach(a => a.remove());
+});
+/** Hash setzen und warten, bis der Bildschirm (nach dem Übergang) steht */
+const nav = async (p, r, extra = 60) => {
+  await p.evaluate(r => { location.hash = r; }, r);
+  await p.waitForFunction(r => Router.current === r && !document.documentElement.dataset.tr, r, { timeout: 3000 }).catch(() => {});
+  await p.waitForTimeout(extra);
+};
 
 async function bubbles(b) {
   console.log('1 Sprechblasen');
@@ -72,7 +82,7 @@ async function routes(b) {
     const list = await p.evaluate(() => ['karte', 'info', 'formelheft', 'fehlerheft', ...Object.values(WORLDS).flatMap(W => [W.id, ...W.modes.filter(m => m.render).map(m => W.id + '-' + m.id)])]);
     const naked = [];
     for (const r of list) {
-      await p.evaluate(r => { location.hash = r; }, r); await p.waitForTimeout(160);
+      await nav(p, r, 100);
       const bad = await p.$$eval('.prof', ns => ns.filter(n => n.getClientRects().length && !n.querySelector('.bubble-svg')).length);
       if (bad) naked.push(r);
     }

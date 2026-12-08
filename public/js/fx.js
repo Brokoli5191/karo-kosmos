@@ -295,13 +295,74 @@ const Fx = {
     const d = h('i', { class: 'fx-graphite' });
     Object.assign(d.style, { left: x + 'px', top: (b.y + b.h / 2) + 'px' });
     this.put(d, 600);
+  },
+
+  /* ---- 2.0: Wackeln, Hit-Stop, Hochzählen, Themen-Feier ---- */
+  /** Bildschirm wackelt in ganzen Pixeln (nur Stufe voll) */
+  shake(px = 2, ms = 150) {
+    if (!this.full()) return;
+    const app = document.getElementById('app'); if (!app) return;
+    app.style.setProperty('--shake', Math.round(px) + 'px');
+    app.style.setProperty('--shake-ms', Math.round(ms) + 'ms');
+    this.pulse(app, 'kk-shake', ms + 20);
+  },
+  /** Kurzes Einfrieren von Sprites und Partikeln (nie Eingaben), nur Stufe voll */
+  hitStop(ms = 60) {
+    if (!this.full()) return Promise.resolve();
+    const d = document.documentElement;
+    Ticker.freeze(ms);
+    d.classList.add('kk-hitstop');
+    clearTimeout(this._hsT);
+    return new Promise(res => { this._hsT = setTimeout(() => { d.classList.remove('kk-hitstop'); res(); }, ms); });
+  },
+  /** Zahl zählt hoch (mit leisem Tick je Schritt); fmt formatiert den Wert. Bei „aus“ sofort. */
+  countUp(el, from, to, { ms = 600, fmt = v => String(Math.round(v)), tick = true } = {}) {
+    if (!el) return Promise.resolve();
+    const L = this.level();
+    if (L === 'aus' || from === to) { el.textContent = fmt(to); return Promise.resolve(); }
+    const dur = L === 'dezent' ? ms / 2 : ms;
+    let t = 0, last = null;
+    el.textContent = fmt(from);
+    return new Promise(res => {
+      const stop = Ticker.add(dt => {
+        if (!el.isConnected) { res(); return false; }
+        t += dt * 1000;
+        const k = Math.min(1, t / dur), e = 1 - Math.pow(1 - k, 3);
+        const v = from + (to - from) * e, txt = fmt(v);
+        if (txt !== last) { el.textContent = txt; if (tick && last != null) Sound.play('countTick', { pitch: .8 + .6 * k }); last = txt; }
+        if (k >= 1) { el.textContent = fmt(to); res(); return false; }
+      });
+      this.stops.add(() => { stop(); el.textContent = fmt(to); res(); });
+    });
+  },
+  /** Themen-Feier der Welt (je Welt registriert in Fx.celebrations.wN = (x, y) => …), sonst Sterne und Funken */
+  celebrations: {},
+  celebrate(worldId, x, y) {
+    if (!this.on() || typeof Particles === 'undefined') return;
+    if (x == null) { x = innerWidth / 2; y = innerHeight * .42; }
+    const f = this.celebrations[worldId];
+    if (typeof f === 'function') { try { f(x, y); return; } catch (e) { console.error(e); } }
+    Particles.burst(x, y, 'stars', 14);
+    Particles.burst(x, y, 'spark', 10);
   }
 };
 
-/* ---------------- Figuren: Blinzeln alle 4–7 s, Mienen als Reaktion (ca. 2 s) ----------------
-   Betrifft jedes <img data-fig> (Prof, Zweistein, Einstein) in Sprechblasen, Welt-Übersichten und Comics. */
+/* ---------------- Figuren: Atmen (idle, reines CSS), Blinzeln, Reaktionen, Antippen ----------------
+   Betrifft jedes <img data-fig> in Sprechblasen, Welt-Übersichten und Comics. Mit Frame-Animationen (Anim)
+   spielen die Figuren blink/jump/trip/…, ohne fällt alles auf die Mienen-Sprites (prof_happy …) zurück. */
 const Figures = {
   MOODS: ['neutral', 'happy', 'ponder', 'amazed', 'thumbs'],
+  /** Sprüche beim Antippen; Welten ergänzen: Figures.lines.w7resi = ['…'] */
+  lines: {
+    prof: ['Hoppla, kitzlig!', 'Ich bin ganz Ohr.', 'Licht ist immer gleich schnell. Ich leider nicht.', 'Noch eine Aufgabe?', 'E = mc², aber nur in Ruhe.', 'Mein Kaffee ist relativ kalt.', 'Psst: Im Formelheft steht alles.', 'Ich zähle mit. Bis jetzt: viele.'],
+    einstein: ['Phantasie ist wichtiger als Wissen.', 'Gleichzeitig? Kommt drauf an!', 'Zweistein? Nie gehört.', 'Mach es so einfach wie möglich – aber nicht einfacher.'],
+    karo: ['Los geht’s!', 'Welche Welt als Nächstes?', 'Karopapier ist mein Lieblingspapier.'],
+    michelson: ['Die Streifen bewegen sich nicht!', 'Noch einmal justieren …'],
+    morley: ['Null. Wieder null.', 'Das Quecksilber trägt den Stein.'],
+    _: ['Hallo!', 'Na?', 'Ich hab zu tun!', 'Weiter geht’s!']
+  },
+  pokes: 0,
+  fig(img) { return img && img.dataset ? img.dataset.fig : ''; },
   src(img, mood) {
     let over = null;
     try { over = img.dataset.over ? JSON.parse(img.dataset.over) : null; } catch (e) { over = null; }
@@ -309,28 +370,70 @@ const Figures = {
     return i && i.url;
   },
   show(img, mood) {
+    if (mood === 'neutral') { Anim.idle(img); img.dataset.mood = 'neutral'; return; }
     const u = this.src(img, mood);
-    if (u && img.getAttribute('src') !== u) img.setAttribute('src', u);
+    if (!u) return;
+    if (img.dataset.anim) Anim.stop(img);
+    img.style.animation = 'none';
+    if (img.getAttribute('src') !== u) img.setAttribute('src', u);
     img.dataset.mood = mood;
   },
-  /** Miene für ms setzen, danach zurück zu neutral */
+  /** Miene für ms setzen, danach zurück zu neutral (idle) */
   set(img, mood, ms = 2000) {
     clearTimeout(img._moodT);
     this.show(img, mood);
     if (mood !== 'neutral') img._moodT = setTimeout(() => this.show(img, 'neutral'), ms);
   },
+  /** Frame-Animation, falls vorhanden; sonst Miene */
+  act(img, anim, fallbackMood, ms = 1600) {
+    const f = this.fig(img);
+    if (f && Anim.has(f + '.' + anim)) { clearTimeout(img._moodT); img.dataset.mood = 'neutral'; Anim.play(img, f + '.' + anim); return true; }
+    if (fallbackMood) this.set(img, fallbackMood, ms);
+    return false;
+  },
   visible() {
     return $$('img[data-fig]').filter(im => { const r = im.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; });
   },
   react(mood, ms = 2000) { if (Fx.on()) this.visible().forEach((im, k) => setTimeout(() => this.set(im, mood, ms), k * 90)); },
-  /** ein Takt: fällige Figuren blinzeln (nur wenn neutral) */
+  /** Reaktion auf eine Antwort: richtig = Lächeln, Serie = Sprung/Jubel, falsch = freundliches Stolpern */
+  answer(ok, streak) {
+    if (!Fx.on()) return;
+    this.visible().slice(0, 3).forEach((im, k) => setTimeout(() => {
+      if (!ok) this.act(im, 'trip', 'ponder');
+      else if (streak >= 3 && (streak === 3 || streak === 5 || streak % 5 === 0)) this.act(im, Anim.has(this.fig(im) + '.cheer') ? 'cheer' : 'jump', 'thumbs');
+      else this.set(im, 'happy', 1400);
+    }, k * 90));
+  },
+  /** Antippen: zufällige Animation und ein kurzer Spruch */
+  poke(img) {
+    const f = this.fig(img);
+    if (!f || !Fx.on()) return;
+    const anims = ['jump', 'wave', 'amazed', 'ponder', 'trip', 'cheer'].filter(a => Anim.has(f + '.' + a));
+    const pick = anims[Math.floor(Math.random() * anims.length)];
+    if (pick) this.act(img, pick); else this.set(img, 'amazed', 1200);
+    Sound.play('poke', { el: img });
+    const pool = this.lines[f] || this.lines._;
+    const line = pool[Math.floor(Math.random() * pool.length)];
+    const old = img._pokeTip; if (old) old.remove();
+    const b = Fx.box(img);
+    const tip = h('div', { class: 'poke-tip', role: 'status' }, line);
+    Object.assign(tip.style, { left: Math.round(b.x + b.w / 2) + 'px', top: Math.round(b.y - 6) + 'px' });
+    img._pokeTip = Fx.put(tip, 1900);
+    if (f === 'prof' && !img.dataset.over) {
+      this.pokes++;
+      if (this.pokes >= 10 && typeof Erfolge !== 'undefined') Erfolge.unlock('kitzlig');
+    }
+  },
+  /** ein Takt: fällige Figuren blinzeln (nur in Ruhe) */
   tick(now) {
     if (!Fx.on()) return;
     for (const im of this.visible()) {
-      if (!im._blink) { im._blink = now + 4000 + Math.random() * 3000; continue; }
+      if (!im._blink) { im._blink = now + 3000 + Math.random() * 3000; continue; }
       if (now < im._blink) continue;
-      im._blink = now + 4000 + Math.random() * 3000;
-      if ((im.dataset.mood || 'neutral') !== 'neutral') continue;
+      im._blink = now + 3000 + Math.random() * 3000;
+      if ((im.dataset.mood || 'neutral') !== 'neutral' || im.dataset.anim) continue;
+      const f = this.fig(im);
+      if (Anim.has(f + '.blink')) { Anim.play(im, f + '.blink'); continue; }
       this.show(im, 'blink');
       setTimeout(() => { if (im.dataset.mood === 'blink') this.show(im, 'neutral'); }, 140);
     }
@@ -346,7 +449,12 @@ const Figures = {
     const st = container && $$('.stamp:not(.stay)', container).slice(-1)[0];
     if (ok) { Fx.check(el && el !== container ? el : null); Fx.splat(st); if (streak === 3 || streak === 5 || streak === 10) setTimeout(() => Fx.streak(streak), 380); }
     else Fx.miss(el && el !== container ? el : null, container);
-    Figures.react(ok ? (streak >= 3 ? 'thumbs' : 'happy') : 'ponder');
+    Figures.answer(ok, streak);
+  });
+  // Antippen von Figuren (Sprechblasen, Comics, Karte): Animation + Spruch
+  document.addEventListener('click', e => {
+    const im = e.target && e.target.closest && e.target.closest('img[data-fig]');
+    if (im && !im.closest('button, a, .opt, [data-drop]')) Figures.poke(im);
   });
   // Blinzeltakt: ein Intervall für alle Figuren, ruht bei verstecktem Tab
   if (typeof setInterval === 'function') setInterval(() => { if (!document.hidden) Figures.tick(performance.now()); }, 250);
