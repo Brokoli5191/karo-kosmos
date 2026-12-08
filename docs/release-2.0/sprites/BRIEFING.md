@@ -37,7 +37,7 @@ SpriteAnim.define('prof', () => {
 ## Wofür die Animationen gebraucht werden (damit sie passen)
 | Animation | Einsatz | Hinweise |
 |---|---|---|
-| `idle` | läuft immer (Sprechblasen-Avatar Skala 3–4, Comic-Szenen Skala 3) | 2–4 Frames, ruhig: Atmen 1 px, Haare/Mantel 1 px nachschwingen. Darf nie nerven. |
+| `idle` | läuft immer (Sprechblasen-Avatar Skala 3–4, Comic-Szenen Skala 3) | **2–4 Frames** (Auftrag; Haltezeit über fps, nicht über Wiederholung), ruhig: Atmen 1 px, Haare/Mantel 1 px nachschwingen. Darf nie nerven. |
 | `blink` | zufällig alle 3–6 s, danach zurück zu idle | 2–3 Frames (halb, zu, halb). Gleiche Pose wie idle-Frame 0. |
 | `talk` | läuft, solange die Schreibmaschine tippt | 2–4 Mundstellungen, Kopf darf 1 px nicken. Augen wie idle. |
 | `jump` | Freude: richtige Serie, Feiern | Ausholen (gestaucht) → gestreckt → Landung (gestaucht) → Normal, `motion: 'jump'`, `land`. 6–8 Frames. |

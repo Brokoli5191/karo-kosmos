@@ -74,3 +74,19 @@ test('Stimmen: höchstens 6 gleichzeitig', () => {
   for (let i = 0; i < 12; i++) Sound.play('bell', { when: 20 + i * .1 });
   assert.ok(Sound._test.voices() <= 6, String(Sound._test.voices()));
 });
+
+test('2.0: Physik-Klänge ohne Drossel, ohne Tonart-Quantisierung und ohne Varianten', () => {
+  Sound.register('_phys', K => K.tone(440, 0, .03, { type: 'sine' }), { cls: 'phys', tonal: true, variants: 3 });
+  const def = Sound._test.REG._phys;
+  assert.equal(def.tonal, false); assert.equal(def.variants, 0); assert.equal(def.vary, false);
+  // zwei gleichzeitige Ankünfte (Boot-Rennen bei v = 0) müssen beide klingen
+  assert.equal(Sound.play('_phys', { when: 40 }), true);
+  assert.equal(Sound.play('_phys', { when: 40 }), true);
+});
+
+test('2.0: Sound.cancel bricht vorgeplante Stimmen eines Klangs ab', () => {
+  Sound.register('_tick', K => K.tone(880, 0, .02, { type: 'sine' }), { cls: 'phys' });
+  for (let i = 0; i < 3; i++) Sound.play('_tick', { when: 50 + i * .5 });
+  assert.ok(Sound.cancel('_tick') >= 1);
+  assert.equal(Sound.cancel('_tick'), 0);
+});

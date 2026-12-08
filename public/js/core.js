@@ -852,7 +852,8 @@ const Sound = (() => {
     const c = ac(); if (!c) return false;
     resume();
     let t0 = c.currentTime + .005 + Math.max(0, +o.when || 0);
-    if (lastAt[name] != null && Math.abs(t0 - lastAt[name]) < GAP && !o.force) return false;
+    // Drossel gegen Doppel-Auslösung; Physik-Klänge nie (Zeitpunkt und Anzahl tragen die Größe)
+    if (def.cls !== 'phys' && lastAt[name] != null && Math.abs(t0 - lastAt[name]) < GAP && !o.force) return false;
     lastAt[name] = t0;
     cull(c.currentTime);
     const vary = def.vary !== false && o.exact !== true;
@@ -874,7 +875,7 @@ const Sound = (() => {
       const g = voice(def.cls, pan, o.vol == null ? 1 : clamp(+o.vol, 0, 2), o.when);
       const K = kit(g, t0, pitch, noteFn);
       def.fn(K, o);
-      voices.push({ g, end: K.end + .05 });
+      voices.push({ g, end: K.end + .05, name, t0 });
       if (duck && (def.cls === 'fb' || def.cls === 'fan')) { try { duck(t0, Math.max(.05, K.envEnd - t0)); } catch (e) { /* egal */ } }
       return true;
     } catch (e) { return false; }
@@ -909,7 +910,26 @@ const Sound = (() => {
     } catch (e) { return dummy; }
   }
   function stopHolds() { for (const h of [...holds]) h.stop(); }
-  function register(name, fn, { cls = 'fb', vary = true, hold: isHold = false, tonal = false, variants = 0 } = {}) { REG[name] = { fn, cls, vary, hold: isHold, tonal, variants }; }
+  function register(name, fn, { cls = 'fb', vary = true, hold: isHold = false, tonal = false, variants = 0 } = {}) {
+    // Physik-Klänge bilden Größen ab: nie Tonart-Quantisierung, nie Varianten, nie Zufalls-Tonhöhe
+    if (cls === 'phys') { tonal = false; variants = 0; vary = false; }
+    REG[name] = { fn, cls, vary, hold: isHold, tonal, variants };
+  }
+  /** Vorgeplante (noch klingende oder noch nicht begonnene) Stimmen eines Klangs abbrechen, z. B. beim Zurücksetzen einer Simulation */
+  function cancel(name) {
+    if (!ctx) return 0;
+    const now = ctx.currentTime;
+    let n = 0;
+    for (let i = voices.length - 1; i >= 0; i--) {
+      const v = voices[i];
+      if (v.name !== name || v.end < now) continue;
+      try { v.g.gain.cancelScheduledValues(now); v.g.gain.setTargetAtTime(0, now, .006); } catch (e) { /* weg */ }
+      const g = v.g; setTimeout(() => { try { g.disconnect(); } catch (e) { /* weg */ } }, 60);
+      voices.splice(i, 1); n++;
+    }
+    if (lastAt[name] != null && lastAt[name] > now) delete lastAt[name];
+    return n;
+  }
 
   function setVolume(v) {
     S().volume = clamp(+v, 0, 1);
@@ -944,7 +964,7 @@ const Sound = (() => {
   }
 
   return {
-    play, hold, register, stopHolds, setVolume, setEnabled, recent, panOf, musicIn,
+    play, hold, register, cancel, stopHolds, setVolume, setEnabled, recent, panOf, musicIn,
     /** AudioContext (wird bei Bedarf angelegt; erst nach einer Geste hörbar) */
     context: (create = true) => ac(create),
     setKeepAlive(fn) { keep = typeof fn === 'function' ? fn : () => false; },
@@ -1183,16 +1203,48 @@ const Overlay = {
   closeAll() { [...this.stack].forEach(x => x.close()); }
 };
 
-/* rAF-Schleifen, die beim Bildschirmwechsel sauber enden */
-function loop(fn) {
-  let id = 0, last = performance.now(), alive = true;
-  const step = now => {
-    if (!alive) return;
-    const dt = Math.min(.05, (now - last) / 1000);
-    last = now;
-    fn(dt, now);
-    id = requestAnimationFrame(step);
+/* ---------------- Ticker: ein einziges requestAnimationFrame für alles ----------------
+   Ticker.add(fn) → remove() · fn(dt in s (≤ 0,05), now in ms); return false meldet sich ab.
+   Läuft nur, solange jemand angemeldet ist und der Tab sichtbar ist. freeze(ms) = Hit-Stop für Deko
+   (Partikel und Sprites lesen Ticker.frozen; Simulationen und Eingaben laufen weiter). */
+const Ticker = (() => {
+  const subs = new Set();
+  let id = 0, frozenUntil = 0;
+  const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  const hidden = () => typeof document !== 'undefined' && !!document.hidden;
+  function frame(t) {
+    id = 0;
+    for (const s of [...subs]) {
+      if (!subs.has(s)) continue;
+      const dt = Math.min(.05, Math.max(0, (t - s.last) / 1000));
+      s.last = t;
+      let r;
+      try { r = s.fn(dt, t); } catch (e) { console.error(e); r = false; }
+      if (r === false) subs.delete(s);
+    }
+    kick();
+  }
+  function kick() {
+    if (id || !subs.size || hidden() || typeof requestAnimationFrame !== 'function') return;
+    id = requestAnimationFrame(frame);
+  }
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('visibilitychange', () => {
+      if (hidden()) return;
+      const t = now();
+      for (const s of subs) s.last = t;   // kein Sprung nach dem Zurückkommen
+      kick();
+    });
+  }
+  return {
+    add(fn) { const s = { fn, last: now() }; subs.add(s); kick(); return () => { subs.delete(s); }; },
+    freeze(ms) { frozenUntil = Math.max(frozenUntil, now() + ms); },
+    get frozen() { return now() < frozenUntil; },
+    get size() { return subs.size; }
   };
-  id = requestAnimationFrame(step);
-  return () => { alive = false; cancelAnimationFrame(id); };
+})();
+
+/* rAF-Schleifen (Simulationen, Effekte), die beim Bildschirmwechsel sauber enden – laufen über den Ticker */
+function loop(fn) {
+  return Ticker.add((dt, now) => { fn(dt, now); });
 }

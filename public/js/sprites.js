@@ -867,7 +867,7 @@ const Sprites = (() => {
     const key = fig + '.' + name + (over ? JSON.stringify(over) : '');
     if (strips.has(key)) return strips.get(key);
     const a = typeof SpriteAnim !== 'undefined' ? SpriteAnim.anim(fig, name) : null;
-    const base = SPR[fig];
+    const base = SPR[fig] || (a && a.frames[0]);   // ohne Basis-Sprite (z. B. Partikel): Größe des ersten Frames
     if (!a || !base) { strips.set(key, null); return null; }
     const ol = OUTLINE[fig] || null, o = ol ? 1 : 0;
     const w0 = Math.max(...base.map(r => r.length)), h0 = base.length;

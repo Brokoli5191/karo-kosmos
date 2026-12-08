@@ -64,6 +64,8 @@ for (const fig of [...figs].sort()) {
       const [lo, hi] = /^idle/.test(name) ? [3, 6] : [8, 12];
       if (fps < lo || fps > hi) errors.push(`${id}: fps ${fps} außerhalb ${lo}–${hi}`);
     }
+    if (isFig && /^idle/.test(name) && (a.frames.length < 2 || a.frames.length > 4)) errors.push(`${id}: ${a.frames.length} Frames, Auftrag: Idle/Atmen 2–4 Frames`);
+    if (isFig && /^walk/.test(name) && (a.frames.length < 4 || a.frames.length > 8)) errors.push(`${id}: ${a.frames.length} Frames, Auftrag: Gehen 4–8 Frames`);
     if (isFig && a.loop && !LOOPS.test(name)) errors.push(`${id}: loop nur bei idle*, talk, walk*`);
     if (isFig && LOOPS.test(name) && !a.loop) warns.push(`${id}: ohne loop (idle/talk/walk sollen schleifen)`);
     if (a.motion != null && !MOTIONS.includes(a.motion)) errors.push(`${id}: motion '${a.motion}' unbekannt (${MOTIONS.join(', ')})`);
