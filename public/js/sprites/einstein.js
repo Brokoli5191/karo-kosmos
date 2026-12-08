@@ -24,7 +24,7 @@ SpriteAnim.define('einstein', () => {
     b: [...at('r', [[4, 7], [5, 7], [6, 7], [7, 7]]), ...at('R', [[5, 8], [6, 8]])],
     c: at('S', [[5, 7], [6, 7]]),
     smile: at('r', [[4, 7], [5, 7], [6, 7], [7, 7]]),
-    o: at('k', [[5, 7], [6, 7], [5, 8], [6, 8]]),
+    o: [...at('r', [[5, 7], [6, 7]]), ...at('R', [[5, 8], [6, 8]])],   // Mundinneres rot, trennt sich vom Schnurrbart
     side: at('S', [[7, 7]]),
     smirk: [...at('S', [[3, 7], [4, 7]]), ...at('r', [[6, 7], [7, 7], [8, 7]])]
   };
@@ -39,21 +39,22 @@ SpriteAnim.define('einstein', () => {
   /* Körpergeometrie: Stauchen (Kopf sinkt), Strecken (Mantel hebt ab) */
   const sq1 = f => [blank, ...f.slice(0, 13), f[14]];
   const sq2 = f => [blank, blank, ...f.slice(0, 12), f[14]];
-  const air = f => [...f.slice(0, 13), f[14], blank];
+  const air = f => row(f, 14, '..kkkkkkkk..');   // Luft: Höhe bleibt, Beine angezogen (schmaler Saum)
   /* Kopf (Zeile 0–8) seitlich verschieben, Körper bleibt */
   const headDx = (f, dx) => [...Pix.shift(f.slice(0, 9), dx, 0), ...f.slice(9)];
   const bodyDx = (f, dx) => [...f.slice(0, 9), ...Pix.shift(f.slice(9), dx, 0)];
 
   /* Arme: Ärmel G, Hand s. Links = x 0, rechts = x 11 */
   const ARM = {
-    lUp: [...at('G', [[1, 9], [0, 9], [0, 8], [0, 7]]), ...at('s', [[0, 4], [0, 5], [0, 6]])],
-    rUp: [...at('G', [[10, 9], [11, 9], [11, 8], [11, 7]]), ...at('s', [[11, 4], [11, 5], [11, 6]])],
-    rUpB: [...at('G', [[10, 9], [11, 9], [11, 8], [10, 7]]), ...at('s', [[10, 6], [11, 6], [10, 5], [11, 5]])],
-    rUpC: [...at('G', [[10, 9], [11, 9], [11, 8], [11, 7]]), ...at('s', [[11, 5], [11, 6], [10, 4], [11, 4]])],
+    /* Hände über Ohrhöhe (Zeile 3–4), Ärmel G als durchgehender Arm bis Zeile 9, 1 px Luft zum Gesicht */
+    lUp: [...at('G', [[0, 5], [0, 6], [0, 7], [0, 8], [0, 9], [1, 9]]), ...at('s', [[0, 3], [0, 4]])],
+    rUp: [...at('G', [[11, 5], [11, 6], [11, 7], [11, 8], [11, 9], [10, 9]]), ...at('s', [[11, 3], [11, 4]])],
+    rUpB: [...at('G', [[11, 4], [11, 5], [11, 6], [11, 7], [11, 8], [11, 9], [10, 9]]), ...at('s', [[11, 2], [11, 3]])],
+    rUpC: [...at('G', [[11, 6], [11, 7], [11, 8], [11, 9], [10, 9]]), ...at('s', [[11, 4], [11, 5]])],
     lOut: [...at('G', [[0, 10], [0, 9], [0, 8]]), ...at('s', [[0, 7], [0, 6]])],
     rOut: [...at('G', [[11, 10], [11, 9], [11, 8]]), ...at('s', [[11, 7], [11, 6]])],
-    lBack: at('G', [[0, 11], [0, 12]]),
-    rBack: at('G', [[11, 11], [11, 12]]),
+    lBack: [...at('G', [[0, 10], [0, 11], [0, 12]]), ...at('s', [[0, 13]])],
+    rBack: [...at('G', [[11, 10], [11, 11], [11, 12]]), ...at('s', [[11, 13]])],
     lGone: at('.', [[1, 12], [1, 13]]),
     rGone: at('.', [[11, 12], [11, 13]]),
     chin: [...at('s', [[8, 8], [9, 8], [8, 9], [9, 9]]), ...at('G', [[10, 9], [10, 10]])],
@@ -63,7 +64,7 @@ SpriteAnim.define('einstein', () => {
   const F = (...g) => P(B, ...g);
 
   /* ---- idle: ruhig atmen, Haar wippt, Schalk-Grinsen ---- */
-  const idle = [B, hairB(B), sq1(B), sq1(hairB(B))];
+  const idle = [B, hairB(B), sq1(B), sq1(B)];   // Haar nur einmal pro Zyklus, Atmen mit Pause
 
   /* ---- blink: halb – zu – halb (Pose wie idle 0) ---- */
   const blink = [F(EYE.half), F(EYE.shut), F(EYE.shut), F(EYE.half)];
@@ -97,8 +98,8 @@ SpriteAnim.define('einstein', () => {
     F(EYE.up, ARM.chinB, MOUTH.side),
     F(EYE.up, ARM.chin, MOUTH.side),
     F(EYE.up, ARM.chin, MOUTH.side, BROW),
-    F(EYE.look, ARM.chin, MOUTH.side, BROW),
-    F(EYE.up, ARM.chinB, MOUTH.side, BROW)
+    F(EYE.up, ARM.chinB, MOUTH.side, BROW),
+    F(EYE.look, ARM.chin, MOUTH.side, BROW)   // Standbild für die Miene einstein_ponder (Augen auf Basis-Höhe)
   ];
 
   /* ---- amazed: große Augen, O-Mund, Haare stehen ab ---- */
@@ -108,15 +109,17 @@ SpriteAnim.define('einstein', () => {
     air(hairUp(am())),
     hairUp2(am()),
     hairUp(am(ARM.lOut, ARM.rOut)),
-    hairUp2(am(ARM.lOut, ARM.rOut))
+    am()                                  // Standbild für die Miene einstein_amazed: Augenhöhe wie Basis
   ];
 
   /* ---- trip: freundliches Stolpern, Arme rudern, gefangen, Grinsen ---- */
+  /* Kopf zuerst versetzen, Arme danach aufsetzen: so bleiben sie innerhalb der Leinwand */
+  const lean = (face, dx, ...arms) => P(headDx(face, dx), ...arms);
   const trip = [
     hairB(F(EYE.wide, MOUTH.a)),                                                    // 0 bemerkt es
-    headDx(F(EYE.wide, MOUTH.o, ARM.lUp, ARM.rBack), 1),                            // 1 kippt vor
-    sq1(headDx(bodyDx(F(EYE.wide, MOUTH.o, ARM.lUp, ARM.rUp), 1), 1)),             // 2 rudert
-    sq2(headDx(hairC(F(EYE.wide, MOUTH.o, ARM.lOut, ARM.rUp)), 1)),                // 3 tiefster Punkt
+    lean(F(EYE.wide, MOUTH.o), 1, ARM.lUp, ARM.rBack),                              // 1 kippt vor
+    sq1(lean(F(EYE.wide, MOUTH.o), 1, ARM.lUp, ARM.rOut)),                          // 2 rudert
+    sq2(lean(hairC(F(EYE.wide, MOUTH.o)), 0, ARM.lOut, ARM.rOut)),                  // 3 tiefster Punkt
     air(hairUp(F(EYE.wide, MOUTH.o, ARM.lUp, ARM.rUp))),                           // 4 fängt sich
     sq1(hairB(F(EYE.shut, MOUTH.smile, ARM.lOut, ARM.rOut))),                      // 5 federt
     F(EYE.shut, MOUTH.smirk),                                                       // 6 Grinsen
@@ -136,13 +139,13 @@ SpriteAnim.define('einstein', () => {
     wv(ARM.rUp)
   ];
 
-  /* ---- walk: Schritt auf der Stelle (Hem = Füße) ---- */
+  /* ---- walk: Schritt auf der Stelle, Schuhe N (auch im Dunkelthema sichtbar), Arme gegengleich ---- */
   const feet = (f, s) => row(f, 14, s);
   const walk = [
-    feet(F(ARM.lBack), '.kkkk...kkk.'),
-    hairB(sq1(feet(F(), '..kkkkkkkk..'))),
-    feet(F(ARM.rBack), '.kkk...kkkk.'),
-    sq1(feet(F(), '..kkkkkkkk..'))
+    feet(F(ARM.lBack, ARM.rGone), '.NNNN...NNN.'),
+    hairB(sq1(feet(F(), '..NNNNNNNN..'))),
+    feet(F(ARM.rBack, ARM.lGone), '.NNN...NNNN.'),
+    sq1(feet(F(), '..NNNNNNNN..'))
   ];
 
   return {
