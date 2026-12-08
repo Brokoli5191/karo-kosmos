@@ -26,7 +26,7 @@ SpriteAnim.define('prof', () => {
 - **Jeder Frame hat exakt die Größe des Basis-Sprites** (`SPR[name]`). Ohne Basis-Sprite: alle Frames einer Animation gleich groß wie der erste.
 - Figuren mit automatischer Kontur (`OUTLINE` in sprites.js: prof, einstein, karo, michelson, morley, w5sani, w7resi, w8foucault, w9*):
   **keine eigene Außenkontur zeichnen**, die kommt beim Rendern dazu.
-- `fps`: 8–12, `idle` 3–6. `loop: true` nur bei `idle`, `talk`, `walk*` (Nicht-Figuren: `loop` frei).
+- `fps`: 8–12, `idle*` 3–6. `loop: true` nur bei `idle*`, `talk`, `walk*` (Nicht-Figuren: `loop` frei).
 - Wege macht CSS, nicht die Frames: `motion: 'jump' | 'hop' | 'trip' | 'bob'` (ganze Sprite-Pixel, siehe `base.css` `kk-jump` …).
   Bei `motion: 'jump'` gehört `land` (Frame-Index der Landung, dort kommt das Staubwölkchen) dazu.
   In den Frames selbst: **Squash & Stretch** (Ausholen geduckt, in der Luft gestreckt, Landung gestaucht, dann zurück).

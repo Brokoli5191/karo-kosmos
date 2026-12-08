@@ -29,7 +29,7 @@ const FIGS = ['prof', 'einstein', 'karo', 'michelson', 'morley', 'w5sani', 'w7re
 const REQ = ['idle', 'blink', 'talk', 'jump', 'ponder', 'amazed', 'trip', 'wave', 'walk'];
 const KARO = ['walkN', 'walkS', 'walkE'];
 const MOTIONS = ['jump', 'hop', 'trip', 'bob'];
-const LOOPS = /^(idle|talk|walk[NSE]?)$/;
+const LOOPS = /^(idle[NSE]?|talk|walk[NSE]?)$/;
 const letters = new Set(Object.keys(G.PAL).concat('.'));
 const size = rows => [Math.max(0, ...rows.map(r => r.length)), rows.length];
 
@@ -61,11 +61,11 @@ for (const fig of [...figs].sort()) {
     });
     const fps = a.fps || 10;
     if (isFig || /^(idle|loop)$/.test(name)) {
-      const [lo, hi] = name === 'idle' ? [3, 6] : [8, 12];
+      const [lo, hi] = /^idle/.test(name) ? [3, 6] : [8, 12];
       if (fps < lo || fps > hi) errors.push(`${id}: fps ${fps} außerhalb ${lo}–${hi}`);
     }
-    if (isFig && a.loop && !LOOPS.test(name)) errors.push(`${id}: loop nur bei idle, talk, walk*`);
-    if (isFig && /^(idle|talk|walk[NSE]?)$/.test(name) && !a.loop) warns.push(`${id}: ohne loop (idle/talk/walk sollen schleifen)`);
+    if (isFig && a.loop && !LOOPS.test(name)) errors.push(`${id}: loop nur bei idle*, talk, walk*`);
+    if (isFig && LOOPS.test(name) && !a.loop) warns.push(`${id}: ohne loop (idle/talk/walk sollen schleifen)`);
     if (a.motion != null && !MOTIONS.includes(a.motion)) errors.push(`${id}: motion '${a.motion}' unbekannt (${MOTIONS.join(', ')})`);
     if (a.land != null && !(Number.isInteger(a.land) && a.land >= 0 && a.land < a.frames.length)) errors.push(`${id}: land ${a.land} außerhalb der Frames`);
     if (a.motion === 'jump' && a.land == null) warns.push(`${id}: motion 'jump' ohne land`);
