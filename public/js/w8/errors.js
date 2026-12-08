@@ -151,13 +151,13 @@
             mark();
             askTry(card, plain(I.lines[k].t), true, { solved: true, feedback: 'Richtig erkannt: Diese Aussage ist falsch.' });
             fb.append(feedback(true, { title: 'Richtig markiert!', body: 'Jetzt begründen: Warum ist diese Zeile falsch? (Weiter)' }), rightWhy());
-            stamp(card, true); Sound.play('ok');
+            stamp(card, true);
             next();
           } else {
             b.classList.add('bad'); b.disabled = true;
             askTry(card, plain(I.lines[k].t), false, { feedback: `Diese Aussage stimmt. ${plain(okOf(I, k))} Tipp: ${plain(I.reason.hint)}` });
             fb.append(feedback(false, { title: 'Diese Zeile stimmt.', reason: okOf(I, k), hint: I.reason.hint }));
-            stamp(card, false); Sound.play('no');
+            stamp(card, false);
           }
         });
         list.append(b);

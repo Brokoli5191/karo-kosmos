@@ -204,7 +204,7 @@ const W3Draw = (() => {
       else askCtx(card, Object.assign({ tries: [{ t, ok: true }], solved: true, feedback: plain(body) }, fixed), false);
       fb.innerHTML = '';
       fb.append(feedback(true, { title: fresh ? 'Erledigt!' : 'Schon erledigt.', body }));
-      if (fresh) { stamp(card, true); Sound.play('ok'); }
+      if (fresh) { stamp(card, true); }
       return true;
     };
     if (done) card.solve(doneTry, doneFb, false, doneValues);

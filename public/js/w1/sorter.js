@@ -90,7 +90,7 @@
         const B = BINS.find(b => b.id === bin);
         if (bin === C.cat) {
           lock(bin);
-          stamp(card, true); Sound.play('ok');
+          stamp(card, true);
           askTry(card, BIN_LONG[bin], true, { solved: true, feedback: C.ex });
           fb.append(feedback(true, { title: 'Richtig!', body: C.ex }));
           next();
@@ -98,7 +98,7 @@
         } else {
           mistakes++;
           persist();
-          stamp(card, false); Sound.play('no');
+          stamp(card, false);
           sc.classList.remove('wiggle'); void sc.offsetWidth; sc.classList.add('wiggle');
           const msg = (C.no || WRONG[C.cat][bin]) || 'Diese Zuordnung passt nicht.';
           askTry(card, BIN_LONG[bin], false, { feedback: msg + ' Tipp: ' + HINT });

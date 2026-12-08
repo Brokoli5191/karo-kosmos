@@ -119,7 +119,6 @@
     const flash = { A: 0, B: 0 };
     let tB = T0_PASS, playingB = false;
     const histB = [];
-    let ac = null, osc = null, gain = null;
     const save = () => { if (Fl) Fl.persist(); };
     const hidden = k => hide.includes(k);
 
@@ -439,28 +438,12 @@
     });
     againB.addEventListener('click', () => { if (locked) return; resetB(); playingB = true; syncPlayB(); startTone(); Sound.play('click'); });
 
-    /* Hörprobe: eigener Oszillator, nur wenn der Ton im Spiel an ist */
-    function startTone() {
-      if (!Store.data.settings.sound) return;
-      try {
-        if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-        if (ac.state === 'suspended') ac.resume().catch(() => {});
-        stopTone();
-        osc = ac.createOscillator(); gain = ac.createGain();
-        osc.type = 'triangle'; osc.frequency.value = F_PASS; gain.gain.value = 0;
-        osc.connect(gain).connect(ac.destination); osc.start();
-      } catch (e) { osc = null; }
-    }
-    function stopTone() {
-      if (osc) { try { gain.gain.setValueAtTime(0, ac.currentTime); osc.stop(ac.currentTime + .05); } catch (e) { /* egal */ } }
-      osc = null; gain = null;
-    }
-    function toneUpdate(sm) {
-      if (!osc || !ac) return;
-      const now = ac.currentTime;
-      if (sm) { osc.frequency.setTargetAtTime(sm.f, now, .01); gain.gain.setTargetAtTime(.09 * sm.a, now, .03); }
-      else gain.gain.setTargetAtTime(0, now, .03);
-    }
+    /* Hörprobe über die Ton-Engine (Lautstärke, Stummschalter, endet beim Bildschirmwechsel).
+       Tonhöhe = exakt f' aus passAt (c = 343 m/s), Lautstärke getrennt davon aus dem Abstand: lauter ≠ höher. */
+    let tone = null;
+    function startTone() { stopTone(); tone = Sound.hold('w5Siren', { f: F_PASS }); }
+    function stopTone() { if (tone) tone.stop(); tone = null; }
+    function toneUpdate(sm) { if (tone) tone.set(sm ? { f: sm.f, a: sm.a } : { a: 0 }); }
     function stepB(dt) {
       if (!playingB) return;
       tB = Math.min(T1_PASS, tB + dt);

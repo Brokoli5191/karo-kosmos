@@ -40,3 +40,9 @@ registerWorld({
       note: '$α$ = Schattenwinkel zur selben Mittagszeit (= Mittelpunktswinkel), $s$ = Entfernung der beiden Orte in Nord-Süd-Richtung. Eratosthenes: $α = 7{,}2° = \\frac{360°}{50}$, $s = 5000$ Stadien ⇒ $U = 250\\,000$ Stadien ≈ 40 000 km (je nach Stadionlänge etwa 39 000 bis 46 000 km).' }
   ]
 });
+
+/* Klänge: Stiftkratzen beim Ellipsenzeichnen, Planeten-Tick (Rate ∝ Bahngeschwindigkeit, Kepler 2) */
+if (typeof Sound !== 'undefined') {
+Sound.register('w9Scratch', K => { K.noise(0, .07, { f: 3200, f2: 4200, q: 1.5, v: .5, a: .01 }); }, { cls: 'ui' });
+Sound.register('w9Tick', K => { K.tone(1046.5, 0, .03, { type: 'square', v: .3, exact: true }); }, { cls: 'phys', vary: false });
+}

@@ -192,7 +192,7 @@
               askTry(card, tryTxt, true);
               askCtx(card, { solved: true, feedback: 'Bei v = 0,5 c erscheint die Mitte bei x/(1 − v/c) = 2·x.' });
               fb.append(feedback(true, { title: `Richtig eingestellt: v = ${fmtFix(beta, 2)} c`, body: 'Die gesehene Mitte liegt bei $\\frac{x}{1 − v/c}$. Doppelt so weit heißt $1 − v/c = \\frac{1}{2}$, also $v = 0{,}5\\,c$, egal wie weit der Stab gerade weg ist.' }));
-              stamp(card, true); Sound.play('ok');
+              stamp(card, true);
               finish(m);
               return;
             }
@@ -200,7 +200,7 @@
             const reason = `Bei $v = ${fmtFix(beta, 2)}\\,c$ erscheint die Mitte ${fmtFix(f, 2)}-mal so weit weg, wie sie gemessen ist. ${f < 2 ? 'Das ist zu wenig, $v$ muss größer sein.' : 'Das ist zu viel, $v$ muss kleiner sein.'}`;
             askTry(card, tryTxt, false, { feedback: plain(reason) });
             fb.append(feedback(false, { title: 'Noch nicht – nochmal!', reason, hint: 'Vergleich „Mitte gemessen“ und „Mitte gesehen“: Gesucht ist genau das Doppelte.' }));
-            stamp(card, false); Sound.play('no');
+            stamp(card, false);
           });
           card.add(h('div', { class: 'row' }, btn), fb);
           return card;

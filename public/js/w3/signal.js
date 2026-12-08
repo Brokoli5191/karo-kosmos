@@ -125,7 +125,7 @@
         lock(false);
         askTry(card, said, true, { solved: true, feedback: plain(okBody()) });
         fbSlot.append(feedback(true, { title: mistakes ? 'Jetzt stimmt’s!' : 'Richtig!', body: okBody() }));
-        stamp(card, true); Sound.play('ok');
+        stamp(card, true);
         if (onDone) onDone(mistakes === 0, mistakes, false);
         return;
       }
@@ -146,7 +146,7 @@
         });
         fbSlot.append(show);
       }
-      stamp(card, false); Sound.play('no');
+      stamp(card, false);
     }
     btn.addEventListener('click', check);
     card.add(h('div', { class: 'w3-emit' }, ...rowEls), h('div', { class: 'w3-verdict' }, h('span', { class: 'pixel' }, 'Urteil'), seg), h('div', { class: 'row' }, btn), fbSlot);

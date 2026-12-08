@@ -206,7 +206,7 @@
             card.dataset.done = '1';
             b.classList.add('right');
             btns.forEach(x => { x.disabled = true; });
-            stamp(card, true); Sound.play('ok');
+            stamp(card, true);
             askTry(card, pk.t, true, { solved: true, feedback: M.after });
             solvedN++; persist();
             renderValues(); // Vorhersage steht: Laufzeiten jetzt zeigen
@@ -220,7 +220,7 @@
           } else {
             mistakes++;
             b.classList.add('wrong'); b.disabled = true;
-            stamp(card, false); Sound.play('no');
+            stamp(card, false);
             askTry(card, pk.t, false, { feedback: plain(M.why[pk.id] || '') + ' Tipp: ' + plain(M.hint) });
             fb.append(feedback(false, { title: 'Nicht ganz – nochmal!', reason: M.why[pk.id] || '', hint: M.hint }));
             persist();
@@ -303,7 +303,8 @@
       if (v < c) k = 3.6 / p.tq; else k = 1.6 / p.t1;
       // mission: zu welcher Mission das Rennen gehört (bestimmt, was das Ergebnis verraten darf)
       const mission = mode === 'mission' && STEPS[st.index] ? STEPS[st.index].k : null;
-      race = { p, k, t: 0, speed: 1, onEnd, mission, tEnd: v < c ? Math.max(p.tq, p.tl) : p.t1 + 3 / k };
+      race = { p, k, t: 0, speed: 1, onEnd, mission, tEnd: v < c ? Math.max(p.tq, p.tl) : p.t1 + 3 / k, rang: {} };
+      Sound.play('w1Splash');
       lastResult = null;
       resultBox.innerHTML = '';
       fastBtn.disabled = false; fastBtn.textContent = 'Vorspulen ×4';
@@ -387,6 +388,10 @@
       if (race) {
         race.t += dt * race.speed / race.k;
         t = race.t;
+        // Glocke bei der Ankunft, genau im Moment der Simulation: das langsamere Boot hört man später (quer links, längs rechts)
+        for (const [id, tt, pan] of [['q', p.tq, -.45], ['l', p.tl, .45]]) {
+          if (!race.rang[id] && Number.isFinite(tt) && v < c && t >= tt) { race.rang[id] = true; Sound.play('w1Arrive', { pan, pitch: id === 'q' ? 1 : 1.122 }); }
+        }
       }
       const qs = quer(g, p, t), ls = laengs(g, p, t);
       drawBoat(boatBlue, qs.x, qs.y, qs.th);

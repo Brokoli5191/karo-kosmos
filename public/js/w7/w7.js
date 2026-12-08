@@ -38,3 +38,8 @@ registerWorld({
       note: '$λ_{max}$ = Wellenlänge des Strahlungsmaximums **in Metern**, $T$ = Oberflächentemperatur **in Kelvin** ($T$ in K = Temperatur in °C + 273,15, meist gerundet + 273). Je heißer, desto kürzer $λ_{max}$. Sonne: $T ≈ 5800\\,\\text{K}$ ⇒ $λ_{max} ≈ 5·10^{−7}\\,\\text{m} = 500\\,\\text{nm}$. Wien liefert die Lage des Maximums, nicht allein den Farbeindruck. (Genauerer Wert der Konstante: $2{,}898·10^{−3}\\,\\text{m·K}$.)' }
   ]
 });
+
+/* Klang (Spielerei, im Labor gekennzeichnet): Knistern beim Glühen */
+if (typeof Sound !== 'undefined') {
+Sound.register('w7Crackle', K => { for (let i = 0; i < 4; i++) K.noise(Math.random() * .1, .008, { type: 'highpass', f: 2200 + Math.random() * 2500, v: .5 + Math.random() * .5, a: .001 }); }, { cls: 'phys' });
+}

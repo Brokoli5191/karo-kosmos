@@ -331,15 +331,17 @@
         c.save(); c.strokeStyle = k.pencil; c.lineWidth = 2; c.beginPath(); c.moveTo(70, H - 14); c.lineTo(70 + 1e6 * sc, H - 14); c.stroke(); c.restore();
       }
       reset();
+      let wind = null; // Atmosphäre: Wind rauscht, solange die Luft strömt
       const stop = loop(dt => {
         if (running) {
           acc += dt * SPEED;
           let guard = 0;
           while (acc >= DT && guard++ < 40) { step(DT); acc -= DT; simT += DT; }
-        }
+          if (!wind) wind = Sound.hold('w8Wind');
+        } else if (wind) { wind.stop(); wind = null; }
         draw();
       });
-      return () => { stop(); S.dispose(); };
+      return () => { stop(); S.dispose(); if (wind) wind.stop(); };
     }
 
     /* ================= Foucault-Pendel ================= */

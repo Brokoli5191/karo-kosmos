@@ -189,6 +189,21 @@
     }
 
     let lastTickA = 0, lastTickB = 0, flashA = 0, flashB = 0, uiAcc = 1;
+    /* Jeder Tick ist hörbar: ruhende Uhr links, bewegte rechts im Stereobild. Die Ticks werden 0,1 s im Voraus
+       exakt auf ihren Zeitpunkt gelegt (Simulationszeit / 20 ns pro s), die bewegte Uhr tickt also genau um γ langsamer. */
+    const sched = { A: 0, B: 0 }; let lastT = 0;
+    function tickSounds() {
+      if (T < lastT) { sched.A = 0; sched.B = 0; }
+      lastT = T;
+      for (const c of ['A', 'B']) {
+        const per = rateOf(c) * T0, moving = movingClock() === c;
+        if (sched[c] * per < T - 2 * per) sched[c] = Math.floor(T / per); // Regler bewegt: neu ansetzen
+        for (let n = sched[c] + 1; n * per <= T + 2; n++) { // 2 ns Vorlauf = 0,1 s
+          sched[c] = n;
+          Sound.play('w2Tick', { when: Math.max(0, (n * per - T) / 20), pan: moving ? .7 : -.7, pitch: moving ? .84 : 1, force: true });
+        }
+      }
+    }
     function rateOf(clock) { return movingClock() === clock ? gammaNow() : 1; }
     function draw(dt) {
       const tickA = Math.floor(T / (rateOf('A') * T0));
@@ -199,6 +214,7 @@
         lastTickA = tickA; lastTickB = tickB;
       }
       T += dt * 20; // 20 ns pro echter Sekunde
+      tickSounds();
       flashA = Math.max(0, flashA - dt); flashB = Math.max(0, flashB - dt);
 
       const W = S.w, H = S.h, x = S.ctx;
@@ -280,14 +296,14 @@
         if (mode === 1 || card._ask.solved) return;
         const said = `v = ${fmt(beta, 3)} c (γ = ${fmt(gammaNow(), 3)})`;
         if (M.test(beta)) {
-          Sound.play('ok'); stamp(card, true);
+          stamp(card, true);
           askTry(card, said, true, { solved: true, feedback: M.answer + ' ' + M.why });
           solvedView();
           next();
         } else {
           mistakes++;
           persist();
-          Sound.play('no'); stamp(card, false);
+          stamp(card, false);
           askTry(card, said, false, { feedback: `Bei v = ${fmt(beta, 3)} c ist γ = ${fmt(gammaNow(), 3)}, das ist noch nicht der gesuchte Wert. Tipp: ${M.hint}` });
           fb.innerHTML = '';
           fb.append(feedback(false, { title: 'Noch nicht.', reason: `Bei $v = ${fmt(beta, 3)}\\,c$ ist $γ = ${fmt(gammaNow(), 3)}$. Das ist noch nicht der gesuchte Wert.`, hint: M.hint }));

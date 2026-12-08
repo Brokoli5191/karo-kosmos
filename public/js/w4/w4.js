@@ -125,3 +125,9 @@ registerWorld({
       note: 'So weit springt für den Reisenden „jetzt auf der Erde“, wenn er in der Entfernung $L$ umkehrt. Mit Lj und Jahren ($c = 1$): $2·0,8·8 = 12,8$ Jahre. Bilanz: $3,6 + 12,8 + 3,6 = 20$.' }
   ]
 });
+
+/* Klänge: Garagentor-Klonk, Ding pro empfangenem Geburtstagsgruß */
+if (typeof Sound !== 'undefined') {
+Sound.register('w4Gate', K => { K.noise(0, .09, { type: 'lowpass', f: 900, v: 1.1 }); K.tone(196, 0, .14, { type: 'square', v: .25, f2: 150 }); K.tone(392, .01, .08, { type: 'triangle', v: .15 }); }, { cls: 'phys', vary: false });
+Sound.register('w4Greet', K => { K.tone(1567.98, 0, .3, { type: 'sine', v: .45 }); K.tone(3135.96, 0, .08, { type: 'sine', v: .08 }); }, { cls: 'phys', vary: false });
+}

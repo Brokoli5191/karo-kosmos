@@ -146,7 +146,8 @@
           pinned.push(sel);
           dt = tau(sel); sl.set(dt);
           askTry(card, tryTxt, true);
-          P.save(); Sound.play('ok'); stamp(card, true);
+          Sound.play('w6Shutter'); // Bildpunkt aus ankommendem Licht entsteht
+          P.save(); stamp(card, true);
           const rest = lamps.filter(y => !pinned.includes(y));
           if (rest.length) {
             sel = rest[0]; drawChips(); refresh();
@@ -165,7 +166,7 @@
           : `Mit $Δt = ${fmt(dt, 2)}$ s war dieses Licht schon ${fmt(-e.offset, 2)} s **vor** dem Foto bei der Kamera, es fehlt auf dem Foto. Schick es **später** los ($Δt$ kleiner).`;
         askTry(card, tryTxt, false, { feedback: plain(reason) });
         fb.append(feedback(false, { title: 'Noch nicht – nochmal!', reason, hint: 'Der Lichtkreis zeigt, wie weit das Licht bis zum Foto gekommen ist. Er muss genau durch die Kamera gehen.' }));
-        stamp(card, false); Sound.play('no');
+        stamp(card, false);
       });
       drawChips();
       card.add(chips, sl, fineRow, h('div', { class: 'row' }, pinBtn), fb);

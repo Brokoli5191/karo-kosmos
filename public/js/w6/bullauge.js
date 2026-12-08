@@ -164,7 +164,7 @@
               askTry(card, tryTxt, true);
               askCtx(card, { solved: true, feedback: 'Bei θ = 90° ist cos θ′ = v/c, also v = 0,5 c.' });
               fb.append(feedback(true, { title: `Richtig eingestellt: v = ${fmtFix(beta, 2)} c`, body: 'Für $θ = 90°$ ist $\\cos θ = 0$, also $\\cos θ\' = \\frac{v}{c}$. Bei $θ\' = 60°$: $v = c·\\cos 60° = 0{,}5\\,c$.' }));
-              stamp(card, true); Sound.play('ok');
+              stamp(card, true);
               finish(m);
               return;
             }
@@ -172,7 +172,7 @@
             const reason = `Bei $v = ${tx(beta)}\\,c$ erscheint Stern S unter $${fmtFix(tS, 1).replace(',', '{,}')}°$. ${tS > 60 ? 'Er muss weiter nach vorne rücken, $v$ muss größer sein.' : 'Er ist schon zu weit vorne, $v$ muss kleiner sein.'}`;
             askTry(card, tryTxt, false, { feedback: plain(reason) });
             fb.append(feedback(false, { title: 'Noch nicht – nochmal!', reason, hint: 'Für $θ = 90°$ gilt einfach $\\cos θ\' = \\frac{v}{c}$.' }));
-            stamp(card, false); Sound.play('no');
+            stamp(card, false);
           });
           card.add(h('div', { class: 'row' }, btn), fb);
           return card;

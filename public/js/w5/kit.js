@@ -267,13 +267,13 @@ const W5Kit = (() => {
         solvedNow = true; btn.disabled = true;
         askTry(card, a, true, { solved: true, feedback: plain(ok()) });
         res.append(feedback(true, { title: mistakes ? 'Jetzt stimmt’s!' : 'Richtig eingestellt!', body: ok() }));
-        stamp(card, true); Sound.play('ok');
+        stamp(card, true);
         if (onDone) onDone(mistakes);
       } else {
         mistakes++;
         askTry(card, a, false, { feedback: plain(bad()) + (hint ? ' Tipp: ' + plain(hint) : '') });
         res.append(feedback(false, { title: 'Noch nicht.', reason: bad(), hint }));
-        stamp(card, false); Sound.play('no');
+        stamp(card, false);
       }
     });
     return card;

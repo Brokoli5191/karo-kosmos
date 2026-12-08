@@ -123,13 +123,13 @@
           fb.innerHTML = '';
           if (i === bad) {
             mark();
-            Sound.play('ok'); stamp(card, true);
+            stamp(card, true);
             askTry(card, askClean(I.lines[i]), true, { solved: true, feedback: 'Richtig erkannt: Diese Aussage ist falsch.' });
             fb.append(feedback(true, { title: 'Richtig markiert!', body: 'Jetzt begründen: Warum ist diese Zeile falsch? (Weiter)' }));
             card._next();
           } else {
             b.classList.add('bad'); b.disabled = true;
-            Sound.play('no'); stamp(card, false);
+            stamp(card, false);
             askTry(card, askClean(I.lines[i]), false, { feedback: `Diese Aussage stimmt. ${plain(I.ok[i])}` });
             fb.append(feedback(false, { title: 'Diese Zeile stimmt.', reason: I.ok[i], hint: 'Eine der anderen Zeilen enthält den Fehler.' }));
           }

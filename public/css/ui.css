@@ -775,3 +775,24 @@ textarea.answer {
 @media (max-width: 380px) {
   .err-line { font-size: 1.02rem; }
 }
+
+/* ---------- Ton: Knopf in der Kopfzeile, Zettel beim ersten Start ---------- */
+.snd-top img.px { display: block; }
+.snd-ask {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 32px);
+  padding: 8px 12px;
+  transform: translateX(-50%) rotate(-1deg);
+  box-shadow: 3px 4px 0 var(--shade);
+  animation: sndIn .22s ease-out;
+}
+.snd-ask .q { font-size: 1.1rem; }
+.snd-ask > span:first-child { display: flex; flex: none; }
+.snd-ask.out { opacity: 0; transform: translateX(-50%) translateY(12px) rotate(-1deg); transition: opacity .2s, transform .2s; }
+@keyframes sndIn { from { opacity: 0; transform: translateX(-50%) translateY(16px) rotate(-1deg); } }

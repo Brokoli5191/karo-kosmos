@@ -258,7 +258,7 @@
           if (pt.ok.includes(slot)) {
             put(pt, slot);
             setPart('pa', Object.assign({}, placed));
-            stamp(board, true); Sound.play('ok');
+            stamp(board, true);
             askTry(card, `${pt.name} auf Feld ${SLOTS[slot]}`, true);
             if (Object.keys(placed).length === 4) built(true);
           } else {
@@ -267,7 +267,7 @@
             const msg = (WHY[key] && WHY[key][slot]) || WHY.bs.r;
             askTry(card, `${pt.name} auf Feld ${SLOTS[slot]}`, false, { feedback: plain(msg) + ' Tipp: Folge dem Licht: Lampe → Teilen → zwei Arme hin und zurück → gemeinsam zum Schirm.' });
             fb.append(feedback(false, { title: `${pt.name} passt ${slot === 'c' ? 'nicht in die Mitte' : 'hier nicht'}.`, reason: msg, hint: 'Folge dem Licht: Lampe → Teilen → zwei Arme hin und zurück → gemeinsam zum Schirm.' }));
-            stamp(board, false); Sound.play('no');
+            stamp(board, false);
           }
         }
         function built(fresh) {
@@ -341,8 +341,12 @@
       const Fc = makeCanvas(fr, .3, 120);
       let t = 0;
       const N = () => 2 * dx / lam;
+      let lastF = Math.floor(N());
       const stop = loop(d => {
         t += d;
+        // Jeder Streifen, der an der Marke vorbeiwandert, ist ein Tick (mitzählbar); große Sprünge höchstens 4 Ticks
+        const f = Math.floor(N());
+        if (f !== lastF) { const k = Math.min(4, Math.abs(f - lastF)); for (let i = 0; i < k; i++) Sound.play('w1Fringe', { when: i * .07, force: true }); lastF = f; }
         drawApparatus(S, { beams: true, time: t, mirrorShift: dx / 40, laser: lam === 633, rgb: LAM[lam].rgb.join(',') });
         drawFringes(Fc, N(), LAM[lam].rgb, `${fmt(N(), 2)} Streifen`);
       });
@@ -362,7 +366,7 @@
             slideCard = null;
             askTry(card, `Δx = ${fmt(dx, 0)} nm bei λ = 550 nm`, true, { solved: true, feedback: `Bei Δx = ${fmt(dx, 0)} nm ist genau ein Streifen durchgewandert: Die Wegänderung 2·Δx ist dann genau λ.` });
             fb.append(feedback(true, { title: 'Genau ein Streifen!', body: `Du stehst bei $Δx = ${fmt(dx, 0)}$ nm.` }));
-            stamp(card, true); Sound.play('ok');
+            stamp(card, true);
             toast('Genau ein Streifen! Mit „Weiter“ geht’s zur nächsten Frage.');
             next();
           };
@@ -483,7 +487,7 @@
             realCard = null;
             askTry(card, `echte Messung, auf ${fmt(ang, 0)}° gedreht`, true, { solved: true, feedback: 'In der echten Messung bewegen sich die Streifen beim Drehen praktisch nicht.' });
             fb.append(feedback(true, { title: 'Gedreht!', body: 'Schau auf die Streifen an der Marke: Was tut sich?' }));
-            stamp(card, true); Sound.play('ok');
+            stamp(card, true);
             next();
           };
           setTimeout(upd, 0); // falls schon richtig eingestellt

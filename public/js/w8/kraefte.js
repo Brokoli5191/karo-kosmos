@@ -131,7 +131,7 @@
           lock(); redraw(true);
           askTry(card, names(), true, { solved: true, feedback: plain(OK[s.id][f]) });
           fb.append(feedback(true, { title: 'Richtig gezeichnet!', body: OK[s.id][f], reason: okReason() }));
-          stamp(card, true); Sound.play('ok');
+          stamp(card, true);
           next();
           return;
         }
@@ -142,7 +142,7 @@
           reason: lines.join('<br>'),
           hint: f === 'is' ? 'Von außen: nur Kräfte, die ein anderer Körper ausübt.' : 'Mitrotierend: alle echten Kräfte und dazu die Scheinkräfte.'
         }));
-        stamp(card, false); Sound.play('no');
+        stamp(card, false);
       });
       return card;
     }

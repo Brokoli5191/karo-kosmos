@@ -30,13 +30,6 @@ Router.add('karte', root => {
   document.getElementById('app').classList.add('wide');
   const s = Store.data.settings;
 
-  const soundBtn = h('button', { class: 'btn small', 'aria-pressed': String(!!s.sound) }, s.sound ? 'Ton: an' : 'Ton: aus');
-  soundBtn.addEventListener('click', () => {
-    s.sound = !s.sound; Store.save();
-    soundBtn.textContent = s.sound ? 'Ton: an' : 'Ton: aus';
-    soundBtn.setAttribute('aria-pressed', String(s.sound));
-    if (s.sound) { Sound.unlock(); Sound.play('ok'); }
-  });
   const themeBtn = h('button', { class: 'btn small' }, Theme.isDark() ? 'Tagpapier' : 'Nachtpapier');
   themeBtn.addEventListener('click', () => {
     Theme.set(Theme.isDark() ? 'light' : 'dark');
@@ -49,7 +42,7 @@ Router.add('karte', root => {
       h('h1', { class: 'logo' }, h('span', { class: 'l1' }, 'KARO'), h('span', { class: 'amp' }, '&'), h('span', { class: 'l2' }, 'KOSMOS')),
       h('p', { class: 'muted sub' }, 'Mein Physik-Lernheft für die Schularbeit')
     ),
-    h('div', { class: 'row tools' }, soundBtn, themeBtn)
+    h('div', { class: 'row tools' }, soundBtn(), themeBtn)
   );
 
   const nodes = WORLD_INDEX.map((wi, idx) => {
@@ -63,9 +56,10 @@ Router.add('karte', root => {
       <span class="disc">${Sprites.img(wi.icon, 3)}<span class="dnum">${wi.num}</span></span>
       <span class="wlab"><span class="wnum">Welt ${wi.num}</span><span class="wtitle">${esc(wi.title)}</span>${stat}</span>`;
     btn.addEventListener('click', () => {
-      if (playable) { Sound.play('click'); Router.go(wi.id); }
+      if (playable) { Sound.play('book'); Router.go(wi.id); }
       else {
-        Sound.play('no');
+        Sound.play('locked');
+       
         btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake');
         toast(`Welt ${wi.num} ist noch in Arbeit.`);
       }
@@ -166,7 +160,7 @@ Router.add('world', (root, p) => {
       </span>
       ${pr.done ? '<span class="badge">geschafft</span>' : ''}`;
     card.addEventListener('click', () => {
-      if (locked) { Sound.play('no'); toast(m.lockedText || 'Noch gesperrt.'); return; }
+      if (locked) { Sound.play('locked'); toast(m.lockedText || 'Noch gesperrt.'); return; }
       Sound.play('click');
       Router.go(`${w.id}-${m.id}`);
     });
@@ -350,12 +344,25 @@ Router.add('info', root => {
     c.addEventListener('click', () => { Theme.set(k); $$('.chip', themeChips).forEach(x => x.setAttribute('aria-pressed', 'false')); c.setAttribute('aria-pressed', 'true'); });
     themeChips.append(c);
   });
-  const soundChips = h('div', { class: 'seg', role: 'group', 'aria-label': 'Ton' });
-  [[false, 'Ton aus'], [true, 'Ton an']].forEach(([k, l]) => {
-    const c = h('button', { class: 'chip', 'aria-pressed': String(!!s.sound === k) }, l);
-    c.addEventListener('click', () => { s.sound = k; Store.save(); $$('.chip', soundChips).forEach(x => x.setAttribute('aria-pressed', 'false')); c.setAttribute('aria-pressed', 'true'); if (k) { Sound.unlock(); Sound.play('ok'); } });
-    soundChips.append(c);
-  });
+  // Ton, Lautstärke, Vibration, Effekte gelten pro Gerät (settings werden nie synchronisiert)
+  const chips = (label, items, cur, onPick) => {
+    const g = h('div', { class: 'seg', role: 'group', 'aria-label': label });
+    items.forEach(([k, l]) => {
+      const c = h('button', { class: 'chip', 'aria-pressed': String(cur() === k) }, l);
+      c.addEventListener('click', () => { onPick(k); g.sync(); });
+      g.append(c);
+    });
+    g.sync = () => $$('.chip', g).forEach((c, i) => c.setAttribute('aria-pressed', String(cur() === items[i][0])));
+    return g;
+  };
+  const soundChips = chips('Ton', [[false, 'Ton aus'], [true, 'Ton an']], () => Sound.on, k => { Sound.setEnabled(k); if (k) Sound.play('right', { force: true }); });
+  const onSnd = () => soundChips.sync();
+  document.addEventListener('kk-sound', onSnd);
+  const volOut = h('span', { class: 'val' }, Math.round(Sound.volume * 100) + ' %');
+  const vol = h('input', { type: 'range', id: 'set-vol', min: 0, max: 100, step: 5, value: Math.round(Sound.volume * 100), 'aria-label': 'Lautstärke' });
+  vol.addEventListener('input', () => { Sound.setVolume(vol.value / 100); volOut.textContent = vol.value + ' %'; });
+  vol.addEventListener('change', () => { Store.save(); Sound.play('bell', { force: true }); });
+  const volWrap = h('div', { class: 'slider' }, h('label', { class: 'lab', for: 'set-vol' }, h('span', {}, 'Lautstärke'), volOut), vol);
 
   const resetWrap = h('div', { class: 'row' });
   const resetBtn = h('button', { class: 'btn red small' }, 'Fortschritt löschen');
@@ -371,7 +378,8 @@ Router.add('info', root => {
     h('section', { class: 'sheet lined stack' },
       h('h2', {}, 'Einstellungen'),
       h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Papier'), themeChips),
-      h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Ton'), soundChips),
+      h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Ton'), soundChips, volWrap),
+
       h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Sync'), h('p', { class: 'muted' }, 'Spielen geht ohne Login. Angemeldet hast du am PC und am Handy denselben Stand.'), (infoSync = syncStatusEl(true))),
       h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Speicher'),
         h('p', { class: 'muted' }, Store.available ? 'Dein Fortschritt wird in diesem Browser gespeichert, mit Login zusätzlich am Server.' : 'Speichern ist hier nicht möglich. Das Spiel läuft trotzdem.'),
@@ -389,7 +397,7 @@ Router.add('info', root => {
       h('p', { class: 'muted' }, 'Schriften: Pixelify Sans, Patrick Hand, STIX Two Text (Google Fonts).')
     )
   ));
-  return () => infoSync && infoSync.off();
+  return () => { if (infoSync) infoSync.off(); document.removeEventListener('kk-sound', onSnd); };
 });
 
 /* ---------------- Sprite-Bogen (Kontrolle, nicht verlinkt) ---------------- */

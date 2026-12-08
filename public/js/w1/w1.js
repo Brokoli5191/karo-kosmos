@@ -93,3 +93,10 @@ function w1Lab(sim, side, phone, { gap18 = false } = {}) {
   el.maxH = (side, single) => ({ valueOf: () => (getComputedStyle(el.firstElementChild).display === 'grid' ? side : single) });
   return el;
 }
+
+/* Klänge (Physik zum Hören): Streifen-Tick, Plätschern beim Start, Glocke bei der Ankunft */
+if (typeof Sound !== 'undefined') {
+Sound.register('w1Fringe', K => { K.tone(1760, 0, .02, { type: 'square', v: .35, exact: true }); K.noise(0, .012, { type: 'highpass', f: 5000, v: .4 }); }, { cls: 'phys', vary: false });
+Sound.register('w1Splash', K => { K.noise(0, .32, { type: 'lowpass', f: 1400, f2: 300, v: .8, a: .02 }); K.noise(.06, .2, { f: 2400, f2: 900, q: 2, v: .35 }); }, { cls: 'phys' });
+Sound.register('w1Arrive', K => { K.tone(784, 0, .6, { type: 'sine', v: .5 }); K.tone(784 * 2.76, 0, .25, { type: 'sine', v: .12 }); }, { cls: 'phys', vary: false });
+}

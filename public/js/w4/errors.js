@@ -165,14 +165,14 @@
           fb.innerHTML = '';
           if (i === I.wrong) {
             mark();
-            Sound.play('ok'); stamp(card, true);
+            stamp(card, true);
             askTry(card, I.lines[i], true, { solved: true, feedback: 'Richtig markiert: Das ist die falsche Zeile.' });
             fb.append(feedback(true, { title: 'Richtig markiert!', body: 'Jetzt begründen: Warum ist diese Zeile falsch? (Weiter)' }));
             next();
           } else {
             mistakes++; showTally(); persist();
             b.classList.add('bad'); b.disabled = true;
-            Sound.play('no'); stamp(card, false);
+            stamp(card, false);
             askTry(card, I.lines[i], false, { feedback: `Diese Zeile stimmt. ${I.ok[i]} Tipp: ${I.hint}` });
             fb.append(feedback(false, { title: 'Diese Zeile stimmt.', reason: I.ok[i], hint: I.hint }));
           }

@@ -250,19 +250,19 @@
         mistakes += wrong; showTally(); persist();
         if (wrong) {
           askTry(card, said.join('; '), false, { feedback: plain(msgs.join(' ')) });
-          stamp(card, false); Sound.play('no');
+          stamp(card, false);
           fb.append(feedback(false, { title: `${wrong} Feld${wrong === 1 ? '' : 'er'} noch falsch (rot).`, reason: msgs.join('<br>'), hint: 'Rezept: in **einem** System bleiben. Erdsystem: Eigenlänge 8 Lj, Borduhr bewegt. Schiffssystem: Strecke kontrahiert, Erduhr bewegt.' }));
           return;
         }
         if (left) {
           askTry(card, said.join('; '), true, { feedback: `Bisher alles richtig, ${left} Feld${left === 1 ? '' : 'er'} fehlen noch.` });
-          Sound.play('ok');
+          Juice.answer(true, card);
           fb.append(feedback(true, { title: 'Bis hierhin richtig!', body: `Noch ${left} Feld${left === 1 ? '' : 'er'} offen.` }));
           return;
         }
         btn.disabled = true;
         askTry(card, said.join('; '), true, { solved: true, feedback: plain(okBody) });
-        stamp(card, true); Sound.play('ok');
+        stamp(card, true);
         fb.append(feedback(true, { title: 'Tabelle komplett!', body: okBody }));
         next();
       };

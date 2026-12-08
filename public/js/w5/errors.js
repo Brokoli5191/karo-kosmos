@@ -147,14 +147,14 @@
           btns.forEach(x => { x.b.disabled = true; if (x.b !== b) x.b.classList.add('dim'); });
           askTry(card, plain(L.t), true, { solved: true, feedback: 'Diese Aussage ist die falsche.' });
           fb.append(feedback(true, { title: 'Richtig markiert!', body: 'Jetzt begründen: Warum ist diese Zeile falsch? (Weiter)' }));
-          stamp(card, true); Sound.play('ok');
+          stamp(card, true);
           if (onSolved) onSolved(mistakes);
         } else {
           mistakes++;
           b.classList.add('bad'); b.disabled = true;
           askTry(card, plain(L.t), false, { feedback: 'Diese Aussage stimmt. ' + plain(L.ok) });
           fb.append(feedback(false, { title: 'Diese Zeile stimmt.', reason: L.ok, hint: I.reason.hint }));
-          stamp(card, false); Sound.play('no');
+          stamp(card, false);
         }
       });
       list.append(b);

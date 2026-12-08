@@ -51,3 +51,31 @@ registerWorld({
       note: '$ω = \\frac{2π}{24\\,\\text{h}} = \\frac{2π}{86\\,400\\,\\text{s}}$. Bonus: Gegenüber den Sternen dauert eine Drehung 23 h 56 min (Sterntag), damit $7{,}29·10^{−5}$ 1/s.' }
   ]
 });
+
+/* Klänge: Karussell-Knarzen (einmal pro Umdrehung), Rollgeräusch (folgt der Relativgeschwindigkeit), Wind (Atmosphäre) */
+if (typeof Sound !== 'undefined') {
+Sound.register('w8Creak', K => { K.tone(95, 0, .25, { type: 'sawtooth', v: .14, f2: 120, glide: .2 }); K.noise(0, .22, { f: 700, f2: 1100, q: 8, v: .4, a: .03 }); }, { cls: 'phys' });
+Sound.register('w8Roll', K => {
+  const c = K.c, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+  const n = Math.floor(c.sampleRate * 1.5), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  src.buffer = b; src.loop = true;
+  f.type = 'lowpass'; f.frequency.value = 300; f.Q.value = 2; g.gain.value = 0;
+  src.connect(f).connect(g).connect(K.out); src.start();
+  return {
+    set(p, now) { const v = clamp(p.speed || 0, 0, 3); f.frequency.setTargetAtTime(200 + 500 * v, now, .05); g.gain.setTargetAtTime(.5 * Math.min(1, v), now, .05); },
+    stop() { try { src.stop(); } catch (e) { /* aus */ } }
+  };
+}, { cls: 'phys', vary: false, hold: true });
+Sound.register('w8Wind', K => {
+  const c = K.c, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+  const n = Math.floor(c.sampleRate * 2), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  src.buffer = b; src.loop = true;
+  f.type = 'bandpass'; f.frequency.value = 500; f.Q.value = .8;
+  lfo.frequency.value = .23; lg.gain.value = 250; lfo.connect(lg).connect(f.frequency);
+  g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(.22, c.currentTime + .6);
+  src.connect(f).connect(g).connect(K.out); src.start(); lfo.start();
+  return { stop() { try { src.stop(); lfo.stop(); } catch (e) { /* aus */ } } };
+}, { cls: 'phys', hold: true });
+}

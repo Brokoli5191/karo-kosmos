@@ -76,3 +76,9 @@ function w2Palette() {
     return cols;
   };
 }
+
+/* Klänge: Lichtuhr-Tick (Tonhöhe fest, Zeitpunkt exakt) und Geigerzähler-Knacks beim Myon-Zerfall */
+if (typeof Sound !== 'undefined') {
+Sound.register('w2Tick', K => { K.tone(2093, 0, .025, { type: 'square', v: .3, exact: true }); K.noise(0, .01, { type: 'highpass', f: 6000, v: .3 }); }, { cls: 'phys', vary: false });
+Sound.register('w2Geiger', K => { K.noise(0, .006, { type: 'highpass', f: 2500, v: 1.2, a: .0005 }); K.tone(3200, 0, .004, { type: 'square', v: .25, exact: true }); }, { cls: 'phys', vary: false });
+}

@@ -10,7 +10,8 @@ function topbar({ title, sub = '', back = 'karte', backLabel = 'Zurück', right 
   const bar = h('header', { class: 'topbar' },
     back ? h('button', { class: 'btn small', onclick: () => { Sound.play('click'); Router.back(back); }, 'aria-label': backLabel }, h('span', { class: 'pixel', 'aria-hidden': 'true' }, '←'), h('span', { class: 'bl' }, backLabel)) : null,
     h('div', { class: 'title', html: `${esc(title)}${sub ? `<small>${esc(sub)}</small>` : ''}` }),
-    right
+    right,
+    typeof soundBtn === 'function' ? soundBtn() : null
   );
   return bar;
 }
@@ -144,7 +145,7 @@ function why(html, label = 'Warum?', open = false) {
     const open = btn.getAttribute('aria-expanded') !== 'true';
     btn.setAttribute('aria-expanded', String(open));
     body.hidden = !open;
-    Sound.play('click');
+    if (open) { Sound.play('rustleOpen'); Sound.play('bell', { vol: .6, when: .05 }); } else Sound.play('rustleClose');
   });
   return h('div', { class: 'why' }, btn, body);
 }
@@ -155,7 +156,7 @@ function stamp(container, ok, text) {
   $$('.stamp:not(.stay)', container).forEach(s => s.remove());
   const s = h('div', { class: 'stamp' + (ok ? '' : ' no'), 'aria-hidden': 'true' }, text || (ok ? 'RICHTIG!' : 'NOCHMAL!'));
   container.append(s);
-  Sound.play('stamp');
+  if (typeof Juice !== 'undefined') Juice.answer(!!ok, container); // Ton, Haptik, Serie, Prof, Effekte
   setTimeout(() => s.remove(), 2300);
 }
 
@@ -211,7 +212,7 @@ function mcq({ q, label = '', opts, hint = '', explain = '', more = '', mix = tr
         askCtx(card, { solved: true, feedback: o.why || explain || '' });
         fbSlot.append(feedback(true, { title: mistakes ? 'Jetzt stimmt’s!' : 'Richtig!', reason: o.why || explain, more }));
         stamp(card, true);
-        Sound.play('ok');
+       
         if (onDone) onDone(mistakes === 0, mistakes);
       } else {
         mistakes++;
@@ -220,7 +221,7 @@ function mcq({ q, label = '', opts, hint = '', explain = '', more = '', mix = tr
         askCtx(card, { feedback: (o.why || 'Diese Antwort passt nicht.') + (hint ? ' Tipp: ' + hint : '') });
         fbSlot.append(feedback(false, { title: 'Nicht ganz – nochmal!', reason: o.why || 'Diese Antwort passt nicht.', hint }));
         stamp(card, false);
-        Sound.play('no');
+       
       }
       if (!compact) fbSlot.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
     });
@@ -285,7 +286,7 @@ function numq({ q, label = '', unit = '', answer, tol = null, rel = 0.02, hint =
       askCtx(card, { solved: true, feedback: explain || '' });
       fbSlot.append(feedback(true, { title: mistakes ? 'Jetzt stimmt’s!' : 'Richtig!', reason: explain }));
       stamp(card, true);
-      Sound.play('ok');
+     
       if (onDone) onDone(mistakes === 0, mistakes, false);
       return;
     }
@@ -314,7 +315,7 @@ function numq({ q, label = '', unit = '', answer, tol = null, rel = 0.02, hint =
       fbSlot.append(showBtn);
     }
     stamp(card, false);
-    Sound.play('no');
+   
   }
   btn.addEventListener('click', check);
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
@@ -594,9 +595,18 @@ function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
     if (!starless) msg = (msg ? msg + ' ' : '') + `(${shown === 1 ? 'Eine Lösung' : shown + ' Lösungen'} angezeigt: ${shown === 1 ? 'ein Stern' : shown + ' Sterne'} weniger.)`;
     Store.data.parts[Progress.revealKey(worldId, modeId)] = { t: Date.now() };
   }
+  const worldWasDone = worldComplete(worldId);
   const res = Progress.complete(worldId, modeId, stars);
   if (typeof FbDock !== 'undefined') FbDock.refresh();
-  Sound.play('win');
+  // Klang: Schularbeit = Noten-Jingle (aus „(n)“ in der Meldung), Welt neu geschafft = lange Fanfare, sonst kurze;
+  // danach je Stern ein Ping (1-2-3 aufsteigend), bei neuer Formel Kritzeln + Glitzern
+  const grade = modeId === 'boss' ? +((/\((\d)\)/.exec(msg) || [])[1] || 0) : 0;
+  const worldNow = !worldWasDone && worldComplete(worldId);
+  Sound.play(grade ? 'grade' : worldNow ? 'worldDone' : 'modeDone', { grade });
+  const shownStars = starless ? 0 : stars;
+  const t0 = grade ? 1.2 : worldNow ? 1.5 : 1.05;
+  for (let k = 1; k <= shownStars; k++) { Sound.play('star', { n: k, when: t0 + (k - 1) * .28, force: true }); }
+  if (res.newFormulas.length) Sound.play('formula', { when: t0 + shownStars * .28 + .1 });
   confetti();
   const formulas = allFormulas().filter(f => res.newFormulas.includes(f.id));
   const box = h('div', { class: 'modal tape stack center' },
@@ -616,6 +626,12 @@ function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
   );
   Overlay.open(box);
   return res;
+}
+
+/** Sind alle Modi mit Sternen (Pflicht) dieser Welt geschafft? */
+function worldComplete(wid) {
+  const w = WORLDS[wid];
+  return !!(w && w.modes && w.modes.some(m => m.stars) && w.modes.filter(m => m.stars).every(m => Progress.isDone(wid, m.id)));
 }
 
 /** Sterne aus Fehlerzahl: 0..a → 3, ..b → 2, sonst 1 */
@@ -917,7 +933,7 @@ function orderq({ q, label = '', steps, free = [], task = '', intro = 'So geht�
       const body = okBody();
       askTry(card, seqOf(cur), true, { solved: true, feedback: plain(body) });
       fb.append(feedback(true, { title: okTitle, body }));
-      stamp(card, true); Sound.play('ok');
+      stamp(card, true);
       if (onSolved) onSolved(mistakes);
       return;
     }
@@ -932,7 +948,7 @@ function orderq({ q, label = '', steps, free = [], task = '', intro = 'So geht�
       body: 'Der rot markierte Schritt kann hier noch nicht kommen.', reason,
       hint: bad === 0 ? hintFirst : hintLater
     }));
-    stamp(card, false); Sound.play('no');
+    stamp(card, false);
     fb.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
     if (onMiss) onMiss(mistakes);
   });
@@ -1018,7 +1034,7 @@ function gapq({ q = 'Ergänze die Lücke.', label = '', text, gaps, task = '', d
       finish();
       askTry(card, said(), true, { solved: true, feedback: plain(whyAll(' ')) });
       fb.append(feedback(true, { title: mistakes ? 'Jetzt stimmt’s!' : 'Richtig!', reason: whyAll('<br>') }));
-      stamp(card, true); Sound.play('ok');
+      stamp(card, true);
       if (onSolved) onSolved(mistakes);
       return;
     }
@@ -1029,7 +1045,7 @@ function gapq({ q = 'Ergänze die Lücke.', label = '', text, gaps, task = '', d
       reason: wrong.map(k => (n > 1 ? `**Lücke ${k + 1}:** ` : '') + gaps[k].why).join('<br>'),
       hint: n > 1 ? 'Ändere nur die roten Lücken und prüf nochmal.' : ''
     }));
-    stamp(card, false); Sound.play('no');
+    stamp(card, false);
     active = wrong[0]; render();
     if (onMiss) onMiss(mistakes, wrong.length);
   });

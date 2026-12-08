@@ -10,6 +10,8 @@ const Sync = (() => {
   const meta = () => Store.data.sync;
   const emit = () => subs.forEach(f => { try { f(); } catch (e) { /* egal */ } });
   function set(s, email) {
+    // Dezentes Ding nur, wenn der Abgleich nach „offline“ wieder klappt (nicht bei jedem Speichern, nicht beim Start)
+    if (s === 'synced' && state === 'offline' && typeof Sound !== 'undefined') Sound.play('syncOk');
     state = s;
     if (email !== undefined && meta().email !== email) { meta().email = email; Store.save(); }
     emit();

@@ -93,7 +93,8 @@
       h('span', { class: 'pixel w7-mini-h' }, 'Wellenlängen-Bereich der Achse'), rangeSeg, h('div', { class: 'row' }, pinBtn));
     const read = h('div', { class: 'stack-s' }, h('div', { class: 'w7-swrow' }, swatch, h('div', { class: 'stack-s grow' }, h('span', { class: 'pixel w7-sw-lab' }, 'Farbeindruck (berechnet)'), swWord)), readout);
     const tasks = h('div', { class: 'stack-s' }, h('h3', { class: 'w7-sec-h' }, 'Aufträge'));
-    const more = h('div', { class: 'sheet stack-s' }, h('span', { class: 'pixel w7-mini-h' }, 'Beispiele'), presets);
+    const more = h('div', { class: 'sheet stack-s' }, h('span', { class: 'pixel w7-mini-h' }, 'Beispiele'), presets,
+      h('p', { class: 'muted small-note' }, 'Ton-Spielerei: Das Knistern wird mit der Temperatur höher. Das ist nur zum Hören gedacht, kein physikalischer Zusammenhang.'));
     root.append(labSplit([stageWrap, read], [ctrl, tasks, more], [stageWrap, ctrl, read, tasks, more]));
     root.append(
       why('**Was zeigt die Kurve?** Für jede Wellenlänge $λ$, wie viel Strahlung herauskommt. Das **Maximum** liegt bei $λ_{max} = \\frac{2{,}9·10^{−3}\\,\\text{m·K}}{T}$ (Wien). Wird $T$ größer, steigt die Kurve **überall** an und das Maximum wandert nach **links**.<br>**Farbeindruck:** Das Auge sieht nur das Stück von 380 nm bis 780 nm. Die Farbe wird aus genau diesem Stück berechnet (mit den Empfindlichkeitskurven des Auges, Norm CIE 1931). Die Helligkeit ist dabei angeglichen und Weiß ist Tageslicht. In Wirklichkeit ist ein heißer Körper viel heller; unter ca. 800 K ist das Glühen zu schwach, um es zu sehen. In einer dunklen Schmiede gewöhnt sich das Auge an das Glühen, darum wirkt sehr helles Eisen dort fast weiß.', 'Warum? (Kurve und Farbe)'),
@@ -214,8 +215,11 @@
     }
     let saveTimer = 0;
     function setT(t, moveSlider = true) {
+      const T0 = T;
       T = clamp(Math.round(t), T_MIN, T_MAX);
       if (moveSlider) sl.set(Math.log10(T));
+      // Spielerei: Knistern, solange es sichtbar glüht; Temperatur → Tonhöhe ist KEIN physikalischer Zusammenhang
+      if (T !== T0 && T >= 800) Sound.play('w7Crackle', { pitch: clamp(.6 + .5 * Math.log10(T / 800), .6, 1.6) });
       dirty = true;
       readouts();
       clearTimeout(saveTimer); saveTimer = setTimeout(save, 400);
@@ -241,7 +245,7 @@
           ok = true; btn.disabled = true;
           askTry(card, tried, true, { solved: true, feedback: plain(Tk.done) });
           fb.append(feedback(true, { title: mis ? 'Jetzt stimmt’s!' : 'Richtig eingestellt!', body: Tk.done }));
-          stamp(card, true); Sound.play('ok');
+          stamp(card, true);
           api.solved(card);
           return;
         }
@@ -251,7 +255,7 @@
         askTry(card, tried, false, { feedback: plain(`Bei T = ${fmt(T, 0)} K liegt λmax bei ${W7.fmtLam(lp)}. ${dir}`) });
         api.miss(1);
         fb.append(feedback(false, { title: 'Noch nicht.', reason: `Bei $T = ${fmt(T, 0)}\\,\\text{K}$ liegt $λ_{max}$ bei ${W7.fmtLam(lp)}. ${dir}`, hint }));
-        stamp(card, false); Sound.play('no');
+        stamp(card, false);
       });
       card.add(h('div', { class: 'row' }, btn), fb);
       return card;

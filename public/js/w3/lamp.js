@@ -248,20 +248,26 @@
       tEnd = Math.max(res.back, res.front) * 1.06 + 8;
       phase = 'run';
       fireBtn.disabled = true;
-      Sound.play('click');
+      Sound.play('w3Flash');
       if (reduceMotion()) { T = tEnd; step(0); }
     }
     function step(dt) {
       if (phase !== 'run') return;
       const res = arrivals(beta, view);
       T = Math.min(tEnd, T + dt * tEnd / 2.6);
+      const now = [];
       for (const w of ['back', 'front']) {
         if (!hit[w] && T >= res[w]) {
           hit[w] = { t: res[w], clock: clockAt(w === 'back' ? -L0 / 2 : L0 / 2, res[w], beta, view) };
           renderHits();
-          Sound.play('click');
+          now.push(w);
         }
       }
+      // Licht erreicht hinten bzw. vorne = Ping (hinten links, vorne rechts). Gleichzeitig = EIN Ping in der Mitte:
+      // Im Zugsystem hört man einen, im Bahnsteigsystem zwei nacheinander, im echten Zeitabstand der Animation.
+      if (now.length === 2 && Math.abs(res.front - res.back) < .05) Sound.play('w3Ping', { pan: 0 });
+      else for (const w of now) Sound.play('w3Ping', { pan: w === 'back' ? -.6 : .6, pitch: w === 'back' ? 1 : 1.26, force: true,
+        when: now.length === 2 ? Math.max(0, (res[w] - Math.min(res.back, res.front)) * 2.6 / tEnd) : 0 });
       if (T >= tEnd) done(res);
     }
     function done(res) {

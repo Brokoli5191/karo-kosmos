@@ -125,7 +125,8 @@
       // Ereignisse beim Überqueren aufblitzen lassen
       if (lastT !== null) for (const k of ['E1', 'E2']) {
         const te = sc['t' + k];
-        if (lastT < te && sc.t >= te) flash[k] = .9;
+        // Tore klonken in der Reihenfolge des gewählten Systems: E1 (Einfahrt schließt, links, tief), E2 (Ausfahrt öffnet, rechts, hoch)
+        if (lastT < te && sc.t >= te) { flash[k] = .9; Sound.play('w4Gate', { pan: k === 'E1' ? -.6 : .6, pitch: k === 'E1' ? 1 : 1.5, force: true }); }
       }
       lastT = sc.t;
       flash.E1 = Math.max(0, flash.E1 - dt); flash.E2 = Math.max(0, flash.E2 - dt);
@@ -401,13 +402,13 @@
         const said = `v = ${fmt(beta, 2)} c (Auto im Garagensystem ${W4.num(g.carLen, 2)} m)`;
         if (mode === 0 && vSlider.input.disabled) { fb.append(feedback(false, { title: 'Der Regler ist noch gesperrt.', body: 'Rechne zuerst $v_{min}$ aus (vorige Frage).' })); return; }
         if (Math.abs(beta - .6) < .005) {
-          Sound.play('ok'); stamp(card, true); chk.disabled = true;
+          stamp(card, true); chk.disabled = true;
           askTry(card, said, true, { solved: true, feedback: plain(okBody) });
           fb.append(feedback(true, { title: 'Genau getroffen!', body: okBody }));
           next();
         } else {
           mistakes++; showTally(); persist();
-          Sound.play('no'); stamp(card, false);
+          stamp(card, false);
           askTry(card, said, false, { feedback: `Bei v = ${fmt(beta, 2)} c ist das Auto im Garagensystem ${W4.num(g.carLen, 2)} m lang. Gesucht: genau 4 m.` });
           fb.append(feedback(false, { title: 'Noch nicht.', reason: `Bei $v = ${fmt(beta, 2)}\\,c$ ist das Auto im Garagensystem $${W4.num(g.carLen, 2)}$ m lang. Gesucht: genau 4 m.`, hint: 'Du hast $v_{min}$ gerade ausgerechnet.' }));
         }

@@ -41,3 +41,9 @@ registerWorld({
       note: '$Δx$: Abstand, $Δt$: Zeitabstand der beiden Ereignisse, beide im selben IS gemessen (Beträge). Ist $Δx > c·Δt$, gibt es ein IS mit $v = \\frac{c^2·Δt}{Δx}$ (entlang der Verbindungslinie), in dem beide gleichzeitig sind. Bei $Δx ≤ c·Δt$ ist die Reihenfolge in allen IS gleich: Ursache vor Wirkung.' }
   ]
 });
+
+/* Klänge: Blitz und Ping, wenn Licht ein Zugende erreicht (Gleichzeitigkeit wird hörbar) */
+if (typeof Sound !== 'undefined') {
+Sound.register('w3Ping', K => { K.tone(1318.5, 0, .35, { type: 'sine', v: .55 }); K.tone(2637, 0, .08, { type: 'triangle', v: .1 }); }, { cls: 'phys', vary: false });
+Sound.register('w3Flash', K => { K.noise(0, .12, { type: 'highpass', f: 3000, f2: 900, v: .7, a: .002 }); K.tone(220, 0, .1, { type: 'sawtooth', v: .12, f2: 90 }); }, { cls: 'phys' });
+}

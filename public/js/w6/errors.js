@@ -120,7 +120,7 @@
               $$('.err-line', list).forEach(x => { x.disabled = true; if (x !== b) x.classList.add('dim'); });
               askTry(card, plain(I.lines[i]), true, { solved: true, feedback: 'Diese Aussage ist die falsche.' });
               fb.append(feedback(true, { title: 'Richtig markiert!', body: 'Jetzt begründen: Warum ist diese Zeile falsch? (Weiter)' }));
-              stamp(card, true); Sound.play('ok');
+              stamp(card, true);
               finish(m);
               return;
             }
@@ -128,7 +128,7 @@
             b.classList.add('bad'); b.disabled = true;
             askTry(card, plain(I.lines[i]), false, { feedback: 'Diese Aussage stimmt: ' + plain(okWhy(i)) });
             fb.append(feedback(false, { title: 'Diese Zeile stimmt.', reason: okWhy(i), hint: I.hint }));
-            stamp(card, false); Sound.play('no');
+            stamp(card, false);
           });
           list.append(b);
         });

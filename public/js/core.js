@@ -443,7 +443,7 @@ const Store = (() => {
     }
   }
 
-  function fresh() { return { modes: {}, parts: {}, drafts: {}, epoch: 0, updatedAt: 0, settings: { sound: false, theme: 'auto' }, sync: { email: null, knownEpoch: 0 } }; }
+  function fresh() { return { modes: {}, parts: {}, drafts: {}, epoch: 0, updatedAt: 0, settings: { sound: false, soundAsked: false, volume: .8, vibrate: true, fx: 'auto', theme: 'auto' }, sync: { email: null, knownEpoch: 0 } }; }
 
   function load() {
     let raw = null;
@@ -701,39 +701,258 @@ function rich(s) {
     .replace(/==([^=]+)==/g, '<mark>$1</mark>');
 }
 
-/* ---------------- Ton (standardmäßig aus) ---------------- */
+/* ---------------- Ton: „Papier & Pixel“ ----------------
+   Alles live mit Web Audio synthetisiert (keine Dateien). Zwei Klangfamilien:
+   Papier-Foley aus gefiltertem Rauschen und Chiptune aus Oszillatoren.
+   Signalweg: Stimme → Klassen-Pegel → Master (Lautstärke) → Kompressor → Ausgang.
+   Klassen: ui (≤ 120 ms, 18 dB unter Feedback), fb (Feedback ≤ 400 ms), fan (Fanfaren ≤ 1,5 s, am lautesten),
+   phys (Physik-Klänge der Welten; Tonhöhe und Zeitpunkt exakt, keine Zufallsvariation).
+   Sound.play(name, { pitch, pan, vol, when }) · Sound.register(name, fn, { cls, vary }) · Sound.hold(name, opts) für Dauerklänge. */
 const Sound = (() => {
-  let ctx = null;
-  function ac() {
-    if (!ctx) {
-      try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ctx = null; }
+  let ctx = null, master = null, comp = null, noiseBuf = null;
+  const buses = {};
+  const LEVEL = { ui: Math.pow(10, -18 / 20), fb: 1, phys: .8, fan: Math.pow(10, 3 / 20) };
+  const LIMIT = { ui: .12, fb: .4, fan: 1.5, phys: 1.5 };
+  const REG = {};
+  const ALIAS = { click: 'tap', ok: null, no: null, win: 'modeDone' }; // ok/no: Rückmeldung kommt über stamp() → Juice
+  const lastAt = {};       // Drossel: Name → geplanter Zeitpunkt (s, Kontextzeit)
+  const voices = [];       // laufende Stimmen { g, end }
+  const holds = new Set(); // Dauerklänge (Sirene, Wind …), enden beim Bildschirmwechsel
+  const MAX_VOICES = 6, GAP = .06;
+  const S = () => (typeof Store !== 'undefined' ? Store.data.settings : {});
+  const enabled = () => !!(S().sound && S().soundAsked);
+  const vol = () => { const v = S().volume; return Number.isFinite(+v) ? clamp(+v, 0, 1) : .8; };
+
+  function ac(create = true) {
+    if (!ctx && create) {
+      const AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
+      if (!AC) return null;
+      try { ctx = new AC({ latencyHint: 'interactive' }); } catch (e) { ctx = null; return null; }
+      comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -14; comp.knee.value = 8; comp.ratio.value = 6; comp.attack.value = .003; comp.release.value = .12;
+      master = ctx.createGain();
+      master.gain.value = Math.pow(vol(), 1.7);
+      master.connect(comp).connect(ctx.destination);
+      for (const k of Object.keys(LEVEL)) { buses[k] = ctx.createGain(); buses[k].gain.value = .32 * LEVEL[k]; buses[k].connect(master); }
+      const n = Math.floor(ctx.sampleRate * 1.2);
+      noiseBuf = ctx.createBuffer(1, n, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      let seed = 12345;
+      for (let i = 0; i < n; i++) { seed = (seed * 1103515245 + 12345) & 0x7fffffff; d[i] = seed / 0x3fffffff - 1; }
     }
-    if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
     return ctx;
   }
-  function tone(freq, t0, dur, type = 'square', vol = .05) {
-    const c = ac(); if (!c) return;
-    const o = c.createOscillator(), g = c.createGain();
-    o.type = type; o.frequency.setValueAtTime(freq, c.currentTime + t0);
-    g.gain.setValueAtTime(vol, c.currentTime + t0);
-    g.gain.exponentialRampToValueAtTime(.0001, c.currentTime + t0 + dur);
-    o.connect(g).connect(c.destination);
-    o.start(c.currentTime + t0); o.stop(c.currentTime + t0 + dur + .02);
+  function resume() { if (ctx && ctx.state === 'suspended' && enabled() && !document.hidden) ctx.resume().catch(() => {}); }
+
+  /* ---- Bausteine (alle Zeiten in Sekunden ab t0) ---- */
+  function kit(out, t0, pitch) {
+    const c = ctx;
+    const env = (g, t, a, peak, d, curve = 'exp') => {
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(peak, t + a);
+      if (curve === 'exp') g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+      else g.gain.linearRampToValueAtTime(0.0001, t + a + d);
+      return t + a + d;
+    };
+    let end = t0, envEnd = t0;
+    const K = {
+      c, t0, out, pitch,
+      get end() { return end; },
+      get envEnd() { return envEnd; },
+      /** Oszillator: f (Hz, mit pitch multipliziert), f2 = Zielfrequenz (Glide), a/d Hüllkurve */
+      tone(f, at, d, { type = 'square', v = .5, a = .004, f2 = null, glide = null, to = out, exact = false } = {}) {
+        const t = t0 + at, m = exact ? 1 : pitch;
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = type; o.frequency.setValueAtTime(f * m, t);
+        if (f2) o.frequency.exponentialRampToValueAtTime(f2 * m, t + (glide || a + d));
+        o.connect(g).connect(to);
+        const e = env(g, t, a, v, d);
+        o.start(t); o.stop(e + .01); end = Math.max(end, e + .01); envEnd = Math.max(envEnd, e);
+        return o;
+      },
+      /** Gefiltertes Rauschen: type lowpass/highpass/bandpass, f → f2 Filterfahrt, q Güte */
+      noise(at, d, { f = 2000, f2 = null, q = 1, type = 'bandpass', v = .5, a = .002, to = out, curve = 'exp' } = {}) {
+        const t = t0 + at;
+        const src = c.createBufferSource(); src.buffer = noiseBuf;
+        const fl = c.createBiquadFilter(); fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f * pitch, t);
+        if (f2) fl.frequency.exponentialRampToValueAtTime(f2 * pitch, t + a + d);
+        const g = c.createGain();
+        src.connect(fl).connect(g).connect(to);
+        const e = env(g, t, a, v, d, curve);
+        src.start(t, Math.random() * .8); src.stop(e + .01); end = Math.max(end, e + .01); envEnd = Math.max(envEnd, e);
+        return src;
+      }
+    };
+    return K;
   }
-  const SFX = {
-    ok() { tone(660, 0, .09); tone(990, .09, .14); },
-    no() { tone(220, 0, .12, 'sawtooth', .04); tone(165, .12, .18, 'sawtooth', .04); },
-    click() { tone(1200, 0, .03, 'square', .025); },
-    stamp() { tone(90, 0, .12, 'triangle', .12); },
-    win() { [523, 659, 784, 1046].forEach((f, k) => tone(f, k * .1, .16)); }
-  };
+
+  function voice(cls, pan, gainMul, when) {
+    const c = ctx;
+    const g = c.createGain(); g.gain.value = gainMul;
+    let node = g;
+    if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); g.connect(p); node = p; }
+    node.connect(buses[cls] || buses.fb);
+    return g;
+  }
+  function cull(now) {
+    for (let i = voices.length - 1; i >= 0; i--) if (voices[i].end < now) { try { voices[i].g.disconnect(); } catch (e) { /* schon weg */ } voices.splice(i, 1); }
+    while (voices.length >= MAX_VOICES) {
+      const v = voices.shift();
+      try { v.g.gain.setTargetAtTime(0, now, .008); setTimeout(() => { try { v.g.disconnect(); } catch (e) { /* weg */ } }, 80); } catch (e) { /* weg */ }
+    }
+  }
+
+  function play(name, o = {}) {
+    if (name in ALIAS) { name = ALIAS[name]; if (!name) return false; }
+    const def = REG[name];
+    if (!def || !enabled()) return false;
+    const c = ac(); if (!c) return false;
+    resume();
+    const t0 = c.currentTime + .005 + Math.max(0, +o.when || 0);
+    if (lastAt[name] != null && Math.abs(t0 - lastAt[name]) < GAP && !o.force) return false;
+    lastAt[name] = t0;
+    cull(c.currentTime);
+    const vary = def.vary !== false && o.exact !== true;
+    const pitch = (+o.pitch || 1) * (vary ? 1 + (Math.random() * 2 - 1) * .03 : 1);
+    try {
+      const g = voice(def.cls, +o.pan || 0, o.vol == null ? 1 : clamp(+o.vol, 0, 2), o.when);
+      const K = kit(g, t0, pitch);
+      def.fn(K, o);
+      voices.push({ g, end: K.end + .05 });
+      return true;
+    } catch (e) { return false; }
+  }
+  /**
+   * Dauerklang (Sirene, Wind, Rollen). fn(K) baut den Graph und gibt { set(params), stop(t) } zurück.
+   * Endet von selbst beim Bildschirmwechsel und beim Stummschalten.
+   */
+  function hold(name, o = {}) {
+    const def = REG[name];
+    const dummy = { set() {}, stop() {}, alive: false };
+    if (!def || !def.hold || !enabled()) return dummy;
+    const c = ac(); if (!c) return dummy;
+    resume();
+    try {
+      const g = voice(def.cls, +o.pan || 0, o.vol == null ? 1 : +o.vol, 0);
+      const K = kit(g, c.currentTime + .01, 1);
+      const h = def.fn(K, o) || {};
+      const ctl = {
+        alive: true,
+        set(p) { if (ctl.alive && h.set) try { h.set(p, c.currentTime); } catch (e) { /* egal */ } },
+        stop() {
+          if (!ctl.alive) return;
+          ctl.alive = false; holds.delete(ctl);
+          const t = c.currentTime;
+          try { g.gain.setTargetAtTime(0, t, .03); } catch (e) { /* weg */ }
+          setTimeout(() => { try { if (h.stop) h.stop(); g.disconnect(); } catch (e) { /* weg */ } }, 250);
+        }
+      };
+      holds.add(ctl);
+      return ctl;
+    } catch (e) { return dummy; }
+  }
+  function stopHolds() { for (const h of [...holds]) h.stop(); }
+  function register(name, fn, { cls = 'fb', vary = true, hold: isHold = false } = {}) { REG[name] = { fn, cls, vary, hold: isHold }; }
+
+  function setVolume(v) {
+    S().volume = clamp(+v, 0, 1);
+    if (master && ctx) master.gain.setTargetAtTime(Math.pow(vol(), 1.7), ctx.currentTime, .02);
+  }
+  function setEnabled(on) {
+    const s = S();
+    s.sound = !!on; s.soundAsked = true;
+    if (typeof Store !== 'undefined') Store.save();
+    if (on) { ac(); resume(); } else { stopHolds(); if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {}); }
+    if (typeof document !== 'undefined') document.dispatchEvent(new CustomEvent('kk-sound'));
+  }
+  // Erster Gesture startet den Kontext (Autoplay-Regeln), Tab im Hintergrund pausiert ihn.
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    const first = () => { if (enabled()) { ac(); resume(); } };
+    document.addEventListener('pointerdown', first, { capture: true, passive: true });
+    document.addEventListener('keydown', first, { capture: true });
+    document.addEventListener('visibilitychange', () => {
+      if (!ctx) return;
+      if (document.hidden) { stopHolds(); if (ctx.state === 'running') ctx.suspend().catch(() => {}); }
+      else resume();
+    });
+  }
+  /** Wurde name in den letzten sec Sekunden gespielt? (z. B. kein Umblättern direkt nach „Heft aufschlagen“) */
+  function recent(name, sec = .3) { return !!(ctx && lastAt[name] != null && ctx.currentTime - lastAt[name] < sec); }
+
   return {
-    play(name) {
-      if (!Store.data.settings.sound) return;
-      try { SFX[name] && SFX[name](); } catch (e) { /* Ton ist optional */ }
-    },
-    unlock() { ac(); }
+    play, hold, register, stopHolds, setVolume, setEnabled, recent,
+    get on() { return enabled(); },
+    get asked() { return !!S().soundAsked; },
+    get volume() { return vol(); },
+    unlock() { ac(); resume(); },
+    // für Tests: eigenen Kontext einsetzen (Attrappe), Registry und Grenzen lesen
+    _test: { REG, LIMIT, LEVEL, voices: () => voices.length, use(c) { ctx = null; const save = window.AudioContext; window.AudioContext = function () { return c; }; ac(); window.AudioContext = save; }, kit: (out, t0, p) => kit(out, t0, p) }
   };
+})();
+
+/* Katalog: Aktion → Klang. Rauschen = Papier, Oszillatoren = Chiptune. Zeiten in s. */
+(() => {
+  const R = Sound.register;
+  const note = n => 440 * Math.pow(2, (n - 69) / 12); // MIDI → Hz
+  // --- UI (≤ 120 ms) ---
+  R('tap', K => { K.noise(0, .018, { type: 'highpass', f: 3800, v: .9 }); K.noise(.004, .02, { f: 6500, q: 4, v: .35 }); }, { cls: 'ui' });            // Bleistift-Tick
+  R('pen', K => { K.noise(0, .012, { f: 2600, q: 6, v: 1 }); K.tone(1900, .002, .015, { type: 'triangle', v: .25 }); K.noise(.035, .012, { f: 3400, q: 6, v: .8 }); }, { cls: 'ui' }); // Kuli-Klick
+  R('rustleOpen', K => { K.noise(0, .095, { f: 1400, f2: 4200, q: .8, v: .9, a: .015 }); K.noise(.03, .06, { type: 'highpass', f: 5000, v: .4 }); }, { cls: 'ui' });
+  R('rustleClose', K => { K.noise(0, .09, { f: 3800, f2: 1200, q: .8, v: .9, a: .01 }); K.noise(.07, .02, { type: 'lowpass', f: 700, v: .6 }); }, { cls: 'ui' });
+  R('page', K => { K.noise(0, .08, { type: 'bandpass', f: 900, f2: 3500, q: .6, v: 1, a: .025, curve: 'lin' }); K.noise(.08, .025, { type: 'highpass', f: 2500, v: .5 }); }, { cls: 'ui' });     // vorblättern
+  R('pageBack', K => { K.noise(0, .08, { type: 'bandpass', f: 3200, f2: 800, q: .6, v: 1, a: .025, curve: 'lin' }); K.noise(.08, .025, { type: 'lowpass', f: 900, v: .5 }); }, { cls: 'ui' });
+  R('book', K => { K.noise(0, .05, { type: 'lowpass', f: 380, v: 1.4 }); K.tone(110, 0, .07, { type: 'sine', v: .7, f2: 70 }); K.noise(.02, .075, { f: 1200, f2: 3800, q: .7, v: .8, a: .02 }); }, { cls: 'ui' });
+  R('locked', K => { K.tone(190, 0, .08, { type: 'sine', v: 1, f2: 150 }); K.noise(0, .02, { type: 'lowpass', f: 600, v: .8 }); }, { cls: 'ui' });             // dumpfes Tock
+  R('lift', K => { K.noise(0, .07, { f: 700, f2: 2400, q: 1.2, v: .8, a: .02 }); }, { cls: 'ui' });                                                         // Papier anheben
+  R('snap', K => { K.tone(620, 0, .07, { type: 'sine', v: .9, f2: 260 }); K.noise(0, .015, { type: 'lowpass', f: 1500, v: .5 }); }, { cls: 'ui' });           // Plopp
+  R('flick', K => { K.tone(260, 0, .09, { type: 'sine', v: .6, f2: 420, glide: .05 }); K.noise(0, .06, { f: 1800, f2: 900, q: 2, v: .4 }); }, { cls: 'ui' }); // weich zurück
+  R('tick', K => { K.tone(1500, 0, .012, { type: 'square', v: .35 }); K.noise(0, .01, { type: 'highpass', f: 4000, v: .5 }); }, { cls: 'ui' });               // Rasterklick (pitch = Wert)
+  R('scratch', K => { K.noise(0, .045, { type: 'highpass', f: 4500, f2: 6500, v: .35, a: .006 }); }, { cls: 'ui' });                                           // Bleistiftkratzen
+  R('envelope', K => { K.noise(0, .08, { f: 900, f2: 2600, q: .9, v: .8, a: .02 }); K.noise(.085, .02, { type: 'lowpass', f: 800, v: .9 }); }, { cls: 'ui' });
+  R('syncOk', K => { K.tone(note(91), 0, .3, { type: 'sine', v: .12 }); }, { cls: 'fb' });
+  // --- Feedback (≤ 400 ms) ---
+  R('stamp', K => { K.noise(0, .05, { type: 'lowpass', f: 420, v: 1.2 }); K.tone(140, 0, .09, { type: 'sine', v: .9, f2: 80 }); }, { cls: 'fb' });
+  R('right', K => {
+    [72, 76, 79].forEach((n, i) => K.tone(note(n), i * .055, .06, { type: 'square', v: .32 }));
+    K.tone(note(84), .165, .1, { type: 'square', v: .28 });
+    K.noise(.26, .05, { type: 'lowpass', f: 420, v: 1 }); K.tone(150, .26, .09, { type: 'sine', v: .8, f2: 85 }); // Stempel-Plopp
+  }, { cls: 'fb' });
+  R('wrong', K => {
+    K.tone(230, 0, .16, { type: 'sine', v: .9, f2: 165, a: .008 }); K.tone(460, 0, .06, { type: 'triangle', v: .15, f2: 330 }); // weiches Bonk
+    for (let i = 0; i < 3; i++) K.noise(.17 + i * .06, .05, { f: 1300 + i * 150, q: 1.5, v: .45, a: .01 });                     // Radiergummi
+  }, { cls: 'fb' });
+  R('bell', K => { K.tone(note(91), 0, .34, { type: 'sine', v: .45 }); K.tone(note(91) * 2.76, 0, .14, { type: 'sine', v: .12 }); K.tone(note(103), .002, .08, { type: 'sine', v: .08 }); }, { cls: 'fb' });
+  R('streak', (K, o) => {
+    const up = o.level >= 10 ? 7 : o.level >= 5 ? 4 : 0;
+    [72, 76, 79, 84, 88].slice(0, o.level >= 10 ? 5 : 4).forEach((n, i) => K.tone(note(n + up), i * .05, .07, { type: 'square', v: .28 }));
+  }, { cls: 'fb' });
+  R('star', (K, o) => { const k = clamp(o.n || 1, 1, 3) - 1; const f = note([84, 88, 91][k]); K.tone(f, 0, .22, { type: 'square', v: .22 }); K.tone(f * 2, .02, .16, { type: 'sine', v: .2 }); }, { cls: 'fb', vary: false });
+  // --- Fanfaren (≤ 1,5 s) ---
+  R('modeDone', K => {
+    const seq = [[67, 0, .09], [72, .1, .09], [76, .2, .09], [79, .3, .14], [76, .48, .08], [84, .58, .42]];
+    for (const [n, t, d] of seq) { K.tone(note(n), t, d, { type: 'square', v: .26 }); K.tone(note(n - 12), t, d, { type: 'triangle', v: .22 }); }
+  }, { cls: 'fan' });
+  R('worldDone', K => {
+    const seq = [[60, 0, .1], [64, .12, .1], [67, .24, .1], [72, .36, .16], [67, .56, .08], [72, .66, .08], [76, .76, .1], [79, .9, .5]];
+    for (const [n, t, d] of seq) { K.tone(note(n), t, d, { type: 'square', v: .24 }); K.tone(note(n - 12), t, d, { type: 'triangle', v: .24 }); }
+    [84, 88, 91].forEach((n, i) => K.tone(note(n), .9 + i * .05, .45 - i * .05, { type: 'sine', v: .1 }));
+  }, { cls: 'fan' });
+  R('formula', K => {
+    for (let i = 0; i < 7; i++) K.noise(i * .07, .05, { f: 2600 + (i % 3) * 500, q: 3, v: .35, a: .01 });  // Kritzeln
+    [96, 100, 103, 108, 103, 108].forEach((n, i) => K.tone(note(n), .45 + i * .06, .14, { type: 'sine', v: .12 })); // Glitzern
+  }, { cls: 'fan' });
+  // Noten-Jingles (Österreich: 1 = Sehr gut … 5 = Nicht genügend). Die 5 ist ermutigend: aufsteigend, Dur, ruhig.
+  const JINGLE = {
+    1: [[72, 0, .1], [76, .1, .1], [79, .2, .1], [84, .3, .16], [88, .5, .12], [91, .64, .5]],
+    2: [[72, 0, .1], [76, .12, .1], [79, .24, .12], [84, .4, .5]],
+    3: [[67, 0, .12], [72, .14, .12], [76, .3, .45]],
+    4: [[65, 0, .14], [69, .16, .14], [72, .34, .45]],
+    5: [[60, 0, .16], [62, .2, .16], [64, .4, .16], [67, .62, .5]]
+  };
+  R('grade', (K, o) => {
+    const seq = JINGLE[clamp(o.grade || 3, 1, 5)];
+    for (const [n, t, d] of seq) { K.tone(note(n), t, d, { type: o.grade === 5 ? 'triangle' : 'square', v: o.grade === 5 ? .4 : .24 }); K.tone(note(n - 12), t, d, { type: 'triangle', v: .18 }); }
+  }, { cls: 'fan' });
 })();
 
 /* ---------------- Theme ---------------- */
@@ -781,6 +1000,7 @@ const Router = {
   render() {
     const raw = (location.hash || '').slice(1) || 'karte';
     if (this.cleanup) { try { this.cleanup(); } catch (e) { console.error(e); } this.cleanup = null; }
+    Sound.stopHolds(); // Dauerklänge (Sirene, Wind …) enden mit dem Bildschirm
     Overlay.closeAll();
     if (typeof Help !== 'undefined') Help.reset();
     const app = document.getElementById('app');

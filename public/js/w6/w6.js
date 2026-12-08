@@ -44,3 +44,8 @@ registerWorld({
       note: 'Für ein Objekt, das direkt auf dich zufliegt. Beispiel: $v = 0{,}8\\,c$ ⇒ $v_{schein} = 4\\,c$. Reiner Laufzeiteffekt: Die Ankunftszeiten sind um den Faktor $(1 − v/c)$ gestaucht. Nichts ist schneller als Licht.' }
   ]
 });
+
+/* Klang: Kamera-Auslöser (Atmosphäre), wenn ein Bildpunkt aus ankommendem Licht entsteht */
+if (typeof Sound !== 'undefined') {
+Sound.register('w6Shutter', K => { K.noise(0, .02, { type: 'highpass', f: 2500, v: 1, a: .001 }); K.noise(.05, .03, { f: 1800, q: 2, v: .8, a: .001 }); K.tone(120, .05, .03, { type: 'square', v: .15 }); }, { cls: 'phys' });
+}

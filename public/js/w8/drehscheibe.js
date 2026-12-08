@@ -188,7 +188,7 @@
         else askCtx(card, Object.assign({ tries: [{ t: plain(T.answer), ok: true }], solved: true, feedback: plain(T.why) }, fixed), false);
         fb.innerHTML = '';
         fb.append(feedback(true, { title: fresh ? 'Richtig eingestellt!' : 'Schon gelöst.', body: T.answer, reason: T.why }));
-        if (fresh) { stamp(card, true); Sound.play('ok'); }
+        if (fresh) { stamp(card, true); }
       };
       check.addEventListener('click', () => {
         if (card._ask.solved) return;
@@ -197,7 +197,7 @@
         const [show, ask] = T.fail(st);
         askTry(card, T.said(st), false, { lab: false, feedback: plain(ask || show) + ' Tipp: ' + plain(T.hint) });
         fb.append(feedback(false, { title: 'Noch nicht.', reason: show, hint: T.hint }));
-        stamp(card, false); Sound.play('no');
+        stamp(card, false);
       });
       card.add(done ? null : setupRow(T), h('div', { class: 'row' }, check), fb);
       if (done) solve(false);
@@ -397,20 +397,28 @@
     syncUi();
     reset();
     let acc = 0;
+    let roll = null;
     const stop = loop(dt => {
       const ds = dt * st.slow;
+      const turns0 = Math.floor(phi / TAU);
       phi = (phi + st.w * ds) % (TAU * 1000);
+      // Karussell-Knarzen: einmal pro Umdrehung der Scheibe (so wie sie im Bild läuft)
+      if (Math.floor(phi / TAU) !== turns0 && st.w > 0) Sound.play('w8Creak');
       if (phase === 'run') {
         t += ds;
         const p = KKRot.diskPos(s0, st.w, t).is;
+        // Rollgeräusch: folgt der Geschwindigkeit der Kugel RELATIV zur Scheibe (über die sie gleitet), nur solange sie auf der Scheibe ist
+        const onDisk = Math.hypot(p.x, p.y) <= R;
+        if (onDisk && !roll) roll = Sound.hold('w8Roll');
+        if (roll) { const rv = KKRot.diskRelVel(s0, st.w, t); roll.set({ speed: onDisk ? Math.hypot(rv.x, rv.y) * st.slow : 0 }); }
         if (!trace.length || t - trace[trace.length - 1].t >= .008) trace.push({ t, x: p.x, y: p.y });
         if (Math.hypot(p.x, p.y) > VIEW * 1.08 || t > TMAX) { phase = 'done'; startBtn.disabled = false; startBtn.textContent = 'Nochmal'; }
-      }
+      } else if (roll) { roll.stop(); roll = null; }
       draw();
       acc += dt;
       if (acc > .25) { acc = 0; renderValues(); }
     });
-    return () => { stop(); S.dispose(); };
+    return () => { stop(); S.dispose(); if (roll) roll.stop(); };
   }
   render.data = { TASKS };
   registerMode('w8', 'drehscheibe', render);

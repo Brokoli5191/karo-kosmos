@@ -186,6 +186,7 @@
     function penTo(ev) {
       const G = geom1(), [x, y] = toSvg(ev);
       const th = Math.atan2((G.cy - y) / Math.max(1, G.b), (x - G.cx) / G.a);
+      if (Math.abs(th - S.th) > .02) Sound.play('w9Scratch'); // Zirkel-/Stiftkratzen beim Ellipsenzeichnen
       markBins(S.th, th); S.th = th; drawFaden();
     }
     svg.addEventListener('pointerdown', ev => {
@@ -240,11 +241,16 @@
         <tr><td>Tempo jetzt (1 = Tempo einer Kreisbahn mit Radius $a$)</td><td class="v w9-vnow">–</td></tr></tbody></table></div>`.replace(/\$([^$]+)\$/g, (_, x) => TeX.inline(x));
       ctx.setHelp({ values: { 'Exzentrizität e': fmt(G.e, 2), 'v_P : v_A': fmt(K.speedRatio(G.e), 2) + ' : 1' } });
     }
+    let way = 0;
     function tickFlaeche(dt) {
       if (!dyn) return;
       const G = geom2();
       frac = (frac + dt / 12) % 1;
       const [x, y, o] = at(G, frac);
+      // Kepler 2 zum Hören: ein Tick pro gleichem Wegstück → Tickrate ∝ Bahngeschwindigkeit (im Perihel schneller)
+      way += o.speed * dt / 12;
+      const stepLen = 2 * Math.PI * G.a / 24; // im Mittel 2 Ticks/s
+      if (way >= stepLen) { way %= stepLen; Sound.play('w9Tick', { force: true }); }
       dyn.pl.setAttribute('cx', f(x)); dyn.pl.setAttribute('cy', f(y));
       dyn.line.setAttribute('x2', f(x)); dyn.line.setAttribute('y2', f(y));
       dyn.live.setAttribute('points', sectorPts(G, frac - 1 / 12, frac));
@@ -331,7 +337,7 @@
             }
             askTry(card, SUN_NAMES[i], false, { feedback: plain(T.wrong[i]) + ' Tipp: ' + plain(T.hint) });
             card.fb.append(feedback(false, { title: `Nicht „${SUN_NAMES[i]}“.`, reason: T.wrong[i], hint: T.hint }));
-            stamp(card, false); Sound.play('no');
+            stamp(card, false);
             Fl.miss(1);
           };
         }

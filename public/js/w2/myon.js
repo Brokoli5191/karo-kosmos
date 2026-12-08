@@ -162,6 +162,10 @@
         const decayFrac = Math.min(1, (-Math.log(p.u) * tau) / tFlight);
         const yy = top + (ground - top) * prog;
         const alive = prog <= decayFrac + .02;
+        // Jeder Zerfall knackt wie ein Geigerzähler (genau in dem Bild, in dem das Myon verschwindet)
+        const dk = 'dead_' + fr;
+        if (!alive && !p[dk] && prog < 1) { p[dk] = true; Sound.play('w2Geiger', { force: true, when: Math.random() * .015, pan: p.x * 1.2 - .6 }); }
+        else if (alive) p[dk] = false;
         if (alive) {
           shown++;
           drawMuon(x0 + 20 + p.x * (w - 44), yy, 1, fr === 'classic' ? cols.pencil : cols.ink);

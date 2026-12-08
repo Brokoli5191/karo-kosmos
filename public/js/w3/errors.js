@@ -150,13 +150,13 @@
           fb.innerHTML = '';
           if (i === I.wrong) {
             mark();
-            Sound.play('ok'); stamp(card, true);
+            stamp(card, true);
             askTry(card, askClean(I.lines[i]), true, { solved: true, feedback: 'Richtig erkannt: Diese Aussage ist falsch.' });
             fb.append(feedback(true, { title: 'Richtig markiert!', body: 'Jetzt begründen: Warum ist diese Zeile falsch? (Weiter)' }));
             next();
           } else {
             b.classList.add('bad'); b.disabled = true;
-            Sound.play('no'); stamp(card, false);
+            stamp(card, false);
             const okWhy = I.ok[i] || '';
             askTry(card, askClean(I.lines[i]), false, { feedback: `Diese Aussage stimmt. ${plain(okWhy)} Tipp: ${plain(I.hint)}` });
             fb.append(feedback(false, { title: 'Diese Zeile stimmt.', reason: okWhy, hint: I.hint }));

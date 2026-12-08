@@ -213,7 +213,7 @@
           ok = true; btn.disabled = true;
           askTry(card, tried, true, { solved: true, feedback: plain(Tk.done) });
           fb.append(feedback(true, { title: mis ? 'Jetzt stimmt’s!' : 'Richtig!', body: Tk.done }));
-          stamp(card, true); Sound.play('ok');
+          stamp(card, true);
           api.solved(card);
           return;
         }
@@ -224,7 +224,7 @@
         askTry(card, tried, false, { feedback: msg });
         api.miss(1);
         fb.append(feedback(false, { title: 'Noch nicht.', reason: msg }));
-        stamp(card, false); Sound.play('no');
+        stamp(card, false);
       });
       card.add(h('div', { class: 'row' }, btn), fb);
       return card;

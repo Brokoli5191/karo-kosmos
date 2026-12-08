@@ -57,3 +57,19 @@ registerWorld({
       note: '$Δλ = λ\' − λ$, $λ$ = Wellenlänge im Labor. $z > 0$: Rotverschiebung (entfernt sich), $z < 0$: Blauverschiebung (nähert sich). $z ≈ v/c$ gilt nur für $v ≪ c$. Exakt: $1 + z = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$, bei $v = 0{,}28\\,c$ ist $z = \\frac{1}{3} ≈ 0{,}33$ statt $0{,}28$.' }
   ]
 });
+
+/* Klang: Sirene der Vorbeifahrt. Dauerklang mit exakter Frequenz f' (keine Zufallsvariation) und eigener Lautstärke. */
+if (typeof Sound !== 'undefined') {
+Sound.register('w5Siren', (K, o) => {
+  const c = K.c, osc = c.createOscillator(), g = c.createGain();
+  osc.type = 'triangle'; osc.frequency.value = o.f || 440; g.gain.value = 0;
+  osc.connect(g).connect(K.out); osc.start();
+  return {
+    set(p, now) {
+      if (p.f) osc.frequency.setTargetAtTime(p.f, now, .01);
+      g.gain.setTargetAtTime(.55 * clamp(p.a == null ? 1 : p.a, 0, 1), now, .03);
+    },
+    stop() { try { osc.stop(); } catch (e) { /* schon aus */ } }
+  };
+}, { cls: 'phys', vary: false, hold: true });
+}

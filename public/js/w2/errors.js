@@ -182,14 +182,14 @@
           fb.innerHTML = '';
           if (i === I.wrong) {
             mark();
-            Sound.play('ok'); stamp(card, true);
+            stamp(card, true);
             askTry(card, askLine(I, i), true, { solved: true, feedback: 'Richtig markiert: Das ist die falsche Zeile.' });
             fb.append(feedback(true, { title: 'Richtig markiert!', body: 'Jetzt begründen: Warum ist diese Zeile falsch? (Weiter)' }));
             next();
           } else {
             mistakes++; showTally(); persist();
             b.classList.add('bad'); b.disabled = true;
-            Sound.play('no'); stamp(card, false);
+            stamp(card, false);
             const okWhy = (LINE_OK[k] || [])[i] || '';
             askTry(card, askLine(I, i), false, { feedback: `Diese Zeile stimmt. ${okWhy} Tipp: ${I.hint}` });
             fb.append(feedback(false, { title: 'Diese Zeile stimmt.', reason: okWhy, hint: I.hint }));

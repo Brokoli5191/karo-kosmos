@@ -7,4 +7,5 @@
   window.addEventListener('hashchange', () => Router.render());
   Router.render();
   Sync.pull();
+  askSoundOnce();
 })();

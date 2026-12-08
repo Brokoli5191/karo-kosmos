@@ -132,7 +132,7 @@
           askTry(card, tried, true, { solved: true, feedback: `Richtig: ${s.name} liegt ${where(s)}.` });
           view.setPicking(false);
           fb.append(feedback(true, { title: mis ? 'Jetzt passt’s!' : 'Richtig platziert!', body: `${s.name}: ca. ${W7.fmtK(s.T)} und ca. ${W7.fmtL(s.L)} – im Diagramm ${where(s)}.` }));
-          stamp(card, true); Sound.play('ok');
+          stamp(card, true);
           api.solved(card);
           return;
         }
@@ -148,7 +148,7 @@
         askTry(card, tried, false, { feedback: plain(parts.join(' ')) });
         api.miss(1);
         fb.append(feedback(false, { title: 'Noch nicht ganz.', reason: parts.join('<br>'), hint: 'Fahr mit dem Finger erst die Temperaturachse entlang, dann die Leuchtkraftachse hoch.' }));
-        stamp(card, false); Sound.play('no');
+        stamp(card, false);
       }
       btn.addEventListener('click', check);
       card.add(profile(s), status, h('div', { class: 'row' }, btn), fb);

@@ -139,7 +139,7 @@ const W9Draw = (() => {
     else askCtx(card, Object.assign({ tries: [{ t, ok: true }], solved: true, feedback: plain(body) }, fixed), false);
     fb.innerHTML = '';
     fb.append(feedback(true, { title: title || (fresh ? 'Erledigt!' : 'Schon erledigt.'), reason: body, reasonOpen: true }));
-    if (fresh) { stamp(card, true); Sound.play('ok'); }
+    if (fresh) { stamp(card, true); }
     return true;
   }
   /**
@@ -174,7 +174,7 @@ const W9Draw = (() => {
       fb.innerHTML = '';
       askTry(card, r.said, false, { feedback: plain(r.msg) + (hint ? ' Tipp: ' + plain(hint) : '') });
       fb.append(feedback(false, { title: r.title || 'Noch nicht.', reason: r.msg, hint }));
-      stamp(card, false); Sound.play('no');
+      stamp(card, false);
     });
     return card;
   }

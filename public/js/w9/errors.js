@@ -176,13 +176,13 @@
           fb.innerHTML = '';
           if (L.bad) {
             mark();
-            Sound.play('ok'); stamp(card, true);
+            stamp(card, true);
             askTry(card, L.t, true, { solved: true, feedback: 'Richtig erkannt: Diese Aussage ist falsch.' });
             fb.append(feedback(true, { title: 'Richtig gefunden!', body: 'Jetzt begründen: Warum ist diese Zeile falsch? (Weiter)' }));
             next();
           } else {
             b.classList.add('bad'); b.disabled = true;
-            Sound.play('no'); stamp(card, false);
+            stamp(card, false);
             askTry(card, L.t, false, { feedback: `Diese Aussage stimmt. ${plain(L.why)}` });
             fb.append(feedback(false, { title: 'Diese Zeile stimmt.', reason: L.why }));
           }

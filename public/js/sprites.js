@@ -459,6 +459,31 @@ const SPR = {
     '..kkkkkkkkk...'
   ],
   /* Aufgeschlagenes Formelheft (Kopfzeile) */
+  /* Lautsprecher (Ton an / aus) für die Kopfzeile */
+  speaker: [
+    '.....G......',
+    '....GG...B..',
+    'GGGGgG.B..B.',
+    'GgggggG.B..B',
+    'GgggggG.B..B',
+    'GgggggG.B..B',
+    'GgggggG.B..B',
+    'GGGGgG.B..B.',
+    '....GG...B..',
+    '.....G......'
+  ],
+  speakerOff: [
+    '.....G......',
+    '....GG......',
+    'GGGGgG.r...r',
+    'GgggggG.r.r.',
+    'GgggggG..r..',
+    'GgggggG.r.r.',
+    'GgggggGr...r',
+    'GGGGgG......',
+    '....GG......',
+    '.....G......'
+  ],
   fbook: [
     '.kkkkkk.kkkkkk.',
     'kwwwwwwkwwwwwwk',

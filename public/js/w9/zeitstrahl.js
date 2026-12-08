@@ -152,7 +152,7 @@
           placed.add(cid); S.placed = [...placed];
           const all = placed.size === CHIPS.length;
           askTry(card, `${plain(c.t)} → ${p.name}`, true, { feedback: `Richtig: ${plain(c.t)} gehört zu ${p.name}.`, solved: all });
-          Sound.play('ok');
+          if (!all) Juice.answer(true, card);
           render();
           fb.append(feedback(true, { title: `Richtig: ${p.name}`, body: p.ex }));
           if (all) { stamp(card, true); onDone(); } else if (F) F.persist();
@@ -162,7 +162,7 @@
         askTry(card, `${plain(c.t)} → ${p.name}`, false, { feedback: plain(msg) + ' Tipp: ' + plain(c.hint) });
         rowEls[pid].row.classList.add('bad');
         fb.append(feedback(false, { title: `Nicht ${p.name}.`, reason: msg, hint: c.hint }));
-        stamp(card, false); Sound.play('no');
+        stamp(card, false);
         render();
         if (F) F.miss(1);
       }
@@ -221,7 +221,7 @@
           S.ai++;
           const last = S.ai >= ARGS.length;
           askTry(card, `${plain(A.t)} → ${B.name}`, true, { feedback: plain(A.ex), solved: last });
-          Sound.play('ok');
+          Juice.answer(true, card);
           fb.append(feedback(true, { title: 'Richtig!', body: A.ex }));
           counts(); slot.innerHTML = '';
           slot.append(h('div', { class: 'w9-card', html: rich(`${A.t}<br><small class="muted">→ ${B.name}</small>`) }));
@@ -235,7 +235,7 @@
         const msg = A.no[bin] || 'Diese Zuordnung passt nicht.';
         askTry(card, `${plain(A.t)} → ${B.name}`, false, { feedback: plain(msg) });
         fb.append(feedback(false, { title: `Nicht „${B.name}“.`, reason: msg, hint: 'Frag dich: Hätte das ein Anhänger von Ptolemäus damals als Argument benutzt? Oder erklären es beide Modelle?' }));
-        stamp(card, false); Sound.play('no');
+        stamp(card, false);
         if (F) F.miss(1);
       }
       card.add(pos, slot, binRow, fb);

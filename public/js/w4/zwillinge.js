@@ -86,6 +86,7 @@
       return st.nowEarth;
     }
 
+    let prevT = 0;
     function draw(dt) {
       if (playing) {
         if (jumpT >= 0) {
@@ -98,7 +99,16 @@
           if (T >= tw.tEarth) { playing = false; syncPlay(); }
         }
         timeSlider.value = Math.round(T / tw.tEarth * 1000);
-      }
+        // Bonus Grüße: ein Ding pro empfangenem Gruß, genau zur Empfangszeit (Einstein links, Zweistein rechts).
+        // Hörbar wird die Rate: erst 1/k, nach der Umkehr k pro Jahr (bei 0,8 c: 1/3 bzw. 3).
+        if (greet && T > prevT) {
+          const spd = tw.tEarth / 12; // Erdjahre pro echter Sekunde
+          for (const [arr, pan, pitch] of [[gr.toEinstein, -.6, 1], [gr.toZweistein, .6, 1.335]]) {
+            for (const g of arr) if (g.recvEarthTime > prevT && g.recvEarthTime <= T) Sound.play('w4Greet', { pan, pitch, force: true, when: Math.max(0, (g.recvEarthTime - prevT) / spd - dt) });
+          }
+        }
+        prevT = T;
+      } else prevT = T;
       const W = S.w, H = S.h, c = S.ctx;
       c.clearRect(0, 0, W, H);
       c.fillStyle = cols.paper; c.fillRect(0, 0, W, H);
@@ -271,13 +281,13 @@
         fb.innerHTML = '';
         const said = `L = ${fmt(L, 1)} Lj, v = ${fmt(beta, 3)} c (γ = ${fmt(tw.gamma, 3)})`;
         if (test()) {
-          Sound.play('ok'); stamp(card, true); chk.disabled = true;
+          stamp(card, true); chk.disabled = true;
           askTry(card, said, true, { solved: true, feedback: plain(okMsg(false)) });
           fb.append(feedback(true, { title: 'Richtig eingestellt!', body: okMsg(false) }));
           next();
         } else {
           after(1); persist();
-          Sound.play('no'); stamp(card, false);
+          stamp(card, false);
           askTry(card, said, false, { feedback: plain(badMsg()) + ' Tipp: ' + plain(hint) });
           fb.append(feedback(false, { title: 'Noch nicht.', reason: badMsg(), hint }));
         }
