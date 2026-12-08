@@ -819,19 +819,42 @@ const SpriteAnim = (() => {
 const Sprites = (() => {
   const cache = new Map();
   const strips = new Map();
-  /** Zeilen in einen Kontext zeichnen (mit optionaler Kontur), ox/oy = linke obere Ecke inkl. Kontur */
-  function draw(ctx, rows, ox, oy, pal, ol, w0, h0) {
+  /* Nachtpapier: Dunkle Konturen (k, Auto-Kontur) gehen auf dem dunklen Grund unter. Dort zeichnet der Renderer
+     die Außenkante hell: Auto-Kontur in DARK_EDGE, sonst jedes dunkle Pixel, das an Transparenz grenzt.
+     Innen-k (Augen, Mund) bleibt. Größe und Layout ändern sich nicht. */
+  const DARK_EDGE = '#8a93b0';
+  const lum = new Map();
+  function isDarkCol(c) {
+    if (!lum.has(c)) {
+      const m = /^#([0-9a-f]{6})$/i.exec(c || '');
+      let L = 1;
+      if (m) {
+        const n = parseInt(m[1], 16), ch = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
+        L = .2126 * ch(n >> 16 & 255) + .7152 * ch(n >> 8 & 255) + .0722 * ch(n & 255);
+      }
+      lum.set(c, L < .05);
+    }
+    return lum.get(c);
+  }
+  const night = () => typeof Theme !== 'undefined' && typeof document !== 'undefined' && !!document.documentElement && Theme.isDark();
+  const tkey = () => (night() ? 'N|' : '');
+  // erzeugte Bild-URL → wie sie neu entsteht (für den Themenwechsel an Ort und Stelle)
+  const back = new Map();
+  /** Zeilen in einen Kontext zeichnen (mit optionaler Kontur), ox/oy = linke obere Ecke inkl. Kontur; nt = Nachtpapier */
+  function draw(ctx, rows, ox, oy, pal, ol, w0, h0, nt = false) {
     const o = ol ? 1 : 0;
     const solid = (x, y) => { if (x < 0 || x >= w0) return false; const r = rows[y]; if (!r) return false; const ch = r[x]; return !!ch && ch !== '.' && ch !== ' ' && !!pal[ch]; };
     rows.forEach((row, y) => {
       for (let x = 0; x < Math.min(row.length, w0); x++) {
         if (!solid(x, y)) continue;
-        ctx.fillStyle = pal[row[x]];
+        const c = pal[row[x]];
+        const edge = nt && !ol && isDarkCol(c) && (!solid(x - 1, y) || !solid(x + 1, y) || !solid(x, y - 1) || !solid(x, y + 1));
+        ctx.fillStyle = edge ? DARK_EDGE : c;
         ctx.fillRect(ox + x + o, oy + y + o, 1, 1);
       }
     });
     if (ol) {
-      ctx.fillStyle = ol;
+      ctx.fillStyle = nt ? DARK_EDGE : ol;
       for (let y = -1; y <= h0; y++) for (let x = -1; x <= w0; x++) {
         if (solid(x, y)) continue;
         if (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1)) ctx.fillRect(ox + x + o, oy + y + o, 1, 1);
@@ -840,31 +863,35 @@ const Sprites = (() => {
   }
   const baseOf = name => String(name).replace(/_(blink|happy|ponder|amazed|thumbs)$/, '');
   function canvas(name, over) {
-    const key = name + (over ? JSON.stringify(over) : '');
+    const key = tkey() + name + (over ? JSON.stringify(over) : '');
     if (cache.has(key)) return cache.get(key).cv;
-    const rows = SPR[name];
+    // Mienen „ponder“/„amazed“ = letzter Frame der gleichnamigen Animation, damit der Wechsel Miene ↔ Animation nicht springt
+    const mm = /^(.+)_(ponder|amazed)$/.exec(name);
+    const ma = mm && typeof SpriteAnim !== 'undefined' ? SpriteAnim.anim(mm[1], mm[2]) : null;
+    const rows = ma && SPR[mm[1]] ? ma.frames[ma.frames.length - 1].slice(0, SPR[mm[1]].length) : SPR[name];
     if (!rows) return null;
     const ol = OUTLINE[name] || null, o = ol ? 1 : 0;
     const w0 = Math.max(...rows.map(r => r.length)), h0 = rows.length;
     const w = w0 + 2 * o, hgt = h0 + 2 * o;
     const cv = document.createElement('canvas');
     cv.width = w; cv.height = hgt;
-    draw(cv.getContext('2d'), rows, 0, 0, Object.assign({}, PAL, over || {}), ol, w0, h0);
+    draw(cv.getContext('2d'), rows, 0, 0, Object.assign({}, PAL, over || {}), ol, w0, h0, night());
     let url = '';
     try { url = cv.toDataURL(); } catch (e) { url = ''; }
     cache.set(key, { cv, url, w, h: hgt });
+    if (url) back.set(url, () => { const i = info(name, over); return i && i.url; });
     return cv;
   }
   function info(name, over) {
     canvas(name, over);
-    return cache.get(name + (over ? JSON.stringify(over) : ''));
+    return cache.get(tkey() + name + (over ? JSON.stringify(over) : ''));
   }
   /**
    * Film-Streifen einer Animation: alle Frames nebeneinander, jeder in der Größe des Basis-Sprites (mit Kontur).
    * → { url, w, h (ein Frame), n, fps, loop, motion, land, dur (ms) } oder null
    */
   function strip(fig, name, over) {
-    const key = fig + '.' + name + (over ? JSON.stringify(over) : '');
+    const key = fig + '.' + name + (over ? JSON.stringify(over) : '') + (night() ? '|N' : '');
     if (strips.has(key)) return strips.get(key);
     const a = typeof SpriteAnim !== 'undefined' ? SpriteAnim.anim(fig, name) : null;
     const base = SPR[fig] || (a && a.frames[0]);   // ohne Basis-Sprite (z. B. Partikel): Größe des ersten Frames
@@ -878,12 +905,32 @@ const Sprites = (() => {
       cv.width = w * n; cv.height = hgt;
       const ctx = cv.getContext('2d'), pal = Object.assign({}, PAL, over || {});
       // Frames mit anderer Größe werden auf die Basisgröße beschnitten bzw. aufgefüllt (Layout bleibt ruhig)
-      a.frames.forEach((rows, i) => draw(ctx, rows.slice(0, h0), i * w, 0, pal, ol, w0, h0));
+      const nt = night();
+      a.frames.forEach((rows, i) => draw(ctx, rows.slice(0, h0), i * w, 0, pal, ol, w0, h0, nt));
       const fps = clamp(+a.fps || 10, 1, 30);
-      res = { url: cv.toDataURL(), w, h: hgt, n, fps, loop: !!a.loop, motion: a.motion || null, land: a.land == null ? null : +a.land, dur: Math.round(1000 * n / fps) };
+      res = { url: cv.toDataURL(), w, h: hgt, n, fps, loop: !!a.loop, motion: a.motion || null, land: a.land == null ? null : +a.land, lift: Math.max(1, +a.lift || 1), dur: Math.round(1000 * n / fps) };
     } catch (e) { res = null; }
     strips.set(key, res);
+    if (res) back.set(res.url, () => { const st = strip(fig, name, over); return st && st.url; });
     return res;
+  }
+  /** Thema gewechselt: Bilder auf der Seite tauschen ihre Quelle aus (gleiche Größe), nichts wird neu aufgebaut */
+  function retheme() {
+    if (typeof document === 'undefined') return 0;
+    const old = new Map(back);
+    back.clear();
+    let n = 0;
+    for (const im of document.querySelectorAll('img.px')) {
+      const f = old.get(im.getAttribute('src'));
+      if (f) { const u = f(); if (u) { im.setAttribute('src', u); n++; } }
+    }
+    for (const im of document.querySelectorAll('image')) {
+      const a = im.hasAttribute('href') ? 'href' : 'xlink:href';
+      const f = old.get(im.getAttribute(a));
+      if (f) { const u = f(); if (u) { im.setAttribute(a, u); n++; } }
+    }
+    for (const [u, f] of old) if (!back.has(u)) back.set(u, f);   // spätere Wechsel finden auch nicht sichtbare Bilder wieder
+    return n;
   }
   /** Inline-Stil, der einen Streifen per CSS steps() abspielt (object-position läuft von Frame 0 bis n−1) */
   function stripStyle(st, scale, { loop = st.loop, phase = 0 } = {}) {
@@ -912,7 +959,7 @@ const Sprites = (() => {
     return `<svg x="${x}" y="${y}" width="${st.w * scale}" height="${st.h * scale}" viewBox="0 0 ${st.w} ${st.h}" overflow="hidden" class="pxs" aria-hidden="true">`
       + `<image href="${st.url}" width="${st.w * st.n}" height="${st.h}" class="pxi kk-svgf" style="--to:-${st.w * st.n}px;animation-duration:${st.dur}ms;animation-timing-function:steps(${st.n});animation-iteration-count:${st.loop ? 'infinite' : 1}"/></svg>`;
   }
-  return { canvas, info, img, el, strip, stripStyle, svgAnim, baseOf, _drop(fig) { for (const k of [...strips.keys()]) if (k.startsWith(fig + '.')) strips.delete(k); } };
+  return { canvas, info, img, el, strip, stripStyle, svgAnim, baseOf, retheme, DARK_EDGE, _drop(fig) { for (const k of [...strips.keys()]) if (k.startsWith(fig + '.')) strips.delete(k); } };
 })();
 
 /** Sterne-Leiste */

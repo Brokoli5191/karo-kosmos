@@ -379,8 +379,17 @@ const Figures = {
     const i = Sprites.info(mood === 'neutral' ? img.dataset.fig : img.dataset.fig + '_' + mood, over);
     return i && i.url;
   },
+  /** Figuren ohne Mienen-Sprites (Karo, Nebenfiguren) spielen stattdessen eine passende Animation */
+  MOOD_ANIM: { happy: ['cheer', 'jump'], thumbs: ['cheer', 'jump'], amazed: ['amazed'], ponder: ['ponder'], blink: ['blink'] },
   show(img, mood) {
     if (mood === 'neutral') { Anim.idle(img); img.dataset.mood = 'neutral'; return; }
+    const f = this.fig(img);
+    const hasMood = typeof SPR !== 'undefined' && !!SPR[f + '_' + mood];
+    if (!hasMood) {
+      const a = (this.MOOD_ANIM[mood] || []).find(n => Anim.has(f + '.' + n));
+      if (a && img.dataset.anim !== a) { img.dataset.mood = 'neutral'; Anim.play(img, f + '.' + a); }
+      return;
+    }
     const u = this.src(img, mood);
     if (!u) return;
     if (img.dataset.anim) Anim.stop(img);

@@ -68,8 +68,9 @@ const Anim = (() => {
     let total = st.dur;
     if (st.motion && lv === 'voll') {
       let md = st.dur, delay = 0;
-      // Sprung: hebt nach dem ersten (Aushol-)Frame ab und landet genau auf dem land-Frame (kk-jump ist bei 86 % unten)
-      if (st.motion === 'jump' && st.land != null && st.land > 1) { delay = st.dur / st.n; md = (st.land - 1) * st.dur / st.n / .86; }
+      // Sprung: hebt nach den Aushol-Frames ab (lift, Standard 1) und landet genau auf dem land-Frame (kk-jump ist bei 86 % unten)
+      const lift = Math.min(st.lift || 1, (st.land || 1) - 1);
+      if (st.motion === 'jump' && st.land != null && st.land > lift) { delay = lift * st.dur / st.n; md = (st.land - lift) * st.dur / st.n / .86; }
       parts.push(`kk-${st.motion} ${Math.round(md)}ms step-end ${Math.round(delay)}ms ${loop ? 'infinite' : '1 both'}`);
       total = Math.max(total, delay + md);
     }

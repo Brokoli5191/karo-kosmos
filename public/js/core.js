@@ -1103,6 +1103,8 @@ const Theme = {
   init() {
     this.hostValue = document.documentElement.getAttribute('data-theme');
     this.apply();
+    // „wie System“: Umschalten des Systems wirkt sofort (Sprites tauschen ihre Konturen)
+    try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.apply()); } catch (e) { /* alte Browser */ }
   },
   apply() {
     const t = Store.data.settings.theme;
@@ -1110,6 +1112,9 @@ const Theme = {
     if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t);
     else if (this.hostValue) root.setAttribute('data-theme', this.hostValue);
     else root.removeAttribute('data-theme');
+    const d = this.isDark();
+    if (this._dark != null && d !== this._dark && typeof Sprites !== 'undefined' && Sprites.retheme) Sprites.retheme();
+    this._dark = d;
   },
   set(t) { Store.data.settings.theme = t; Store.save(); this.apply(); },
   isDark() {
