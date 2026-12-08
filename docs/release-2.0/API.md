@@ -101,6 +101,10 @@ Moduskarte darf `music: 'calm' | 'lively'` tragen (sonst: comic/spick ruhig, bos
 Welt neu geschafft = Fanfare + `Fx.celebrate(wN)` + Musik-Belohnung. Schularbeit: Trommelwirbel, Punkte zählen hoch, Note als Pixel-Stempel.
 Dafür muss die Boss-Meldung das Format `… X von N Punkten (Note (n)) …` behalten (alle Welten tun das). Meldung und Knöpfe sind sofort da.
 Welten bauen keinen eigenen Abschluss-Dialog und kein eigenes Konfetti.
+Die Themen-Feier (`Fx.celebrations.wN`) zündet der Kern bei **jedem** Abschluss mit Sternen (wenn der letzte Stern landet) und bei Welt geschafft;
+Schularbeit: Note 1–2 Themen-Feier, Note 1 zusätzlich `Fx.fireworks()`, Note 5 Aufmunterung (Prof winkt) und Knopf „Nochmal!“.
+Die Schularbeit bekommt oben automatisch das Versus-Intro (Prof gegen Spielfigur, `.boss-vs`); die Welt baut keins.
+Kopfzeile am Handy (≤ 560 px): Knöpfe oben, Titel in eigener Zeile darunter (Silbentrennung, max. 2 Zeilen).
 
 ## 11. Erfolge
 `Erfolge.LIST`, `Erfolge.has(id)`, `Erfolge.unlock(id)`. Speicher `Store.data.erfolge = { id: t }`, Sync monoton (Vereinigung, kleinster Zeitstempel).

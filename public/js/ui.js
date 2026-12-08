@@ -722,10 +722,23 @@ function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
       if (grade <= 4) { Fx.hitStop(70); Fx.shake(grade <= 2 ? 3 : 2, 160); }
       const r = slot.getBoundingClientRect();
       if (grade <= 2) setTimeout(() => Fx.celebrate(worldId, r.left + r.width / 2, r.top + r.height / 2), 120);
+      if (grade === 1) setTimeout(() => Fx.fireworks(), 380);
+      if (grade === 5 && cheer) cheer();
       else if (typeof Particles !== 'undefined') Particles.burst(r.left + r.width / 2, r.bottom, 'dust', 6);
     };
     if (bm) Fx.countUp(num, 0, got, { ms: roll * 1000, fmt: v => v >= got ? bm[1] : String(Math.floor(v)) }).then(stampIt);
     else setTimeout(stampIt, roll * 1000);
+  }
+  // Nicht genügend: Prof muntert auf (winkt, hüpft), dazu „Nochmal!“ – die Schularbeit beginnt von vorn
+  let cheerBox = null, cheer = null;
+  if (grade === 5) {
+    const fig = frag(Sprites.img('prof', 3, { alt: '' }));
+    cheerBox = h('div', { class: 'cheer-up row' }, fig, h('p', { class: 'cheer-txt' }, 'Kopf hoch! Beim zweiten Anlauf sitzt es. Schau vorher noch ins Fehlerheft.'));
+    cheer = () => {
+      if (!fig.isConnected || typeof Anim === 'undefined') return;
+      Anim.play(fig, 'prof.wave', { onEnd: () => { if (fig.isConnected && Anim.has('prof.jump')) Anim.play(fig, 'prof.jump'); } });
+    };
+    if (still) cheer = null;
   }
   // Neue Formel = Item-Get: Schriftrolle rollt auf, ein paar Funken
   const scroll = formulas.length ? frag(Sprites.img('itScroll', 4, { alt: '' })) : null;
@@ -733,6 +746,12 @@ function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
     if (!scroll.isConnected) return;
     if (typeof Anim !== 'undefined' && Anim.has('itScroll.unroll')) Anim.play(scroll, 'itScroll.unroll', { onEnd: () => { if (Anim.has('itScroll.shine')) Anim.play(scroll, 'itScroll.shine'); } });
     if (typeof Particles !== 'undefined') Particles.at(scroll, 'spark', 8, { at: 'top' });
+  }, Math.round(tF * 1000));
+  // Themen-Feier der Welt bei jedem Abschluss mit Sternen, wenn der letzte Stern landet (Welt neu geschafft: schon beim ersten)
+  if (!grade && shownStars && !worldNow && starBox) setTimeout(() => {
+    if (!starBox.isConnected) return;
+    const r = starBox.getBoundingClientRect();
+    Fx.celebrate(worldId, r.left + r.width / 2, r.top + r.height / 2);
   }, Math.round(tF * 1000));
   if (worldNow) {
     setTimeout(() => Fx.celebrate(worldId), Math.round(t0 * 1000));
@@ -745,17 +764,19 @@ function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
     if (worldNow) document.dispatchEvent(new CustomEvent('kk-world-done', { detail: { world: worldId } }));
   }, 0);
   const box = h('div', { class: 'modal tape stack center fx-page' },
-    h('h2', { class: 'ink' }, 'Geschafft!'),
+    h('h2', { class: 'ink' }, grade === 5 ? 'Abgegeben.' : 'Geschafft!'),
     gradeBox,
     starBox,
     h('p', { html: rich(msg || `Du hast **${esc(m.title)}** abgeschlossen.`) }),
+    cheerBox,
     res.improved && !res.firstTime && !starless ? h('p', { class: 'muted' }, 'Neuer Bestwert!') : null,
     formulas.length ? h('div', { class: 'note stack-s', style: { textAlign: 'left' } },
       h('div', { class: 'pixel ink item-get' }, scroll, h('span', {}, formulas.length === 1 ? 'Diese Formel hast du geübt:' : 'Diese Formeln hast du geübt:')),
       ...fBlocks
     ) : null,
     h('div', { class: 'row', style: { justifyContent: 'center' } },
-      h('button', { class: 'btn primary', onclick: () => Router.back(worldId) }, 'Zur Welt ' + w.num),
+      grade === 5 ? h('button', { class: 'btn primary', onclick: () => { Overlay.closeAll(); Router.go(worldId + '-' + modeId); } }, 'Nochmal!') : null,
+      h('button', { class: 'btn' + (grade === 5 ? '' : ' primary'), onclick: () => Router.back(worldId) }, 'Zur Welt ' + w.num),
       formulas.length ? h('button', { class: 'btn', onclick: () => Router.go('formelheft') }, 'Formelheft') : null,
       h('button', { class: 'btn ghost', onclick: () => Overlay.closeAll() }, 'Hier bleiben')
     )

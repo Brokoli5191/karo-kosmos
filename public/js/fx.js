@@ -354,6 +354,22 @@ const Fx = {
       this.stops.add(() => { stop(); el.textContent = fmt(to); res(); });
     });
   },
+  /** Feuerwerk (Schularbeit Sehr gut, Urkunde): einige Raketen nacheinander, Panorama je Position */
+  fireworks(n = 5) {
+    if (!this.on() || typeof Particles === 'undefined') return;
+    const k = this.full() ? n : Math.ceil(n / 2);
+    for (let i = 0; i < k; i++) {
+      const id = setTimeout(() => {
+        this.stops.delete(stop);
+        const x = innerWidth * (.18 + .64 * Math.random()), y = innerHeight * (.14 + .26 * Math.random());
+        Particles.burst(x, y, 'stars', 12);
+        Particles.burst(x, y, 'spark', 14);
+        Sound.play('firework', { pan: Math.max(-1, Math.min(1, x / innerWidth * 2 - 1)) * .7 });
+      }, i * 340);
+      const stop = () => clearTimeout(id);
+      this.stops.add(stop);
+    }
+  },
   /** Themen-Feier der Welt (je Welt registriert in Fx.celebrations.wN = (x, y) => …), sonst Sterne und Funken */
   celebrations: {},
   celebrate(worldId, x, y) {

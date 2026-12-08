@@ -249,8 +249,26 @@ Router.add('mode', (root, p) => {
     setPart: (k, v) => Progress.setPart(w.id, m.id, k, v),
     done: () => Progress.isDone(w.id, m.id)
   };
+  if (m.id === 'boss') body.before(bossIntro());
   return m.render(body, ctx);
 });
+
+/** Schularbeit-Intro im Versus-Stil: Prof gegen Spielfigur, kurzer Trommelwirbel, Stempel. Reine Kopfzeile, die Aufgaben darunter sind sofort bedienbar. */
+function bossIntro() {
+  const lv = Fx.level();
+  const band = h('div', { class: 'boss-vs', 'aria-hidden': 'true' },
+    h('span', { class: 'vs-fig vs-l', html: Sprites.img('prof', 3, { alt: '' }) }),
+    h('span', { class: 'vs-title pixel' }, 'SCHULARBEIT'),
+    h('span', { class: 'vs-fig vs-r', html: `<span class="vs-flip">${Sprites.img('karo', 3, { alt: '' })}</span>` }));
+  if (lv !== 'aus') {
+    const roll = lv === 'dezent' ? .3 : .55;
+    Sound.play('drumroll', { dur: roll });
+    Sound.play('stamp', { when: roll });
+    const t = setTimeout(() => { if (band.isConnected && lv === 'voll') Fx.shake(2, 120); }, roll * 1000);
+    Fx.stops.add(() => clearTimeout(t));
+  }
+  return band;
+}
 
 /* ---------------- Mein Fehlerheft ---------------- */
 Router.add('fehlerheft', root => {

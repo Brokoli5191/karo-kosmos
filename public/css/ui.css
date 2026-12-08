@@ -936,3 +936,8 @@ img[data-fig] { cursor: pointer; }
 input[type="range"]::-webkit-slider-thumb { transform: scale(var(--th, 1)); transition: transform var(--dur-m) var(--ease-spring); }
 input[type="range"]::-moz-range-thumb { transform: scale(var(--th, 1)); transition: transform var(--dur-m) var(--ease-spring); }
 :root[data-fx="aus"] input[type="range"]::-webkit-slider-thumb, :root[data-fx="aus"] input[type="range"]::-moz-range-thumb { transition: none; }
+
+/* Schularbeit Nicht genügend: Prof muntert auf */
+.cheer-up { justify-content: center; gap: 10px; flex-wrap: nowrap; text-align: left; max-width: 34ch; margin: 0 auto; }
+.cheer-up img { flex: none; }
+.cheer-txt { margin: 0; }

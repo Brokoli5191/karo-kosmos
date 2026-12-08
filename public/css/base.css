@@ -218,7 +218,11 @@ body::before {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
-  overflow-wrap: anywhere;
+  /* Nie mitten im Wort brechen („Schularb/eit“): Silbentrennung nach Sprache, nur notfalls hart */
+  overflow-wrap: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphenate-limit-chars: auto 3 4;
 }
 .topbar .title small {
   display: block;
@@ -434,4 +438,12 @@ img.px { display: inline-block; vertical-align: middle; }
 @keyframes screenInBack {
   from { opacity: 0; transform: perspective(1200px) translateX(-18px) rotateY(8deg); transform-origin: right center; }
   to { opacity: 1; transform: none; }
+}
+
+/* Handy: Knöpfe oben in einer Zeile, der Titel bekommt darunter die volle Breite (sonst ~80 px und Wortbruch) */
+@media (max-width: 560px) {
+  .topbar { flex-wrap: wrap; row-gap: 2px; min-height: 0; padding-top: 6px; padding-bottom: 6px; }
+  .topbar > .btn:first-child { margin-right: auto; }
+  .topbar .title { order: 9; flex: 1 0 100%; font-size: 1rem; -webkit-line-clamp: 2; }
+  .topbar .title small { display: inline; margin-left: .5em; white-space: nowrap; }
 }

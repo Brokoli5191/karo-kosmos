@@ -227,3 +227,17 @@ ul.clog { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column;
 .or-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .or-date { font-size: .85rem; }
 .orden-note .pixel { color: var(--ink); }
+
+/* Schularbeit-Intro (Versus): Figuren rutschen in ganzen Schritten herein, Titel knallt als Stempel */
+.boss-vs { --u: 3px; display: flex; align-items: flex-end; justify-content: center; gap: 14px; margin: 4px auto 10px; max-width: 520px; }
+.boss-vs .vs-fig img { display: block; }
+.boss-vs .vs-flip { display: inline-block; transform: scaleX(-1); }
+.boss-vs .vs-title { font-size: 1.25rem; letter-spacing: .08em; color: var(--red, #d33); border: 3px solid currentColor; padding: 4px 10px 2px; transform: rotate(-4deg); margin-bottom: 10px; }
+:root:not([data-fx="aus"]) .boss-vs .vs-l { animation: vsInL calc(var(--dur-l) * 1.1) steps(5, jump-none) both; }
+:root:not([data-fx="aus"]) .boss-vs .vs-r { animation: vsInR calc(var(--dur-l) * 1.1) steps(5, jump-none) both; }
+:root:not([data-fx="aus"]) .boss-vs .vs-title { animation: vsStamp var(--dur-s) steps(3, jump-none) calc(var(--dur-l) * 1.35) both; }
+:root[data-fx="dezent"] .boss-vs .vs-l, :root[data-fx="dezent"] .boss-vs .vs-r { animation: fadeIn var(--dur-s) ease-out both; }
+:root[data-fx="dezent"] .boss-vs .vs-title { animation: fadeIn var(--dur-s) ease-out calc(var(--dur-m)) both; }
+@keyframes vsInL { from { transform: translateX(calc(var(--u) * -40)); opacity: 0; } 20% { opacity: 1; } }
+@keyframes vsInR { from { transform: translateX(calc(var(--u) * 40)); opacity: 0; } 20% { opacity: 1; } }
+@keyframes vsStamp { from { transform: rotate(-4deg) scale(2.2); opacity: 0; } to { transform: rotate(-4deg) scale(1); opacity: 1; } }
