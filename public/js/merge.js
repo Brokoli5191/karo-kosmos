@@ -11,6 +11,7 @@
    - drafts: neuerer Eintrag gewinnt ({v, t}), bei gleichem t entscheidet der Wert
    - fehler (Fehlerheft): pro Eintrag gewinnt der neuere Stand (last-write-wins über t).
      Gestrichene Einträge bleiben als Grabstein { t, x: 1 }, damit das Streichen alle Geräte erreicht.
+   - erfolge (Abzeichen, monoton wie modes): Vereinigung, pro Abzeichen gilt der früheste Zeitstempel
    - settings werden nie synchronisiert (clean() wirft sie raus)
    ===================================================================== */
 (function (root) {
@@ -19,7 +20,15 @@
   const num = v => (Number.isFinite(+v) ? +v : 0);
   const epochOf = v => Math.max(0, Math.floor(num(v)));
 
-  function empty(epoch) { return { modes: {}, parts: {}, drafts: {}, fehler: {}, epoch: epochOf(epoch), updatedAt: 0 }; }
+  function empty(epoch) { return { modes: {}, parts: {}, drafts: {}, fehler: {}, erfolge: {}, epoch: epochOf(epoch), updatedAt: 0 }; }
+
+  /** Erfolge: id → Zeitstempel der Freischaltung (> 0). Alles andere fällt weg. */
+  function cleanErfolge(e) {
+    const out = {};
+    if (!isObj(e)) return out;
+    for (const k of Object.keys(e)) { const t = num(e[k]); if (t > 0) out[k] = t; }
+    return out;
+  }
 
   /** Fehlerheft: nur Objekte mit gültigem Zeitstempel */
   function cleanFehler(f) {
@@ -37,6 +46,7 @@
       parts: isObj(p.parts) ? p.parts : {},
       drafts: isObj(p.drafts) ? p.drafts : {},
       fehler: cleanFehler(p.fehler),
+      erfolge: cleanErfolge(p.erfolge),
       epoch: epochOf(p.epoch),
       updatedAt: num(p.updatedAt)
     };
@@ -88,6 +98,11 @@
       if (!(k in a.fehler)) out.fehler[k] = b.fehler[k];
       else if (!(k in b.fehler)) out.fehler[k] = a.fehler[k];
       else out.fehler[k] = newerPart(a.fehler[k], b.fehler[k]);
+    }
+    // Erfolge sind monoton: einmal freigeschaltet bleibt freigeschaltet, es zählt das erste Mal
+    for (const k of new Set(Object.keys(a.erfolge).concat(Object.keys(b.erfolge)))) {
+      const x = a.erfolge[k], y = b.erfolge[k];
+      out.erfolge[k] = x && y ? Math.min(x, y) : (x || y);
     }
     return out;
   }

@@ -210,3 +210,10 @@ ul.clog { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column;
 .fe-from { font-size: .78rem; color: var(--pencil); letter-spacing: .05em; }
 .fe-done { margin-top: 16px; }
 .note.tilt-l { transform: rotate(-.8deg); }
+
+/* Sprite-Galerie */
+.spr-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+.spr-cell { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 64px; }
+.spr-cell figcaption { font-family: var(--font-pixel); font-size: .8rem; text-align: center; }
+.spr-cell figcaption small { display: block; color: var(--pencil); font-size: .7rem; }
+.spr-cell.missing .spr-miss { width: 54px; height: 54px; display: grid; place-items: center; border: 2px dashed var(--red); color: var(--red); font-family: var(--font-pixel); }

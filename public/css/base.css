@@ -32,6 +32,18 @@ img { max-width: 100%; }
   --beam: #f2b705;
   --fringe: #9be31f;
 
+  /* Motion-Tokens (gleiche Werte in Motion.T, per Test geprüft). UI-Bewegung weich, Sprites in steps(). */
+  --dur-xs: 90ms;
+  --dur-s: 160ms;
+  --dur-m: 260ms;
+  --dur-l: 400ms;
+  --dur-xl: 600ms;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-in: cubic-bezier(.5, 0, .75, 0);
+  --ease-spring: cubic-bezier(.3, 1.45, .5, 1);
+  --ease-paper: cubic-bezier(.35, .1, .25, 1);
+  --spr-fps: 10;
+
   --font-pixel: "Pixelify Sans", ui-monospace, "Courier New", monospace;
   --font-hand: "Patrick Hand", "STIX Two Text", "Comic Sans MS", "Segoe Print", cursive;
   --font-math: "STIX Two Text", "Cambria Math", "Times New Roman", serif;
@@ -359,6 +371,19 @@ body::before {
 /* Pixel-Sprites */
 img.px, canvas.px { image-rendering: pixelated; image-rendering: crisp-edges; }
 img.px { display: inline-block; vertical-align: middle; }
+.pxs image, image.pxi { image-rendering: pixelated; }
+/* Frame-Animationen: ein Filmstreifen im <img>, object-position springt Frame für Frame (steps, jump-none) */
+@keyframes kk-frames { from { object-position: 0% 0; } to { object-position: 100% 0; } }
+/* dasselbe in SVG-Szenen: der Streifen rutscht im Fenster um ganze Frames */
+.kk-svgf { animation-name: kk-svgf; }
+@keyframes kk-svgf { to { transform: translateX(var(--to)); } }
+/* Wege von Figuren in ganzen Sprite-Pixeln (--u = Vergrößerung); step-end hält jede Stufe, nichts verschmiert */
+@keyframes kk-jump { 0% { translate: 0 0; } 12% { translate: 0 calc(var(--u) * -3); } 24% { translate: 0 calc(var(--u) * -5); } 36% { translate: 0 calc(var(--u) * -6); } 50% { translate: 0 calc(var(--u) * -6); } 62% { translate: 0 calc(var(--u) * -5); } 74% { translate: 0 calc(var(--u) * -3); } 86% { translate: 0 0; } 100% { translate: 0 0; } }
+@keyframes kk-hop { 0% { translate: 0 0; } 20% { translate: 0 calc(var(--u) * -2); } 40% { translate: 0 calc(var(--u) * -3); } 60% { translate: 0 calc(var(--u) * -2); } 80%, 100% { translate: 0 0; } }
+@keyframes kk-trip { 0% { translate: 0 0; } 20% { translate: var(--u) 0; } 40% { translate: calc(var(--u) * 2) var(--u); } 60% { translate: calc(var(--u) * 2) var(--u); } 80% { translate: var(--u) 0; } 100% { translate: 0 0; } }
+@keyframes kk-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 calc(var(--u) * -1); } }
+@keyframes kk-rattle { 0%, 100% { translate: 0 0; } 20% { translate: var(--u) 0; } 40% { translate: calc(var(--u) * -1) 0; } 60% { translate: var(--u) 0; } 80% { translate: calc(var(--u) * -1) 0; } }
+:root[data-fx="aus"] img.px, :root[data-fx="aus"] .kk-svgf { animation: none !important; translate: none !important; }
 
 /* Formeln */
 .m { font-family: var(--font-math); font-size: 1.02em; white-space: nowrap; color: inherit; }
@@ -385,11 +410,9 @@ img.px { display: inline-block; vertical-align: middle; }
 .m sup, .m sub { font-size: .7em; line-height: 0; }
 .m sub { font-style: normal; }
 
-/* Fokus und Bewegung */
+/* Fokus und Bewegung. prefers-reduced-motion schaltet über Fx.level() auf „dezent“ (data-fx), „aus“ hält alles an. */
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-}
+:root[data-fx="aus"] *, :root[data-fx="aus"] *::before, :root[data-fx="aus"] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 
 .screen-in { animation: screenIn .24s ease-out both; }
 /* Bildschirmwechsel = kurzes Umblättern (≤ 250 ms), vorwärts von rechts, zurück von links */

@@ -519,10 +519,63 @@ Router.add('info', root => {
   return () => { if (infoSync) infoSync.off(); document.removeEventListener('kk-sound', onSnd); };
 });
 
-/* ---------------- Sprite-Bogen (Kontrolle, nicht verlinkt) ---------------- */
+/* ---------------- Sprite-Galerie (Abnahme der Pixel-Animationen, nicht verlinkt) ----------------
+   Jede Animation jeder Figur läuft in Schleife, mit ihrem Weg (motion). Fehlende Pflicht-Animationen stehen rot da. */
+const FIGURES = [
+  { fig: 'prof', who: 'Prof. Gamma' }, { fig: 'prof', who: 'Zweistein', over: { h: '#ffd43b', H: '#dfa000' } },
+  { fig: 'einstein', who: 'Einstein' }, { fig: 'karo', who: 'Spielfigur (Karo)' },
+  { fig: 'michelson', who: 'Michelson' }, { fig: 'morley', who: 'Morley' }, { fig: 'w5sani', who: 'Sanitäterin (W5)' },
+  { fig: 'w7resi', who: 'Schmiedin Resi (W7)' }, { fig: 'w8foucault', who: 'Léon Foucault (W8)' },
+  { fig: 'w9tycho', who: 'Tycho Brahe (W9)' }, { fig: 'w9galilei', who: 'Galilei (W9)' }, { fig: 'w9kepler', who: 'Kepler (W9)' }
+];
+const FIG_REQUIRED = ['idle', 'blink', 'talk', 'jump', 'ponder', 'amazed', 'trip', 'wave', 'walk'];
+const KARO_EXTRA = ['walkN', 'walkS', 'walkE'];
+function spriteTile(fig, name, scale, over, label) {
+  const st = Sprites.strip(fig, name, over);
+  const cell = h('figure', { class: 'spr-cell' + (st ? '' : ' missing') });
+  if (st) {
+    const motion = st.motion ? `, kk-${st.motion} ${Math.max(st.dur, 500)}ms step-end infinite` : '';
+    cell.append(frag(`<img class="px" src="${st.url}" width="${st.w * scale}" height="${st.h * scale}" alt="" style="${Sprites.stripStyle(st, scale, { loop: true }).replace(/;$/, '')}${motion ? '' : ''}">`));
+    const im = cell.firstChild;
+    if (st.n > 1) im.style.animation = `kk-frames ${st.dur}ms steps(${st.n},jump-none) infinite${motion}`;
+    else if (motion) im.style.animation = motion.slice(2);
+  } else cell.append(h('div', { class: 'spr-miss' }, 'fehlt'));
+  cell.append(h('figcaption', {}, label || name, st ? h('small', {}, ` ${st.n} F · ${st.fps} fps${st.motion ? ' · ' + st.motion : ''}`) : null));
+  return cell;
+}
 Router.add('sprites', root => {
-  root.append(topbar({ title: 'Sprite-Bogen', back: 'karte', backLabel: 'Karte' }));
-  const g = h('div', { class: 'row' });
-  Object.keys(SPR).forEach(n => g.append(h('div', { class: 'sheet center', style: { padding: '8px' }, html: `${Sprites.img(n, 4)}<br><small>${n}</small>` })));
-  root.append(g);
+  root.append(topbar({ title: 'Sprite-Galerie', sub: 'Abnahme der Pixel-Animationen', back: 'karte', backLabel: 'Karte' }));
+  let scale = 4;
+  const body = h('div', { class: 'stack' });
+  const scaleChips = h('div', { class: 'seg', role: 'group', 'aria-label': 'Vergrößerung' });
+  [2, 3, 4, 6].forEach(k => {
+    const c = h('button', { class: 'chip', type: 'button', 'aria-pressed': String(k === scale) }, `${k}×`);
+    c.addEventListener('click', () => { scale = k; $$('.chip', scaleChips).forEach(x => x.setAttribute('aria-pressed', String(x === c))); draw(); });
+    scaleChips.append(c);
+  });
+  const draw = () => {
+    body.innerHTML = '';
+    let missing = 0;
+    for (const f of FIGURES) {
+      const need = FIG_REQUIRED.concat(f.fig === 'karo' ? KARO_EXTRA : []);
+      const have = SpriteAnim.names(f.fig);
+      const extra = have.filter(n => !need.includes(n));
+      const miss = need.filter(n => !SpriteAnim.anim(f.fig, n));
+      missing += miss.length;
+      body.append(h('section', { class: 'sheet stack-s spr-fig', 'data-fig': f.fig },
+        h('h2', {}, f.who, ' ', h('small', { class: miss.length ? 'red' : 'muted' }, miss.length ? `${miss.length} fehlen: ${miss.join(', ')}` : 'vollständig')),
+        h('div', { class: 'spr-row' }, ...need.concat(extra).map(n => spriteTile(f.fig, n, scale, f.over)))));
+    }
+    const others = SpriteAnim.figs().filter(n => !FIGURES.some(f => f.fig === n));
+    if (others.length) body.append(h('section', { class: 'sheet stack-s' }, h('h2', {}, 'Symbole, Knoten, Orden, Partikel'),
+      h('div', { class: 'spr-row' }, ...others.flatMap(n => SpriteAnim.names(n).map(a => spriteTile(n, a, scale, null, `${n}.${a}`))))));
+    body.prepend(h('p', { class: missing ? 'red' : 'muted', id: 'spr-summary' }, missing ? `${missing} Pflicht-Animationen fehlen.` : 'Alle Figuren haben alle Pflicht-Animationen.'));
+    const all = h('details', { class: 'sheet' }, h('summary', {}, `Alle statischen Sprites (${Object.keys(SPR).length})`));
+    const g = h('div', { class: 'row' });
+    Object.keys(SPR).forEach(n => g.append(h('div', { class: 'center', style: { padding: '6px' }, html: `${Sprites.img(n, 3, { still: true })}<br><small>${n}</small>` })));
+    all.append(g);
+    body.append(all);
+  };
+  root.append(h('div', { class: 'row' }, h('span', { class: 'pixel' }, 'Größe'), scaleChips), body);
+  draw();
 });

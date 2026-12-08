@@ -433,7 +433,7 @@ const Store = (() => {
   let available = true;
 
   const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
-  const fpOf = d => JSON.stringify([d.modes, d.parts, d.drafts, d.fehler, d.epoch]);
+  const fpOf = d => JSON.stringify([d.modes, d.parts, d.drafts, d.fehler, d.erfolge, d.epoch]);
   let lastFp = '';
   /* Zwischenstände (parts) tragen einen Zeitstempel t: Beim Sync gewinnt der neuere.
      t wird hier zentral gesetzt, sobald sich der Inhalt eines Eintrags ändert.
@@ -462,7 +462,15 @@ const Store = (() => {
     }
   }
 
-  function fresh() { return { modes: {}, parts: {}, drafts: {}, fehler: {}, epoch: 0, updatedAt: 0, settings: { sound: false, soundAsked: false, volume: .8, vibrate: true, fx: 'auto', theme: 'auto' }, sync: { email: null, knownEpoch: 0 } }; }
+  function fresh() {
+    return {
+      modes: {}, parts: {}, drafts: {}, fehler: {}, erfolge: {}, epoch: 0, updatedAt: 0,
+      // Einstellungen gelten pro Gerät und werden nie synchronisiert
+      settings: { sound: false, soundAsked: false, volume: .8, vibrate: true, fx: 'auto', theme: 'auto',
+        music: false, musicAsked: false, musicVol: .35, examQuiet: true, textInstant: false, onboarded: false },
+      sync: { email: null, knownEpoch: 0 }
+    };
+  }
 
   function load() {
     let raw = null;
@@ -470,7 +478,7 @@ const Store = (() => {
     try { data = raw ? JSON.parse(raw) : fresh(); } catch (e) { data = fresh(); }
     if (!isObj(data)) data = fresh();
     const f = fresh();
-    for (const k of ['modes', 'parts', 'drafts', 'fehler', 'settings', 'sync']) if (!isObj(data[k])) data[k] = f[k];
+    for (const k of ['modes', 'parts', 'drafts', 'fehler', 'erfolge', 'settings', 'sync']) if (!isObj(data[k])) data[k] = f[k];
     data.settings = Object.assign(f.settings, data.settings);
     data.sync = Object.assign(f.sync, data.sync);
     data.updatedAt = +data.updatedAt || 0;
@@ -721,7 +729,10 @@ function rich(s) {
    Signalweg: Stimme → Klassen-Pegel → Master (Lautstärke) → Kompressor → Ausgang.
    Klassen: ui (≤ 120 ms, 18 dB unter Feedback), fb (Feedback ≤ 400 ms), fan (Fanfaren ≤ 1,5 s, am lautesten),
    phys (Physik-Klänge der Welten; Tonhöhe und Zeitpunkt exakt, keine Zufallsvariation).
-   Sound.play(name, { pitch, pan, vol, when }) · Sound.register(name, fn, { cls, vary }) · Sound.hold(name, opts) für Dauerklänge. */
+   Sound.play(name, { pitch, pan, vol, when, el }) · Sound.register(name, fn, { cls, vary, tonal, variants }) · Sound.hold(name, opts).
+   2.0: el → Panorama aus der Bildschirmposition; variants → o.variant (nie zweimal dieselbe hintereinander);
+   tonal → K.note(midi) legt Noten in die Tonart der laufenden Musik und schiebt den Einsatz aufs nächste Sechzehntel (≤ 60 ms);
+   Feedback und Fanfaren ducken die Musik (onDuck). Die Musik hängt am selben Kontext (musicIn) und hält ihn wach (keepAlive). */
 const Sound = (() => {
   let ctx = null, master = null, comp = null, noiseBuf = null;
   const buses = {};
@@ -735,6 +746,11 @@ const Sound = (() => {
   const MAX_VOICES = 6, GAP = .06;
   const S = () => (typeof Store !== 'undefined' ? Store.data.settings : {});
   const enabled = () => !!(S().sound && S().soundAsked);
+  let keep = () => false;  // Musik: hält den Kontext wach, auch wenn die Klänge aus sind
+  let duck = null;         // Musik: (t0, dauer) → leiser bei Feedback und Fanfaren
+  let musicNode = null;    // Eingang der Musik vor dem gemeinsamen Kompressor
+  const lastVar = {};      // Name → zuletzt gespielte Variante
+  const live = () => enabled() || keep();
   const vol = () => { const v = S().volume; return Number.isFinite(+v) ? clamp(+v, 0, 1) : .8; };
 
   function ac(create = true) {
@@ -756,10 +772,11 @@ const Sound = (() => {
     }
     return ctx;
   }
-  function resume() { if (ctx && ctx.state === 'suspended' && enabled() && !document.hidden) ctx.resume().catch(() => {}); }
+  function resume() { if (ctx && ctx.state === 'suspended' && live() && !document.hidden) ctx.resume().catch(() => {}); }
+  const hz = n => 440 * Math.pow(2, (n - 69) / 12);
 
   /* ---- Bausteine (alle Zeiten in Sekunden ab t0) ---- */
-  function kit(out, t0, pitch) {
+  function kit(out, t0, pitch, noteFn = null) {
     const c = ctx;
     const env = (g, t, a, peak, d, curve = 'exp') => {
       g.gain.setValueAtTime(0.0001, t);
@@ -771,6 +788,8 @@ const Sound = (() => {
     let end = t0, envEnd = t0;
     const K = {
       c, t0, out, pitch,
+      /** MIDI-Note → Hz; bei tonalen Klängen in der Tonart der laufenden Musik */
+      note: n => (noteFn ? noteFn(n) : hz(n)),
       get end() { return end; },
       get envEnd() { return envEnd; },
       /** Oszillator: f (Hz, mit pitch multipliziert), f2 = Zielfrequenz (Glide), a/d Hüllkurve */
@@ -816,23 +835,47 @@ const Sound = (() => {
     }
   }
 
+  /** Panorama aus der Bildschirmposition eines Elements: −0,6 (links) … 0,6 (rechts) */
+  function panOf(el) {
+    if (!el || !el.getBoundingClientRect || typeof innerWidth === 'undefined' || !innerWidth) return 0;
+    const r = el.getBoundingClientRect();
+    if (!r.width && !r.height) return 0;
+    return Math.round(clamp(((r.left + r.width / 2) / innerWidth) * 2 - 1, -1, 1) * .6 * 100) / 100;
+  }
+  /** Laufende Musik (für tonale Klänge), sonst null */
+  const music = () => (typeof Music !== 'undefined' && Music && Music.playing ? Music : null);
+
   function play(name, o = {}) {
     if (name in ALIAS) { name = ALIAS[name]; if (!name) return false; }
     const def = REG[name];
     if (!def || !enabled()) return false;
     const c = ac(); if (!c) return false;
     resume();
-    const t0 = c.currentTime + .005 + Math.max(0, +o.when || 0);
+    let t0 = c.currentTime + .005 + Math.max(0, +o.when || 0);
     if (lastAt[name] != null && Math.abs(t0 - lastAt[name]) < GAP && !o.force) return false;
     lastAt[name] = t0;
     cull(c.currentTime);
     const vary = def.vary !== false && o.exact !== true;
     const pitch = (+o.pitch || 1) * (vary ? 1 + (Math.random() * 2 - 1) * .03 : 1);
+    if (def.variants > 1 && o.variant == null) {
+      let v = Math.floor(Math.random() * def.variants);
+      if (v === lastVar[name]) v = (v + 1 + Math.floor(Math.random() * (def.variants - 1))) % def.variants;
+      lastVar[name] = v;
+      o = Object.assign({}, o, { variant: v });
+    }
+    const pan = o.pan != null ? +o.pan || 0 : panOf(o.el);
+    let noteFn = null;
+    const M = def.tonal ? music() : null;
+    if (M) {
+      try { t0 += M.alignDelay(t0, .06) || 0; } catch (e) { /* ohne Raster */ }
+      noteFn = n => hz(M.qn(n));
+    }
     try {
-      const g = voice(def.cls, +o.pan || 0, o.vol == null ? 1 : clamp(+o.vol, 0, 2), o.when);
-      const K = kit(g, t0, pitch);
+      const g = voice(def.cls, pan, o.vol == null ? 1 : clamp(+o.vol, 0, 2), o.when);
+      const K = kit(g, t0, pitch, noteFn);
       def.fn(K, o);
       voices.push({ g, end: K.end + .05 });
+      if (duck && (def.cls === 'fb' || def.cls === 'fan')) { try { duck(t0, Math.max(.05, K.envEnd - t0)); } catch (e) { /* egal */ } }
       return true;
     } catch (e) { return false; }
   }
@@ -866,7 +909,7 @@ const Sound = (() => {
     } catch (e) { return dummy; }
   }
   function stopHolds() { for (const h of [...holds]) h.stop(); }
-  function register(name, fn, { cls = 'fb', vary = true, hold: isHold = false } = {}) { REG[name] = { fn, cls, vary, hold: isHold }; }
+  function register(name, fn, { cls = 'fb', vary = true, hold: isHold = false, tonal = false, variants = 0 } = {}) { REG[name] = { fn, cls, vary, hold: isHold, tonal, variants }; }
 
   function setVolume(v) {
     S().volume = clamp(+v, 0, 1);
@@ -876,12 +919,12 @@ const Sound = (() => {
     const s = S();
     s.sound = !!on; s.soundAsked = true;
     if (typeof Store !== 'undefined') Store.save();
-    if (on) { ac(); resume(); } else { stopHolds(); if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {}); }
+    if (on) { ac(); resume(); } else { stopHolds(); if (ctx && ctx.state === 'running' && !keep()) ctx.suspend().catch(() => {}); }
     if (typeof document !== 'undefined') document.dispatchEvent(new CustomEvent('kk-sound'));
   }
   // Erster Gesture startet den Kontext (Autoplay-Regeln), Tab im Hintergrund pausiert ihn.
   if (typeof document !== 'undefined' && document.addEventListener) {
-    const first = () => { if (enabled()) { ac(); resume(); } };
+    const first = () => { if (live()) { ac(); resume(); } };
     document.addEventListener('pointerdown', first, { capture: true, passive: true });
     document.addEventListener('keydown', first, { capture: true });
     document.addEventListener('visibilitychange', () => {
@@ -893,68 +936,137 @@ const Sound = (() => {
   /** Wurde name in den letzten sec Sekunden gespielt? (z. B. kein Umblättern direkt nach „Heft aufschlagen“) */
   function recent(name, sec = .3) { return !!(ctx && lastAt[name] != null && ctx.currentTime - lastAt[name] < sec); }
 
+  /** Eingang für die Musik: eigener Pegel, danach derselbe Kompressor wie die Klänge */
+  function musicIn() {
+    const c = ac(); if (!c) return null;
+    if (!musicNode) { musicNode = c.createGain(); musicNode.gain.value = 1; musicNode.connect(comp); }
+    return musicNode;
+  }
+
   return {
-    play, hold, register, stopHolds, setVolume, setEnabled, recent,
+    play, hold, register, stopHolds, setVolume, setEnabled, recent, panOf, musicIn,
+    /** AudioContext (wird bei Bedarf angelegt; erst nach einer Geste hörbar) */
+    context: (create = true) => ac(create),
+    setKeepAlive(fn) { keep = typeof fn === 'function' ? fn : () => false; },
+    set onDuck(fn) { duck = typeof fn === 'function' ? fn : null; },
+    hz,
     get on() { return enabled(); },
     get asked() { return !!S().soundAsked; },
     get volume() { return vol(); },
     unlock() { ac(); resume(); },
     // für Tests: eigenen Kontext einsetzen (Attrappe), Registry und Grenzen lesen
-    _test: { REG, LIMIT, LEVEL, voices: () => voices.length, use(c) { ctx = null; const save = window.AudioContext; window.AudioContext = function () { return c; }; ac(); window.AudioContext = save; }, kit: (out, t0, p) => kit(out, t0, p) }
+    _test: { REG, LIMIT, LEVEL, voices: () => voices.length, use(c) { ctx = null; musicNode = null; const save = window.AudioContext; window.AudioContext = function () { return c; }; ac(); window.AudioContext = save; }, kit: (out, t0, p, nf) => kit(out, t0, p, nf) }
   };
 })();
 
-/* Katalog: Aktion → Klang. Rauschen = Papier, Oszillatoren = Chiptune. Zeiten in s. */
+/* Katalog: Aktion → Klang. Rauschen = Papier, Oszillatoren = Chiptune. Zeiten in s.
+   Häufige Klänge haben 3 Varianten (o.variant), tonale Klänge (tonal: true) schreiben ihre Noten in C-Dur
+   über K.note(midi) – läuft Musik, landen sie in deren Tonart. */
 (() => {
   const R = Sound.register;
-  const note = n => 440 * Math.pow(2, (n - 69) / 12); // MIDI → Hz
+  const note = n => 440 * Math.pow(2, (n - 69) / 12); // MIDI → Hz (nur für Klänge ohne Tonart)
+  const V = (o, list) => list[(o && o.variant) || 0] != null ? list[(o && o.variant) || 0] : list[0];
   // --- UI (≤ 120 ms) ---
-  R('tap', K => { K.noise(0, .018, { type: 'highpass', f: 3800, v: .9 }); K.noise(.004, .02, { f: 6500, q: 4, v: .35 }); }, { cls: 'ui' });            // Bleistift-Tick
-  R('pen', K => { K.noise(0, .012, { f: 2600, q: 6, v: 1 }); K.tone(1900, .002, .015, { type: 'triangle', v: .25 }); K.noise(.035, .012, { f: 3400, q: 6, v: .8 }); }, { cls: 'ui' }); // Kuli-Klick
-  R('rustleOpen', K => { K.noise(0, .095, { f: 1400, f2: 4200, q: .8, v: .9, a: .015 }); K.noise(.03, .06, { type: 'highpass', f: 5000, v: .4 }); }, { cls: 'ui' });
-  R('rustleClose', K => { K.noise(0, .09, { f: 3800, f2: 1200, q: .8, v: .9, a: .01 }); K.noise(.07, .02, { type: 'lowpass', f: 700, v: .6 }); }, { cls: 'ui' });
-  R('page', K => { K.noise(0, .08, { type: 'bandpass', f: 900, f2: 3500, q: .6, v: 1, a: .025, curve: 'lin' }); K.noise(.08, .025, { type: 'highpass', f: 2500, v: .5 }); }, { cls: 'ui' });     // vorblättern
-  R('pageBack', K => { K.noise(0, .08, { type: 'bandpass', f: 3200, f2: 800, q: .6, v: 1, a: .025, curve: 'lin' }); K.noise(.08, .025, { type: 'lowpass', f: 900, v: .5 }); }, { cls: 'ui' });
+  R('tap', (K, o) => { const [a, b] = V(o, [[3800, 6500], [4400, 7300], [3300, 5800]]); K.noise(0, .018, { type: 'highpass', f: a, v: .9 }); K.noise(.004, .02, { f: b, q: 4, v: .35 }); }, { cls: 'ui', variants: 3 });            // Bleistift-Tick
+  R('pen', (K, o) => { const [a, b, c] = V(o, [[2600, 1900, 3400], [2900, 2100, 3700], [2350, 1750, 3100]]); K.noise(0, .012, { f: a, q: 6, v: 1 }); K.tone(b, .002, .015, { type: 'triangle', v: .25 }); K.noise(.035, .012, { f: c, q: 6, v: .8 }); }, { cls: 'ui', variants: 3 }); // Kuli-Klick
+  R('rustleOpen', (K, o) => { const [a, b] = V(o, [[1400, 4200], [1200, 3800], [1600, 4600]]); K.noise(0, .095, { f: a, f2: b, q: .8, v: .9, a: .015 }); K.noise(.03, .06, { type: 'highpass', f: 5000, v: .4 }); }, { cls: 'ui', variants: 3 });
+  R('rustleClose', (K, o) => { const [a, b] = V(o, [[3800, 1200], [4200, 1400], [3400, 1050]]); K.noise(0, .09, { f: a, f2: b, q: .8, v: .9, a: .01 }); K.noise(.07, .02, { type: 'lowpass', f: 700, v: .6 }); }, { cls: 'ui', variants: 3 });
+  R('page', (K, o) => { const [a, b] = V(o, [[900, 3500], [800, 3100], [1050, 3900]]); K.noise(0, .08, { type: 'bandpass', f: a, f2: b, q: .6, v: 1, a: .025, curve: 'lin' }); K.noise(.08, .025, { type: 'highpass', f: 2500, v: .5 }); }, { cls: 'ui', variants: 3 });     // vorblättern
+  R('pageBack', (K, o) => { const [a, b] = V(o, [[3200, 800], [3600, 900], [2900, 700]]); K.noise(0, .08, { type: 'bandpass', f: a, f2: b, q: .6, v: 1, a: .025, curve: 'lin' }); K.noise(.08, .025, { type: 'lowpass', f: 900, v: .5 }); }, { cls: 'ui', variants: 3 });
   R('book', K => { K.noise(0, .05, { type: 'lowpass', f: 380, v: 1.4 }); K.tone(110, 0, .07, { type: 'sine', v: .7, f2: 70 }); K.noise(.02, .075, { f: 1200, f2: 3800, q: .7, v: .8, a: .02 }); }, { cls: 'ui' });
   R('locked', K => { K.tone(190, 0, .08, { type: 'sine', v: 1, f2: 150 }); K.noise(0, .02, { type: 'lowpass', f: 600, v: .8 }); }, { cls: 'ui' });             // dumpfes Tock
-  R('lift', K => { K.noise(0, .07, { f: 700, f2: 2400, q: 1.2, v: .8, a: .02 }); }, { cls: 'ui' });                                                         // Papier anheben
-  R('snap', K => { K.tone(620, 0, .07, { type: 'sine', v: .9, f2: 260 }); K.noise(0, .015, { type: 'lowpass', f: 1500, v: .5 }); }, { cls: 'ui' });           // Plopp
+  R('lift', (K, o) => { const [a, b] = V(o, [[700, 2400], [800, 2700], [620, 2150]]); K.noise(0, .07, { f: a, f2: b, q: 1.2, v: .8, a: .02 }); }, { cls: 'ui', variants: 3 });          // Papier anheben
+  R('snap', (K, o) => { const a = V(o, [620, 700, 560]); K.tone(a, 0, .07, { type: 'sine', v: .9, f2: 260 }); K.noise(0, .015, { type: 'lowpass', f: 1500, v: .5 }); }, { cls: 'ui', variants: 3 }); // Plopp
   R('flick', K => { K.tone(260, 0, .09, { type: 'sine', v: .6, f2: 420, glide: .05 }); K.noise(0, .06, { f: 1800, f2: 900, q: 2, v: .4 }); }, { cls: 'ui' }); // weich zurück
   R('tick', K => { K.tone(1500, 0, .012, { type: 'square', v: .35 }); K.noise(0, .01, { type: 'highpass', f: 4000, v: .5 }); }, { cls: 'ui' });               // Rasterklick (pitch = Wert)
-  R('scratch', K => { K.noise(0, .045, { type: 'highpass', f: 4500, f2: 6500, v: .35, a: .006 }); }, { cls: 'ui' });                                           // Bleistiftkratzen
+  R('scratch', (K, o) => { const [a, b] = V(o, [[4500, 6500], [4100, 6000], [5000, 7000]]); K.noise(0, .045, { type: 'highpass', f: a, f2: b, v: .35, a: .006 }); }, { cls: 'ui', variants: 3 }); // Bleistiftkratzen
   R('envelope', K => { K.noise(0, .08, { f: 900, f2: 2600, q: .9, v: .8, a: .02 }); K.noise(.085, .02, { type: 'lowpass', f: 800, v: .9 }); }, { cls: 'ui' });
-  R('syncOk', K => { K.tone(note(91), 0, .3, { type: 'sine', v: .12 }); }, { cls: 'fb' });
+  // Schreibmaschine: ein leises Blip je Zeichen; pitch = Stimme der Figur
+  R('blip', (K, o) => { const f = V(o, [620, 660, 590]); K.tone(f, 0, .028, { type: 'square', v: .22, a: .002 }); }, { cls: 'ui', variants: 3 });
+  // Karte: Schritt auf Papier, Kette rüttelt, Hüpfer, Figur antippen
+  R('step', (K, o) => { const f = V(o, [520, 600, 460]); K.noise(0, .03, { type: 'lowpass', f, v: 1.1 }); K.noise(.004, .012, { type: 'highpass', f: 3600, v: .25 }); }, { cls: 'ui', variants: 3 });
+  R('chain', K => { [0, .028, .061, .09].forEach((t, i) => { K.noise(t, .022, { type: 'bandpass', f: 5200 + i * 700, q: 9, v: .8 }); K.tone(2600 + i * 410, t, .02, { type: 'triangle', v: .12 }); }); }, { cls: 'ui' });
+  R('jump', K => { K.tone(300, 0, .08, { type: 'square', v: .18, f2: 720, glide: .07 }); }, { cls: 'ui' });
+  R('land', K => { K.noise(0, .04, { type: 'lowpass', f: 420, v: 1 }); }, { cls: 'ui' });
+  R('poke', (K, o) => { const f = V(o, [880, 990, 784]); K.tone(f, 0, .05, { type: 'triangle', v: .35, f2: f * 1.5, glide: .04 }); K.tone(f * 1.5, .055, .04, { type: 'triangle', v: .2 }); }, { cls: 'ui', variants: 3 });
+  // Übergänge: Iris, Mosaik, Schachbrett, Wischen
+  R('swoosh', (K, o) => {
+    const k = o.kind || 'wipe';
+    if (k === 'iris') K.noise(0, .11, { type: 'bandpass', f: 600, f2: 2600, q: 1.4, v: .7, a: .02 });
+    else if (k === 'mosaic') for (let i = 0; i < 5; i++) K.tone(1800 - i * 220, i * .018, .012, { type: 'square', v: .12 });
+    else if (k === 'checker') { K.noise(0, .03, { type: 'highpass', f: 3000, v: .5 }); K.noise(.05, .03, { type: 'highpass', f: 2400, v: .45 }); }
+    else K.noise(0, .1, { type: 'bandpass', f: 2600, f2: 900, q: 1, v: .6, a: .02 });
+  }, { cls: 'ui' });
+  R('countTick', K => { K.tone(2100, 0, .008, { type: 'square', v: .2 }); }, { cls: 'ui' });   // Zahlen zählen hoch
+  R('pop', (K, o) => { const f = V(o, [1200, 1350, 1080]); K.tone(f, 0, .04, { type: 'sine', v: .5, f2: f * 1.6, glide: .03 }); }, { cls: 'ui', variants: 3 }); // Sprechblase, Glitzer
+  // Eigene Klangwelten: Formelheft (dickes Heft, Gummiband), Fehlerheft (Rotstift), Musik-Box (Spieluhr-Mechanik)
+  R('fbook', K => { K.tone(150, 0, .03, { type: 'sine', v: .6, f2: 95 }); K.noise(.012, .03, { type: 'bandpass', f: 1300, q: 6, v: .5 }); K.noise(.03, .07, { f: 700, f2: 2900, q: .7, v: .8, a: .015 }); }, { cls: 'ui' });
+  R('redPen', K => { for (let i = 0; i < 4; i++) K.noise(i * .024, .018, { type: 'bandpass', f: 2200 + (i % 2) * 900, q: 3, v: .6 }); }, { cls: 'ui' });
+  R('boxClick', (K, o) => { const f = V(o, [3200, 3500, 2900]); K.noise(0, .006, { type: 'highpass', f, v: .9 }); K.tone(f / 2, 0, .02, { type: 'triangle', v: .15 }); K.noise(.04, .006, { type: 'highpass', f: f * .9, v: .6 }); }, { cls: 'ui', variants: 3 });
+  R('syncOk', K => { K.tone(K.note(91), 0, .3, { type: 'sine', v: .12 }); }, { cls: 'fb', tonal: true });
   // --- Feedback (≤ 400 ms) ---
   R('stamp', K => { K.noise(0, .05, { type: 'lowpass', f: 420, v: 1.2 }); K.tone(140, 0, .09, { type: 'sine', v: .9, f2: 80 }); }, { cls: 'fb' });
-  R('right', K => {
-    [72, 76, 79].forEach((n, i) => K.tone(note(n), i * .055, .06, { type: 'square', v: .32 }));
-    K.tone(note(84), .165, .1, { type: 'square', v: .28 });
+  R('right', (K, o) => {
+    const [arp, top] = V(o, [[[72, 76, 79], 84], [[67, 72, 76], 84], [[72, 76, 79], 88]]);
+    arp.forEach((n, i) => K.tone(K.note(n), i * .055, .06, { type: 'square', v: .32 }));
+    K.tone(K.note(top), .165, .1, { type: 'square', v: .28 });
     K.noise(.26, .05, { type: 'lowpass', f: 420, v: 1 }); K.tone(150, .26, .09, { type: 'sine', v: .8, f2: 85 }); // Stempel-Plopp
-  }, { cls: 'fb' });
-  R('wrong', K => {
-    K.tone(230, 0, .16, { type: 'sine', v: .9, f2: 165, a: .008 }); K.tone(460, 0, .06, { type: 'triangle', v: .15, f2: 330 }); // weiches Bonk
-    for (let i = 0; i < 3; i++) K.noise(.17 + i * .06, .05, { f: 1300 + i * 150, q: 1.5, v: .45, a: .01 });                     // Radiergummi
-  }, { cls: 'fb' });
-  R('bell', K => { K.tone(note(91), 0, .34, { type: 'sine', v: .45 }); K.tone(note(91) * 2.76, 0, .14, { type: 'sine', v: .12 }); K.tone(note(103), .002, .08, { type: 'sine', v: .08 }); }, { cls: 'fb' });
+  }, { cls: 'fb', tonal: true, variants: 3 });
+  R('wrong', (K, o) => {
+    const [f, n] = V(o, [[230, 3], [215, 2], [245, 3]]);
+    K.tone(f, 0, .16, { type: 'sine', v: .9, f2: f * .72, a: .008 }); K.tone(f * 2, 0, .06, { type: 'triangle', v: .15, f2: f * 1.43 }); // weiches Bonk
+    for (let i = 0; i < n; i++) K.noise(.17 + i * .06, .05, { f: 1300 + i * 150, q: 1.5, v: .45, a: .01 });                     // Radiergummi
+  }, { cls: 'fb', variants: 3 });
+  R('bell', K => { K.tone(K.note(91), 0, .34, { type: 'sine', v: .45 }); K.tone(K.note(91) * 2.76, 0, .14, { type: 'sine', v: .12 }); K.tone(K.note(103), .002, .08, { type: 'sine', v: .08 }); }, { cls: 'fb', tonal: true });
   R('streak', (K, o) => {
     const up = o.level >= 10 ? 7 : o.level >= 5 ? 4 : 0;
-    [72, 76, 79, 84, 88].slice(0, o.level >= 10 ? 5 : 4).forEach((n, i) => K.tone(note(n + up), i * .05, .07, { type: 'square', v: .28 }));
-  }, { cls: 'fb' });
-  R('star', (K, o) => { const k = clamp(o.n || 1, 1, 3) - 1; const f = note([84, 88, 91][k]); K.tone(f, 0, .22, { type: 'square', v: .22 }); K.tone(f * 2, .02, .16, { type: 'sine', v: .2 }); }, { cls: 'fb', vary: false });
-  // --- Fanfaren (≤ 1,5 s) ---
+    [72, 76, 79, 84, 88].slice(0, o.level >= 10 ? 5 : 4).forEach((n, i) => K.tone(K.note(n + up), i * .05, .07, { type: 'square', v: .28 }));
+  }, { cls: 'fb', tonal: true });
+  R('star', (K, o) => { const k = clamp(o.n || 1, 1, 3) - 1; const f = K.note([84, 88, 91][k]); K.tone(f, 0, .22, { type: 'square', v: .22 }); K.tone(f * 2, .02, .16, { type: 'sine', v: .2 }); }, { cls: 'fb', vary: false, tonal: true });
+  R('keyTurn', K => { [0, .05, .1].forEach((t, i) => K.noise(t, .015, { type: 'bandpass', f: 3000 + i * 400, q: 8, v: .8 })); K.tone(320, .16, .08, { type: 'sine', v: .8, f2: 200 }); K.noise(.16, .03, { type: 'lowpass', f: 700, v: .9 }); }, { cls: 'fb' });
+  R('firework', (K, o) => { const d = V(o, [0, .02, .04]); K.noise(d, .05, { type: 'lowpass', f: 900, v: 1 }); for (let i = 0; i < 6; i++) K.noise(d + .08 + i * .04 + Math.random() * .02, .02, { type: 'highpass', f: 4000 + Math.random() * 3000, v: .35 }); }, { cls: 'fb', variants: 3 });
+  // --- Fanfaren und Jingles (≤ 1,5 s) ---
   R('modeDone', K => {
     const seq = [[67, 0, .09], [72, .1, .09], [76, .2, .09], [79, .3, .14], [76, .48, .08], [84, .58, .42]];
-    for (const [n, t, d] of seq) { K.tone(note(n), t, d, { type: 'square', v: .26 }); K.tone(note(n - 12), t, d, { type: 'triangle', v: .22 }); }
-  }, { cls: 'fan' });
+    for (const [n, t, d] of seq) { K.tone(K.note(n), t, d, { type: 'square', v: .26 }); K.tone(K.note(n - 12), t, d, { type: 'triangle', v: .22 }); }
+  }, { cls: 'fan', tonal: true });
   R('worldDone', K => {
     const seq = [[60, 0, .1], [64, .12, .1], [67, .24, .1], [72, .36, .16], [67, .56, .08], [72, .66, .08], [76, .76, .1], [79, .9, .5]];
-    for (const [n, t, d] of seq) { K.tone(note(n), t, d, { type: 'square', v: .24 }); K.tone(note(n - 12), t, d, { type: 'triangle', v: .24 }); }
-    [84, 88, 91].forEach((n, i) => K.tone(note(n), .9 + i * .05, .45 - i * .05, { type: 'sine', v: .1 }));
-  }, { cls: 'fan' });
+    for (const [n, t, d] of seq) { K.tone(K.note(n), t, d, { type: 'square', v: .24 }); K.tone(K.note(n - 12), t, d, { type: 'triangle', v: .24 }); }
+    [84, 88, 91].forEach((n, i) => K.tone(K.note(n), .9 + i * .05, .45 - i * .05, { type: 'sine', v: .1 }));
+  }, { cls: 'fan', tonal: true });
   R('formula', K => {
     for (let i = 0; i < 7; i++) K.noise(i * .07, .05, { f: 2600 + (i % 3) * 500, q: 3, v: .35, a: .01 });  // Kritzeln
-    [96, 100, 103, 108, 103, 108].forEach((n, i) => K.tone(note(n), .45 + i * .06, .14, { type: 'sine', v: .12 })); // Glitzern
+    [96, 100, 103, 108, 103, 108].forEach((n, i) => K.tone(K.note(n), .45 + i * .06, .14, { type: 'sine', v: .12 })); // Glitzern
+  }, { cls: 'fan', tonal: true });
+  // Item-Fund: die Formelkarte über dem Kopf (vier Töne aufwärts, Schimmer)
+  R('itemGet', K => {
+    [[67, 0], [71, .09], [74, .18], [79, .27]].forEach(([n, t]) => { K.tone(K.note(n), t, .08, { type: 'square', v: .24 }); K.tone(K.note(n - 12), t, .08, { type: 'triangle', v: .18 }); });
+    K.tone(K.note(84), .38, .55, { type: 'square', v: .2 }); K.tone(K.note(79), .38, .55, { type: 'triangle', v: .2 });
+    [96, 100, 103].forEach((n, i) => K.tone(K.note(n), .45 + i * .07, .2, { type: 'sine', v: .08 }));
+  }, { cls: 'fan', tonal: true });
+  // Freischalten: Kette zerspringt (Klirren), dann ein kurzer Aufgang
+  R('unlock', K => {
+    for (let i = 0; i < 5; i++) K.noise(i * .03, .04, { type: 'bandpass', f: 4200 + i * 600, q: 7, v: .6 });
+    [[72, .18], [76, .26], [79, .34], [84, .42]].forEach(([n, t]) => K.tone(K.note(n), t, .12, { type: 'square', v: .22 }));
+  }, { cls: 'fan', tonal: true });
+  // Erfolg: Orden-Jingle (Glocke + Terz)
+  R('erfolg', K => {
+    [[76, 0, .1], [79, .1, .1], [84, .2, .5]].forEach(([n, t, d]) => { K.tone(K.note(n), t, d, { type: 'square', v: .22 }); K.tone(K.note(n + 12), t + .01, d * .8, { type: 'sine', v: .1 }); });
+    K.tone(K.note(88), .22, .6, { type: 'sine', v: .12 });
+  }, { cls: 'fan', tonal: true });
+  // Trommelwirbel (Schularbeit): Schläge werden dichter, am Ende ein Akzent
+  R('drumroll', (K, o) => {
+    const dur = clamp(+o.dur || 1.1, .4, 1.3);
+    let t = 0, gap = .07;
+    while (t < dur - .1) { K.noise(t, .045, { type: 'bandpass', f: 1800, q: .9, v: .35 + .4 * t / dur, a: .002 }); t += gap; gap = Math.max(.028, gap * .93); }
+    K.noise(dur - .05, .2, { type: 'bandpass', f: 1500, q: .7, v: .9 }); K.tone(110, dur - .05, .2, { type: 'sine', v: .8, f2: 70 });
   }, { cls: 'fan' });
+  // Urkunde: eigene, längere Fanfare
+  R('certificate', K => {
+    const seq = [[60, 0, .12], [64, .13, .12], [67, .26, .12], [72, .39, .22], [71, .63, .1], [72, .74, .1], [76, .86, .12], [79, 1.0, .45]];
+    for (const [n, t, d] of seq) { K.tone(K.note(n), t, d, { type: 'square', v: .22 }); K.tone(K.note(n - 12), t, d, { type: 'triangle', v: .22 }); K.tone(K.note(n + 7), t, d, { type: 'triangle', v: .08 }); }
+  }, { cls: 'fan', tonal: true });
   // Noten-Jingles (Österreich: 1 = Sehr gut … 5 = Nicht genügend). Die 5 ist ermutigend: aufsteigend, Dur, ruhig.
   const JINGLE = {
     1: [[72, 0, .1], [76, .1, .1], [79, .2, .1], [84, .3, .16], [88, .5, .12], [91, .64, .5]],
@@ -965,8 +1077,8 @@ const Sound = (() => {
   };
   R('grade', (K, o) => {
     const seq = JINGLE[clamp(o.grade || 3, 1, 5)];
-    for (const [n, t, d] of seq) { K.tone(note(n), t, d, { type: o.grade === 5 ? 'triangle' : 'square', v: o.grade === 5 ? .4 : .24 }); K.tone(note(n - 12), t, d, { type: 'triangle', v: .18 }); }
-  }, { cls: 'fan' });
+    for (const [n, t, d] of seq) { K.tone(K.note(n), t, d, { type: o.grade === 5 ? 'triangle' : 'square', v: o.grade === 5 ? .4 : .24 }); K.tone(K.note(n - 12), t, d, { type: 'triangle', v: .18 }); }
+  }, { cls: 'fan', tonal: true });
 })();
 
 /* ---------------- Theme ---------------- */
