@@ -256,7 +256,7 @@ SpriteAnim.define('karo', () => {
   ];
 
   return {
-    idle: { fps: 3, loop: true, frames: [idle0, idle1] },
+    idle: { fps: 3, loop: true, frames: [idle0, idle0, idle1, idle1] },
     blink: { fps: 10, frames: [F(eyesHalf), F(eyesShut), F(eyesHalf)] },
     talk: { fps: 10, loop: true, frames: talk },
     jump: { fps: 10, frames: jump, motion: 'jump', land: 4 },
@@ -268,8 +268,8 @@ SpriteAnim.define('karo', () => {
     walkS: { fps: 9, loop: true, frames: walkF },
     walkN: { fps: 9, loop: true, frames: walkB },
     walkE: { fps: 9, loop: true, frames: walkS },
-    idleN: { fps: 3, loop: true, frames: idleB },
-    idleE: { fps: 3, loop: true, frames: idleS },
+    idleN: { fps: 3, loop: true, frames: [idleB[0], idleB[0], idleB[1], idleB[1]] },
+    idleE: { fps: 3, loop: true, frames: [idleS[0], idleS[0], idleS[1], idleS[1]] },
     cheer: { fps: 10, frames: cheer, motion: 'jump', land: 4 }
   };
 });

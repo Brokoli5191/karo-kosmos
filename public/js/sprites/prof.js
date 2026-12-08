@@ -28,7 +28,7 @@ SpriteAnim.define('prof', () => {
     ...at('k', [[5, 7], [6, 7], [11, 7], [12, 7]])
   ];
   const eyesUp = at('w', [[5, 7], [6, 7], [11, 7], [12, 7]]);        // Blick nach oben (wie prof_ponder)
-  const eyesHalf = at('k', [[5, 7], [11, 7]]);
+  const eyesHalf = [...at('S', [[5, 6], [6, 6], [11, 6], [12, 6]]), ...at('k', [[5, 7], [6, 7], [11, 7], [12, 7]])];   // Lid halb zu (S), unten noch Auge
   const eyesShut = [...at('s', [[5, 6], [6, 6], [11, 6], [12, 6]]), ...at('k', [[5, 7], [6, 7], [11, 7], [12, 7]])];
   const eyesDown = at('s', [[5, 6], [6, 6], [11, 6], [12, 6]]);
   const browsSad = [...at('H', [[7, 4], [10, 4]]), ...at('s', [[7, 5], [10, 5]])];
@@ -62,28 +62,23 @@ SpriteAnim.define('prof', () => {
   const idle0 = B;
   const idleHair = set(B, at('.', [[3, 0]]), at('h', [[4, 0]]), at('.', [[16, 1]]), at('h', [[17, 1]]));
   const idleLow = nod(B);
-  const idleLowHair = nod(idleHair);
 
-  /* Gehen: Beine als Saum-Lücken */
-  const hemStride = set(B, at('.', [[8, 21], [9, 21], [0, 21], [17, 21]]), at('k', [[0, 21], [17, 21]]), at('l', [[8, 20], [9, 20]]));
-  const stride = rows => set(rows, at('.', [[7, 21], [8, 21], [9, 21], [10, 21], [1, 21], [16, 21]]), at('k', [[0, 21], [17, 21]]));
-  const stepA = rows => set(rows, at('.', [[8, 21], [9, 21], [10, 21], [11, 21]]), at('k', [[0, 21], [1, 20]]));
-  const stepB = rows => set(rows, at('.', [[6, 21], [7, 21], [8, 21], [9, 21]]), at('k', [[17, 21], [16, 20]]));
-  void hemStride; void stride;
+  /* Gehen: Füße als 2×1 N unter dem Saum; das hintere Bein hebt sich 1 Zeile in den Mantel */
+  const stepA = rows => set(rows, at('N', [[3, 21], [4, 21]]), at('.', [[12, 21], [13, 21]]), at('N', [[12, 20], [13, 20]]));
+  const stepB = rows => set(rows, at('N', [[13, 21], [14, 21]]), at('.', [[4, 21], [5, 21]]), at('N', [[4, 20], [5, 20]]));
 
   /* ---- jump: Ausholen, Strecken, Luft, Landung ---- */
+  /* Hocke nur in Frame 0 (motion.js hebt danach ab), Frame 1–4 Luft (gestreckt, Arme hoch), 5 Landung gestaucht */
   const jump = [
-    squash(B, 1),
     squash(set(B, mouthOpen), 2),
-    set(B, armUpL, armUpR, mouthWide, hairTop.slice(0, 0)),
-    set(nod(B).slice(0), armUpL, armUpR, mouthWide),
-    set(idleHair, armDiagL, armDiagR, mouthOpen),
+    set(B, armUpL, armUpR, mouthWide),
+    set(B, armUpL, armUpR, mouthWide, at('.', [[3, 0], [6, 0], [12, 0]]), at('h', [[3, 1]])),   // Haare wehen nach unten
+    set(idleHair, armUpL, armUpR, mouthOpen),
+    set(B, armDiagL, armDiagR, mouthOpen),
     squash(set(B, armOutL, armOutR, smile), 2),
     squash(set(B, smile), 1),
     set(B, smile)
   ];
-  // Luftframe 3: Haare wehen nach unten, Körper gestreckt (Kopf 1 px höher durch fehlenden nod)
-  jump[3] = set(B, armUpL, armUpR, mouthWide, at('.', [[3, 0], [6, 0], [12, 0]]), at('h', [[3, 1]]));
 
   /* ---- talk ---- */
   const talk = [
@@ -98,19 +93,21 @@ SpriteAnim.define('prof', () => {
   ];
 
   /* ---- ponder ---- */
-  const ponderHand = [...at('s', [[8, 14], [9, 14], [10, 14], [8, 15], [9, 15], [10, 15]]), ...at('S', [[8, 16], [9, 16]]),
-    ...at('w', [[11, 15], [11, 16]]), ...at('l', [[12, 16], [12, 17], [13, 17], [13, 18], [11, 17]]),
-    ...at('g', [[12, 15], [13, 16], [14, 17], [14, 18], [13, 19]]), ...at('L', [[10, 17], [11, 18], [12, 18], [12, 19]])];
-  const ponderRise = [...at('s', [[12, 15], [13, 15], [12, 16], [13, 16]]), ...at('w', [[13, 17], [14, 17]]), ...at('g', [[14, 15], [14, 16], [15, 17]]), ...at('L', [[13, 18]])];
+  /* Hand 2×2 (s) unter dem Kinn, Unterarm als geschlossene Fläche L mit g-Kante nach außen, keine w-Pixel */
+  const ponderHand = [...at('s', [[9, 15], [10, 15], [9, 16], [10, 16]]), ...at('S', [[9, 17], [10, 17]]),
+    ...at('L', [[11, 16], [12, 16], [12, 17], [13, 17], [13, 18], [14, 18], [14, 19], [15, 19]]),
+    ...at('g', [[13, 16], [14, 17], [15, 18], [16, 19]])];
+  const ponderRise = [...at('s', [[12, 17], [13, 17], [12, 18], [13, 18]]), ...at('S', [[12, 19], [13, 19]]),
+    ...at('L', [[14, 18], [15, 18], [15, 19], [16, 19]]), ...at('g', [[16, 18]])];
   const ponderMouth = [...at('s', [[8, 13]]), ...at('r', [[9, 13], [10, 13], [11, 13]])];
+  // letzter Frame = Standbild für die Miene prof_ponder: Blick nach oben, Hand am Kinn, gleiche Augenhöhe wie die Basis
   const ponder = [
     set(B, ponderRise),
     set(B, ponderHand),
     set(B, ponderHand, eyesUp, ponderMouth),
     set(B, ponderHand, eyesUp, ponderMouth, at('.', [[3, 0]]), at('h', [[4, 0]])),
     nod(set(B, ponderHand, eyesUp, ponderMouth)),
-    set(B, ponderHand, eyesUp, ponderMouth),
-    set(B, ponderHand, eyesHalf, ponderMouth)
+    set(B, ponderHand, eyesUp, ponderMouth)
   ];
 
   /* ---- amazed ---- */
@@ -118,7 +115,7 @@ SpriteAnim.define('prof', () => {
   const amazed = [
     set(B, eyesBig),
     amazedSpikes(set(B, eyesBig, mouthO)),
-    set(amazedSpikes(set(B, eyesBig, mouthO)), at('.', [[3, 0], [13, 0]]), at('h', [[2, 0], [14, 0]])),
+    set(amazedSpikes(set(B, eyesBig, mouthO)), at('.', [[3, 0], [13, 0]]), at('h', [[2, 0], [2, 1], [14, 0], [14, 1]])),
     amazedSpikes(set(B, eyesBig, mouthO)),
     set(B, eyesBig, mouthO)
   ];
@@ -186,10 +183,10 @@ SpriteAnim.define('prof', () => {
   ];
 
   /* ---- point: zeigt nach rechts ---- */
-  const pointBase = [...at('g', [[13, 13], [14, 13], [15, 13], [16, 13]]), ...at('l', [[13, 14], [14, 14], [15, 14]]), ...at('w', [[16, 14]]),
-    ...at('L', [[13, 15], [14, 15], [15, 15], [16, 15]]), ...at('g', [[16, 16], [17, 16]])];
-  const pointArm = [...pointBase, ...at('s', [[17, 13], [17, 14], [17, 15]])];
-  const pointArmUp = [...pointBase, ...at('s', [[17, 12], [17, 13], [17, 14]]), ...at('S', [[17, 15]])];
+  const pointBase = [...at('g', [[13, 13], [14, 13], [15, 13]]), ...at('l', [[13, 14], [14, 14], [15, 14]]),
+    ...at('L', [[13, 15], [14, 15], [15, 15]]), ...at('g', [[14, 16], [15, 16]])];
+  const pointArm = [...pointBase, ...at('s', [[16, 13], [17, 13], [16, 14], [17, 14], [17, 12]]), ...at('S', [[16, 15], [17, 15]])];
+  const pointArmUp = [...pointBase, ...at('s', [[16, 12], [17, 12], [16, 13], [17, 13], [17, 11]]), ...at('S', [[16, 14], [17, 14]])];
   const pointHalf = [...at('g', [[14, 15], [15, 15], [16, 16], [16, 17]]), ...at('l', [[15, 16], [16, 17]]), ...at('s', [[17, 16], [17, 17]]), ...at('L', [[15, 17], [14, 16]])];
   const point = [
     set(B, pointHalf, mouthOpen),
@@ -200,7 +197,7 @@ SpriteAnim.define('prof', () => {
   ];
 
   return {
-    idle: { fps: 4, loop: true, frames: [idle0, idleHair, idleLow, idleLowHair] },
+    idle: { fps: 3, loop: true, frames: [idle0, idleHair, idleLow, idleLow] },
     blink: { fps: 12, frames: [B, set(B, eyesHalf), blinkClosed, blinkClosed, set(B, eyesHalf), B] },
     talk: { fps: 10, loop: true, frames: talk },
     jump: { fps: 10, frames: jump, motion: 'jump', land: 5 },
