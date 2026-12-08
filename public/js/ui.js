@@ -21,14 +21,106 @@ function topbar({ title, sub = '', back = 'karte', backLabel = 'Zurück', right 
  * Umriss, Füllung, Versatzschatten und Zipfel sind EIN SVG-Pfad (BubbleTail): kein Loch, keine Doppellinie am Ansatz.
  * Wo der Zipfel sitzt, ergibt sich aus der tatsächlichen Lage der Figur – auch wenn ein Layout sie umstellt.
  */
-function profSays(html, { scale = 3, who = 'Prof. Gamma', sprite = 'prof', over = null, side = 'left' } = {}) {
+function profSays(html, { scale = 3, who = 'Prof. Gamma', sprite = 'prof', over = null, side = 'left', type = true, onNext = null } = {}) {
   const fig = Sprites.el(sprite, scale, { alt: who, over });
   if (fig) { fig.dataset.sprite = sprite; fig.classList.add('prof-fig'); }
   const bubble = h('div', { class: 'bubble', html: `<span class="who">${esc(who)}</span>${rich(html)}` });
   const box = h('div', { class: 'prof' + (side !== 'left' ? ' side-' + side : '') }, fig, bubble);
   BubbleTail.attach(box);
+  if (type) Typewriter.run(bubble, { fig, onNext });
+  else if (onNext) Typewriter.arrow(bubble, onNext);
   return box;
 }
+
+/* ---------------- Schreibmaschine für Sprechblasen ----------------
+   Text erscheint mit 50 Zeichen/s (dezent 100), das Layout steht von Anfang an (noch nicht getippte Zeichen sind
+   unsichtbar, nicht abwesend). Pro Zeichen ein leises Blip in der Tonhöhe der Figur, der Mund (talk) läuft mit.
+   Ein Tipp auf Blase oder Figur zeigt sofort alles. Stufe „aus“ oder Einstellung „Text sofort“: kein Effekt.
+   Formeln, Bilder und andere Bausteine erscheinen als Ganzes. Screenreader lesen von Anfang an den ganzen Text. */
+const Typewriter = (() => {
+  const voice = { prof: 1, einstein: 1.15, karo: 1.3, michelson: .95, morley: .85, w5sani: 1.25, w7resi: 1.1, w8foucault: .9, w9erato: .8, w9tycho: .85, w9galilei: 1, w9kepler: 1.05 };
+  const INLINE = /^(B|STRONG|EM|I|U|SPAN|A|MARK|SMALL|SUB|SUP|Q|ABBR)$/;
+  const atomic = el => !INLINE.test(el.tagName) || el.classList.contains('m') || el.classList.contains('fx') || el.classList.contains('who') || el.hasAttribute('data-atom');
+  const instant = () => (typeof Fx !== 'undefined' && Fx.level() === 'aus') || !!(Store.data.settings && Store.data.settings.textInstant);
+  /** Weiter-Pfeil unten rechts (blinkt; Tipp = onNext) */
+  function arrow(bubble, onNext) {
+    if (!bubble || bubble.querySelector('.tw-next')) return;
+    const b = h('button', { class: 'tw-next', type: 'button', 'aria-label': 'Weiter', html: Sprites.img('arrowNext', 3) });
+    b.addEventListener('click', e => { e.stopPropagation(); if (typeof onNext === 'function') onNext(); });
+    bubble.append(b);
+    const im = b.querySelector('img');
+    if (im && typeof Anim !== 'undefined' && Anim.has('arrowNext.bob')) Anim.play(im, 'arrowNext.bob', { loop: true });
+  }
+  function run(bubble, { fig = null, cps = 50, onNext = null, onDone = null } = {}) {
+    if (!bubble) return { finish() {} };
+    const units = [];
+    // Einheiten sammeln: Textknoten (zeichenweise) und Bausteine (als Ganzes)
+    const walk = node => {
+      for (const n of [...node.childNodes]) {
+        if (n.nodeType === 3) { if (n.data.trim() || n.data.length) units.push({ text: n }); }
+        else if (n.nodeType === 1) { if (n.classList.contains('who') || n.classList.contains('sr-only')) continue; if (atomic(n)) units.push({ el: n }); else walk(n); }
+      }
+    };
+    walk(bubble);
+    const total = units.reduce((s, u) => s + (u.text ? u.text.data.length : 3), 0);
+    const done = () => { if (onNext) arrow(bubble, onNext); if (onDone) try { onDone(); } catch (e) { console.error(e); } };
+    if (instant() || total < 2 || typeof Ticker === 'undefined') { done(); return { finish() {}, get typing() { return false; } }; }
+    // Screenreader: ganzer Text sofort, getippter Teil nur fürs Auge
+    const sr = h('span', { class: 'sr-only' }, bubble.textContent.replace(/\s+/g, ' ').trim());
+    const holders = [];
+    for (const u of units) {
+      if (u.text) {
+        const full = u.text.data, rest = h('span', { class: 'tw-h', 'aria-hidden': 'true' }, full);
+        u.text.data = ''; u.full = full; u.rest = rest; u.text.after(rest); holders.push(rest);
+      } else { u.el.classList.add('tw-h'); }
+    }
+    bubble.setAttribute('aria-busy', 'true');
+    bubble.prepend(sr);
+    const f = fig && fig.dataset ? (fig.dataset.fig || fig.dataset.spr) : '';
+    const pitch = (voice[f] || 1) * (fig && fig.dataset && fig.dataset.over ? .92 : 1);
+    let talking = null;
+    const canTalk = !!(fig && f && typeof Anim !== 'undefined' && Anim.has(f + '.talk'));
+    if (fig) fig._typing = true;
+    // Mund erst starten, wenn die Figur im Dokument hängt (profSays baut die Blase vor dem Einhängen)
+    const talk = () => { if (!talking && canTalk && fig.isConnected) talking = Anim.play(fig, f + '.talk', { loop: true }); };
+    const rate = (typeof Fx !== 'undefined' && Fx.level() === 'dezent' ? 2 : 1) * cps;
+    let shown = 0, ui = 0, ci = 0, acc = 0, ended = false, n = 0;
+    const show = k => {   // k Zeichen weiter
+      while (k > 0 && ui < units.length) {
+        const u = units[ui];
+        if (u.el) { u.el.classList.remove('tw-h'); k -= 3; ui++; ci = 0; continue; }
+        const take = Math.min(k, u.full.length - ci);
+        ci += take; k -= take;
+        u.text.data = u.full.slice(0, ci); u.rest.textContent = u.full.slice(ci);
+        const ch = u.full[ci - 1];
+        if (take && ch && /\S/.test(ch) && (n++ % 2 === 0)) Sound.play('blip', { pitch: pitch * (.96 + Math.random() * .08), vol: .55 });
+        if (ci >= u.full.length) { u.rest.remove(); ui++; ci = 0; }
+      }
+    };
+    const finish = () => {
+      if (ended) return; ended = true;
+      for (; ui < units.length; ui++) { const u = units[ui]; if (u.el) u.el.classList.remove('tw-h'); else { u.text.data = u.full; u.rest.remove(); } ci = 0; }
+      sr.remove(); bubble.removeAttribute('aria-busy');
+      bubble.removeEventListener('click', tap, true); if (fig) { fig.removeEventListener('click', tap, true); fig._typing = false; }
+      if (talking) talking();
+      done();
+    };
+    const tap = e => { if (!ended) { finish(); e.stopPropagation(); e.preventDefault(); } };
+    bubble.addEventListener('click', tap, true);
+    if (fig) fig.addEventListener('click', tap, true);
+    Ticker.add(dt => {
+      if (ended) return false;
+      if (!bubble.isConnected) { if (shown > 0) { finish(); return false; } return; }
+      talk();
+      acc += dt * rate;
+      const k = Math.floor(acc);
+      if (k > 0) { acc -= k; shown += k; show(k); }
+      if (ui >= units.length) { finish(); return false; }
+    });
+    return { finish, get typing() { return !ended; } };
+  }
+  return { run, arrow, voice };
+})();
 
 /* Sprechblase als ein Pfad: abgerundetes Rechteck (Radien aus dem CSS) mit eingesetztem Zipfel.
    Neu berechnet nur bei Größenänderung (ResizeObserver), nie pro Frame. */

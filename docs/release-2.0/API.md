@@ -70,6 +70,10 @@ Eigene Blasen in Welten: `Typewriter.run(bubbleEl, { fig: imgEl })`.
 - `tonal: true` → im Klang `K.note(midi)` statt `440·2^…`: Noten werden auf die Tonart des laufenden Welt-Themas gelegt (Eingabe in C-Dur gedacht) und auf das nächste Sechzehntel geschoben (≤ 60 ms).
 - `variants: 3` → `o.variant` ∈ 0…2, nie zweimal dieselbe hintereinander.
 Klassen: `ui` (≤ 120 ms), `fb` (≤ 400 ms), `fan` (≤ 1,5 s), `phys` (exakt, keine Variation), Feedback und Fanfaren ducken die Musik.
+Regel für Klänge in Simulationen: Die Klasse beschreibt das Timing, nicht den Erkenntniswert. Jeder Klang, den ein Ereignis der Simulation auslöst
+(Ankunft eines Lichtsignals, Uhrtick, Pixel entsteht, Temperaturschwelle), ist `phys` – auch ein reiner Stimmungsklang, weil Drossel, Variation und
+Quantisierung ihn gegen das Bild verschieben würden. Ob ein Klang misst (Takt = Periode, Tonhöhe = Frequenz) oder nur begleitet, steht als
+Beschriftung im Modus („Klang = Messung“ / „Klang = Stimmung“), nicht in der Klasse. Lautstärke regelt `vol` beim Abspielen.
 
 ## 9. Musik
 `Music.start() · Music.setEnabled(on) · Music.setVolume(v) · Music.theme(id) · Music.mood('calm'|'normal'|'lively'|'exam') · Music.reward()`
@@ -104,3 +108,9 @@ Icons: `SPR['e_' + id]`, 16×16, Gruppe `orden`. Noch nicht erreichte Erfolge ze
 | `kitzlig` | Kitzlig | Prof. Gamma 10-mal angetippt |
 | `nachtschicht` | Nachtschicht | nach 22 Uhr einen Modus abgeschlossen |
 | `ohrwurm` | Ohrwurm | 10 Minuten mit Musik gespielt |
+
+## 12. Fehlerheft: Textkorrekturen
+Das Heft speichert Kopien der Aufgaben. Wer einen Aufgabentext korrigiert, meldet die Korrektur in seiner Welt-Datei an:
+`Fehlerheft.correct('wN', [['alter Wortlaut', 'neuer Wortlaut'], …])` – wirkt beim Anzeigen und Wiederholen auf alle Textfelder
+gespeicherter Einträge dieser Welt (auch Optionen, Warum-Texte, Schritte). ID und Speicher bleiben unverändert. Zahlen-Antworten
+(`answer`) werden nicht umgeschrieben; ändert sich eine, meldet die Welt das dem Lead.

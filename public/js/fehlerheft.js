@@ -109,9 +109,26 @@ const Fehlerheft = (() => {
 
   function remove(id) { if (live(id)) { all()[id] = { t: Date.now(), x: 1 }; Store.save(); } }
 
-  /** offene Einträge, neueste zuerst */
+  /* Textkorrekturen für schon gespeicherte Einträge: Das Heft hält Kopien der Aufgaben, eine Korrektur im Quelltext
+     erreicht sie sonst nie. Welten melden ihre Korrekturen als [alt, neu]; angewendet beim Lesen (list/build),
+     gespeichert wird nichts (ID und Sync bleiben). Nur Zeichenketten, auch in opts/steps/gaps. */
+  const PATCH = {};
+  function correct(w, pairs) {
+    if (!w || !Array.isArray(pairs)) return;
+    const l = PATCH[w] || (PATCH[w] = []);
+    for (const p of pairs) if (Array.isArray(p) && typeof p[0] === 'string' && p[0] && typeof p[1] === 'string') l.push(p);
+  }
+  function fix(v, l) {
+    if (typeof v === 'string') { for (const [a, b] of l) if (v.includes(a)) v = v.split(a).join(b); return v; }
+    if (Array.isArray(v)) return v.map(x => fix(x, l));
+    if (isObj(v)) { const o = {}; for (const k of Object.keys(v)) o[k] = fix(v[k], l); return o; }
+    return v;
+  }
+  const fresh = e => (PATCH[e.w] && isObj(e.d) ? Object.assign({}, e, { d: fix(e.d, PATCH[e.w]) }) : e);
+
+  /** offene Einträge, neueste zuerst (mit angewendeten Textkorrekturen) */
   function list() {
-    return Object.entries(all()).filter(([, e]) => !e.x && e.w && e.m).map(([id, e]) => Object.assign({ id }, e)).sort((a, b) => b.t - a.t);
+    return Object.entries(all()).filter(([, e]) => !e.x && e.w && e.m).map(([id, e]) => fresh(Object.assign({ id }, e))).sort((a, b) => b.t - a.t);
   }
   const replayable = () => list().filter(e => KINDS.includes(e.k) && isObj(e.d));
   /** bis zu ROUND Aufgaben gemischt */
@@ -147,5 +164,5 @@ const Fehlerheft = (() => {
     });
   }
 
-  return { NEED, MAX, ROUND, KINDS, tag, describe, miss, hit, remove, list, replayable, pick, build, modeOf, idOf, recipe };
+  return { NEED, MAX, ROUND, KINDS, tag, describe, miss, hit, remove, list, replayable, pick, build, modeOf, idOf, recipe, correct };
 })();
