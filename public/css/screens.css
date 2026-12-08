@@ -217,3 +217,13 @@ ul.clog { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column;
 .spr-cell figcaption { font-family: var(--font-pixel); font-size: .8rem; text-align: center; }
 .spr-cell figcaption small { display: block; color: var(--pencil); font-size: .7rem; }
 .spr-cell.missing .spr-miss { width: 54px; height: 54px; display: grid; place-items: center; border: 2px dashed var(--red); color: var(--red); font-family: var(--font-pixel); }
+
+/* ---------- Orden ---------- */
+.orden-grid { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.orden { display: flex; gap: 12px; align-items: center; padding: 10px 12px; background: var(--sheet); border: 2px solid var(--pencil); border-radius: 10px; }
+.orden.got { border-color: var(--ink); box-shadow: 2px 3px 0 var(--shade); }
+.orden.locked .or-icon { opacity: .55; }
+.or-icon { flex: none; width: 48px; height: 48px; display: grid; place-items: center; }
+.or-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.or-date { font-size: .85rem; }
+.orden-note .pixel { color: var(--ink); }

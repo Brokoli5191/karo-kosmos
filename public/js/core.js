@@ -1055,10 +1055,6 @@ const Sound = (() => {
     for (const [n, t, d] of seq) { K.tone(K.note(n), t, d, { type: 'square', v: .24 }); K.tone(K.note(n - 12), t, d, { type: 'triangle', v: .24 }); }
     [84, 88, 91].forEach((n, i) => K.tone(K.note(n), .9 + i * .05, .45 - i * .05, { type: 'sine', v: .1 }));
   }, { cls: 'fan', tonal: true });
-  R('formula', K => {
-    for (let i = 0; i < 7; i++) K.noise(i * .07, .05, { f: 2600 + (i % 3) * 500, q: 3, v: .35, a: .01 });  // Kritzeln
-    [96, 100, 103, 108, 103, 108].forEach((n, i) => K.tone(K.note(n), .45 + i * .06, .14, { type: 'sine', v: .12 })); // Glitzern
-  }, { cls: 'fan', tonal: true });
   // Item-Fund: die Formelkarte über dem Kopf (vier Töne aufwärts, Schimmer)
   R('itemGet', K => {
     [[67, 0], [71, .09], [74, .18], [79, .27]].forEach(([n, t]) => { K.tone(K.note(n), t, .08, { type: 'square', v: .24 }); K.tone(K.note(n - 12), t, .08, { type: 'triangle', v: .18 }); });

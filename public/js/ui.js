@@ -671,14 +671,19 @@ function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
   const worldWasDone = worldComplete(worldId);
   const res = Progress.complete(worldId, modeId, stars);
   if (typeof FbDock !== 'undefined') FbDock.refresh();
-  // Klang: Schularbeit = Noten-Jingle (aus „(n)“ in der Meldung), Welt neu geschafft = lange Fanfare, sonst kurze;
-  // danach je Stern ein Ping (1-2-3 aufsteigend), bei neuer Formel Kritzeln + Glitzern
+  // Klang: Schularbeit = Trommelwirbel, Punkte zählen hoch, die Note knallt als Pixel-Stempel (dann Noten-Jingle);
+  // Welt neu geschafft = lange Fanfare, sonst kurze. Danach je Stern ein Ping (1-2-3 aufsteigend), bei neuer Formel Item-Get.
+  // Nichts davon hält auf: Meldung (mit Note) und Knöpfe sind sofort da.
   const grade = modeId === 'boss' ? +((/\((\d)\)/.exec(msg) || [])[1] || 0) : 0;
+  const bm = grade ? /([\d.,]+) von (\d+) Punkten/.exec(msg) : null;
   const worldNow = !worldWasDone && worldComplete(worldId);
-  Sound.play(grade ? 'grade' : worldNow ? 'worldDone' : 'modeDone', { grade });
+  const lv = Fx.level(), still = lv === 'aus';
+  const roll = grade ? (still ? 0 : lv === 'dezent' ? .55 : 1.1) : 0;
+  if (grade && roll) Sound.play('drumroll', { dur: roll });
+  Sound.play(grade ? 'grade' : worldNow ? 'worldDone' : 'modeDone', { grade, when: roll });
   Haptics.buzz('modeDone');
   const shownStars = starless ? 0 : stars;
-  const t0 = grade ? 1.2 : worldNow ? 1.5 : 1.05;
+  const t0 = grade ? roll + (grade <= 2 ? .8 : .55) : worldNow ? 1.5 : 1.05;
   // Sterne starten leer und füllen sich einzeln, wenn der fliegende Stern landet (Ping + Summen genau dann)
   const starBox = starless ? null : h('div', { html: starsHTML(0, 3, true) });
   const slots = starBox ? $$('img', starBox) : [];
@@ -692,20 +697,61 @@ function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
     setTimeout(() => Haptics.buzz('star'), at * 1000);
   }
   if (starBox) starBox.firstChild.setAttribute('aria-label', `${shownStars} von 3 Sternen`);
-  if (res.newFormulas.length) Sound.play('formula', { when: t0 + shownStars * .28 + .1 });
-  Fx.confetti();
-  Figures.react('amazed', 1200); setTimeout(() => Figures.react('thumbs', 2000), 1250);
+  const tF = t0 + shownStars * .28 + .1;
   const formulas = allFormulas().filter(f => res.newFormulas.includes(f.id));
+  if (formulas.length) Sound.play('itemGet', { when: tF });
+  if (!grade) Fx.confetti();
+  Figures.cheer();
   const fBlocks = formulas.map(f => h('div', { html: `<b>${esc(f.title)}</b>${f.tex ? TeX.block(f.tex) : f.text ? `<div class="ftext">${rich(f.text)}</div>` : ''}` }));
-  fBlocks.forEach((el, i) => Fx.writeIn(el, Math.round((t0 + shownStars * .28 + .1) * 1000) + i * 250));
+  fBlocks.forEach((el, i) => Fx.writeIn(el, Math.round(tF * 1000) + i * 250));
   if (worldNow) Fx.pendingWorld = worldId; // Karte zeichnet beim nächsten Besuch den Weg zur nächsten Welt
+  // Schularbeit: Punkte und Note (für Screenreader steht beides von Anfang an in der Meldung darunter)
+  let gradeBox = null;
+  if (grade) {
+    const num = h('span', { class: 'gr-num' }, bm ? '0' : '');
+    const slot = h('span', { class: 'gr-slot' });
+    gradeBox = h('div', { class: 'grade-reveal', 'aria-hidden': 'true' },
+      bm ? h('div', { class: 'gr-pts pixel' }, num, ` / ${bm[2]} Punkte`) : null, slot);
+    const got = bm ? parseFloat(bm[1].replace(/\./g, '').replace(',', '.')) : 0;
+    const stampIt = () => {
+      if (!slot.isConnected) return;
+      slot.innerHTML = Sprites.img('orGrade' + grade, 5, { alt: '' });
+      slot.classList.add('in');
+      if (still) return;
+      Sound.play('stamp');
+      if (grade <= 4) { Fx.hitStop(70); Fx.shake(grade <= 2 ? 3 : 2, 160); }
+      const r = slot.getBoundingClientRect();
+      if (grade <= 2) setTimeout(() => Fx.celebrate(worldId, r.left + r.width / 2, r.top + r.height / 2), 120);
+      else if (typeof Particles !== 'undefined') Particles.burst(r.left + r.width / 2, r.bottom, 'dust', 6);
+    };
+    if (bm) Fx.countUp(num, 0, got, { ms: roll * 1000, fmt: v => v >= got ? bm[1] : String(Math.floor(v)) }).then(stampIt);
+    else setTimeout(stampIt, roll * 1000);
+  }
+  // Neue Formel = Item-Get: Schriftrolle rollt auf, ein paar Funken
+  const scroll = formulas.length ? frag(Sprites.img('itScroll', 4, { alt: '' })) : null;
+  if (scroll && !still) setTimeout(() => {
+    if (!scroll.isConnected) return;
+    if (typeof Anim !== 'undefined' && Anim.has('itScroll.unroll')) Anim.play(scroll, 'itScroll.unroll', { onEnd: () => { if (Anim.has('itScroll.shine')) Anim.play(scroll, 'itScroll.shine'); } });
+    if (typeof Particles !== 'undefined') Particles.at(scroll, 'spark', 8, { at: 'top' });
+  }, Math.round(tF * 1000));
+  if (worldNow) {
+    setTimeout(() => Fx.celebrate(worldId), Math.round(t0 * 1000));
+    if (typeof Music !== 'undefined' && Music.reward) setTimeout(() => Music.reward(), Math.round((t0 + .9) * 1000));
+  }
+  const run = (typeof Juice !== 'undefined' && Juice.run) || { miss: 0, best: 0, t0: Date.now() };
+  const detail = { world: worldId, mode: modeId, stars: shownStars, firstTime: !!res.firstTime, grade, mistakes: run.miss, bestStreak: run.best, ms: Date.now() - run.t0 };
+  setTimeout(() => {
+    document.dispatchEvent(new CustomEvent('kk-mode-done', { detail }));
+    if (worldNow) document.dispatchEvent(new CustomEvent('kk-world-done', { detail: { world: worldId } }));
+  }, 0);
   const box = h('div', { class: 'modal tape stack center fx-page' },
     h('h2', { class: 'ink' }, 'Geschafft!'),
+    gradeBox,
     starBox,
     h('p', { html: rich(msg || `Du hast **${esc(m.title)}** abgeschlossen.`) }),
     res.improved && !res.firstTime && !starless ? h('p', { class: 'muted' }, 'Neuer Bestwert!') : null,
     formulas.length ? h('div', { class: 'note stack-s', style: { textAlign: 'left' } },
-      h('div', { class: 'pixel ink' }, formulas.length === 1 ? 'Diese Formel hast du geübt:' : 'Diese Formeln hast du geübt:'),
+      h('div', { class: 'pixel ink item-get' }, scroll, h('span', {}, formulas.length === 1 ? 'Diese Formel hast du geübt:' : 'Diese Formeln hast du geübt:')),
       ...fBlocks
     ) : null,
     h('div', { class: 'row', style: { justifyContent: 'center' } },

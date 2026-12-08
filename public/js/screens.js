@@ -34,7 +34,6 @@ Router.add('karte', root => {
   themeBtn.addEventListener('click', () => {
     Theme.set(Theme.isDark() ? 'light' : 'dark');
     themeBtn.textContent = Theme.isDark() ? 'Tagpapier' : 'Nachtpapier';
-    Sound.play('click');
   });
 
   const head = h('div', { class: 'map-head' },
@@ -85,6 +84,9 @@ Router.add('karte', root => {
         h('span', { class: 'pixel red big' }, 'Mein Fehlerheft'),
         h('span', {}, n ? `${n} ${n === 1 ? 'Aufgabe' : 'Aufgaben'} zum Wiederholen` : 'Noch leer'));
     })(),
+    typeof Erfolge !== 'undefined' ? h('button', { class: 'note-btn note orden-note', type: 'button', onclick: () => Router.go('erfolge') },
+      h('span', { class: 'pixel ink big' }, 'Meine Orden'),
+      h('span', {}, `${Erfolge.count()} von ${Erfolge.LIST.length} gesammelt`)) : null,
     h('button', { class: 'note-btn note tilt-r info-note', type: 'button', onclick: () => Router.go('info') },
       h('span', { class: 'pixel ink' }, `Version ${APP.version}`),
       h('span', {}, 'Changelog & Einstellungen'))
@@ -209,8 +211,7 @@ Router.add('world', (root, p) => {
       ${pr.done ? '<span class="badge">geschafft</span>' : ''}`;
     card.addEventListener('click', () => {
       if (locked) { Sound.play('locked'); toast(m.lockedText || 'Noch gesperrt.'); return; }
-      Sound.play('click');
-      Router.go(`${w.id}-${m.id}`);
+        Router.go(`${w.id}-${m.id}`);
     });
     list.append(h('li', {}, card));
   });
@@ -442,6 +443,28 @@ function openFormelheft() {
 }
 
 /* ---------------- Info: Version, Changelog, Einstellungen ---------------- */
+/* ---------------- Orden (Erfolge) ---------------- */
+Router.add('erfolge', root => {
+  root.append(topbar({ title: 'Meine Orden', sub: `${Erfolge.count()} von ${Erfolge.LIST.length}`, back: 'karte', backLabel: 'Karte' }));
+  const list = h('ul', { class: 'orden-grid' });
+  for (const e of Erfolge.LIST) {
+    const got = Erfolge.has(e.id);
+    const t = got ? new Date(+Store.data.erfolge[e.id]) : null;
+    list.append(h('li', { class: 'orden' + (got ? ' got' : ' locked') },
+      h('span', { class: 'or-icon', html: Sprites.img(got ? 'e_' + e.id : 'orLocked', 3, { alt: '' }) }),
+      h('span', { class: 'or-txt' },
+        h('b', {}, e.title),
+        h('span', { class: 'muted' }, e.how),
+        got ? h('span', { class: 'or-date muted' }, 'erhalten am ' + t.toLocaleDateString('de-AT')) : h('span', { class: 'sr-only' }, 'noch nicht erhalten'))));
+  }
+  root.append(h('p', { class: 'muted' }, 'Orden gibt es für Ausdauer und Neugier. Für Sterne und Noten zählen sie nicht.'), list);
+  // Neue Orden: kurz glänzen lassen (nur die zuletzt erhaltenen, höchstens drei)
+  if (typeof Particles !== 'undefined') {
+    const recent = Erfolge.LIST.filter(e => Erfolge.has(e.id) && Date.now() - Store.data.erfolge[e.id] < 864e5).slice(-3);
+    recent.forEach((e, k) => { const im = $(`.orden:nth-child(${Erfolge.LIST.indexOf(e) + 1}) img`, list); if (im) setTimeout(() => Particles.at(im, 'spark', 5, { at: 'top' }), 300 + k * 200); });
+  }
+});
+
 Router.add('info', root => {
   const s = Store.data.settings;
   let infoSync = null;

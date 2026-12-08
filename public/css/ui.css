@@ -895,3 +895,25 @@ img[data-fig] { cursor: pointer; }
 }
 .tw-next img { display: block; }
 .bubble:has(.tw-next) { padding-right: 34px; }
+
+/* ---------- Abschluss: Notenstempel und Item-Get ---------- */
+.grade-reveal { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 96px; }
+.gr-pts { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.gr-slot { display: block; width: 60px; height: 60px; }
+.gr-slot.in > img { animation: gradeIn calc(var(--dur-m) * 1.2) steps(4, jump-none) both; transform-origin: 50% 70%; }
+@keyframes gradeIn {
+  0% { opacity: 0; transform: scale(2.4) rotate(-10deg); }
+  45% { opacity: 1; transform: scale(1.25, .75) rotate(-4deg); }
+  75% { transform: scale(.92, 1.1) rotate(-6deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-6deg); }
+}
+:root[data-fx="dezent"] .gr-slot.in > img { animation: fadeIn .18s ease-out both; transform: rotate(-6deg); }
+.item-get { display: flex; align-items: center; gap: 8px; }
+.item-get > img { flex: none; }
+
+/* ---------- Orden-Zettel ---------- */
+.erfolg-toast { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 8px 14px 8px 10px; }
+.erfolg-toast .et-icon { flex: none; display: grid; place-items: center; }
+.erfolg-toast .et-txt { display: flex; flex-direction: column; line-height: 1.2; }
+.erfolg-toast .et-k { font-size: .8rem; opacity: .85; }
+.erfolg-toast b { color: inherit; }

@@ -115,7 +115,7 @@ const Particles = (() => {
     return true;
   }
   function size() {
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    dpr = 1; // Pixel-Partikel (2 CSS-px je Sprite-Pixel) brauchen keine höhere Auflösung; pixelated skaliert scharf hoch
     W = innerWidth; H = innerHeight;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     if (cx) cx.imageSmoothingEnabled = false;
@@ -233,7 +233,17 @@ const Particles = (() => {
   function calm(on) { calmOn = !!on; }
   /** Bildschirmwechsel: Ambient aus, ruhig aus (laufende Bursts dürfen auslaufen) */
   function reset() { amb = null; calmOn = false; }
-  return { burst, at, define, ambient, calm, reset, px, U, get count() { return ps.length; }, get ambientType() { return amb ? amb.type : null; } };
+  /** Ebene und Frame-Bilder im Leerlauf vorbereiten: Sonst kostet der erste Burst (Konfetti!) einen Ruckler */
+  function warm() {
+    if (lv() === 'aus' || !layer()) return;
+    for (const t of ['dust', 'spark', 'stars', 'ink', 'smoke', 'note']) for (let i = 0; i < nFrames(t); i++) frameImg(t, i);
+    for (const c of COLORS) for (let i = 0; i < nFrames('confetti'); i++) frameImg('confetti', i, c);
+  }
+  if (typeof window !== 'undefined' && typeof document !== 'undefined' && window.addEventListener) {
+    // ≈ 2 ms (CPU ×4: 8 ms), fällt in den ersten Seitenaufbau, wo es niemand merkt
+    setTimeout(() => { try { warm(); } catch (e) { console.error(e); } }, 0);
+  }
+  return { burst, at, define, ambient, calm, reset, warm, px, U, get count() { return ps.length; }, get ambientType() { return amb ? amb.type : null; } };
 })();
 
 /* ---------------- Übergänge ----------------

@@ -20,10 +20,12 @@ const Haptics = {
    stamp(card, ok) ist der eine Punkt, an dem jede Antwort im Spiel bewertet wird. */
 const Juice = {
   streak: 0,
+  run: { miss: 0, best: 0, t0: Date.now() },   // je Bildschirm: Fehlversuche, beste Serie, Startzeit (für kk-mode-done)
   lastEl: null,           // zuletzt angetippte Antwort (Knopf, Eingabe) – Ziel für Haken/Kringel
   answer(ok, container) {
     if (ok) {
       this.streak++;
+      if (this.streak > this.run.best) this.run.best = this.streak;
       Sound.play('right');
       Haptics.buzz('right');
       if (this.streak === 3 || this.streak === 5 || this.streak === 10) {
@@ -32,6 +34,7 @@ const Juice = {
       }
     } else {
       this.streak = 0;
+      this.run.miss++;
       Sound.play('wrong');
       Haptics.buzz('wrong');
     }
@@ -87,6 +90,7 @@ const Juice = {
     if (!Sound.recent('book', .4)) Sound.play(d < depth ? 'pageBack' : 'page');
     depth = d;
     Juice.streak = 0;
+    Juice.run = { miss: 0, best: 0, t0: Date.now() };
   });
   // Comic: neues Bild = Umblättern (vor/zurück verschieden)
   const app = document.getElementById('app');
@@ -119,10 +123,11 @@ function soundBtn() {
     b.setAttribute('aria-pressed', String(on));
   };
   b.addEventListener('click', () => { Sound.setEnabled(!Sound.on); if (Sound.on) Sound.play('pen', { force: true }); });
-  document.addEventListener('kk-sound', draw);
+  b._draw = draw;   // ein globaler kk-sound-Hörer zeichnet alle Knöpfe neu (früher: ein Hörer je Topbar, nie entfernt)
   draw();
   return b;
 }
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('kk-sound', () => $$('.snd-top').forEach(b => b._draw && b._draw()));
 
 /** Kleiner Zettel beim ersten Start: „Mit Ton spielen?“ (gilt pro Gerät, wird nicht synchronisiert) */
 function askSoundOnce() {
@@ -241,6 +246,11 @@ const Fx = {
   /* ---- Konfetti aus Papierschnipseln und Pixel-Sternen: ≤ 120 Teilchen, ≤ 600 ms ---- */
   confetti() {
     if (!this.full()) return;
+    // 2.0: Pixel-Konfetti auf der dauerhaften Partikel-Ebene (kein neues Vollbild-Canvas je Aufruf → kein Ruckler beim Start)
+    if (typeof Particles !== 'undefined') {
+      const x = innerWidth / 2, y = innerHeight * .42;
+      if (Particles.burst(x, y, 'confetti', innerWidth < 500 ? 48 : 72, { life: .6 })) { Particles.burst(x, y, 'stars', 8, { life: .6 }); return; }
+    }
     const cv = h('canvas', { class: 'confetti' });
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const W = innerWidth, H = innerHeight;
@@ -395,6 +405,11 @@ const Figures = {
     return $$('img[data-fig]').filter(im => { const r = im.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; });
   },
   react(mood, ms = 2000) { if (Fx.on()) this.visible().forEach((im, k) => setTimeout(() => this.set(im, mood, ms), k * 90)); },
+  /** Jubel (cheer, sonst Sprung, sonst Daumen) für bis zu drei sichtbare Figuren */
+  cheer() {
+    if (!Fx.on()) return;
+    this.visible().slice(0, 3).forEach((im, k) => setTimeout(() => this.act(im, Anim.has(this.fig(im) + '.cheer') ? 'cheer' : 'jump', 'thumbs'), k * 90));
+  },
   /** Reaktion auf eine Antwort: richtig = Lächeln, Serie = Sprung/Jubel, falsch = freundliches Stolpern */
   answer(ok, streak) {
     if (!Fx.on()) return;

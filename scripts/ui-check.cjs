@@ -115,19 +115,26 @@ async function loops(b) {
 
 async function confettiFps(b) {
   console.log('4 Bildrate beim Konfetti, 360×780');
+  // Je Stufe drei Messungen auf frischen Seiten (erstes Konfetti = kalter Pfad), gewertet wird der Median:
+  // Ein einzelnes 600-ms-Fenster kippt sonst schon, wenn nebenher ein anderer Prozess rechnet.
+  const med = a => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
   for (const rate of [1, 4]) {
-    const p = await b.newPage({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 3 });
-    await p.goto(BASE + '#w1'); await p.waitForTimeout(500); await skipAsk(p);
-    const cdp = await p.context().newCDPSession(p);
-    await cdp.send('Emulation.setCPUThrottlingRate', { rate });
-    const r = await p.evaluate(() => new Promise(res => {
-      Fx.confetti();
-      const times = []; let last = performance.now(); const t0 = last;
-      const f = now => { times.push(now - last); last = now; if (now - t0 < 600) requestAnimationFrame(f); else res({ n: times.length, worst: Math.max(...times.slice(1)), fps: times.length / ((now - t0) / 1000) }); };
-      requestAnimationFrame(f);
-    }));
-    check(r.fps >= 50 && r.worst <= 34, `CPU ×${rate}: ${Math.round(r.fps)} fps, längstes Bild ${Math.round(r.worst)} ms`);
-    await p.close();
+    const runs = [];
+    for (let k = 0; k < 3; k++) {
+      const p = await b.newPage({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 3 });
+      await p.goto(BASE + '#w1'); await p.waitForTimeout(500); await skipAsk(p);
+      const cdp = await p.context().newCDPSession(p);
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate });
+      runs.push(await p.evaluate(() => new Promise(res => {
+        Fx.confetti();
+        const times = []; let last = performance.now(); const t0 = last;
+        const f = now => { times.push(now - last); last = now; if (now - t0 < 600) requestAnimationFrame(f); else res({ n: times.length, worst: Math.max(...times.slice(1)), fps: times.length / ((now - t0) / 1000) }); };
+        requestAnimationFrame(f);
+      })));
+      await p.close();
+    }
+    const fps = med(runs.map(r => r.fps)), worst = med(runs.map(r => r.worst));
+    check(fps >= 50 && worst <= 34, `CPU ×${rate}: ${Math.round(fps)} fps, längstes Bild ${Math.round(worst)} ms (Median aus 3; Einzelwerte ${runs.map(r => Math.round(r.worst)).join('/')} ms)`);
   }
 }
 

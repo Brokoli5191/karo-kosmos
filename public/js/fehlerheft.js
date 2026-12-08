@@ -160,7 +160,10 @@ const Fehlerheft = (() => {
       if (info.card._feMissed || info.card._feCounted) return; // nur „auf Anhieb“ zählt, und nur einmal je Karte
       info.card._feCounted = true;
       const r = hit(info);
-      if (r === 'gone' && typeof toast === 'function') setTimeout(() => toast('Aus dem Fehlerheft gestrichen!'), 600);
+      if (r === 'gone') {
+        document.dispatchEvent(new CustomEvent('kk-fehler-weg', { detail: { id: info.id } }));
+        if (typeof toast === 'function') setTimeout(() => toast('Aus dem Fehlerheft gestrichen!'), 600);
+      }
     });
   }
 
