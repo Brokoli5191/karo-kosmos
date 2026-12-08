@@ -79,6 +79,12 @@ Router.add('karte', root => {
     h('button', { class: 'note-btn note tape', type: 'button', onclick: () => Router.go('formelheft') },
       h('span', { class: 'pixel ink big' }, 'Mein Formelheft'),
       h('span', {}, `${formelCount.got} von ${formelCount.all} Formeln freigeschaltet`)),
+    (() => {
+      const n = Fehlerheft.list().length;
+      return h('button', { class: 'note-btn note tilt-l fe-note', type: 'button', onclick: () => Router.go('fehlerheft') },
+        h('span', { class: 'pixel red big' }, 'Mein Fehlerheft'),
+        h('span', {}, n ? `${n} ${n === 1 ? 'Aufgabe' : 'Aufgaben'} zum Wiederholen` : 'Noch leer'));
+    })(),
     h('button', { class: 'note-btn note tilt-r info-note', type: 'button', onclick: () => Router.go('info') },
       h('span', { class: 'pixel ink' }, `Version ${APP.version}`),
       h('span', {}, 'Changelog & Einstellungen'))
@@ -243,6 +249,78 @@ Router.add('mode', (root, p) => {
     done: () => Progress.isDone(w.id, m.id)
   };
   return m.render(body, ctx);
+});
+
+/* ---------------- Mein Fehlerheft ---------------- */
+Router.add('fehlerheft', root => {
+  const draw = () => {
+    root.innerHTML = '';
+    const items = Fehlerheft.list(), rep = Fehlerheft.replayable().length;
+    root.append(topbar({ title: 'Mein Fehlerheft', sub: items.length ? `${items.length} ${items.length === 1 ? 'Aufgabe' : 'Aufgaben'}` : 'leer', back: 'karte', backLabel: 'Karte' }));
+    if (!items.length) {
+      root.append(h('div', { class: 'sheet stack' }, profSays('Dein Fehlerheft ist leer. Jede Aufgabe, die du falsch beantwortest, landet von selbst hier. Dann kannst du sie gezielt wiederholen.')));
+      return;
+    }
+    root.append(h('div', { class: 'note crumbs', html: rich(`Hier sammeln sich deine falsch beantworteten Aufgaben. Beantwortest du eine **${Fehlerheft.NEED}-mal hintereinander auf Anhieb richtig**, wird sie gestrichen.`) }));
+    if (rep) root.append(h('div', { class: 'row', style: { justifyContent: 'center', margin: '14px 0' } },
+      h('button', { class: 'btn primary', onclick: () => Router.go('wiederholen') }, `Wiederholen (${Math.min(Fehlerheft.ROUND, rep)} ${Math.min(Fehlerheft.ROUND, rep) === 1 ? 'Aufgabe' : 'Aufgaben'})`)));
+    for (const wi of WORLD_INDEX) {
+      const mine = items.filter(e => e.w === wi.id);
+      if (!mine.length) continue;
+      root.append(h('section', { class: 'sheet lined stack-s fe-world' },
+        h('h2', {}, `Welt ${wi.num} · ${wi.title}`),
+        ...mine.map(e => {
+          const { m } = Fehlerheft.modeOf(e);
+          const dots = h('span', { class: 'fe-dots', 'aria-label': `${e.s || 0} von ${Fehlerheft.NEED} auf Anhieb richtig` },
+            ...Array.from({ length: Fehlerheft.NEED }, (_, k) => h('i', { class: k < (e.s || 0) ? 'on' : '' })));
+          const del = h('button', { class: 'btn ghost small', type: 'button' }, 'Streichen');
+          del.addEventListener('click', () => { Fehlerheft.remove(e.id); Sound.play('scratch'); draw(); });
+          return h('div', { class: 'fe-item' },
+            h('div', { class: 'fe-mode pixel' }, (m ? m.title : 'Modus').replace(/[a-zäöüß]/g, c => c.toUpperCase())), // γ bleibt γ
+            h('div', { class: 'fe-q', html: rich(e.d && e.d.q ? e.d.q : '') }),
+            h('div', { class: 'fe-meta row' },
+              h('span', { class: 'muted' }, `${e.n || 1}× falsch`), dots,
+              e.k === 'ref' || !Fehlerheft.KINDS.includes(e.k) ? h('button', { class: 'btn small', type: 'button', onclick: () => Router.go(`${e.w}-${e.m}`) }, 'Im Modus üben') : null,
+              del));
+        })));
+    }
+  };
+  draw();
+});
+
+/* Wiederholen: bis zu 10 Aufgaben aus dem Fehlerheft, gemischt, eine pro Seite */
+Router.add('wiederholen', root => {
+  const picked = Fehlerheft.pick();
+  root.append(topbar({ title: 'Wiederholen', sub: 'aus dem Fehlerheft', back: 'fehlerheft', backLabel: 'Fehlerheft' }));
+  if (!picked.length) { Router.back('fehlerheft'); return; }
+  const before = new Set(Fehlerheft.list().map(e => e.id));
+  const cards = [];
+  const flow = qFlow({
+    label: 'Aufgabe', total: picked.length,
+    make: (i, done, next) => {
+      const e = picked[i];
+      const { w, m } = Fehlerheft.modeOf(e);
+      const card = Fehlerheft.build(e, next) || h('div', { class: 'q-card' }, 'Diese Aufgabe gibt es nicht mehr.');
+      cards.push(card);
+      const wrap = h('div', { class: 'stack-s' }, h('div', { class: 'fe-from pixel' }, `${w ? 'Welt ' + w.num : ''}${m ? ' · ' + m.title : ''}`), card);
+      return wrap;
+    },
+    onAll: () => {
+      const first = cards.filter(c => !c._feMissed).length;
+      const now = new Set(Fehlerheft.list().map(e => e.id));
+      const gone = [...before].filter(id => !now.has(id)).length;
+      Sound.play('modeDone'); Haptics.buzz('modeDone'); Fx.confetti();
+      Figures.react('thumbs', 2000);
+      const left = Fehlerheft.list().length;
+      flow.el.after(h('div', { class: 'sheet stack center fe-done' },
+        h('h2', { class: 'ink' }, 'Runde geschafft!'),
+        h('p', {}, `${first} von ${picked.length} auf Anhieb richtig.` + (gone ? ` ${gone === 1 ? 'Eine Aufgabe ist' : gone + ' Aufgaben sind'} jetzt gestrichen.` : '')),
+        h('div', { class: 'row', style: { justifyContent: 'center' } },
+          Fehlerheft.replayable().length ? h('button', { class: 'btn primary', onclick: () => Router.go('wiederholen') }, 'Noch eine Runde') : null,
+          h('button', { class: 'btn', onclick: () => Router.back('fehlerheft') }, left ? 'Zum Fehlerheft' : 'Fehlerheft ist leer!'))));
+    }
+  });
+  root.append(h('div', { class: 'mode-body' }, flow.el));
 });
 
 /* ---------------- Formelheft ---------------- */

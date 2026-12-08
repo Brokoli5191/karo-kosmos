@@ -235,6 +235,7 @@ function mcq({ q, label = '', opts, hint = '', explain = '', more = '', mix = tr
     fbSlot.append(feedback(true, { title: 'Schon gelöst.', reason: right.why || explain, more }));
   }
   card.append(list, fbSlot);
+  if (typeof Fehlerheft !== 'undefined') Fehlerheft.tag(card, 'mcq', arguments[0]); // Bauanleitung fürs Fehlerheft
   return withFoot(card);
 }
 
@@ -331,6 +332,7 @@ function numq({ q, label = '', unit = '', answer, tol = null, rel = 0.02, hint =
       : { title: 'Schon gelöst.', reason: explain || solution }));
   }
   card.append(h('div', { class: 'num-row' }, inp, unit ? h('span', { class: 'unit', html: rich(unit) }) : null, btn), fbSlot);
+  if (typeof Fehlerheft !== 'undefined') Fehlerheft.tag(card, 'numq', arguments[0]); // Bauanleitung fürs Fehlerheft
   return withFoot(card);
 }
 
@@ -948,6 +950,7 @@ function orderq({ q, label = '', steps, free = [], task = '', intro = 'So geht�
     fb.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
     if (onMiss) onMiss(mistakes);
   });
+  if (typeof Fehlerheft !== 'undefined') Fehlerheft.tag(card, 'orderq', arguments[0]); // Bauanleitung fürs Fehlerheft
   return card;
 }
 
@@ -1046,6 +1049,7 @@ function gapq({ q = 'Ergänze die Lücke.', label = '', text, gaps, task = '', d
     if (onMiss) onMiss(mistakes, wrong.length);
   });
   render();
+  if (typeof Fehlerheft !== 'undefined') Fehlerheft.tag(card, 'gapq', arguments[0]); // Bauanleitung fürs Fehlerheft
   return card;
 }
 

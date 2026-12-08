@@ -195,3 +195,18 @@ ul.clog { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column;
 .walker img { display: block; width: 18px; height: 22px; }
 .world-stamp { top: -6px; right: auto; left: 40%; --rot: -8deg; }
 .world-stamp .stamp-ink { font-size: 1.1rem; }
+
+/* ---------- Mein Fehlerheft ---------- */
+.fe-note .pixel.red { color: var(--red); }
+.fe-world { margin-top: 14px; }
+.fe-item { padding: 10px 0 12px; border-bottom: 1.5px dashed var(--margin-line); }
+.fe-item:last-child { border-bottom: 0; }
+.fe-mode { font-size: .78rem; color: var(--red); letter-spacing: .05em; }
+.fe-q { margin: 4px 0 6px; display: -webkit-box; -webkit-line-clamp: 4; line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.fe-meta { gap: 10px; align-items: center; flex-wrap: wrap; }
+.fe-dots { display: inline-flex; gap: 4px; }
+.fe-dots i { width: 11px; height: 11px; border: 2px solid var(--ink); border-radius: 50%; }
+.fe-dots i.on { background: var(--ink); }
+.fe-from { font-size: .78rem; color: var(--pencil); letter-spacing: .05em; }
+.fe-done { margin-top: 16px; }
+.note.tilt-l { transform: rotate(-.8deg); }

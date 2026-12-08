@@ -9,6 +9,8 @@
    - parts (Zwischenstände): pro Schlüssel gewinnt der neuere Stand (Zeitstempel t).
      Ein Abschluss schreibt { t } und leert damit den Zwischenstand auf allen Geräten.
    - drafts: neuerer Eintrag gewinnt ({v, t}), bei gleichem t entscheidet der Wert
+   - fehler (Fehlerheft): pro Eintrag gewinnt der neuere Stand (last-write-wins über t).
+     Gestrichene Einträge bleiben als Grabstein { t, x: 1 }, damit das Streichen alle Geräte erreicht.
    - settings werden nie synchronisiert (clean() wirft sie raus)
    ===================================================================== */
 (function (root) {
@@ -17,7 +19,15 @@
   const num = v => (Number.isFinite(+v) ? +v : 0);
   const epochOf = v => Math.max(0, Math.floor(num(v)));
 
-  function empty(epoch) { return { modes: {}, parts: {}, drafts: {}, epoch: epochOf(epoch), updatedAt: 0 }; }
+  function empty(epoch) { return { modes: {}, parts: {}, drafts: {}, fehler: {}, epoch: epochOf(epoch), updatedAt: 0 }; }
+
+  /** Fehlerheft: nur Objekte mit gültigem Zeitstempel */
+  function cleanFehler(f) {
+    const out = {};
+    if (!isObj(f)) return out;
+    for (const k of Object.keys(f)) if (isObj(f[k]) && Number.isFinite(+f[k].t)) out[k] = f[k];
+    return out;
+  }
 
   /** Nur die synchronisierten Felder, sauber typisiert */
   function clean(p) {
@@ -26,6 +36,7 @@
       modes: isObj(p.modes) ? p.modes : {},
       parts: isObj(p.parts) ? p.parts : {},
       drafts: isObj(p.drafts) ? p.drafts : {},
+      fehler: cleanFehler(p.fehler),
       epoch: epochOf(p.epoch),
       updatedAt: num(p.updatedAt)
     };
@@ -72,6 +83,11 @@
       if (!(k in a.drafts)) { out.drafts[k] = draft(b.drafts[k]); continue; }
       if (!(k in b.drafts)) { out.drafts[k] = draft(a.drafts[k]); continue; }
       out.drafts[k] = newerDraft(draft(a.drafts[k]), draft(b.drafts[k]));
+    }
+    for (const k of new Set(Object.keys(a.fehler).concat(Object.keys(b.fehler)))) {
+      if (!(k in a.fehler)) out.fehler[k] = b.fehler[k];
+      else if (!(k in b.fehler)) out.fehler[k] = a.fehler[k];
+      else out.fehler[k] = newerPart(a.fehler[k], b.fehler[k]);
     }
     return out;
   }

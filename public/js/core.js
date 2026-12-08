@@ -422,7 +422,7 @@ const Store = (() => {
   let available = true;
 
   const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
-  const fpOf = d => JSON.stringify([d.modes, d.parts, d.drafts, d.epoch]);
+  const fpOf = d => JSON.stringify([d.modes, d.parts, d.drafts, d.fehler, d.epoch]);
   let lastFp = '';
   /* Zwischenstände (parts) tragen einen Zeitstempel t: Beim Sync gewinnt der neuere.
      t wird hier zentral gesetzt, sobald sich der Inhalt eines Eintrags ändert.
@@ -451,7 +451,7 @@ const Store = (() => {
     }
   }
 
-  function fresh() { return { modes: {}, parts: {}, drafts: {}, epoch: 0, updatedAt: 0, settings: { sound: false, soundAsked: false, volume: .8, vibrate: true, fx: 'auto', theme: 'auto' }, sync: { email: null, knownEpoch: 0 } }; }
+  function fresh() { return { modes: {}, parts: {}, drafts: {}, fehler: {}, epoch: 0, updatedAt: 0, settings: { sound: false, soundAsked: false, volume: .8, vibrate: true, fx: 'auto', theme: 'auto' }, sync: { email: null, knownEpoch: 0 } }; }
 
   function load() {
     let raw = null;
@@ -459,7 +459,7 @@ const Store = (() => {
     try { data = raw ? JSON.parse(raw) : fresh(); } catch (e) { data = fresh(); }
     if (!isObj(data)) data = fresh();
     const f = fresh();
-    for (const k of ['modes', 'parts', 'drafts', 'settings', 'sync']) if (!isObj(data[k])) data[k] = f[k];
+    for (const k of ['modes', 'parts', 'drafts', 'fehler', 'settings', 'sync']) if (!isObj(data[k])) data[k] = f[k];
     data.settings = Object.assign(f.settings, data.settings);
     data.sync = Object.assign(f.sync, data.sync);
     data.updatedAt = +data.updatedAt || 0;
