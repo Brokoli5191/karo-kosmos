@@ -82,3 +82,25 @@ Moduskarte darf `music: 'calm' | 'lively'` tragen (sonst: comic/spick ruhig, bos
 
 ## 11. Erfolge
 `Erfolge.LIST`, `Erfolge.has(id)`, `Erfolge.unlock(id)`. Speicher `Store.data.erfolge = { id: t }`, Sync monoton (Vereinigung, kleinster Zeitstempel).
+Freischalten: Toast mit Orden-Icon und `erfolg`-Klang, nie während einer Prüfung (wird bis zum Ende aufgehoben). Seite `#erfolge` (von der Karte verlinkt).
+Icons: `SPR['e_' + id]`, 16×16, Gruppe `orden`. Noch nicht erreichte Erfolge zeigen `orLocked` mit Titel, Bedingung bleibt lesbar.
+
+| id | Titel | Bedingung |
+|---|---|---|
+| `ersterModus` | Erster Schritt | ersten Modus abgeschlossen |
+| `ersteWelt` | Weltenbummler | erste Welt vollständig (alle Modi mit Sternen + Boss) |
+| `alleWelten` | Kosmos-Kenner | alle 9 Welten vollständig |
+| `serie10` | Lauf | 10 richtige Antworten in Folge |
+| `serie25` | Unaufhaltsam | 25 richtige Antworten in Folge |
+| `fehlerfrei` | Sauber gearbeitet | einen Modus ohne Fehler abgeschlossen |
+| `sehrGut` | Sehr gut | eine Schularbeit (Boss) mit Note 1 |
+| `auszeichnung` | Mit ausgezeichnetem Erfolg | alle 9 Schularbeiten mit Note 1 |
+| `zweiterAnlauf` | Zweiter Anlauf | eine Schularbeit bestanden, die vorher „Nicht genügend“ war |
+| `aufgeraeumt` | Aufgeräumt | 5 Einträge im Fehlerheft erledigt |
+| `sternsammler` | Sternsammler | die Hälfte aller Sterne |
+| `sternenhimmel` | Sternenhimmel | alle Sterne |
+| `leseratte` | Leseratte | alle Comics fertig gelesen |
+| `spickzettel` | Spickzettel-Sammlung | alle Spickzettel freigeschaltet |
+| `kitzlig` | Kitzlig | Prof. Gamma 10-mal angetippt |
+| `nachtschicht` | Nachtschicht | nach 22 Uhr einen Modus abgeschlossen |
+| `ohrwurm` | Ohrwurm | 10 Minuten mit Musik gespielt |
