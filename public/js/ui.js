@@ -15,12 +15,124 @@ function topbar({ title, sub = '', back = 'karte', backLabel = 'Zurück', right 
   return bar;
 }
 
-function profSays(html, { scale = 3, who = 'Prof. Gamma', sprite = 'prof', over = null } = {}) {
-  return h('div', { class: 'prof' },
-    Sprites.el(sprite, scale, { alt: who, over }),
-    h('div', { class: 'bubble', html: `<span class="who">${esc(who)}</span>${rich(html)}` })
-  );
+/**
+ * Prof-Sprechblase. side: 'left' (Figur links, Standard), 'right' (Figur rechts) oder 'top' (Figur über der Blase).
+ * Umriss, Füllung, Versatzschatten und Zipfel sind EIN SVG-Pfad (BubbleTail): kein Loch, keine Doppellinie am Ansatz.
+ * Wo der Zipfel sitzt, ergibt sich aus der tatsächlichen Lage der Figur – auch wenn ein Layout sie umstellt.
+ */
+function profSays(html, { scale = 3, who = 'Prof. Gamma', sprite = 'prof', over = null, side = 'left' } = {}) {
+  const fig = Sprites.el(sprite, scale, { alt: who, over });
+  if (fig) { fig.dataset.sprite = sprite; fig.classList.add('prof-fig'); }
+  const bubble = h('div', { class: 'bubble', html: `<span class="who">${esc(who)}</span>${rich(html)}` });
+  const box = h('div', { class: 'prof' + (side !== 'left' ? ' side-' + side : '') }, fig, bubble);
+  BubbleTail.attach(box);
+  return box;
 }
+
+/* Sprechblase als ein Pfad: abgerundetes Rechteck (Radien aus dem CSS) mit eingesetztem Zipfel.
+   Neu berechnet nur bei Größenänderung (ResizeObserver), nie pro Frame. */
+const BubbleTail = (() => {
+  // Mund der Figur als Anteil der Sprite-Größe (Kontur eingerechnet); Prof: rote Lippen in Zeile 13 von 22
+  const MOUTH = { prof: [.5, .6], einstein: [.5, .47], michelson: [.5, .47], morley: [.5, .47] };
+  const NS = 'http://www.w3.org/2000/svg';
+  let ro = null;
+  const r1 = n => Math.round(n * 10) / 10;
+  function radii(cs) {
+    const c = k => { const v = cs[k].split(' ').map(parseFloat); return [v[0] || 0, (v[1] != null ? v[1] : v[0]) || 0]; };
+    return { tl: c('borderTopLeftRadius'), tr: c('borderTopRightRadius'), br: c('borderBottomRightRadius'), bl: c('borderBottomLeftRadius') };
+  }
+  /** Lage der Figur relativ zur Blase → Seite des Zipfels */
+  function sideOf(b, f) {
+    if (f.right <= b.left + 4) return 'left';
+    if (f.left >= b.right - 4) return 'right';
+    if (f.bottom <= b.top + 4) return 'top';
+    if (f.top >= b.bottom - 4) return 'bottom';
+    return null;
+  }
+  /**
+   * Geometrie (reine Rechnung, in Node testbar). W/H = Blasengröße, R = Eckradien [h, v], side, mouth = Zielpunkt
+   * relativ zur Blase, reach = Abstand Blasenrand → Figur. Rückgabe { d, base:[a, b], tip:[x, y], side }.
+   */
+  function geometry(W, H, R, side, mouth, reach) {
+    const i = 1; // Strichmitte: der Strich (2 px) liegt wie der alte Rand ganz in der Blase
+    const x0 = i, y0 = i, x1 = W - i, y1 = H - i;
+    const tl = [R.tl[0] - i, R.tl[1] - i], tr = [R.tr[0] - i, R.tr[1] - i], br = [R.br[0] - i, R.br[1] - i], bl = [R.bl[0] - i, R.bl[1] - i];
+    const vert = side === 'left' || side === 'right';
+    // gerades Stück der Kante: Abstand zu jeder Rundung ≥ Radius + 6 px
+    const lo = vert ? y0 + (side === 'left' ? tl[1] : tr[1]) + 6 : x0 + (side === 'top' ? tl[0] : bl[0]) + 6;
+    const hi = vert ? y1 - (side === 'left' ? bl[1] : br[1]) - 6 : x1 - (side === 'top' ? tr[0] : br[0]) - 6;
+    const room = hi - lo;
+    const bw = clamp(room, 6, 14);
+    const want = vert ? mouth[1] : mouth[0];
+    let c = room >= bw ? clamp(want, lo + bw / 2, hi - bw / 2) : (lo + hi) / 2;
+    const a = c - bw / 2, b = c + bw / 2;
+    // Spitze: Richtung Mund, endet 2 px vor der Figur, Länge 8…24 px
+    const edge = side === 'left' ? x0 : side === 'right' ? x1 : side === 'top' ? y0 : y1;
+    const out = side === 'left' || side === 'top' ? -1 : 1;
+    const len = clamp((reach || 12) - 2, 8, 24);
+    const across = vert ? mouth[1] - c : mouth[0] - c;
+    const dist = Math.max(1, vert ? Math.abs(mouth[0] - edge) : Math.abs(mouth[1] - edge));
+    const slide = clamp(across * len / dist, -len * .8, len * .8);
+    const tip = vert ? [edge + out * len, c + slide] : [c + slide, edge + out * len];
+    const A = (r, x, y) => `A${r1(r[0])} ${r1(r[1])} 0 0 1 ${r1(x)} ${r1(y)}`;
+    const T = p => `L${r1(p[0])} ${r1(p[1])}`;
+    let d = `M${r1(x0 + tl[0])} ${y0}`;
+    if (side === 'top') d += `H${r1(a)}${T(tip)}L${r1(b)} ${y0}`;
+    d += `H${r1(x1 - tr[0])}${A(tr, x1, y0 + tr[1])}`;
+    if (side === 'right') d += `V${r1(a)}${T(tip)}L${x1} ${r1(b)}`;
+    d += `V${r1(y1 - br[1])}${A(br, x1 - br[0], y1)}`;
+    if (side === 'bottom') d += `H${r1(b)}${T(tip)}L${r1(a)} ${y1}`;
+    d += `H${r1(x0 + bl[0])}${A(bl, x0, y1 - bl[1])}`;
+    if (side === 'left') d += `V${r1(b)}${T(tip)}L${x0} ${r1(a)}`;
+    d += `V${r1(y0 + tl[1])}${A(tl, x0 + tl[0], y0)}Z`;
+    return { d, base: [a, b], tip, side };
+  }
+  function layout(box) {
+    const bubble = box.querySelector(':scope > .bubble'), fig = box.querySelector(':scope > .prof-fig');
+    if (!bubble || !bubble.isConnected) return;
+    const W = bubble.offsetWidth, H = bubble.offsetHeight;
+    if (!W || !H) return;
+    const br = bubble.getBoundingClientRect();
+    let side = null, mouth = [0, H / 2], reach = 12;
+    if (fig) {
+      const fr = fig.getBoundingClientRect();
+      side = sideOf(br, fr);
+      const m = MOUTH[fig.dataset.sprite] || [.5, .45];
+      // Rechnung im Koordinatensystem der Blase (Bildschirm-Rechtecke, Blase selbst ist nicht transformiert)
+      const sx = W / (br.width || W), sy = H / (br.height || H);
+      mouth = [(fr.left + fr.width * m[0] - br.left) * sx, (fr.top + fr.height * m[1] - br.top) * sy];
+      reach = side === 'left' ? br.left - fr.right : side === 'right' ? fr.left - br.right : side === 'top' ? br.top - fr.bottom : fr.top - br.bottom;
+      reach *= sx;
+    }
+    let svg = bubble._tail;
+    if (!side) { bubble.classList.remove('drawn'); if (svg) svg.style.display = 'none'; return; }
+    const g = geometry(W, H, radii(getComputedStyle(bubble)), side, mouth, reach);
+    if (!svg) {
+      svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('class', 'bubble-svg');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.innerHTML = '<g filter="url(#wobble-bubble)"><path class="bs"/><path class="bf"/></g>';
+      bubble.prepend(svg);
+      bubble._tail = svg;
+    }
+    svg.style.display = '';
+    svg.setAttribute('width', W); svg.setAttribute('height', H);
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    for (const p of svg.querySelectorAll('path')) p.setAttribute('d', g.d);
+    svg.dataset.side = g.side;
+    svg.dataset.tip = g.tip.map(r1).join(',');
+    svg.dataset.base = g.base.map(r1).join(',');
+    bubble.classList.add('drawn');
+  }
+  function attach(box) {
+    if (typeof ResizeObserver === 'undefined') return; // ohne RO bleibt der CSS-Rand (ohne Zipfel)
+    if (!ro) ro = new ResizeObserver(es => { for (const e of es) { const b = e.target.closest('.prof'); if (b) layout(b); } });
+    ro.observe(box);
+    const b = box.querySelector(':scope > .bubble');
+    if (b) ro.observe(b);
+  }
+  return { attach, layout, geometry, MOUTH };
+})();
 
 /** Warum?-Knopf mit aufklappbarer Erklärung (open: gleich aufgeklappt) */
 function why(html, label = 'Warum?', open = false) {

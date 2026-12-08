@@ -23,18 +23,16 @@
   filter: url(#wobble2);
   pointer-events: none;
 }
-.bubble::after {
-  content: "";
-  position: absolute;
-  left: -11px;
-  bottom: 16px;
-  width: 14px;
-  height: 14px;
-  background: var(--sheet);
-  border-left: 2px solid var(--text);
-  border-bottom: 2px solid var(--text);
-  transform: skewY(-30deg) rotate(10deg);
-}
+/* Mit SVG (BubbleTail): Umriss, Füllung, Schatten und Zipfel kommen aus einem Pfad; Rand und Hintergrund des Elements weichen. */
+.bubble { isolation: isolate; }
+.bubble.drawn { background: transparent; box-shadow: none; }
+.bubble.drawn::before { display: none; }
+.bubble-svg { position: absolute; left: 0; top: 0; overflow: visible; z-index: -1; pointer-events: none; }
+.bubble-svg .bs { fill: var(--shade); transform: translate(2px, 3px); }
+.bubble-svg .bf { fill: var(--sheet); stroke: var(--text); stroke-width: 2; stroke-linejoin: round; }
+.prof.side-right { flex-direction: row-reverse; }
+.prof.side-top { flex-direction: column; align-items: flex-start; gap: 12px; }
+.prof.side-top > .bubble { align-self: stretch; }
 .bubble .who { font-family: var(--font-pixel); font-size: .8rem; color: var(--ink); display: block; margin-bottom: 2px; }
 
 /* ---------- Warum?-Klappe ---------- */

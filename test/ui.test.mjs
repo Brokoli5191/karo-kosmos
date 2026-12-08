@@ -142,3 +142,32 @@ test('bossPct: Schwellen ohne Gleitkomma-Rauschen, Anzeige abgerundet, alle neun
     assert.ok(!/fmt\(pct,/.test(s), `W${w}: Prozent darf nicht gerundet angezeigt werden`);
   }
 });
+
+test('Sprechblase: Zipfel sitzt auf dem geraden Stück der Kante und zielt Richtung Mund', () => {
+  const { BubbleTail } = vm.runInContext('({ BubbleTail })', ctx);
+  const R = { tl: [18, 20], tr: [22, 16], br: [20, 22], bl: [16, 18] };
+  for (const [W, H] of [[246, 71], [226, 233], [900, 60], [120, 48]]) {
+    for (const side of ['left', 'right', 'top', 'bottom']) {
+      const vert = side === 'left' || side === 'right';
+      // Mund weit unten (Figur am unteren Rand) – der Ansatz darf trotzdem nicht in die Rundung
+      const mouth = vert ? [side === 'left' ? -40 : W + 40, H - 4] : [4, side === 'top' ? -30 : H + 30];
+      const g = BubbleTail.geometry(W, H, R, side, mouth, 10);
+      assert.equal(g.side, side);
+      assert.ok(g.base[1] - g.base[0] >= 6, `Ansatzbreite ${side} ${W}×${H}`);
+      assert.match(g.d, /^M[\d. ]+.*Z$/);
+      assert.ok(!/NaN/.test(g.d), g.d);
+      if (vert && H >= 60) {
+        const rb = side === 'left' ? R.bl[1] : R.br[1];
+        assert.ok(H - g.base[1] >= rb + 6 - 1e-9, `Abstand von unten ${side} ${W}×${H}: ${H - g.base[1]}`);
+        // Spitze außerhalb der Blase, Richtung Mund (nach unten geneigt)
+        assert.ok(side === 'left' ? g.tip[0] < 0 : g.tip[0] > W);
+        assert.ok(g.tip[1] > (g.base[0] + g.base[1]) / 2);
+      }
+      if (!vert && W >= 120) {
+        const rl = side === 'top' ? R.tl[0] : R.bl[0];
+        assert.ok(g.base[0] >= rl + 6 - 1e-9);
+        assert.ok(side === 'top' ? g.tip[1] < 0 : g.tip[1] > H);
+      }
+    }
+  }
+});
