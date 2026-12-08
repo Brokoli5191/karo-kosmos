@@ -62,16 +62,18 @@
     const arms2 = (h, h2 = h) => [['L', h], ['R', h2]];
     const A = {};
 
-    A.idle = { fps: 3, loop: true, frames: [f({}), f({}), f({ sq: 1 }), f({})] };
+    /* Atmen: 2 Frames oben, 2 gestaucht, gleich lang ein- wie ausatmen (4 Frames laut Auftrag, fps 3, Zyklus 1,3 s) */
+    A.idle = { fps: 3, loop: true, frames: [f({}), f({}), f({ sq: 1 }), f({ sq: 1 })] };
     A.blink = { fps: 10, frames: [f({ eyes: 'half' }), f({ eyes: 'closed' }), f({ eyes: 'closed' }), f({ eyes: 'half' })] };
     A.talk = { fps: 8, loop: true, frames: [
       f({ mouth: 'small' }), f({ mouth: 'wide' }), f({ mouth: 'small' }), f({ sq: 1 }),
       f({ mouth: 'wide', sq: 1 }), f({ mouth: 'small' })] };
 
-    /* Sprung: Ausholen (gestaucht) → gestreckt (Arme hoch, Saum eingezogen) → Landung (gestaucht) → normal */
+    /* Sprung: Hocke nur in Frame 0, Frames 1–4 sind Luft (gestreckt, Arme hoch, Saum eingezogen),
+       Frame 5 = Landung (gestaucht, land: 5), dann normal */
     A.jump = { fps: 10, motion: 'jump', land: 5, frames: [
       f({ sq: 1, arms: arms2(sy + 4), mouth: 'smile' }),
-      f({ sq: 1, arms: arms2(sy + 4), mouth: 'smile', eyes: 'up' }),
+      f({ arms: arms2(up + 1), mouth: 'smile', hem: 'tuck' }),
       f({ arms: arms2(up), mouth: 'smile', hem: 'tuck' }),
       f({ arms: arms2(up - 1, up), mouth: 'smile', hem: 'tuck', eyes: 'up' }),
       f({ arms: arms2(up, up - 1), mouth: 'smile', hem: 'tuck' }),
@@ -106,10 +108,14 @@
       f({ mouth: 'smile', arms: arms2(sy + 2) }),
       f({ mouth: 'smile', eyes: 'closed' })] };
 
-    /* Winken: rechte Hand hoch, 2–3× hin und her */
-    const wv = hx => f({ mouth: 'smile', arms: [['R', up, hx]] });
+    /* Winken: rechte Hand hoch, 2–3× hin und her. Die Hand ist 2 px breit (linke Spalte dunkler, damit sie
+       nicht mit dem Gesicht verschmilzt) und kippt zwischen Faust-Block und hochgestreckter Hand. */
+    const wb = c.wb != null ? c.wb : up;
+    const wv = big => f({ mouth: 'smile', arms: [['R', wb + 1, 11, c.sl]], force: big
+      ? [[10, wb - 1, 'S'], [11, wb - 1, 's'], [10, wb, 'S'], [11, wb, 's']]
+      : [[11, wb - 3, 's'], [11, wb - 2, 's'], [11, wb - 1, 's']] });
     A.wave = { fps: 8, frames: [
-      f({ mouth: 'smile', arms: [['R', mid]] }), wv(11), wv(10), wv(11), wv(10), wv(11),
+      f({ mouth: 'smile', arms: [['R', mid]] }), wv(true), wv(false), wv(true), wv(false), wv(true),
       f({ mouth: 'smile', arms: [['R', mid]] })] };
 
     /* Gehen auf der Stelle: Kontakt (gestaucht) – Durchgang – Kontakt – Durchgang, Arme gegengleich */
@@ -121,19 +127,23 @@
     return A;
   }
 
+  /* Grübelgeste am Bart: Hand 2×2 (oben s, unten S) bei (7–8, y..y+1), Unterarm schräg nach rechts unten.
+     a = Ärmel oben, b = Ärmelkante unten. y = oberste Handzeile. */
+  const strokeHand = (y, a, b) => [
+    [7, y, 's'], [8, y, 's'], [7, y + 1, 'S'], [8, y + 1, 'S'],
+    [9, y + 1, a], [10, y + 1, a], [10, y + 2, b], [11, y + 2, b]];
+
   /* ---------- Eratosthenes (12×16): Toga, weißer Bart; streicht sich beim Grübeln den Bart ---------- */
   SpriteAnim.define('w9erato', () => build('w9erato', {
     ex: [3, 8], ey: 3, my: 6, sk: 's', sl: 'p', sy: 10, sq: 13, split: 9,
     smile: [[4, 6, 'r'], [7, 6, 'r']],
     tufts: [[1, 1, 'e'], [10, 1, 'e'], [1, 2, 'E'], [10, 2, 'E']],
-    ponder: [
-      { force: [[8, 8, 'S'], [9, 9, 'p'], [10, 10, 'p']] },
-      { force: [[8, 9, 'S'], [9, 9, 'p'], [10, 10, 'p'], [8, 8, 'h']] }]
+    ponder: [{ force: strokeHand(8, 'p', 'L', 'p') }, { force: strokeHand(7, 'p', 'L', 'p') }]
   }));
 
   /* ---------- Tycho Brahe (12×15): Schnurrbart, Halskrause; zwirbelt den Schnurrbart ---------- */
   SpriteAnim.define('w9tycho', () => build('w9tycho', {
-    ex: [3, 8], ey: 3, my: 6, sk: 's', sl: 'E', sy: 9, sq: 13, split: 6,
+    ex: [3, 8], ey: 3, my: 6, sk: 's', sl: 'E', sy: 9, sq: 11, split: 7, wb: 4,
     smile: [[4, 6, 'r'], [7, 6, 'r']],
     tufts: [[1, 2, 'n'], [10, 2, 'n'], [1, 3, 'n'], [10, 3, 'n']],
     ponder: [
@@ -143,29 +153,33 @@
 
   /* ---------- Galilei (12×15): grauer Bart, brauner Mantel; hebt das Fernrohr (amazed) ---------- */
   SpriteAnim.define('w9galilei', () => {
-    /* Fernrohr senkrecht an Spalte 11, in Frame 2/3 ausgezogen */
+    /* Fernrohr, 2 px breit, schräg (unten x 9–10, oben x 10–11): Tubus N mit Lichtkante n, Ringe Y an 2 Stellen,
+       Linse c oben; Hand 2×2 am Fuß. In Frame 2/3 ausgezogen (2 Zeilen länger). */
     const scope = ext => {
-      const t = [[11, 8, 'n'], [11, 7, 'n'], [11, 6, 'Y'], [11, 5, 'n'], [11, 4, 'n'], [11, 3, 'Y'], [11, 2, 'y'], [11, 9, 's'], [11, 10, 'N']];
-      if (ext) t.push([11, 2, 'n'], [11, 1, 'Y'], [11, 0, 'y']);
+      const top = ext ? 1 : 3, t = [[10, 9, 's'], [11, 9, 's'], [11, 10, 'N']];
+      for (let y = 8; y > top; y--) {
+        const x = y >= 7 ? 9 : 10;
+        const ring = y === 7 || y === top + 3;
+        t.push([x, y, ring ? 'Y' : 'N'], [x + 1, y, ring ? 'Y' : 'n']);
+      }
+      t.push([10, top, 'c'], [11, top, 'c']);
       return t;
     };
     return build('w9galilei', {
       ex: [3, 8], ey: 2, my: 5, sk: 's', sl: 'N', sy: 9, sq: 12, split: 9,
       smile: [[4, 5, 'r'], [7, 5, 'r']],
       tufts: [[1, 1, 'H'], [10, 1, 'H'], [1, 2, 'H'], [10, 2, 'H']],
-      ponder: [
-        { force: [[8, 7, 'S'], [9, 8, 'N'], [10, 9, 'N']] },
-        { force: [[8, 8, 'S'], [9, 8, 'N'], [10, 9, 'N'], [8, 7, 'H']] }],
+      ponder: [{ force: strokeHand(7, 'n', 'N') }, { force: strokeHand(6, 'n', 'N') }],
       amazed: i => i === 0 ? {} : ({ arms: [['L', i === 3 ? 12 : 8]], force: scope(i === 2 || i === 3) })
     });
   });
 
   /* ---------- Kepler (12×16): Spitzbart, Halskrause, schwarzes Wams; Zirkel in der linken Hand ---------- */
   SpriteAnim.define('w9kepler', () => {
-    const chin = [[7, 8, 'S'], [8, 8, 'G'], [9, 8, 'G'], [10, 9, 'G']];
-    const hand = [[0, 9, 's'], [0, 10, 'G'], [0, 11, 'G'], [0, 8, 'y'], [0, 7, 'g'], [0, 6, 'g']];
+    const chin = [[7, 8, 'S'], [8, 8, 'g'], [9, 8, 'g'], [10, 9, 'g']];
+    const hand = [[0, 9, 's'], [0, 10, 'g'], [0, 11, 'g'], [0, 8, 'y'], [0, 7, 'g'], [0, 6, 'g']];
     return build('w9kepler', {
-      ex: [3, 8], ey: 3, my: 5, sk: 's', sl: 'G', sy: 9, sq: 13, split: 9,
+      ex: [3, 8], ey: 3, my: 5, sk: 's', sl: 'g', sy: 9, sq: 13, split: 9,
       smile: [[5, 5, 'r'], [6, 5, 'r']],
       tufts: [[1, 1, 'q'], [10, 1, 'q'], [1, 2, 'q'], [10, 2, 'q']],
       ponder: [{ force: chin.concat(hand, [[1, 7, 'g'], [1, 6, 'g']]) }, { force: chin.concat(hand) }]
