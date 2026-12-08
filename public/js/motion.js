@@ -244,7 +244,17 @@ const Particles = (() => {
     // ≈ 2 ms (CPU ×4: 8 ms), fällt in den ersten Seitenaufbau, wo es niemand merkt
     setTimeout(() => { try { warm(); } catch (e) { console.error(e); } }, 0);
   }
-  return { burst, at, define, ambient, calm, reset, warm, px, U, get count() { return ps.length; }, get ambientType() { return amb ? amb.type : null; } };
+  /* Welt-Ambient: Welten melden ihren Typ an (worlds.wN = { type, rate }), der Kern schaltet ihn je Bildschirm.
+     Lesebildschirme (Welt-Übersicht, Comic, Spickzettel) fast still, Schularbeit ohne (Prüfungsruhe). */
+  const worlds = {};
+  if (typeof Router !== 'undefined' && Router.after) Router.after.push(raw => {
+    const m = /^(w\d)(?:-([a-z]+))?$/.exec(raw || '');
+    const a = m && worlds[m[1]];
+    if (!a || !a.type || m[2] === 'boss') return;
+    ambient(a.type, { rate: a.rate || 3 });
+    calm(!m[2] || m[2] === 'comic' || m[2] === 'spick');
+  });
+  return { burst, at, define, ambient, calm, reset, warm, worlds, px, U, get count() { return ps.length; }, get ambientType() { return amb ? amb.type : null; } };
 })();
 
 /* ---------------- Übergänge ----------------

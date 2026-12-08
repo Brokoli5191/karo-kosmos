@@ -83,6 +83,15 @@ const Juice = {
       if (now - typeT > 90) { typeT = now; Sound.play('scratch', { vol: .6 }); }
     }
   }, true);
+  // Regler federn: Griff wird beim Anfassen etwas größer und federt beim Loslassen zurück (CSS-Variable --th, Übergang in ui.css)
+  document.addEventListener('pointerdown', e => {
+    const t = e.target;
+    if (!t || !t.matches || !t.matches('input[type="range"]') || t.disabled) return;
+    t.style.setProperty('--th', '1.2');
+    const up = () => { t.style.removeProperty('--th'); document.removeEventListener('pointerup', up, true); document.removeEventListener('pointercancel', up, true); };
+    document.addEventListener('pointerup', up, true);
+    document.addEventListener('pointercancel', up, true);
+  }, true);
   // Bildschirmwechsel: vor- oder zurückblättern (nicht direkt nach „Heft aufschlagen“)
   let depth = 0;
   Router.after.push(() => {

@@ -917,3 +917,22 @@ img[data-fig] { cursor: pointer; }
 .erfolg-toast .et-txt { display: flex; flex-direction: column; line-height: 1.2; }
 .erfolg-toast .et-k { font-size: .8rem; opacity: .85; }
 .erfolg-toast b { color: inherit; }
+
+/* ---------- 2.0: Bausteine für Welten ----------
+   .kk-draw   SVG-Strich zeichnet sich (Element braucht pathLength="1"); --d = Verzögerung
+   .kk-fill   Füllung kommt nach dem Umriss
+   .kk-pop    Sprechblase/Zettel poppt auf (--pop-origin = Ankerpunkt, z. B. am Zipfel) */
+.kk-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: kkDraw var(--dur-xl) var(--ease-paper) var(--d, 0ms) forwards; }
+@keyframes kkDraw { to { stroke-dashoffset: 0; } }
+.kk-fill { animation: fadeIn var(--dur-m) ease-out calc(var(--d, 0ms) + var(--dur-l)) both; }
+.kk-pop { animation: kkPop var(--dur-m) var(--ease-spring) var(--d, 0ms) both; transform-origin: var(--pop-origin, 15% 100%); }
+@keyframes kkPop { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: scale(1); } }
+:root[data-fx="dezent"] .kk-draw { animation: none; stroke-dashoffset: 0; }
+:root[data-fx="dezent"] .kk-fill, :root[data-fx="dezent"] .kk-pop { animation: fadeIn var(--dur-s) ease-out both; }
+:root[data-fx="aus"] .kk-draw { animation: none; stroke-dashoffset: 0; }
+:root[data-fx="aus"] .kk-fill, :root[data-fx="aus"] .kk-pop { animation: none; }
+
+/* Regler federn (--th setzt fx.js beim Anfassen) */
+input[type="range"]::-webkit-slider-thumb { transform: scale(var(--th, 1)); transition: transform var(--dur-m) var(--ease-spring); }
+input[type="range"]::-moz-range-thumb { transform: scale(var(--th, 1)); transition: transform var(--dur-m) var(--ease-spring); }
+:root[data-fx="aus"] input[type="range"]::-webkit-slider-thumb, :root[data-fx="aus"] input[type="range"]::-moz-range-thumb { transition: none; }

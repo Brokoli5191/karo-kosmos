@@ -53,6 +53,7 @@ SpriteAnim.define('prof', () => ({          // Funktion: wird erst beim ersten G
 - `Particles.at(el, type, n)` – Mitte eines Elements.
 - `Particles.define(type, { spawn(p, opts), step(p, dt) → bool lebt, draw(ctx, p, k) })` – eigene Typen (Welt-Ambient, Feiern). Zeichnen nur ganzzahlig (`Math.round`), Farben aus der Weltpalette.
 - `Particles.ambient(type | null, { rate })` – Ambient der Welt; ruhiger auf Lesebildschirmen (`Particles.calm(true)`).
+- **Welt-Ambient anmelden, nicht selbst schalten:** `Particles.worlds.wN = { type, rate }` (in `wN.js`, Typ vorher per `define` registrieren). Der Kern startet ihn nach jedem Bildschirm der Welt, ruhig auf Welt-Übersicht/Comic/Spickzettel, aus in der Schularbeit, und `Router` beendet ihn beim Verlassen. Ein Modus darf ihn mit `Particles.ambient(null)` für sich abschalten.
 - Stufen: dezent = halbe Menge, aus = keine Partikel.
 - Die Ebene rechnet in CSS-Pixeln (1 Canvas-Pixel = 1 CSS-Pixel, `pixelated`), 1 Sprite-Pixel = `Particles.U` = 2 CSS-Pixel. Frames werden beim Laden vorgewärmt.
 
@@ -65,6 +66,10 @@ Router macht es automatisch: Karte → Welt = iris (auf die Spielfigur), Welt �
 `Fx.countUp(el, from, to, { ms, fmt })` (Zahlen zählen mit Tick hoch) · `Fx.celebrate(worldId, x, y)` (Themen-Feier, je Welt registriert über `Fx.celebrations.wN = (x, y) => …`).
 Bestehend: `Fx.check, Fx.miss, Fx.streak, Fx.splat, Fx.flyStar, Fx.confetti, Fx.writeIn, Fx.graphite, Fx.run, Fx.level/full/on`.
 Regel: Deko verfälscht nie Simulationswerte (eigene Ebene, nur Lesen aus dem Sim-Zustand).
+
+### 6a. CSS-Bausteine (ui.css)
+- `.kk-draw` auf SVG-Strichen mit `pathLength="1"`: Linie zeichnet sich (`--d` = Verzögerung). `.kk-fill`: Füllung folgt dem Umriss. `.kk-pop`: Blase/Zettel poppt mit Feder auf (`--pop-origin`, Standard `15% 100%` = Zipfel unten links). Stufen sind eingebaut (dezent: nur Einblenden, aus: sofort).
+- Regler federn automatisch: jeder `input[type=range]` bekommt beim Anfassen `--th: 1.2` (Griff wächst) und federt beim Loslassen zurück. Nichts zu tun; eigene Griff-Transforms nicht überschreiben.
 
 ## 7. Sprechblasen (Schreibmaschine)
 `profSays(html, { scale, who, sprite, over, side, type = true, onNext })` – tippt mit 50 Zeichen/s (dezent 100, „aus“ oder Einstellung „Text sofort“: sofort).
