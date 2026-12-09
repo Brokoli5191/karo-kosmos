@@ -171,6 +171,9 @@ const W7 = (() => {
       <g class="w7-dyn"></g>
     </svg>`;
   }
+  /** Schrift im HRD bleibt auf jedem Schirm gleich groß (ca. 14 bis 16 px): --w7-k = viewBox-Breite / echte Breite */
+  const roFit = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(es => { for (const e of es) { const w = e.contentRect.width; if (w > 0) e.target.style.setProperty('--w7-k', (G.W / w).toFixed(3)); } }) : null;
+  function fit(el) { if (roFit && el) roFit.observe(el); return el; }
   /** Bildschirmpunkt → viewBox-Koordinaten des HRD */
   function svgPoint(svg, clientX, clientY) {
     const r = svg.getBoundingClientRect();
@@ -183,8 +186,8 @@ const W7 = (() => {
    * Pfeiltasten verschieben sie (Umschalt = größer), Enter prüft.
    */
   function hrdView() {
-    const el = h('div', { class: 'w7-hrd' });
-    let o = { regions: [], labels: true, inner: '' }, mark = null, picking = false, cb = {}, drag = false;
+    const el = fit(h('div', { class: 'w7-hrd' }));
+    let o = { regions: [], labels: true, inner: '' }, lastCell = '', mark = null, picking = false, cb = {}, drag = false;
     const clampPlot = p => ({ x: clamp(p.x, G.x0 + 1, G.x1 - 1), y: clamp(p.y, G.y0 + 1, G.y1 - 1) });
     function draw(n = {}) {
       o = Object.assign(o, n);
@@ -193,6 +196,9 @@ const W7 = (() => {
     }
     function setMark(p, fromKey = false) {
       mark = clampPlot(p);
+      // leiser Tick beim Setzen, beim Ziehen nur beim Wechsel in ein neues Rasterfeld; Tonhöhe folgt der Höhe im Diagramm
+      const cell = Math.round(mark.x / 14) + ',' + Math.round(mark.y / 14);
+      if (cell !== lastCell && typeof Sound !== 'undefined') { lastCell = cell; Sound.play('w7Mark', { pitch: 1.5 - (mark.y - G.y0) / (G.y1 - G.y0) * .8 }); }
       draw();
       if (cb.onMark) cb.onMark(mark, fromKey);
     }
@@ -352,7 +358,7 @@ const W7 = (() => {
   return {
     S, WHO, ZW_OVER, fmtK, fmtC, fmtL, fmtLam, fmtYears, rng, pick, between, newSeed,
     spr, txt, arrow, wrap, curvePath,
-    G, hx, hy, invT, invL, inPlot, hrdFrame, hrdRegions, hrdStar, hrdSvg, svgPoint, hrdView, markerSvg, REG, REG_LABEL,
+    G, hx, hy, invT, invL, inPlot, hrdFrame, hrdRegions, hrdStar, hrdSvg, svgPoint, hrdView, fit, markerSvg, REG, REG_LABEL,
     solvedCard, flow, triesOf, askOf, RULE, data, onTheme
   };
 })();

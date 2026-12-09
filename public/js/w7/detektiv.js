@@ -107,6 +107,20 @@
 
     const view = W7.hrdView();
     let F = null;
+    /* Mini-Spektrum des aktuellen Falls: Strahlungskurve mit Maximum bei λ (das λ steht auch im Fragetext) */
+    const specBox = h('div', { class: 'w7-spec', 'aria-hidden': 'true' });
+    function spectrum(c) {
+      const lam = c.nm * 1e-9, lamMax = 3 * lam, X0 = 16, Y0 = 18, Wd = 308, Ht = 62, xl = l => X0 + Wd * l / lamMax;
+      const vis = 380e-9 < lamMax ? `<rect x="${xl(380e-9).toFixed(1)}" y="${Y0 - 4}" width="${(xl(Math.min(780e-9, lamMax)) - xl(380e-9)).toFixed(1)}" height="${Ht + 4}" class="w7-visband"/>` : '';
+      const xm = xl(lam).toFixed(1);
+      return W7.wrap(`${vis}<line x1="${X0}" y1="${Y0 + Ht}" x2="${X0 + Wd}" y2="${Y0 + Ht}" class="st-text"/>
+        <path d="${W7.curvePath(c.Tans, { x0: X0, y0: Y0, w: Wd, hgt: Ht, lamMax })}" class="st-red kk-draw" pathLength="1"/>
+        <line x1="${xm}" y1="${Y0 + Ht}" x2="${xm}" y2="${Y0 - 2}" class="w7-cross-s"/>
+        ${W7.txt(Math.min(+xm + 6, 220), Y0 + 8, `λ<tspan dy="3" font-size=".7em">max</tspan><tspan dy="-3"> = ${fmt(c.nm, 0)} nm</tspan>`, 'svt w7-spec-t')}
+        ${W7.txt(X0 + Wd, Y0 + Ht + 14, 'Wellenlänge λ →', 'svt w7-spec-t', 'text-anchor="end"')}`, '0 0 340 100');
+    }
+    let specCase = -1;
+    function showSpec(i) { const k = Math.floor(i / 3); if (k === specCase) return; specCase = k; specBox.innerHTML = spectrum(cases[k]); W7.fit(specBox); }
     /* Ein Fall erscheint im Diagramm, sobald seine Gruppe bestimmt ist */
     function redraw() {
       const n = F ? F.n : 0;
@@ -129,9 +143,9 @@
         const card = mcq({ q: Q.q, label: label(i), opts: Q.opts, hint: Q.hint, task: Q.task, done, onDone: () => api.solved(card) });
         return card;
       },
-      onShow: () => redraw()
+      onShow: i => { showSpec(i); redraw(); }
     });
-    root.append(labSplit([view.el], [F.tally, F.el]));
+    root.append(labSplit([specBox, view.el], [F.tally, F.el]));
     root.append(why('**Die Schlusskette:** Spektrum → $λ_{max}$ → Wien: $T = \\frac{2{,}9·10^{−3}\\,\\text{m·K}}{λ_{max}}$ → mit $L$ ins HRD → Gruppe → Lebensabschnitt.<br>Auf der **Hauptreihe** verrät die Lage die Masse: links oben massereich (kurzes Leben, Supernova), Mitte sonnenähnlich (Roter Riese, Weißer Zwerg), rechts unten Rote Zwerge (extrem langes Leben). **Riesen** und **Überriesen** haben den Wasserstoff im Kern schon verbraucht. **Weiße Zwerge** sind ausgebrannte Reste.', 'Warum? (Schlusskette)'));
     F.persist();
     redraw();
