@@ -147,3 +147,31 @@ test('w12-04/w12-05: Streifen-Ticks zählen Sprünge voll, Quellenwechsel setzt 
   assert.equal(Math.floor(2 * 1650 / 633), 5);
   assert.notEqual(Math.floor(2 * 275 / 550), Math.floor(2 * 275 / 633));
 });
+
+/* ---------- Release 2.0: Ambient und Themen-Feier ---------- */
+test('Ambient w1wave und Feier w1ring: angemeldet, ganzzahlig gezeichnet, Feier ≤ 1,2 s', () => {
+  const types = {}, bursts = [];
+  const ctx = vm.createContext({ console, performance: { now: () => 1000 },
+    Particles: { U: 2, define: (n, d) => { types[n] = d; }, worlds: {}, burst: (...a) => bursts.push(a) },
+    Fx: { celebrations: {} } });
+  vm.runInContext(fs.readFileSync(new URL('../public/js/w1/w1.js', import.meta.url), 'utf8').replace("registerWorld({", "globalThis.__w = ({"), ctx);
+  assert.deepEqual(JSON.parse(JSON.stringify(vm.runInContext('Particles.worlds.w1', ctx))), { type: 'w1wave', rate: 2.5 });
+  assert.equal(typeof vm.runInContext('Fx.celebrations.w1', ctx), 'function');
+  const rects = [];
+  const g = { fillRect: (...a) => rects.push(a), set fillStyle(v) {}, set globalAlpha(v) {} };
+  // Ambient: Stück Welle, alle Rechtecke auf dem 2-px-Raster
+  const w = { x: 100.7, y: 50.3, t: 1, life: 8 }; types.w1wave.spawn(w); types.w1wave.step(w, .05);
+  types.w1wave.draw(g, w, .5);
+  assert.ok(rects.length >= 8);
+  for (const r of rects) { assert.equal(r[0] % 2, 0); assert.equal(r[1] % 2, 0); }
+  // Feier: 8 Ringe, zwei Quellen, letzter Ring endet nach höchstens 1,2 s
+  const ps = [];
+  for (let i = 0; i < 8; i++) { const p = { x: 300, y: 200, t: 0, life: 1 }; types.w1ring.spawn(p, {}); ps.push(p); }
+  assert.deepEqual(ps.map(p => p.src), [0, 1, 0, 1, 0, 1, 0, 1]);
+  assert.ok(Math.max(...ps.map(p => p.life - p.t)) <= 1.2 + 1e-9);
+  rects.length = 0; const q = ps[0]; q.t = .3; types.w1ring.draw(g, q, .4);
+  assert.ok(rects.length >= 8);
+  for (const r of rects) { assert.equal(r[0] % 2, 0); assert.equal(r[1] % 2, 0); }
+  // verzögerte Ringe zeichnen noch nichts
+  rects.length = 0; types.w1ring.draw(g, ps[7], 0); assert.equal(rects.length, 0);
+});

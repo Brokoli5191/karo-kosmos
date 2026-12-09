@@ -105,3 +105,55 @@ Sound.register('w1Arrive', K => { K.tone(784, 0, .6, { type: 'sine', v: .5 }); K
 if (typeof Fehlerheft !== 'undefined') Fehlerheft.correct('w1', [
   ['Kein Körper und kein Signal erreicht oder überschreitet die Geschwindigkeit $c$.', 'Kein Signal ist schneller als $c$, und kein Körper mit Masse erreicht $c$.']
 ]);
+
+/* ---------- Ambient und Themen-Feier (Release 2.0, Partikel-Ebene #px-layer) ----------
+   Reine Deko, ganzzahlig gezeichnet (1 Sprite-Pixel = Particles.U), Farben der Welt 1 (Blau, Gelb).
+   w1wave: ein kleiner Lichtwellen-Schimmer, ein Stück Sinuswelle, das langsam treibt und ein- und ausblendet.
+   w1ring: Interferenzringe der Themen-Feier, zwei Quellen, Ringe wachsen nacheinander (gesamt ≈ 1,2 s). */
+if (typeof Particles !== 'undefined' && Particles.define) {
+  const WAVE_LEN = 9; // Pixel je Wellenstück
+  Particles.define('w1wave', {
+    spawn(p) {
+      p.vx = 6 + Math.random() * 10; p.vy = 0; p.life = 6 + Math.random() * 4;
+      p.ph = Math.random() * 6.28; p.amp = Math.random() < .5 ? 1 : 2;
+      p.c = Math.random() < .75 ? '#7d9bf2' : '#ffd43b';
+      p.x = Math.round(p.x); p.y = Math.round(p.y);
+    },
+    step(p, dt) { p.x += p.vx * dt; return p.t < p.life; },
+    draw(ctx, p, k) {
+      const U = Particles.U, a = Math.sin(Math.PI * k) * .4; // ein- und ausblenden
+      if (a <= .02) return;
+      ctx.globalAlpha = a; ctx.fillStyle = p.c;
+      const x0 = Math.round(p.x / U) * U, y0 = Math.round(p.y / U) * U;
+      for (let i = 0; i < WAVE_LEN; i++) ctx.fillRect(x0 + i * U, y0 + Math.round(Math.sin(i * .9 + p.ph + p.t * 2) * p.amp) * U, U, U);
+      ctx.globalAlpha = 1;
+    }
+  });
+  let seq = 0, lastSpawn = 0;
+  const RING_LIFE = .75, RING_R = 100, RING_GAP = .15;
+  Particles.define('w1ring', {
+    spawn(p, o) {
+      const now = typeof performance !== 'undefined' ? performance.now() : 0;
+      if (now - lastSpawn > 50) seq = 0;
+      lastSpawn = now;
+      p.src = seq % 2; p.t = -Math.floor(seq / 2) * RING_GAP; seq++; // Quellen A/B, jede Quelle sendet Ringe nacheinander
+      p.life = RING_LIFE; p.ox = p.x; p.oy = p.y; p.c = p.src ? '#ffd43b' : '#7d9bf2';
+      p.sx = (p.src ? 1 : -1) * 22; // die zwei Quellen sitzen 44 px auseinander
+    },
+    step(p, dt) { return p.t < p.life; },
+    draw(ctx, p, k) {
+      if (p.t < 0) return;
+      const U = Particles.U, r = Math.max(2, k * RING_R), n = Math.max(8, Math.round(2 * Math.PI * r / (U * 2)));
+      ctx.globalAlpha = Math.max(0, 1 - k) * .9; ctx.fillStyle = p.c;
+      for (let i = 0; i < n; i++) {
+        const a = i / n * 6.2832;
+        ctx.fillRect(Math.round((p.ox + p.sx + Math.cos(a) * r) / U) * U, Math.round((p.oy + Math.sin(a) * r) / U) * U, U, U);
+      }
+      ctx.globalAlpha = 1;
+    }
+  });
+  if (Particles.worlds) Particles.worlds.w1 = { type: 'w1wave', rate: 2.5 };
+}
+if (typeof Fx !== 'undefined' && Fx.celebrations) {
+  Fx.celebrations.w1 = (x, y) => { Particles.burst(x, y, 'w1ring', 8); Particles.burst(x, y, 'spark', 5); };
+}
