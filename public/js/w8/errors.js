@@ -196,4 +196,24 @@
   }
   render.data = { ITEMS };
   registerMode('w8', 'errors', render);
+
+  /* Wiederholungs-Pool (Welt 10): Aussagen für „Stimmt's?“ aus den Zeilen der Karten, wörtlich.
+     Richtige Zeile: why = ihre Begründung ohne das vorangestellte „Stimmt:“. Falsche Zeile: ok false,
+     why = die richtige Begründung (die Korrektur). Nur Zeilen, die man ohne die Karte beurteilen kann:
+     Rechenzeilen und Zeilen, die auf den Kartentext bauen („dann“, „das Auto“, „vierte Kraft“), bleiben weg. */
+  const fix = i => ITEMS[i].reason.opts.find(o => o.ok).t;
+  const line = (i, k) => {
+    const I = ITEMS[i], l = I.lines[k];
+    return k === I.wrong ? { m: 'errors', t: l.t, ok: false, why: fix(i) } : { m: 'errors', t: l.t, ok: true, why: l.ok.replace(/^Stimmt: /, '') };
+  };
+  const STATEMENTS = [
+    line(3, 2), line(3, 0), line(4, 0), line(5, 0), line(5, 2), line(6, 0), line(6, 1), line(9, 1), line(9, 2),
+    line(1, 2), line(3, 1), line(4, 2), line(5, 1), line(9, 0),
+    // Zwei Fallen, deren falsche Zeile den Kartentext braucht: Situation und Zeile zu einem Satz zusammengezogen
+    { m: 'errors', origin: 'abgeleitet', ok: false, why: fix(0),
+      t: 'Kreist eine Kugel reibungsfrei an einem Faden und der Faden reißt, fliegt sie von außen betrachtet radial nach außen, weg von der Mitte.' },
+    { m: 'errors', origin: 'abgeleitet', ok: false, why: fix(6),
+      t: 'Ein Flugzeug, das genau am Äquator waagrecht nach Norden fliegt, wird mit $F = 2·m·v·ω$ zur Seite abgelenkt.' }
+  ];
+  if (typeof registerReview === 'function') registerReview('w8', { statements: STATEMENTS });
 })();

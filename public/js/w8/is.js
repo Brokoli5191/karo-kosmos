@@ -10,6 +10,8 @@
   const N_CASES = 6;
   const caseOf = (seed, i, type) => KKRot.isCase(type, KKRot.mulberry32(seed + 7919 * (i + 1)));
   const typesOf = seed => KKRot.isRun(KKRot.mulberry32(seed));
+  /** Rechen-Nachfrage eines Falls als numq-Optionen (Modus und Wiederholungs-Pool bauen sie gleich) */
+  const numOf = f => ({ q: f.q, unit: f.unit, answer: f.answer, checks: W8.checksOf(f.checks), hint: f.hint, solution: f.solution });
 
   function render(root, ctx) {
     const P0 = Store.data.parts['w8/is'] || {};
@@ -22,7 +24,7 @@
       const i = Math.floor(j / 2), c = cases[i];
       let card;
       if (j % 2 === 0) card = mcq({ q: c.cls.q, label: 'Einordnen', opts: c.cls.opts, hint: c.cls.hint, done, onDone: () => next() });
-      else if (c.follow.kind === 'num') card = numq({ q: c.follow.q, label: 'Rechnen', unit: c.follow.unit, answer: c.follow.answer, checks: W8.checksOf(c.follow.checks), hint: c.follow.hint, solution: c.follow.solution, done, onDone: (first, m, shown) => next(shown) });
+      else if (c.follow.kind === 'num') card = numq(Object.assign(numOf(c.follow), { label: 'Rechnen', done, onDone: (first, m, shown) => next(shown) }));
       else card = mcq({ q: c.follow.q, label: 'Begründen', opts: c.follow.opts, hint: c.follow.hint, done, onDone: () => next() });
       W8.scene(card, `Fall ${i + 1}: ${c.title}`, rich(c.text));
       return W8.own(card);
@@ -41,4 +43,13 @@
   }
   render.data = { N_CASES };
   registerMode('w8', 'is', render);
+
+  /* Wiederholungs-Pool (Welt 10): die Fälle ohne Zufallszahlen (Frage und Nachfrage) und je Fall mit
+     Rechen-Nachfrage ein Generator, der wie der Modus einen neuen Startwert zieht (caseOf).
+     Die übrigen Fragen tragen Zufallszahlen im Text: Für Multiple Choice gibt es keine Generatoren. */
+  const NUM_TYPES = KKRot.IS_TYPES.filter(t => KKRot.isCase(t, KKRot.mulberry32(1)).follow.kind === 'num');
+  if (typeof registerReview === 'function') registerReview('w8', {
+    mcq: [].concat(...Object.values(KKRot.IS_FIXED).map(c => [c.cls, c.follow])),
+    num: NUM_TYPES.map(type => ({ m: 'is', key: type, gen: () => numOf(caseOf(Math.floor(Math.random() * 1e9), 0, type).follow) }))
+  });
 })();

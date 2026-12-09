@@ -61,41 +61,41 @@
 
   const CALC = [
     { world: 'w8', mode: 'rechnen', q: 'Ein Plattenspieler dreht sich mit 45 Umdrehungen pro Minute. Berechne seine Winkelgeschwindigkeit $ω$ in 1/s.', unit: '1/s', answer: 2 * Math.PI * 45 / 60,
-      checks: [
+      checks: W8.checksOf([
         { value: 2 * Math.PI * 45, msg: '45 Umdrehungen pro **Minute**: Erst $T = \\frac{60\\,\\text{s}}{45} ≈ 1{,}33\\,\\text{s}$, dann $ω = \\frac{2π}{T}$.' },
         { value: .75, msg: 'Das sind die Umdrehungen pro Sekunde. Mal $2π$: $ω = 2π·0{,}75\\,\\text{1/s}$.' }
-      ], hint: '$T = \\frac{60\\,\\text{s}}{45}$, dann $ω = \\frac{2π}{T}$.', solution: '$T = \\frac{60\\,\\text{s}}{45} ≈ 1{,}33\\,\\text{s}$, $ω = \\frac{2π}{T} ≈ 4{,}71\\,\\text{1/s}$' },
+      ]), hint: '$T = \\frac{60\\,\\text{s}}{45}$, dann $ω = \\frac{2π}{T}$.', solution: '$T = \\frac{60\\,\\text{s}}{45} ≈ 1{,}33\\,\\text{s}$, $ω = \\frac{2π}{T} ≈ 4{,}71\\,\\text{1/s}$' },
     { world: 'w8', mode: 'drehscheibe', q: 'Das Wiener Riesenrad im Prater hat einen Durchmesser von rund $61\\,\\text{m}$ und braucht (ohne anzuhalten) etwa $255\\,\\text{s}$ für eine Umdrehung. Wie schnell bewegt sich eine Gondel? Gib $v$ in m/s an.', unit: 'm/s', answer: Math.PI * 61 / 255,
-      checks: [
+      checks: W8.checksOf([
         { value: 2 * Math.PI * 61 / 255, msg: 'Mit dem Durchmesser gerechnet. $v = \\frac{2π·r}{T}$ mit $r = 30{,}5\\,\\text{m}$.' },
         { value: 30.5 / 255, msg: 'Da fehlt das $2π$: Eine Runde ist der Umfang $2π·r$.' }
-      ], hint: '$r = \\frac{61\\,\\text{m}}{2}$, $v = \\frac{2π·r}{T}$.', solution: '$r = 30{,}5\\,\\text{m}$, $v = \\frac{2π·30{,}5\\,\\text{m}}{255\\,\\text{s}} ≈ 0{,}75\\,\\text{m/s}$ – das sind die 2,7 km/h, die für das Riesenrad angegeben werden.' },
+      ]), hint: '$r = \\frac{61\\,\\text{m}}{2}$, $v = \\frac{2π·r}{T}$.', solution: '$r = 30{,}5\\,\\text{m}$, $v = \\frac{2π·30{,}5\\,\\text{m}}{255\\,\\text{s}} ≈ 0{,}75\\,\\text{m/s}$ – das sind die 2,7 km/h, die für das Riesenrad angegeben werden.' },
     { world: 'w8', mode: 'kraefte', q: 'Ein Auto ($m = 1200\\,\\text{kg}$) fährt mit $54\\,\\text{km/h}$ durch eine flache Kurve mit $r = 75\\,\\text{m}$. Wie groß ist die Zentripetalkraft? Gib $F$ in N an.', unit: 'N', answer: 3600,
-      checks: [
+      checks: W8.checksOf([
         { value: 1200 * 54 * 54 / 75, msg: '$v$ in m/s umrechnen: $54\\,\\text{km/h} = 15\\,\\text{m/s}$.' },
         { value: 1200 * 15 / 75, msg: 'Das Quadrat fehlt: $F = \\frac{m·v^2}{r}$.' }
-      ], hint: '$54\\,\\text{km/h} = 15\\,\\text{m/s}$, dann $F = \\frac{m·v^2}{r}$.', solution: '$F = \\frac{1200\\,\\text{kg}·(15\\,\\text{m/s})^2}{75\\,\\text{m}} = 3600\\,\\text{N}$' },
+      ]), hint: '$54\\,\\text{km/h} = 15\\,\\text{m/s}$, dann $F = \\frac{m·v^2}{r}$.', solution: '$F = \\frac{1200\\,\\text{kg}·(15\\,\\text{m/s})^2}{75\\,\\text{m}} = 3600\\,\\text{N}$' },
     { world: 'w8', mode: 'wetter', q: 'Am Nordpol fährt ein Zug ($m = 400\\,\\text{t}$) mit $72\\,\\text{km/h}$ waagrecht. Wie groß ist die Corioliskraft auf den Zug ($ω_{Erde} = 7{,}27·10^{−5}\\,\\text{1/s}$)? Gib $F$ in N an.', unit: 'N', answer: 2 * 4e5 * 20 * 7.27e-5,
-      checks: [
+      checks: W8.checksOf([
         { value: 4e5 * 20 * 7.27e-5, msg: 'Der Faktor 2 fehlt: $F = 2·m·v·ω$.' },
         { value: 2 * 4e5 * 72 * 7.27e-5, msg: '$v$ in m/s: $72\\,\\text{km/h} = 20\\,\\text{m/s}$.' },
         { value: 2 * 400 * 20 * 7.27e-5, msg: 'Masse in kg: $400\\,\\text{t} = 400\\,000\\,\\text{kg}$.' }
-      ], hint: 'Am Pol ist $v ⟂ ω$: $F = 2·m·v·ω$ mit kg und m/s.', solution: '$F = 2·400\\,000\\,\\text{kg}·20\\,\\text{m/s}·7{,}27·10^{−5}\\,\\text{1/s} ≈ 1163\\,\\text{N}$' },
+      ]), hint: 'Am Pol ist $v ⟂ ω$: $F = 2·m·v·ω$ mit kg und m/s.', solution: '$F = 2·400\\,000\\,\\text{kg}·20\\,\\text{m/s}·7{,}27·10^{−5}\\,\\text{1/s} ≈ 1163\\,\\text{N}$' },
     { world: 'w1', mode: 'comic', q: 'Ein Zug fährt mit $v = 90\\,\\text{km/h}$. Ein Fahrgast geht im Zug mit $5\\,\\text{km/h}$ nach vorne (relativ zum Zug). Wie schnell ist er relativ zum Bahnsteig? Gib $u$ in km/h an.', unit: 'km/h', answer: 95,
-      checks: [
+      checks: W8.checksOf([
         { value: 85, msg: 'Er geht in Fahrtrichtung: aus $u′ = u − v$ folgt $u = u′ + v$.' },
         { value: 5, msg: 'Das ist die Geschwindigkeit relativ zum Zug.' }
-      ], hint: '$u = u′ + v$.', solution: '$u = u′ + v = 5\\,\\text{km/h} + 90\\,\\text{km/h} = 95\\,\\text{km/h}$' },
+      ]), hint: '$u = u′ + v$.', solution: '$u = u′ + v = 5\\,\\text{km/h} + 90\\,\\text{km/h} = 95\\,\\text{km/h}$' },
     { world: 'w2', mode: 'gamma', q: 'Berechne den Gamma-Faktor $γ = \\frac{1}{\\sqrt{1 − v^2/c^2}}$ für $v = 0{,}8\\,c$.', unit: '', answer: 5 / 3,
-      checks: [
+      checks: W8.checksOf([
         { value: .6, msg: '0,6 ist $\\sqrt{1 − 0{,}64} = \\frac{1}{γ}$. Kehrwert nehmen.' },
         { value: 25 / 9, msg: 'Das ist $γ^2$. Wurzel nicht vergessen.' }
-      ], hint: '$1 − 0{,}64 = 0{,}36$.', solution: '$γ = \\frac{1}{\\sqrt{0{,}36}} = \\frac{1}{0{,}6} ≈ 1{,}67$' }
+      ]), hint: '$1 − 0{,}64 = 0{,}36$.', solution: '$γ = \\frac{1}{\\sqrt{0{,}36}} = \\frac{1}{0{,}6} ≈ 1{,}67$' }
   ];
 
   /* Herleitung (Teil C): Schritte in richtiger Reihenfolge; deps = worauf ein Schritt aufbaut.
      free = Stellen, die vertauscht stehen dürfen (genau die Reihenfolgen, die deps erlauben – siehe Test). */
-  const DERIV = {
+  const DERIV = { world: 'w8', mode: 'kreis',
     q: 'Ein Körper (Masse $m$) läuft auf einem Kreis mit Radius $r$ in der Umlaufdauer $T$. Bring die Herleitung von $T$ über $v = ω·r$ bis $F = m·ω^2·r$ in eine Reihenfolge, in der jeder Schritt nur verwendet, was vorher schon dasteht.',
     task: 'Ein Körper (Masse m) läuft auf einem Kreis mit Radius r in der Umlaufdauer T. Herleitung von T über v = ω·r bis zur Zentripetalkraft F = m·ω²·r: Bringe die Schritte in eine Reihenfolge, in der jeder Schritt nur verwendet, was vorher schon dasteht.',
     free: [[1, 2]],
@@ -123,7 +123,7 @@
   const TASKS = [
     ...MC.map((m, i) => ({ key: 'mc' + i, pts: 1, part: 'A', label: 'Teil A · Multiple Choice', data: m })),
     ...CALC.map((c, i) => ({ key: 'r' + i, pts: 2, part: 'B', label: 'Teil B · Rechnen', data: c })),
-    { key: 'd0', pts: 6, part: 'C', label: 'Teil C · Herleitung', data: { world: 'w8', mode: 'kreis' } },
+    { key: 'd0', pts: 6, part: 'C', label: 'Teil C · Herleitung', data: DERIV },
     ...EXPLAIN.map((e, i) => ({ key: 'e' + i, pts: 3, part: 'D', label: 'Teil D · Erklären', data: e }))
   ];
   const TOTAL = TASKS.reduce((a, t) => a + t.pts, 0);
@@ -200,7 +200,7 @@
         card = mcq({ q: d.q, opts: d.opts, hint: d.hint, done: was(key), onDone: () => w.setPts(missOf(key) === 0 ? 1 : missOf(key) === 1 ? .5 : 0) });
         if (!was(key)) liveMiss(card, addMiss(key));
       } else if (t.part === 'B') {
-        card = numq({ q: d.q, unit: d.unit, answer: d.answer, checks: W8.checksOf(d.checks), hint: d.hint, solution: d.solution, countReveal: false,
+        card = numq({ q: d.q, unit: d.unit, answer: d.answer, checks: d.checks, hint: d.hint, solution: d.solution, countReveal: false,
           done: was(key) ? (saved[key] === 0 ? 'shown' : true) : false,
           onDone: (first, m, revealed) => w.setPts(revealed ? 0 : missOf(key) === 0 ? 2 : missOf(key) === 1 ? 1 : .5) });
         if (!was(key)) liveMiss(card, addMiss(key));
@@ -257,4 +257,11 @@
   }
   render.data = { MC, CALC, DERIV, EXPLAIN, TASKS, TOTAL, GRADES };
   registerMode('w8', 'boss', render);
+
+  /* Wiederholungs-Pool (Welt 10): die Aufgaben der Schularbeit zu Welt 8 mit ihren Feldern world/mode
+     (die Wiederholung aus Welt 1 und 2 meldet die jeweilige Welt selbst) */
+  const mine = list => list.filter(x => x.world === 'w8');
+  if (typeof registerReview === 'function') registerReview('w8', {
+    mcq: mine(MC), num: mine(CALC), order: mine([DERIV]), explain: mine(EXPLAIN)
+  });
 })();

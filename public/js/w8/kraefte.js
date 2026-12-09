@@ -149,7 +149,7 @@
     function followCard(it, done, next) {
       const Q = SC[it.s].follow;
       const card = Q.kind === 'num'
-        ? numq({ q: Q.q, label: 'Nachgefragt', unit: Q.unit, answer: Q.answer, checks: W8.checksOf(Q.checks), hint: Q.hint, solution: Q.solution, done, onDone: (first, m, shown) => next(shown) })
+        ? numq({ q: Q.q, label: 'Nachgefragt', unit: Q.unit, answer: Q.answer, checks: Q.checks, hint: Q.hint, solution: Q.solution, done, onDone: (first, m, shown) => next(shown) })
         : mcq({ q: Q.q, label: 'Nachgefragt', opts: Q.opts, hint: Q.hint, done, onDone: () => next() });
       return W8.own(card);
     }
@@ -165,4 +165,12 @@
   }
   render.data = { ITEMS };
   registerMode('w8', 'kraefte', render);
+
+  /* Wiederholungs-Pool (Welt 10): die Nachfragen zu den Szenen (eigenständig). Die Kraftpfeil-Karten
+     brauchen Skizze und Kraft-Kasten und bleiben im Modus. */
+  const FOLLOW = SC.map(s => s.follow).filter(Boolean);
+  if (typeof registerReview === 'function') registerReview('w8', {
+    mcq: FOLLOW.filter(f => f.kind === 'mcq'),
+    num: FOLLOW.filter(f => f.kind === 'num')
+  });
 })();

@@ -166,8 +166,8 @@ const W8 = (() => {
   const HAND = '14px "Patrick Hand", cursive';
 
   /* ---------------- Fragen ---------------- */
-  /** numq-Checks aus { value, msg } (relativer Abstand ≤ 2 %) */
-  const checksOf = list => (list || []).map(c => ({ test: v => Math.abs(v - c.value) <= Math.abs(c.value) * .02, msg: c.msg }));
+  /** numq-Checks aus { value, msg } (relativer Abstand ≤ 2 %); dieselbe Funktion wie KKRot.checksOf */
+  const checksOf = KKRot.checksOf;
   /** Situation oben in eine Frage-Karte setzen (Fall, gegebene Werte) – wie in Welt 3 und 4 */
   function scene(card, head, html) {
     card.insertBefore(h('div', { class: 'q-scene' }, head ? h('span', { class: 'q-scene-h' }, head) : null, h('div', { html })), card.firstChild);

@@ -16,96 +16,96 @@
 
   /* label = Art des Auftrags; setup + todo = Labor einstellen (Beobachtung); Texte für Claude ohne Knöpfe und Regler */
   const WTASKS = [
-    { type: 'mcq', label: 'Nachgedacht',
+    { type: 'mcq', m: 'wetter', label: 'Nachgedacht',
       q: 'Auf einer Wetterkarte liegt ein Tief (T): In der Mitte ist der Luftdruck am kleinsten, nach außen steigt er an. In welche Richtung beginnt ruhende Luft zu strömen?',
       opts: [
         { t: 'Zum Tief hin, vom höheren zum tieferen Druck.', ok: true, why: 'Genau. Der Druckunterschied schiebt die Luft vom hohen zum tiefen Druck – also zum Tief hin. Erst danach lenkt die Corioliskraft sie ab.' },
         { t: 'Vom Tief weg, vom tieferen zum höheren Druck.', why: 'Umgekehrt: Luft strömt vom hohen zum tiefen Druck, so wie Luft aus einem Ballon in die Umgebung entweicht.' },
         { t: 'Gar nicht, solange von außen kein Wind weht.', why: 'Der Druckunterschied selbst erzeugt den Wind. Es braucht keinen Wind von außen.' }
       ], hint: 'Luft strömt vom hohen zum tiefen Druck.' },
-    { type: 'mcq', label: 'Nachgedacht',
+    { type: 'mcq', m: 'wetter', label: 'Nachgedacht',
       q: 'Auf der Nordhalbkugel strömt Luft auf ein Tief zu. Wohin lenkt die Corioliskraft sie ab, in Strömungsrichtung gesehen?',
       opts: [
         { t: 'Nach rechts.', ok: true, why: 'Genau. Von oben auf den Nordpol gesehen dreht sich die Erde gegen den Uhrzeigersinn – wie eine Drehscheibe, die sich gegen den Uhrzeigersinn dreht. Bewegte Körper werden nach rechts abgelenkt.' },
         { t: 'Nach links.', why: 'Nach links lenkt sie auf der Südhalbkugel ab. Auf der Nordhalbkugel ist es rechts.' },
         { t: 'Gar nicht, Luft ist zu leicht dafür.', why: 'Die Masse kürzt sich: Die Coriolisbeschleunigung $2·v·ω$ ist für Luft genauso groß wie für einen Stein.' }
       ], hint: 'Denk an eine Drehscheibe, die sich gegen den Uhrzeigersinn dreht.' },
-    { type: 'mcq', label: 'Beobachten', setup: { low: true, phi: 50 }, todo: 'Tipp auf **Karte einstellen** (Tief, 50° N). Die Luftpakete starten dann von selbst.',
+    { type: 'mcq', m: 'wetter', label: 'Beobachten', setup: { low: true, phi: 50 }, todo: 'Tipp auf **Karte einstellen** (Tief, 50° N). Die Luftpakete starten dann von selbst.',
       q: 'Auf der Nordhalbkugel (50° N) strömt Luft auf ein Tief zu und wird dabei nach rechts abgelenkt. In welchem Drehsinn umströmt sie das Tief, von oben auf die Karte gesehen?',
       opts: [
         { t: 'Gegen den Uhrzeigersinn.', ok: true, why: 'Genau. Weil jede einströmende Luft nach rechts abbiegt, kreist sie gegen den Uhrzeigersinn ins Tief. Das sieht man auf jeder Wetterkarte von Europa.' },
         { t: 'Im Uhrzeigersinn.', why: 'Im Uhrzeigersinn drehen Tiefs auf der Südhalbkugel. Hier biegt die einströmende Luft nach rechts ab.' },
         { t: 'Gar nicht, sie strömt geradewegs hinein.', why: 'Geradewegs ginge es nur ohne Ablenkung, also am Äquator. Bei 50° N ist die Ablenkung deutlich.' }
       ], hint: 'Jedes Luftpaket biegt auf dem Weg ins Tief nach rechts ab. Welcher Drehsinn entsteht daraus?' },
-    { type: 'mcq', label: 'Beobachten', setup: { low: true, phi: -45 }, todo: 'Tipp auf **Karte einstellen** (Tief, 45° S).',
+    { type: 'mcq', m: 'wetter', label: 'Beobachten', setup: { low: true, phi: -45 }, todo: 'Tipp auf **Karte einstellen** (Tief, 45° S).',
       q: 'Auf der Südhalbkugel (45° S) strömt Luft auf ein Tief zu. In welchem Drehsinn umströmt sie das Tief, von oben auf die Karte gesehen?',
       opts: [
         { t: 'Im Uhrzeigersinn.', ok: true, why: 'Genau. Auf der Südhalbkugel lenkt Coriolis nach links ab, darum dreht das Tief im Uhrzeigersinn.' },
         { t: 'Gegen den Uhrzeigersinn.', why: 'Das gilt für die Nordhalbkugel. Im Süden ist die Ablenkung nach links, der Wirbel dreht andersrum.' },
         { t: 'Je nach Jahreszeit einmal so, einmal so.', why: 'Der Drehsinn hängt nur von der Halbkugel ab, nicht von der Jahreszeit.' }
       ], hint: 'Südhalbkugel: Ablenkung nach links.' },
-    { type: 'mcq', label: 'Beobachten', setup: { low: true, phi: 0 }, todo: 'Tipp auf **Karte einstellen** (Tief, 0° Äquator).',
+    { type: 'mcq', m: 'wetter', label: 'Beobachten', setup: { low: true, phi: 0 }, todo: 'Tipp auf **Karte einstellen** (Tief, 0° Äquator).',
       q: 'Ein Tief liegt genau am Äquator (φ = 0°). Was passiert mit der Luft, die darauf zuströmt?',
       opts: [
         { t: 'Sie strömt fast geradewegs hinein, es entsteht kein Wirbel.', ok: true, why: 'Genau. Für waagrechte Bewegung ist die Coriolis-Ablenkung am Äquator null (Bonus: Der waagrechte Anteil ist $2·m·v·ω·\\sin φ$). Darum bilden sich in einem Streifen von etwa 5° um den Äquator kaum Wirbelstürme.' },
         { t: 'Sie wirbelt besonders stark, weil die Erde sich dort am schnellsten bewegt.', why: 'Die Bahngeschwindigkeit ist dort zwar am größten, für die Ablenkung zählt aber die Drehung um die senkrechte Achse – und die ist am Äquator null.' },
         { t: 'Sie dreht abwechselnd links und rechts herum.', why: 'Am Äquator gibt es keine waagrechte Ablenkung, also gar keinen Drehsinn.' }
       ], hint: 'Am Äquator liegt die Erdachse parallel zum Boden. Dreht sich der Boden dort um die senkrechte Achse?' },
-    { type: 'mcq', label: 'Beobachten', setup: { low: false, phi: 50 }, todo: 'Tipp auf **Karte einstellen** (Hoch, 50° N).',
+    { type: 'mcq', m: 'wetter', label: 'Beobachten', setup: { low: false, phi: 50 }, todo: 'Tipp auf **Karte einstellen** (Hoch, 50° N).',
       q: 'Ein Hoch auf der Nordhalbkugel (50° N): In der Mitte ist der Luftdruck am größten, die Luft strömt aus dem Hoch heraus. In welchem Drehsinn umströmt sie das Hoch, von oben gesehen?',
       opts: [
         { t: 'Im Uhrzeigersinn.', ok: true, why: 'Genau. Die Luft strömt nach außen und wird nach rechts abgelenkt – so entsteht ein Wirbel im Uhrzeigersinn. Hochs drehen also andersrum als Tiefs.' },
         { t: 'Gegen den Uhrzeigersinn, wie ein Tief.', why: 'Beim Hoch strömt die Luft nach außen. Nach rechts abgelenkt ergibt das den umgekehrten Drehsinn wie beim Tief.' },
         { t: 'Gar nicht, Hochs haben keinen Wind.', why: 'Auch aus einem Hoch strömt Luft – und wird abgelenkt.' }
       ], hint: 'Luft strömt hinaus und biegt nach rechts ab.' },
-    { type: 'num', label: 'Rechnen',
+    { type: 'num', m: 'wetter', label: 'Rechnen',
       q: 'Die Erde dreht sich in $T = 24\\,\\text{h}$ einmal um ihre Achse. Berechne ihre Winkelgeschwindigkeit $ω$ in 1/s.',
       unit: '1/s', answer: KKRot.TAU / 86400,
-      checks: [
+      checks: W8.checksOf([
         { value: KKRot.TAU / 24, msg: '$T$ steht in Stunden. In Sekunden: $24\\,\\text{h} = 86\\,400\\,\\text{s}$.' },
         { value: KKRot.TAU / 1440, msg: 'Das ist mit $T$ in Minuten gerechnet. In Sekunden: $T = 86\\,400\\,\\text{s}$.' },
         { value: 1 / 86400, msg: 'Da fehlt das $2π$: $ω = \\frac{2π}{T}$.' }
-      ],
+      ]),
       hint: '$ω = \\frac{2π}{T}$ mit $T$ in Sekunden.',
       solution: '$T = 24·3600\\,\\text{s} = 86\\,400\\,\\text{s}$, $ω = \\frac{2π}{T} = \\frac{2π}{86\\,400\\,\\text{s}} ≈ 7{,}27·10^{−5}\\,\\text{1/s}$',
       explain: 'Bonus: Gegenüber den Sternen braucht die Erde für eine Drehung nur 23 h 56 min (Sterntag), damit ist $ω ≈ 7{,}29·10^{−5}\\,\\text{1/s}$.' },
-    { type: 'num', label: 'Rechnen',
+    { type: 'num', m: 'wetter', label: 'Rechnen',
       q: 'In einer Badewanne strömt Wasser mit $v = 0{,}1\\,\\text{m/s}$ zum Abfluss. Schätze die Coriolisbeschleunigung ab: $a = 2·v·ω$ mit $ω_{Erde} = 7{,}27·10^{−5}\\,\\text{1/s}$. Gib $a$ in m/s² an.',
       unit: 'm/s²', answer: 2 * .1 * 7.27e-5, rel: .035,
-      checks: [
+      checks: W8.checksOf([
         { value: .1 * 7.27e-5, msg: 'Der Faktor 2 fehlt: $a = 2·v·ω$.' },
         { value: 2 * .1 * 7.27e-5 * 9.81, msg: 'Nicht mit $g$ multiplizieren: $a = 2·v·ω$ ist schon die Beschleunigung.' }
-      ],
+      ]),
       hint: 'Setz $v = 0{,}1\\,\\text{m/s}$ und $ω_{Erde}$ in $a = 2·v·ω$ ein.',
       solution: '$a = 2·v·ω = 2·0{,}1\\,\\text{m/s}·7{,}27·10^{−5}\\,\\text{1/s} ≈ 1{,}45·10^{−5} ≈ 1{,}5·10^{−5}\\,\\text{m/s}^2$',
       explain: 'Das ist rund ein Millionstel von $g = 9{,}81\\,\\text{m/s}^2$ – viel zu wenig gegen Restströmungen und die Form der Wanne. Den Drehsinn eines Badewannen-Wirbels bestimmt Coriolis nicht: ein **Mythos**.' }
   ];
   const FTASKS = [
-    { type: 'mcq', label: 'Nachgedacht', setup: { phi: 48.9 }, todo: 'Mit **Pendel einstellen** steht Paris bereit. Schau eine Weile zu.',
+    { type: 'mcq', m: 'wetter', label: 'Nachgedacht', setup: { phi: 48.9 }, todo: 'Mit **Pendel einstellen** steht Paris bereit. Schau eine Weile zu.',
       q: 'Foucault ließ 1851 im Panthéon in Paris ein 67 m langes Pendel schwingen. Seine Schwingungsebene drehte sich langsam gegenüber dem Boden. Warum?',
       opts: [
         { t: 'Das Pendel behält seine Schwingungsebene, die Erde dreht sich darunter weg.', ok: true, why: 'Genau. Auf das Pendel wirkt keine Kraft, die seine Ebene drehen würde. Der Boden dreht sich mit der Erde – ein Nachweis der Erdrotation ohne Blick zum Himmel.' },
         { t: 'Der Luftzug im großen Gebäude dreht das Pendel langsam immer weiter.', why: 'Luftzug wäre zufällig, die Drehung ist aber gleichmäßig und überall auf der Nordhalbkugel im Uhrzeigersinn. Ursache ist die Erddrehung.' },
         { t: 'Das lange Seil verdrillt sich und dreht das Pendel dabei mit.', why: 'Foucault hängte das Pendel so auf, dass es frei in jeder Ebene schwingen kann. Die Drehung kommt von der Erde.' }
       ], hint: 'Was dreht sich – das Pendel oder der Boden?' },
-    { type: 'mcq', label: 'Beobachten', setup: { phi: 90 }, todo: 'Tipp auf **Pendel einstellen** (Nordpol). Die Zeit läuft dann von selbst.',
+    { type: 'mcq', m: 'wetter', label: 'Beobachten', setup: { phi: 90 }, todo: 'Tipp auf **Pendel einstellen** (Nordpol). Die Zeit läuft dann von selbst.',
       q: 'Am Nordpol schwingt ein Foucault-Pendel. In welche Richtung dreht sich seine Schwingungsebene gegenüber dem Boden, von oben gesehen?',
       opts: [
         { t: 'Im Uhrzeigersinn.', ok: true, why: 'Genau. Die Erde dreht sich (von oben auf den Nordpol gesehen) gegen den Uhrzeigersinn unter dem Pendel weg – relativ zum Boden dreht sich die Ebene darum im Uhrzeigersinn.' },
         { t: 'Gegen den Uhrzeigersinn.', why: 'Gegen den Uhrzeigersinn dreht sich die Erde selbst. Die Schwingungsebene bleibt zurück, also dreht sie sich relativ zum Boden andersrum.' },
         { t: 'Gar nicht.', why: 'Am Pol ist die Drehung sogar am schnellsten: einmal pro Tag.' }
       ], hint: 'Die Erde dreht sich unter dem Pendel gegen den Uhrzeigersinn.' },
-    { type: 'num', label: 'Beobachten', setup: { phi: 90 }, todo: 'Mit **Pendel einstellen** steht der Nordpol bereit. Lies an der Uhr ab, wann sich die Ebene einmal ganz gedreht hat – oder überleg es dir.',
+    { type: 'num', m: 'wetter', label: 'Beobachten', setup: { phi: 90 }, todo: 'Mit **Pendel einstellen** steht der Nordpol bereit. Lies an der Uhr ab, wann sich die Ebene einmal ganz gedreht hat – oder überleg es dir.',
       q: 'Am Nordpol schwingt ein Foucault-Pendel. Nach wie vielen Stunden hat sich seine Schwingungsebene gegenüber dem Boden einmal ganz (um 360°) gedreht? Gib die Zeit in h an.',
       unit: 'h', answer: 24,
-      checks: [
+      checks: W8.checksOf([
         { value: 12, msg: 'Nach 12 h hat sich die Ebene erst um 180° gedreht. Gefragt ist eine volle Drehung um 360°.' },
         { value: 1, msg: 'So schnell geht es nicht: Am Pol dreht sich die Erde unter dem Pendel einmal pro Tag.' }
-      ],
+      ]),
       hint: 'Am Pol dreht sich die Erde unter dem Pendel genau einmal pro Erddrehung.',
       solution: 'Am Pol dreht sich der Boden einmal pro Erddrehung unter dem Pendel weg: $T = T_{Erde} ≈ 24\\,\\text{h}$ (Bonus: genau ein Sterntag, 23 h 56 min).',
       explain: 'Bonus: Genau ein Sterntag, 23 h 56 min – auf ganze Stunden gerundet 24 h.' },
-    { type: 'mcq', label: 'Beobachten', setup: { phi: 0 }, todo: 'Tipp auf **Pendel einstellen** (Äquator).',
+    { type: 'mcq', m: 'wetter', label: 'Beobachten', setup: { phi: 0 }, todo: 'Tipp auf **Pendel einstellen** (Äquator).',
       q: 'Am Äquator schwingt ein Foucault-Pendel. Was passiert mit seiner Schwingungsebene gegenüber dem Boden?',
       opts: [
         { t: 'Sie dreht sich gar nicht.', ok: true, why: 'Genau. Am Äquator dreht sich der Boden nicht um die senkrechte Achse – die Schwingungsebene bleibt stehen. Je näher am Pol, desto schneller dreht sie sich.' },
@@ -185,7 +185,7 @@
         const nx = shown => { if (shown === true) rev[key].add(j); next(); };
         const card = T.type === 'mcq'
           ? mcq({ q: T.q, label: T.label, opts: T.opts, hint: T.hint, done, onDone: () => nx() })
-          : numq({ q: T.q, label: T.label, unit: T.unit, answer: T.answer, rel: T.rel, checks: W8.checksOf(T.checks), hint: T.hint, solution: T.solution, explain: T.explain || '',
+          : numq({ q: T.q, label: T.label, unit: T.unit, answer: T.answer, rel: T.rel, checks: T.checks, hint: T.hint, solution: T.solution, explain: T.explain || '',
             done: done && rev[key].has(j) ? 'shown' : done, onDone: (first, m, shown) => nx(shown) });
         if (T.setup && !done) {
           card.insertBefore(h('div', { class: 'stack-s' }, T.todo ? h('p', { class: 'muted', html: rich(T.todo) }) : null,
@@ -453,4 +453,11 @@
   }
   render.data = { WTASKS, FTASKS, BONUS };
   registerMode('w8', 'wetter', render);
+
+  /* Wiederholungs-Pool (Welt 10): alle Aufträge beider Reiter (die Texte nennen Breite, Tief oder Hoch selbst).
+     Der Bonus bleibt freiwillig im Modus. */
+  if (typeof registerReview === 'function') registerReview('w8', {
+    mcq: [...WTASKS, ...FTASKS].filter(t => t.type === 'mcq'),
+    num: [...WTASKS, ...FTASKS].filter(t => t.type === 'num')
+  });
 })();

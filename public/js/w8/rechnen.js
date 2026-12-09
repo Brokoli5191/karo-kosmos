@@ -8,6 +8,8 @@
 (() => {
   const TYPES = KKRot.CALC_TYPES;
   const taskOf = (seed, i) => KKRot.calcTask(TYPES[i], KKRot.mulberry32(seed + 104729 * (i + 1)));
+  /** Zahlenfrage zu einer gezogenen Aufgabe (numq-Optionen; Modus und Wiederholungs-Pool bauen sie gleich) */
+  const numOf = T => ({ q: T.q, unit: T.unit, answer: T.answer, checks: W8.checksOf(T.checks), hint: T.hint, solution: T.solution });
 
   function render(root, ctx) {
     const P0 = Store.data.parts['w8/rechnen'] || {};
@@ -24,7 +26,7 @@
         W8.scene(card, `Aufgabe ${i + 1}: ${T.title}`, rich(T.q));
         return W8.own(card);
       }
-      return W8.own(numq({ q: T.q, label: 'Rechnen', unit: T.unit, answer: T.answer, checks: W8.checksOf(T.checks), hint: T.hint, solution: T.solution, done, onDone: (first, m, shown) => next(shown) }));
+      return W8.own(numq(Object.assign(numOf(T), { label: 'Rechnen', done, onDone: (first, m, shown) => next(shown) })));
     }
     const F = W8.flow({
       ctx, mode: 'rechnen', total: TYPES.length * 2, label: 'Frage', stars: [1, 4], review: false, again: 'Neue Zahlen',
@@ -39,4 +41,11 @@
     if (!Number.isInteger(P0.n)) F.persist();
   }
   registerMode('w8', 'rechnen', render);
+
+  /* Wiederholungs-Pool (Welt 10): die Formelwahl-Fragen (KKRot.FORMULA) und je Aufgabentyp ein Generator,
+     der wie der Modus einen neuen Startwert zieht (taskOf) – neue Zahlen und der passende Lösungsweg */
+  if (typeof registerReview === 'function') registerReview('w8', {
+    mcq: Object.values(KKRot.FORMULA),
+    num: TYPES.map((type, i) => ({ m: 'rechnen', key: type, gen: () => numOf(taskOf(Math.floor(Math.random() * 1e9), i)) }))
+  });
 })();

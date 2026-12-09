@@ -132,6 +132,10 @@
   }
   const U = u => `\\,\\text{${u}}`;
 
+  /** numq-Checks aus typischen Fehlerwerten { value, msg }: test trifft bei höchstens 2 % Abstand.
+      value bleibt stehen (die Tests prüfen damit, dass jeder Fehlerwert klar vom Ergebnis abweicht). */
+  const checksOf = list => (list || []).map(c => ({ value: c.value, msg: c.msg, test: v => Math.abs(v - c.value) <= Math.abs(c.value) * .02 }));
+
   /* ---------------- Zufall ---------------- */
   function mulberry32(a) {
     return function () {
@@ -359,42 +363,42 @@
 
   /* Formelwahl: je Typ eine Frage mit genau einer passenden Formel */
   const FORMULA = {
-    omega: { q: 'Welche Formel brauchst du, um aus der Umlaufdauer $T$ die Winkelgeschwindigkeit $ω$ zu berechnen?',
+    omega: { m: 'rechnen', q: 'Welche Formel brauchst du, um aus der Umlaufdauer $T$ die Winkelgeschwindigkeit $ω$ zu berechnen?',
       opts: [
         { t: '$ω = \\frac{2π}{T}$', ok: true, why: 'Genau: In der Zeit $T$ überstreicht der Radius einmal den vollen Winkel $2π$.' },
         { t: '$ω = 2π·T$', why: 'Dann würde eine langsamere Drehung (größeres $T$) ein größeres $ω$ geben. Umgekehrt ist richtig: durch $T$ teilen.' },
         { t: '$v = ω·r$', why: 'Das verbindet $ω$ mit der Bahngeschwindigkeit. Hier gibt es aber kein $r$ und kein $v$.' },
         { t: '$ω = \\frac{T}{2π}$', why: 'Das ist der Kehrwert von $ω$, also $\\frac{1}{ω}$, keine Winkelgeschwindigkeit.' }
       ], hint: 'Winkel pro Zeit: Ein Umlauf ist $2π$ in der Zeit $T$.' },
-    speed: { q: 'Welche Formel brauchst du für die Bahngeschwindigkeit $v$ eines Punktes, der in der Zeit $T$ einmal einen Kreis mit Radius $r$ durchläuft?',
+    speed: { m: 'rechnen', q: 'Welche Formel brauchst du für die Bahngeschwindigkeit $v$ eines Punktes, der in der Zeit $T$ einmal einen Kreis mit Radius $r$ durchläuft?',
       opts: [
         { t: '$v = \\frac{2π·r}{T}$', ok: true, why: 'Genau: In der Zeit $T$ legt der Punkt den Umfang $2π·r$ zurück. Mit $ω = \\frac{2π}{T}$ ist das $v = ω·r$.' },
         { t: '$v = \\frac{r}{T}$', why: 'In einer Runde ist der Weg der ganze Umfang $2π·r$, nicht nur $r$.' },
         { t: '$v = \\frac{2π}{T}$', why: 'Das ist $ω$, die Winkelgeschwindigkeit. Für $v$ fehlt noch der Faktor $r$.' },
         { t: '$v = \\frac{π·r}{T}$', why: 'Dann wäre der Weg nur der halbe Umfang. Eine Runde ist der volle Umfang $2π·r$.' }
       ], hint: 'Weg einer Runde durch die Zeit einer Runde.' },
-    galilei: { q: 'Welche Formel brauchst du, um eine Geschwindigkeit $u$ (relativ zum Boden) in die Geschwindigkeit $u′$ relativ zu einem Fahrzeug umzurechnen, das sich mit $v$ geradlinig gleichförmig bewegt?',
+    galilei: { m: 'rechnen', q: 'Welche Formel brauchst du, um eine Geschwindigkeit $u$ (relativ zum Boden) in die Geschwindigkeit $u′$ relativ zu einem Fahrzeug umzurechnen, das sich mit $v$ geradlinig gleichförmig bewegt?',
       opts: [
         { t: '$u′ = u − v$', ok: true, why: 'Genau: die Galilei’sche Geschwindigkeitsaddition (Welt 1). Richtungen über das Vorzeichen.' },
         { t: '$u′ = u + v$', why: 'Das Vorzeichen stimmt nicht: Fährt das Fahrzeug mit $v$ mit, sieht man die Geschwindigkeit um $v$ kleiner: $u′ = u − v$.' },
         { t: '$v = ω·r$', why: 'Das ist die Bahngeschwindigkeit auf einem Kreis. Hier geht es um zwei gerade Bewegungen.' },
         { t: '$u′ = v − u$', why: 'Das Vorzeichen ist verdreht: Es käme genau das Negative des richtigen Ergebnisses heraus.' }
       ], hint: 'Galilei-Addition aus Welt 1.' },
-    curve: { q: 'Welche Formel brauchst du für die Zentripetalkraft, wenn Masse $m$, Geschwindigkeit $v$ und Kurvenradius $r$ gegeben sind?',
+    curve: { m: 'rechnen', q: 'Welche Formel brauchst du für die Zentripetalkraft, wenn Masse $m$, Geschwindigkeit $v$ und Kurvenradius $r$ gegeben sind?',
       opts: [
         { t: '$F = \\frac{m·v^2}{r}$', ok: true, why: 'Genau: die Zentripetalkraft mit $v$ und $r$.' },
         { t: '$F = 2·m·v·ω$', why: 'Das ist die Corioliskraft, eine Scheinkraft im rotierenden System. Hier ist die echte Kraft zur Kurvenmitte gefragt.' },
         { t: '$F = m·g$', why: 'Das ist die Gewichtskraft. Sie zeigt nach unten, nicht zur Kurvenmitte.' },
         { t: '$F = \\frac{m·v}{r}$', why: 'Die Einheit passt nicht: kg·(m/s)/m = kg/s, keine Kraft. Es heißt $v^2$.' }
       ], hint: 'Kraft zur Kreismitte mit $v$ und $r$.' },
-    chain: { q: 'Welche Formel brauchst du für die Zentripetalkraft, wenn Masse $m$, Radius $r$ und Umlaufdauer $T$ gegeben sind?',
+    chain: { m: 'rechnen', q: 'Welche Formel brauchst du für die Zentripetalkraft, wenn Masse $m$, Radius $r$ und Umlaufdauer $T$ gegeben sind?',
       opts: [
         { t: '$F = m·ω^2·r$ mit $ω = \\frac{2π}{T}$', ok: true, why: 'Genau: erst $ω$ aus $T$, dann $F = m·ω^2·r$.' },
         { t: '$F = m·ω·r$ mit $ω = \\frac{2π}{T}$', why: 'Das Quadrat fehlt. Aus $F = \\frac{m·v^2}{r}$ mit $v = ω·r$ wird $m·ω^2·r$.' },
         { t: '$F = 2·m·v·ω$', why: 'Das ist die Corioliskraft auf bewegte Körper im rotierenden System – nicht die Kraft, die den Sitz im Kreis hält.' },
         { t: '$F = \\frac{m·r}{T}$', why: 'Die Einheit wäre kg·m/s, keine Kraft. Richtig ist $m·ω^2·r$.' }
       ], hint: 'Zentripetalkraft mit $ω$ statt $v$.' },
-    coriolis: { q: 'Welche Formel brauchst du für den Betrag der Corioliskraft auf einen Körper, der sich mit $v$ senkrecht zur Drehachse ($v ⟂ ω$) bewegt?',
+    coriolis: { m: 'rechnen', q: 'Welche Formel brauchst du für den Betrag der Corioliskraft auf einen Körper, der sich mit $v$ senkrecht zur Drehachse ($v ⟂ ω$) bewegt?',
       opts: [
         { t: '$F = 2·m·v·ω$', ok: true, why: 'Genau: die Schulform der Corioliskraft, gültig für $v ⟂ ω$.' },
         { t: '$F = m·ω^2·r$', why: 'Das ist der Betrag der Zentrifugalkraft (bzw. der Zentripetalkraft). Die Corioliskraft hängt von $v$ ab.' },
@@ -421,6 +425,44 @@
     }
     throw new Error('Kein eindeutiger Fall für ' + type);
   }
+
+  /* Fälle ohne Zufallszahlen: feste Daten (der Wiederholungs-Pool verweist auf dieselben Fragen) */
+  const IS_FIXED = {
+    raumFrei: {
+      type: 'raumFrei', is: true, title: 'Raumschiff weit draußen',
+      text: 'Ein Raumschiff treibt weit weg von allen Sternen und Planeten. Das Triebwerk ist aus, das Schiff dreht sich nicht.',
+      cls: { m: 'is', q: 'Ein Raumschiff treibt weit weg von allen Sternen und Planeten, Triebwerk aus, ohne Drehung. Ist das Raumschiff ein Inertialsystem?',
+        opts: [
+          { t: 'Ja, sogar ein sehr gutes: keine Beschleunigung, keine Drehung.', ok: true, why: 'Genau. Ohne Kräfte von außen und ohne Drehung ist das Schiff ein fast ideales IS.' },
+          { t: 'Nein: Ohne Schwerkraft fehlt der feste Bezug für ein Inertialsystem.', why: 'Ein IS braucht keine Schwerkraft. Entscheidend ist nur, dass das System nicht beschleunigt und sich nicht dreht.' },
+          { t: 'Nein: Es bewegt sich ja schnell durch den Weltraum.', why: 'Bewegung allein ist kein Problem. Gleichförmig und ohne Drehung heißt: IS.' }
+        ], hint: 'Wird das Schiff beschleunigt? Dreht es sich?' },
+      follow: { m: 'is', kind: 'mcq',
+        q: 'Im Raumschiff (weit draußen, Triebwerk aus, ohne Drehung) lässt Zweistein einen Stift vorsichtig los, ohne ihm Schwung zu geben. Was macht der Stift?',
+        opts: [
+          { t: 'Er bleibt an seinem Platz schweben.', ok: true, why: 'Keine Kraft, keine Scheinkraft: Der Stift bleibt in Ruhe (Newton 1).' },
+          { t: 'Er treibt langsam nach hinten zum Heck.', why: 'Das passiert nur, wenn das Schiff nach vorne beschleunigt. Hier ist das Triebwerk aus.' },
+          { t: 'Er fällt zum Boden des Schiffs.', why: 'Weit draußen gibt es keine nennenswerte Schwerkraft und keine Beschleunigung – nichts zieht den Stift zum Boden.' }
+        ], hint: 'Newton 1 im Inertialsystem.' }
+    },
+    labor: {
+      type: 'labor', is: null, title: 'Physiklabor in Wien',
+      text: 'Ein Physiklabor steht fest auf dem Boden in Wien und dreht sich mit der Erde mit (einmal in 24 h).',
+      cls: { m: 'is', q: 'Ein Physiklabor in Wien dreht sich mit der Erde mit (einmal pro Tag). Ist es ein Inertialsystem?',
+        opts: [
+          { t: 'Nur näherungsweise: Die Erde dreht sich, langsam, aber messbar.', ok: true, why: 'Genau. Für die meisten Versuche reicht die Näherung. Ein Foucault-Pendel oder die Ablenkung der Winde zeigen aber die Drehung.' },
+          { t: 'Ja, exakt: Der Boden unter dem Labor steht doch still.', why: 'Er steht nur relativ zur Erde still. Die Erde dreht sich – darum ist das Labor kein exaktes IS.' },
+          { t: 'Nein, überhaupt nicht: Auf der Erde gilt Newton 1 grundsätzlich nicht.', why: 'Doch, sehr gut sogar. Die Abweichungen durch die Erddrehung sind winzig – aber messbar.' }
+        ], hint: 'Die Erde dreht sich einmal pro Tag.' },
+      follow: { m: 'is', kind: 'mcq',
+        q: 'Ein Labor auf der Erde ist nur näherungsweise ein Inertialsystem. Woran kann man erkennen, dass sich die Erde dreht?',
+        opts: [
+          { t: 'An einem Foucault-Pendel: Seine Schwingungsebene dreht sich.', ok: true, why: 'Genau: Paris, 1851. Das Pendel hält seine Schwingungsebene, die Erde dreht sich darunter weg.' },
+          { t: 'Daran, dass ein Ball auf dem Tisch ruhig liegen bleibt.', why: 'Das zeigt gerade, dass die Erde fast ein IS ist. Für die Drehung braucht man empfindlichere Versuche.' },
+          { t: 'Daran, dass alle losgelassenen Gegenstände nach unten fallen.', why: 'Das ist die Gravitation, eine echte Kraft. Sie hat mit der Drehung nichts zu tun.' }
+        ], hint: 'Ein berühmtes Pendel.' }
+    }
+  };
 
   function isRaw(type, rng) {
     if (type === 'zug') {
@@ -513,25 +555,7 @@
           ], hint: 'Würde eine konstante Geschwindigkeit irgendetwas verraten?' }
       };
     }
-    if (type === 'raumFrei') {
-      return {
-        type, is: true, title: 'Raumschiff weit draußen',
-        text: 'Ein Raumschiff treibt weit weg von allen Sternen und Planeten. Das Triebwerk ist aus, das Schiff dreht sich nicht.',
-        cls: { q: 'Ein Raumschiff treibt weit weg von allen Sternen und Planeten, Triebwerk aus, ohne Drehung. Ist das Raumschiff ein Inertialsystem?',
-          opts: [
-            { t: 'Ja, sogar ein sehr gutes: keine Beschleunigung, keine Drehung.', ok: true, why: 'Genau. Ohne Kräfte von außen und ohne Drehung ist das Schiff ein fast ideales IS.' },
-            { t: 'Nein: Ohne Schwerkraft fehlt der feste Bezug für ein Inertialsystem.', why: 'Ein IS braucht keine Schwerkraft. Entscheidend ist nur, dass das System nicht beschleunigt und sich nicht dreht.' },
-            { t: 'Nein: Es bewegt sich ja schnell durch den Weltraum.', why: 'Bewegung allein ist kein Problem. Gleichförmig und ohne Drehung heißt: IS.' }
-          ], hint: 'Wird das Schiff beschleunigt? Dreht es sich?' },
-        follow: { kind: 'mcq',
-          q: 'Im Raumschiff (weit draußen, Triebwerk aus, ohne Drehung) lässt Zweistein einen Stift vorsichtig los, ohne ihm Schwung zu geben. Was macht der Stift?',
-          opts: [
-            { t: 'Er bleibt an seinem Platz schweben.', ok: true, why: 'Keine Kraft, keine Scheinkraft: Der Stift bleibt in Ruhe (Newton 1).' },
-            { t: 'Er treibt langsam nach hinten zum Heck.', why: 'Das passiert nur, wenn das Schiff nach vorne beschleunigt. Hier ist das Triebwerk aus.' },
-            { t: 'Er fällt zum Boden des Schiffs.', why: 'Weit draußen gibt es keine nennenswerte Schwerkraft und keine Beschleunigung – nichts zieht den Stift zum Boden.' }
-          ], hint: 'Newton 1 im Inertialsystem.' }
-      };
-    }
+    if (type === 'raumFrei') return IS_FIXED.raumFrei;
     if (type === 'bremsen') {
       const v = pick(rng, [60, 80, 100, 120]);
       return {
@@ -657,25 +681,7 @@
           ], hint: 'Von außen: Ohne Kraft bleibt der Ball auf seiner geraden Bahn.' }
       };
     }
-    if (type === 'labor') {
-      return {
-        type, is: null, title: 'Physiklabor in Wien',
-        text: 'Ein Physiklabor steht fest auf dem Boden in Wien und dreht sich mit der Erde mit (einmal in 24 h).',
-        cls: { q: 'Ein Physiklabor in Wien dreht sich mit der Erde mit (einmal pro Tag). Ist es ein Inertialsystem?',
-          opts: [
-            { t: 'Nur näherungsweise: Die Erde dreht sich, langsam, aber messbar.', ok: true, why: 'Genau. Für die meisten Versuche reicht die Näherung. Ein Foucault-Pendel oder die Ablenkung der Winde zeigen aber die Drehung.' },
-            { t: 'Ja, exakt: Der Boden unter dem Labor steht doch still.', why: 'Er steht nur relativ zur Erde still. Die Erde dreht sich – darum ist das Labor kein exaktes IS.' },
-            { t: 'Nein, überhaupt nicht: Auf der Erde gilt Newton 1 grundsätzlich nicht.', why: 'Doch, sehr gut sogar. Die Abweichungen durch die Erddrehung sind winzig – aber messbar.' }
-          ], hint: 'Die Erde dreht sich einmal pro Tag.' },
-        follow: { kind: 'mcq',
-          q: 'Ein Labor auf der Erde ist nur näherungsweise ein Inertialsystem. Woran kann man erkennen, dass sich die Erde dreht?',
-          opts: [
-            { t: 'An einem Foucault-Pendel: Seine Schwingungsebene dreht sich.', ok: true, why: 'Genau: Paris, 1851. Das Pendel hält seine Schwingungsebene, die Erde dreht sich darunter weg.' },
-            { t: 'Daran, dass ein Ball auf dem Tisch ruhig liegen bleibt.', why: 'Das zeigt gerade, dass die Erde fast ein IS ist. Für die Drehung braucht man empfindlichere Versuche.' },
-            { t: 'Daran, dass alle losgelassenen Gegenstände nach unten fallen.', why: 'Das ist die Gravitation, eine echte Kraft. Sie hat mit der Drehung nichts zu tun.' }
-          ], hint: 'Ein berühmtes Pendel.' }
-      };
-    }
+    if (type === 'labor') return IS_FIXED.labor;
     throw new Error('Unbekannter Fall ' + type);
   }
 
@@ -707,13 +713,13 @@
         { id: 'zf', name: 'Zentrifugalkraft (nach außen)', sym: 'F_{ZF}', dir: [1, 0], kind: 'schein', extraIs: ZF_IS, miss: ZF_ROT },
         { id: 'r', name: 'Reibung (nach außen)', sym: 'F_R', dir: [1, 0], kind: 'wrong', extra: 'Das Luftkissen macht die Bewegung reibungsfrei. Es gibt keine Reibungskraft.' }
       ],
-      follow: { kind: 'num', q: 'Ein Puck ($m = 0{,}2\\,\\text{kg}$) kreist an einem Faden reibungsfrei mit einer Drehscheibe mit: $r = 0{,}5\\,\\text{m}$, $ω = 3\\,\\text{1/s}$. Wie groß ist die Fadenkraft? Gib $F$ in N an.',
+      follow: { m: 'kraefte', kind: 'num', q: 'Ein Puck ($m = 0{,}2\\,\\text{kg}$) kreist an einem Faden reibungsfrei mit einer Drehscheibe mit: $r = 0{,}5\\,\\text{m}$, $ω = 3\\,\\text{1/s}$. Wie groß ist die Fadenkraft? Gib $F$ in N an.',
         unit: 'N', answer: .9,
-        checks: [
+        checks: checksOf([
           { value: .3, msg: 'Das Quadrat bei $ω$ fehlt: $F = m·ω^2·r$.' },
           { value: .45, msg: 'Mit $r^2$ gerechnet. Richtig ist $F = m·ω^2·r$ (aus $\\frac{m·v^2}{r}$ mit $v = ω·r$).' },
           { value: 3.6, msg: '$r$ gehört in den Zähler: $F = m·ω^2·r$.' }
-        ],
+        ]),
         hint: 'Die Fadenkraft ist die Zentripetalkraft: $F = m·ω^2·r$.',
         solution: '$F = m·ω^2·r = 0{,}2\\,\\text{kg}·(3\\,\\text{1/s})^2·0{,}5\\,\\text{m} = 0{,}9\\,\\text{N}$' } },
     { id: 'auto', title: 'Auto in der Kurve', view: 'back',
@@ -726,7 +732,7 @@
         { id: 'zp', name: 'Zentripetalkraft (zusätzlich)', sym: 'F_{ZP}', dir: [-1, 0], kind: 'wrong', extra: ZP_EXTRA('die Haftreibung') },
         { id: 'zf', name: 'Zentrifugalkraft (nach außen)', sym: 'F_{ZF}', dir: [1, 0], kind: 'schein', extraIs: ZF_IS, miss: 'Im System des Autos (es dreht sich mit um die Kurvenmitte) ruht das Auto. Dort braucht man die Scheinkraft Zentrifugalkraft nach außen, gleich groß wie die Haftreibung.' }
       ],
-      follow: { kind: 'mcq', q: 'Ein Auto fährt mit konstantem Tempo durch eine flache Kurve. Welche Kraft liefert – von außen betrachtet – die Zentripetalkraft?',
+      follow: { m: 'kraefte', kind: 'mcq', q: 'Ein Auto fährt mit konstantem Tempo durch eine flache Kurve. Welche Kraft liefert – von außen betrachtet – die Zentripetalkraft?',
         opts: [
           { t: 'Die Haftreibung zwischen Reifen und Straße.', ok: true, why: 'Genau. Sie zeigt zur Kurvenmitte. Auf Glatteis fehlt sie – dann fährt das Auto geradeaus weiter.' },
           { t: 'Die Zentrifugalkraft, die nach außen drückt.', why: 'Die Zentrifugalkraft gibt es nur im mitrotierenden System, und sie zeigt nach außen – nicht zur Mitte.' },
@@ -741,7 +747,7 @@
         { id: 'zp', name: 'Zentripetalkraft (zusätzlich)', sym: 'F_{ZP}', dir: [-1, 0], kind: 'wrong', extra: ZP_EXTRA('die Resultierende aus Kettenkraft und Gewichtskraft (der waagrechte Anteil der Kettenkraft)') },
         { id: 'zf', name: 'Zentrifugalkraft (nach außen)', sym: 'F_{ZF}', dir: [1, 0], kind: 'schein', extraIs: ZF_IS, miss: ZF_ROT }
       ],
-      follow: { kind: 'mcq', q: 'Ein Sitz eines Kettenkarussells kreist an einer schrägen Kette. Woher kommt – von außen betrachtet – die Zentripetalkraft auf den Sitz mit Person?',
+      follow: { m: 'kraefte', kind: 'mcq', q: 'Ein Sitz eines Kettenkarussells kreist an einer schrägen Kette. Woher kommt – von außen betrachtet – die Zentripetalkraft auf den Sitz mit Person?',
         opts: [
           { t: 'Die Summe aus Kettenkraft und Gewichtskraft zeigt waagrecht zur Achse.', ok: true, why: 'Genau. Der senkrechte Anteil der Kettenkraft hebt die Gewichtskraft auf, der waagrechte Anteil zeigt zur Achse – das ist die Zentripetalkraft.' },
           { t: 'Von der Zentrifugalkraft, die den Sitz samt Person nach außen schwingen lässt.', why: 'Im IS gibt es keine Zentrifugalkraft. Nach außen schwingt der Sitz, weil er ohne Kraft geradeaus weiterwollte.' },
@@ -757,7 +763,7 @@
         { id: 'zp', name: 'Zentripetalkraft (zusätzlich)', sym: 'F_{ZP}', dir: [-1, 0], kind: 'wrong', extra: ZP_EXTRA('die Normalkraft der Wand') },
         { id: 'zf', name: 'Zentrifugalkraft (nach außen)', sym: 'F_{ZF}', dir: [1, 0], kind: 'schein', extraIs: ZF_IS, miss: ZF_ROT }
       ],
-      follow: { kind: 'mcq', q: 'Im Rotor senkt sich der Boden ab, die Mitfahrer bleiben an der drehenden Wand. Warum rutschen sie – von außen betrachtet – nicht nach unten?',
+      follow: { m: 'kraefte', kind: 'mcq', q: 'Im Rotor senkt sich der Boden ab, die Mitfahrer bleiben an der drehenden Wand. Warum rutschen sie – von außen betrachtet – nicht nach unten?',
         opts: [
           { t: 'Die Wand drückt sie zur Achse; so wird die Haftreibung nach oben groß genug.', ok: true, why: 'Genau. Je stärker die Wand drückt (Normalkraft = Zentripetalkraft), desto größer kann die Haftreibung werden.' },
           { t: 'Die Zentrifugalkraft drückt sie nach außen und hebt dabei die Gewichtskraft auf.', why: 'Von außen gibt es keine Zentrifugalkraft. Und eine waagrechte Kraft könnte eine senkrechte ohnehin nicht aufheben.' },
@@ -808,7 +814,7 @@
     rotate, diskStart, diskPos, diskRelVel, exitTime, fictitious,
     AIR, coriolisParam, airAcc, airStep, pressure, isobarRadius, spinSign,
     de, sig, round, sciTex, mulberry32, pick, shuffleR,
-    CALC_TYPES, calcTask, FORMULA, IS_GROUPS, IS_TYPES, isCase, isRun,
+    CALC_TYPES, calcTask, FORMULA, IS_GROUPS, IS_TYPES, IS_FIXED, isCase, isRun, checksOf,
     FORCE_SCENES, forcesNeeded, checkForces, forceWhy, depBad
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

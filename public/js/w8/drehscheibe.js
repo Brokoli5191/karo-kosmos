@@ -20,7 +20,7 @@
    * (sonst stünde die gesuchte Antwort schon da).
    */
   const TASKS = [
-    { type: 'mcq', label: 'Beobachten', hide: ['v'], setup: { kind: 'release', view: 'is', w: 2, r: .5 },
+    { type: 'mcq', m: 'drehscheibe', label: 'Beobachten', hide: ['v'], setup: { kind: 'release', view: 'is', w: 2, r: .5 },
       todo: 'Tipp auf **Labor einstellen** und dann auf **Start: Faden durchschneiden**. Beobachte die Bahn von außen.',
       q: 'Eine Kugel liegt bei $r = 0{,}5\\,\\text{m}$ auf einer Drehscheibe ($ω = 2\\,\\text{1/s}$, Drehung gegen den Uhrzeigersinn) und dreht sich mit; ein Faden zur Achse hält sie. Der Faden wird durchgeschnitten, die Kugel gleitet reibungsfrei. Wie bewegt sie sich danach, **von außen** (im Inertialsystem) betrachtet?',
       opts: [
@@ -28,14 +28,14 @@
         { t: 'Geradlinig radial nach außen, weg von der Achse der Scheibe.', why: 'Nach außen zieht sie nichts. Sie behält ihre Geschwindigkeit, und die zeigte im Moment des Schnitts tangential.' },
         { t: 'Auf einer Spirale nach außen, die sich mit der drehenden Scheibe mitdreht.', why: 'Eine gekrümmte Bahn bräuchte eine Kraft. Von außen gibt es keine – die Spirale ist die Spur, die die Kugel auf der Scheibe hinterlässt (mitrotierend).' }
       ], hint: 'Newton 1: Welche Kraft wirkt nach dem Schnitt noch waagrecht?' },
-    { type: 'num', label: 'Rechnen', hide: ['v'],
+    { type: 'num', m: 'drehscheibe', label: 'Rechnen', hide: ['v'],
       q: 'Eine Kugel liegt bei $r = 0{,}5\\,\\text{m}$ auf einer Drehscheibe, die sich mit $ω = 2\\,\\text{1/s}$ dreht. Mit welcher Geschwindigkeit fliegt sie nach dem Durchschneiden des Fadens davon (im Inertialsystem)? Gib $v$ in m/s an.',
       unit: 'm/s', answer: 1,
-      checks: [
+      checks: W8.checksOf([
         { value: 4, msg: 'Das ist $\\frac{ω}{r}$. Die Bahngeschwindigkeit ist $v = ω·r$.' },
         { value: Math.PI, msg: 'Das ist der Kreisumfang $2π·r$ in Metern, keine Geschwindigkeit. $v = ω·r$.' },
         { value: 2 * Math.PI, msg: '$ω$ enthält das $2π$ schon ($ω = \\frac{2π}{T}$). Einfach $v = ω·r$.' }
-      ],
+      ]),
       hint: 'Die Kugel behält die Bahngeschwindigkeit, die sie auf der Scheibe hatte.',
       solution: '$v = ω·r = 2\\,\\text{1/s}·0{,}5\\,\\text{m} = 1\\,\\text{m/s}$, tangential.' },
     { type: 'set', label: 'Einstellen', hide: ['v'], setup: { kind: 'release', view: 'is', r: .6 },
@@ -51,7 +51,7 @@
       hint: 'Umstellen: $ω = \\frac{v}{r}$.',
       answer: '$ω = \\frac{v}{r} = \\frac{1{,}5\\,\\text{m/s}}{0{,}6\\,\\text{m}} = 2{,}5\\,\\text{1/s}$',
       why: 'Aus $v = ω·r$ folgt $ω = \\frac{v}{r} = 2{,}5\\,\\text{1/s}$. Die Kugel fliegt dann mit $1{,}5\\,\\text{m/s}$ tangential davon.' },
-    { type: 'mcq', label: 'Beobachten', setup: { kind: 'release', view: 'rot', w: 2, r: .5 },
+    { type: 'mcq', m: 'drehscheibe', label: 'Beobachten', setup: { kind: 'release', view: 'rot', w: 2, r: .5 },
       todo: 'Tipp auf **Labor einstellen** (Sicht: mitrotierend) und dann auf **Start: Faden durchschneiden**.',
       q: 'Eine Kugel ruht bei $r = 0{,}5\\,\\text{m}$ auf einer Drehscheibe ($ω = 2\\,\\text{1/s}$, gegen den Uhrzeigersinn), dann wird der Faden durchgeschnitten. Wie bewegt sie sich **mitrotierend** betrachtet – so, wie es jemand sieht, der auf der Scheibe mitfährt?',
       opts: [
@@ -59,7 +59,7 @@
         { t: 'Sie bewegt sich genau radial nach außen, auf einer schnurgeraden Linie.', why: 'Die Spur auf der Scheibe ist gekrümmt: Die Scheibe dreht sich unter der Kugel weiter, die Kugel bleibt zurück.' },
         { t: 'Sie bleibt liegen, weil sie sich ja mit der Scheibe mitdreht.', why: 'Nach dem Schnitt hält sie nichts mehr auf der Kreisbahn. Mitrotierend sieht man sie nach außen wegdriften.' }
       ], hint: 'Die Scheibe dreht sich unter der Kugel weiter. Welche Spur hinterlässt die Kugel auf der Scheibe?' },
-    { type: 'mcq', label: 'Beobachten', setup: { kind: 'center', view: 'rot', w: 2, u: 1 },
+    { type: 'mcq', m: 'drehscheibe', label: 'Beobachten', setup: { kind: 'center', view: 'rot', w: 2, u: 1 },
       todo: 'Tipp auf **Labor einstellen** (Start: aus der Mitte, mitrotierend) und dann auf **Start: Kugel anstoßen**.',
       q: 'Eine Kugel gleitet reibungsfrei von der Achse einer Drehscheibe nach außen (die Scheibe dreht sich gegen den Uhrzeigersinn, von oben). In welche Richtung wird sie im **mitrotierenden** System abgelenkt, in ihrer Bewegungsrichtung gesehen?',
       opts: [
@@ -76,7 +76,7 @@
       hint: '$ω = \\frac{2π}{T}$ mit $T = 2\\,\\text{s}$.',
       answer: '$ω = \\frac{2π}{2\\,\\text{s}} ≈ 3{,}14\\,\\text{1/s}$',
       why: 'In der Zeit $T$ überstreicht die Scheibe den vollen Winkel $2π$: $ω = \\frac{2π}{T} = π\\,\\text{1/s} ≈ 3{,}14\\,\\text{1/s}$.' },
-    { type: 'mcq', label: 'Beobachten', setup: { kind: 'throw', view: 'is', w: 1, u: 1 },
+    { type: 'mcq', m: 'drehscheibe', label: 'Beobachten', setup: { kind: 'throw', view: 'is', w: 1, u: 1 },
       todo: 'Tipp auf **Labor einstellen** (Start: zum Partner werfen, von außen) und dann auf **Start: Werfen**.',
       q: 'Zweistein sitzt am Rand einer Drehscheibe ($R = 1\\,\\text{m}$, $ω = 1\\,\\text{1/s}$) und wirft die Kugel mit $1\\,\\text{m/s}$ relativ zur Scheibe genau auf die Achse zu, hinter der seine Partnerin sitzt. Warum verfehlt die Kugel die Partnerin – **von außen** (im Inertialsystem) betrachtet?',
       opts: [
@@ -175,7 +175,7 @@
         return W8.own(card, { values: vals });
       }
       if (T.type === 'num') {
-        card = numq({ q: T.q, label: T.label, unit: T.unit, answer: T.answer, checks: W8.checksOf(T.checks), hint: T.hint, solution: T.solution, done, onDone: (first, m, shown) => next(shown) });
+        card = numq({ q: T.q, label: T.label, unit: T.unit, answer: T.answer, checks: T.checks, hint: T.hint, solution: T.solution, done, onDone: (first, m, shown) => next(shown) });
         return W8.own(card); // eigenständige Rechnung: Regler-Werte gehören nicht dazu
       }
       // Einstellen und prüfen: erledigt durch den richtigen Wert am Regler
@@ -440,4 +440,11 @@
   }
   render.data = { TASKS };
   registerMode('w8', 'drehscheibe', render);
+
+  /* Wiederholungs-Pool (Welt 10): Beobachtungs- und Rechenaufträge (die Texte nennen alle Werte selbst).
+     Die Einstell-Aufträge gehen nur mit dem Regler am Labor. */
+  if (typeof registerReview === 'function') registerReview('w8', {
+    mcq: TASKS.filter(t => t.type === 'mcq'),
+    num: TASKS.filter(t => t.type === 'num')
+  });
 })();

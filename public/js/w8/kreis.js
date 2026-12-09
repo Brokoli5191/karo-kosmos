@@ -8,7 +8,7 @@
 (() => {
   /* steps in richtiger Reihenfolge; deps = worauf ein Schritt aufbaut (für die Tests: free deckt genau diese Freiheit ab) */
   const PUZZLES = [
-    { key: 'v', tab: 'v = ω·r', title: 'Bahngeschwindigkeit: $v = ω·r$',
+    { key: 'v', m: 'kreis', tab: 'v = ω·r', title: 'Bahngeschwindigkeit: $v = ω·r$',
       q: 'Wie kommt man auf die Bahngeschwindigkeit $v = ω·r$? Bring die Schritte in eine Reihenfolge, in der jeder Schritt nur verwendet, was vorher schon dasteht.',
       task: 'Ein Körper läuft auf einem Kreis mit Radius r einmal in der Umlaufdauer T herum. Herleitung, dass seine Bahngeschwindigkeit v = ω·r ist: Bringe die Schritte in eine Reihenfolge, in der jeder Schritt nur verwendet, was vorher schon dasteht.',
       ok: 'Vom Umfang über die Umlaufdauer zu $v = ω·r$. Ob $v$ oder $ω$ zuerst kommt, ist egal – beide brauchen nur den Umlauf.',
@@ -20,7 +20,7 @@
         { t: 'Umsortieren: $v = \\frac{2π}{T}·r = ω·r$.', deps: [1, 2], need: 'Für diesen Schritt müssen $v = \\frac{2π·r}{T}$ und $ω = \\frac{2π}{T}$ schon dastehen.' },
         { t: 'Einheiten-Probe: $\\text{1/s}·\\text{m} = \\text{m/s}$ – passt zu einer Geschwindigkeit.', deps: [3], need: 'Die Probe kommt am Schluss, wenn $v = ω·r$ dasteht.' }
       ] },
-    { key: 'f', tab: 'F = m·ω²·r', title: 'Zentripetalkraft: $F = m·ω^2·r$',
+    { key: 'f', m: 'kreis', tab: 'F = m·ω²·r', title: 'Zentripetalkraft: $F = m·ω^2·r$',
       q: 'Wie wird aus $F = \\frac{m·v^2}{r}$ die Form $F = m·ω^2·r$? Bring die Schritte in eine Reihenfolge, in der jeder Schritt nur verwendet, was vorher schon dasteht.',
       task: 'Ein Körper (Masse m) bewegt sich auf einem Kreis mit Radius r mit der Winkelgeschwindigkeit ω. Herleitung: Aus der Zentripetalkraft F = m·v²/r und v = ω·r folgt F = m·ω²·r. Bringe die Schritte in eine Reihenfolge, in der jeder Schritt nur verwendet, was vorher schon dasteht.',
       ok: 'Einsetzen, quadrieren, kürzen: $F = m·ω^2·r$.',
@@ -46,27 +46,28 @@
       ] }
   ];
 
-  /* Lückentext, Satz für Satz (eine Frage pro Screen) */
+  /* Lückentext, Satz für Satz (eine Frage pro Screen); q und task stehen in jedem Satz (gapq-Optionen, auch für den Wiederholungs-Pool) */
+  const GAP_Q = 'Ergänze die Lücken im Satz.';
   const GAP_TASK = 'Lückentext zur Kreisbewegung: Ein Körper läuft auf einem Kreis mit Radius r in der Umlaufdauer T herum.';
   const GAPS = [
-    { text: 'Bei einem Umlauf legt ein Körper auf dem Kreis den Weg [0] in der Zeit [1] zurück. Seine Bahngeschwindigkeit ist $v =$ [2].',
+    { m: 'kreis', q: GAP_Q, task: GAP_TASK, text: 'Bei einem Umlauf legt ein Körper auf dem Kreis den Weg [0] in der Zeit [1] zurück. Seine Bahngeschwindigkeit ist $v =$ [2].',
       gaps: [
         { opts: ['$2π·r$', '$π·r^2$', '$2·r$'], ok: 0, why: 'Ein Umlauf ist der Umfang $2π·r$ ($π·r^2$ ist die Kreisfläche, $2r$ der Durchmesser).' },
         { opts: ['$T$', '$ω$', '$2π$'], ok: 0, why: 'Die Umlaufdauer $T$ ist die Zeit für einen Umlauf.' },
         { opts: ['$\\frac{2π·r}{T}$', '$\\frac{T}{2π·r}$', '$2π·r·T$'], ok: 0, why: 'Weg durch Zeit: $v = \\frac{2π·r}{T}$.' }
       ] },
-    { text: 'Die Winkelgeschwindigkeit ist $ω =$ [0], ihre Einheit ist [1]. Damit gilt $v =$ [2].',
+    { m: 'kreis', q: GAP_Q, task: GAP_TASK, text: 'Die Winkelgeschwindigkeit ist $ω =$ [0], ihre Einheit ist [1]. Damit gilt $v =$ [2].',
       gaps: [
         { opts: ['$\\frac{2π}{T}$', '$2π·T$', '$\\frac{T}{2π}$'], ok: 0, why: 'Voller Winkel $2π$ in der Zeit $T$: $ω = \\frac{2π}{T}$.' },
         { opts: ['1/s', 'm/s', 'm'], ok: 0, why: 'Winkel im Bogenmaß (ohne Einheit) durch Zeit: 1/s.' },
         { opts: ['$ω·r$', '$\\frac{ω}{r}$', '$ω·r^2$'], ok: 0, why: '$v = \\frac{2π}{T}·r = ω·r$.' }
       ] },
-    { text: 'Im Inertialsystem braucht der Körper eine resultierende Kraft zur [0], die Zentripetalkraft $F =$ [1].',
+    { m: 'kreis', q: GAP_Q, task: GAP_TASK, text: 'Im Inertialsystem braucht der Körper eine resultierende Kraft zur [0], die Zentripetalkraft $F =$ [1].',
       gaps: [
         { opts: ['Mitte', 'Seite', 'Außenseite'], ok: 0, why: 'Die Zentripetalkraft zeigt zur Kreismitte.' },
         { opts: ['$m·ω^2·r$', '$m·ω·r$', '$\\frac{m·ω^2}{r}$'], ok: 0, why: '$F = \\frac{m·v^2}{r}$ mit $v = ω·r$ ergibt $m·ω^2·r$.' }
       ] },
-    { text: 'Im mitrotierenden System ruht der Körper. Dort beschreibt man eine gleich große Kraft nach außen, die [0] – eine [1].',
+    { m: 'kreis', q: GAP_Q, task: GAP_TASK, text: 'Im mitrotierenden System ruht der Körper. Dort beschreibt man eine gleich große Kraft nach außen, die [0] – eine [1].',
       gaps: [
         { opts: ['Zentrifugalkraft', 'Zentripetalkraft', 'Corioliskraft'], ok: 0, why: 'Nach außen, nur im mitrotierenden System: die Zentrifugalkraft. Coriolis wirkt nur auf Körper, die sich im rotierenden System bewegen.' },
         { opts: ['Scheinkraft', 'Gegenkraft', 'Gewichtskraft'], ok: 0, why: 'Sie hat keinen Verursacher: eine Scheinkraft. Eine Gegenkraft (Newton 3) würde auf einen anderen Körper wirken.' }
@@ -151,7 +152,7 @@
         label: 'Satz', total: GAPS.length,
         solved: isDone('gaps') ? GAPS.length : clamp(Math.floor(+p0.gn || 0), 0, GAPS.length), at: Number.isInteger(p0.gat) ? p0.gat : null,
         save: ({ n, at }) => put({ gn: n, gat: at }),
-        make: (i, done, next) => gapq({ q: 'Ergänze die Lücken im Satz.', text: GAPS[i].text, gaps: GAPS[i].gaps, task: GAP_TASK, done,
+        make: (i, done, next) => gapq({ q: GAPS[i].q, text: GAPS[i].text, gaps: GAPS[i].gaps, task: GAPS[i].task, done,
           onMiss: (m, add) => miss(add), onSolved: () => next() }),
         onAll: (last, fresh) => {
           last.add(h('div', { class: 'note', html: rich('**Alles richtig!** Kreisbewegung in Worten und Formeln: $v = ω·r$, $F = m·ω^2·r$, und die Zentrifugalkraft gibt es nur mitrotierend.') }));
@@ -166,4 +167,11 @@
   }
   render.data = { PUZZLES, GAPS };
   registerMode('w8', 'kreis', render);
+
+  /* Wiederholungs-Pool (Welt 10): die zwei Pflicht-Herleitungen (der Bonus bleibt freiwillig im Modus) und die
+     Lückentext-Sätze, die allein verständlich sind (Satz 4 baut mit „gleich große Kraft“ auf Satz 3 auf) */
+  if (typeof registerReview === 'function') registerReview('w8', {
+    order: PUZZLES.filter(P => !P.bonus),
+    gap: GAPS.slice(0, 3)
+  });
 })();

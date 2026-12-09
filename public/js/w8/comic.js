@@ -218,21 +218,21 @@
     { s: 'title', cap: '**Prater, Wien.** Zweistein fährt Ringelspiel, Einstein steht daneben. Zweistein will Einstein einen Ball zuwerfen. **Leitfrage:** **Kann ein Ball „um die Kurve“ fliegen, obwohl ihn niemand ablenkt?**',
       say: { p: ZW, html: 'Ich dreh mich, du stehst. Aber wer von uns bewegt sich eigentlich?' } },
     { s: 'ref', cap: 'Ein Satz aus der Mitschrift: **Geschwindigkeit braucht ein Bezugssystem.** Ein Bezugssystem ist der Standpunkt (mit Maßstab und Uhr), von dem aus man Orte und Geschwindigkeiten misst.',
-      q: { label: 'Nachgedacht', q: 'Zweistein sitzt fest auf seinem Sitz auf dem drehenden Ringelspiel. Einstein steht daneben auf dem Boden. Wie schnell bewegt sich Zweistein?',
+      q: { m: 'comic', label: 'Nachgedacht', q: 'Zweistein sitzt fest auf seinem Sitz auf dem drehenden Ringelspiel. Einstein steht daneben auf dem Boden. Wie schnell bewegt sich Zweistein?',
         opts: [
           { t: 'Das hängt vom Bezugssystem ab: relativ zum Sitz gar nicht, relativ zum Boden schon.', ok: true, why: 'Genau. Eine Geschwindigkeit ohne Angabe, wogegen sie gemessen wird, ist keine vollständige Angabe.' },
           { t: 'Gar nicht, denn er sitzt ja die ganze Zeit fest und unbewegt auf seinem Sitz.', why: 'Relativ zum Sitz stimmt das. Relativ zum Boden fährt er im Kreis. Ohne Bezugssystem ist die Frage nicht beantwortbar.' },
           { t: 'Für alle gleich schnell, weil sich ja nur das Ringelspiel dreht.', why: 'Für Einstein bewegt er sich, für den Sitznachbarn nicht. Geschwindigkeit ist relativ.' }
         ], hint: 'Wogegen wird die Geschwindigkeit gemessen?' } },
     { s: 'galilei', cap: 'Rückblick Welt 1 – erinnerst du dich an den Ätherwind? Für Systeme, die sich geradlinig gegeneinander bewegen, gilt die **Galilei-Addition** $u′ = u − v$: $u$ relativ zum Boden, $v$ = Geschwindigkeit des Zugs, $u′$ relativ zum Zug. Für Licht gilt sie nicht (Postulat 2), für Autos, Bälle und Züge ($v ≪ c$) sehr gut.',
-      q: { label: 'Nachgerechnet', q: 'Ein Zug fährt mit $v = 30\\,\\text{m/s}$. Auf der Straße daneben fährt ein Auto in dieselbe Richtung mit $u = 35\\,\\text{m/s}$ (beides relativ zum Boden). Wie schnell ist das Auto relativ zum Zug?',
+      q: { m: 'comic', label: 'Nachgerechnet', q: 'Ein Zug fährt mit $v = 30\\,\\text{m/s}$. Auf der Straße daneben fährt ein Auto in dieselbe Richtung mit $u = 35\\,\\text{m/s}$ (beides relativ zum Boden). Wie schnell ist das Auto relativ zum Zug?',
         opts: [
           { t: '$5\\,\\text{m/s}$', ok: true, why: '$u′ = u − v = 35\\,\\text{m/s} − 30\\,\\text{m/s} = 5\\,\\text{m/s}$. Aus dem Zug sieht man das Auto langsam vorbeiziehen.' },
           { t: '$65\\,\\text{m/s}$', why: 'Addieren passt bei Gegenverkehr. In dieselbe Richtung gilt $u′ = u − v$.' },
           { t: '$35\\,\\text{m/s}$', why: 'Das ist die Geschwindigkeit relativ zum Boden. Relativ zum Zug zieht man $v$ ab.' }
         ], hint: 'Setz in $u′ = u − v$ ein.' } },
     { s: 'is', cap: 'Aus Welt 1 kennst du das **Inertialsystem (IS)**: ein unbeschleunigtes Bezugssystem. Dort gilt **Newtons erstes Gesetz**: Ein Körper ohne Kraft bleibt in Ruhe oder bewegt sich geradlinig gleichförmig. Jedes System, das sich relativ zu einem IS gleichförmig geradeaus bewegt und nicht dreht, ist wieder ein IS.',
-      q: { label: 'Nachgedacht', q: 'Welches dieser Systeme ist ein Inertialsystem? (Die Erdoberfläche gilt hier als Inertialsystem.)',
+      q: { m: 'comic', label: 'Nachgedacht', q: 'Welches dieser Systeme ist ein Inertialsystem? (Die Erdoberfläche gilt hier als Inertialsystem.)',
         opts: [
           { t: 'Ein Zug, der mit konstant 100 km/h geradeaus fährt.', ok: true, why: 'Genau: gleichförmig, geradeaus, ohne Drehung. Ein Ball am Boden bleibt dort einfach liegen.' },
           { t: 'Ein Ringelspiel, das sich ganz gleichmäßig und ohne jedes Ruckeln dreht.', why: 'Drehung heißt: Die Bewegungsrichtung ändert sich dauernd. Das ist eine Beschleunigung – kein IS.' },
@@ -240,21 +240,21 @@
         ], hint: 'Unbeschleunigt heißt: Betrag und Richtung der Geschwindigkeit bleiben gleich.' } },
     { s: 'bus', cap: 'Im **bremsenden Bus** kippen alle nach vorne, obwohl niemand schiebt. Von außen (IS) ist das Trägheit: Die Fahrgäste bewegen sich weiter, der Bus wird langsamer. Im Bus braucht man dafür eine **Scheinkraft** $F = m·a$ entgegen der Beschleunigung. Scheinkraft heißt sie, weil kein anderer Körper sie ausübt.',
       say: { p: EIN, html: 'Scheinkräfte haben keinen Verursacher – darum gibt es zu ihnen auch keine Gegenkraft.' },
-      q: { label: 'Nachgedacht', q: 'Ein Bus fährt an der Haltestelle los und wird schneller. In welche Richtung zeigt die Scheinkraft, mit der man im Bus erklärt, wie sich die stehenden Fahrgäste bewegen?',
+      q: { m: 'comic', label: 'Nachgedacht', q: 'Ein Bus fährt an der Haltestelle los und wird schneller. In welche Richtung zeigt die Scheinkraft, mit der man im Bus erklärt, wie sich die stehenden Fahrgäste bewegen?',
         opts: [
           { t: 'Nach hinten, entgegen der Beschleunigung des Busses.', ok: true, why: 'Genau: $F = m·a$ entgegen der Beschleunigung. Von außen ist es Trägheit: Die Fahrgäste bleiben zurück, der Bus fährt los.' },
           { t: 'Nach vorne, in die Richtung der Beschleunigung.', why: 'Nach vorne zeigt sie beim Bremsen. Beim Anfahren kippt man nach hinten.' },
           { t: 'Nach unten, weil der Bus beim Anfahren schwerer wird.', why: 'Die Masse des Busses ändert sich nicht. Die Scheinkraft zeigt entgegen der Beschleunigung, also nach hinten.' }
         ], hint: 'Scheinkraft: immer entgegen der Beschleunigung des Systems.' } },
     { s: 'string', cap: 'Zurück zum Ringelspiel. Zweistein lässt einen Ball an einer Schnur kreisen – Draufsicht, Drehung gegen den Uhrzeigersinn. Dann **reißt die Schnur**.',
-      q: { q: 'Ein Ball kreist an einer Schnur (Draufsicht, gegen den Uhrzeigersinn). Die Schnur reißt. Wie fliegt der Ball weiter, von außen (aus dem Inertialsystem) betrachtet?',
+      q: { m: 'comic', q: 'Ein Ball kreist an einer Schnur (Draufsicht, gegen den Uhrzeigersinn). Die Schnur reißt. Wie fliegt der Ball weiter, von außen (aus dem Inertialsystem) betrachtet?',
         opts: [
           { t: 'Geradeaus in die Richtung, in die er gerade fliegt (tangential).', ok: true, why: 'Genau: Ohne Schnur wirkt keine Kraft mehr zur Mitte. Nach Newton 1 fliegt der Ball geradeaus weiter – tangential zum Kreis.' },
           { t: 'Schnurgerade nach außen, also radial weg vom Mittelpunkt der Kreisbahn.', why: 'Nach außen zieht ihn nichts. Der Ball behält die Geschwindigkeit, die er im Moment des Reißens hatte – und die zeigt tangential.' },
           { t: 'Weiter auf der Kreisbahn, nur immer langsamer.', why: 'Für eine Kreisbahn braucht es eine Kraft zur Mitte. Ohne Schnur gibt es die nicht.' }
         ], hint: 'Newton 1: Ohne Kraft bleibt die Geschwindigkeit, wie sie im letzten Moment war.' } },
     { s: 'zentripetal', cap: 'Solange die Schnur hält, zieht sie den Ball zur Mitte: die **Zentripetalkraft** $F = \\frac{m·v^2}{r}$. Mit der **Winkelgeschwindigkeit** $ω = \\frac{2π}{T}$ (Winkel pro Zeit, eine Runde = $2π$ in der Umlaufdauer $T$) und $v = ω·r$ wird daraus $F = m·ω^2·r$. Sie ist eine **echte** Kraft, im Inertialsystem die resultierende Kraft zur Mitte. Beim Kettenkarussell: Kette plus Gewicht.',
-      q: { label: 'Nachgedacht', q: 'Ein Auto fährt mit konstantem Tempo durch eine flache Kurve. Welche Kraft hält es – von außen (im Inertialsystem) betrachtet – auf der Kurvenbahn?',
+      q: { m: 'comic', label: 'Nachgedacht', q: 'Ein Auto fährt mit konstantem Tempo durch eine flache Kurve. Welche Kraft hält es – von außen (im Inertialsystem) betrachtet – auf der Kurvenbahn?',
         opts: [
           { t: 'Die Haftreibung zwischen Reifen und Straße, die zur Kurvenmitte zeigt.', ok: true, why: 'Genau: Die Straße übt sie aus, sie ist hier die Zentripetalkraft. Auf Glatteis fehlt sie – dann rutscht das Auto geradeaus weiter.' },
           { t: 'Die Zentrifugalkraft, die das Auto nach außen in die Kurve drückt.', why: 'Von außen gibt es keine Zentrifugalkraft. Und eine Kraft nach außen könnte das Auto nicht auf der Kurvenbahn halten.' },
@@ -262,42 +262,42 @@
         ], hint: 'Kurvenfahrt im Inertialsystem braucht eine echte Kraft zur Mitte. Wer übt sie hier aus?' } },
     { s: 'zentrifugal', cap: 'In **seinem** mitrotierenden System ruht Zweistein. Damit die Kräfte dort im Gleichgewicht sind, braucht er eine Kraft nach außen: die **Zentrifugalkraft** $F = m·ω^2·r$ – gleich groß wie die Zentripetalkraft, aber eine **Scheinkraft**. Im Inertialsystem gibt es sie nicht.',
       say: { p: ZW, html: 'Aber ich spür doch, wie es mich nach außen zieht!' },
-      q: { label: 'Nachgedacht', q: 'Warum heißt die Zentrifugalkraft, die Zweistein in seinem mitrotierenden System beschreibt, eine Scheinkraft?',
+      q: { m: 'comic', label: 'Nachgedacht', q: 'Warum heißt die Zentrifugalkraft, die Zweistein in seinem mitrotierenden System beschreibt, eine Scheinkraft?',
         opts: [
           { t: 'Kein Körper übt sie aus: keine Wechselwirkung, keine Gegenkraft.', ok: true, why: 'Genau. Sie tritt nur auf, weil Zweistein im rotierenden System beschreibt. Von außen (IS) gibt es sie nicht.' },
           { t: 'Weil sie so klein ist, dass man sie im Alltag kaum spürt.', why: 'Spüren kann man sie sehr wohl – im Kettenkarussell deutlich. Scheinkraft heißt: kein Verursacher.' },
           { t: 'Weil sie die Gegenkraft (Newton 3) zur Zentripetalkraft auf Zweistein ist.', why: 'Gegenkräfte wirken auf einen **anderen** Körper. Die Gegenkraft zur Sitzkraft auf Zweistein ist die Kraft von Zweistein auf den Sitz. Die Zentrifugalkraft wirkt auf Zweistein selbst und hat keinen Partner.' }
         ], hint: 'Wer übt die Kraft aus?' } },
     { s: 'throwOut', cap: 'Jetzt der Wurf: Zweistein sitzt am Rand und wirft den Ball **genau zur Mitte** (aus seiner Sicht), wo dahinter seine Partnerin sitzt. Einstein filmt von oben, also aus dem Inertialsystem.',
-      q: { q: 'Zweistein sitzt am Rand des drehenden Ringelspiels und wirft einen Ball aus seiner Sicht genau auf die Mitte zu. Welche Bahn hat der Ball von oben, für Einstein, der neben dem Ringelspiel steht?',
+      q: { m: 'comic', q: 'Zweistein sitzt am Rand des drehenden Ringelspiels und wirft einen Ball aus seiner Sicht genau auf die Mitte zu. Welche Bahn hat der Ball von oben, für Einstein, der neben dem Ringelspiel steht?',
         opts: [
           { t: 'Eine gerade Linie, die schräg an der Mitte vorbeiführt.', ok: true, why: 'Genau: Nach dem Abwurf wirkt waagrecht keine Kraft, also geradeaus. Der Ball hat aber zusätzlich Zweisteins Bahngeschwindigkeit $ω·r$ quer zur Wurfrichtung mitbekommen – darum schräg.' },
           { t: 'Eine gerade Linie, die genau durch die Mitte führt.', why: 'Zweistein bewegt sich beim Abwurf mit $ω·r$ quer zur Wurfrichtung. Diese Geschwindigkeit nimmt der Ball mit, er fliegt schräg.' },
           { t: 'Eine Kurve, die sich langsam mit dem drehenden Ringelspiel mitdreht.', why: 'Von außen wirkt nach dem Abwurf keine waagrechte Kraft. Ohne Kraft gibt es keine Kurve, nur eine Gerade (Newton 1).' }
         ], hint: 'Welche Geschwindigkeit hatte der Ball beim Abwurf schon, bevor Zweistein warf?' } },
     { s: 'throwIn', cap: 'Dieselbe Bewegung aus **Zweisteins** Sicht: Er dreht sich mit. In seinem System steht das Ringelspiel still.',
-      q: { q: 'Das Ringelspiel dreht sich gegen den Uhrzeigersinn (von oben). Wie sieht Zweistein, der sich mitdreht, den Ball fliegen, den er genau zur Mitte geworfen hat?',
+      q: { m: 'comic', q: 'Das Ringelspiel dreht sich gegen den Uhrzeigersinn (von oben). Wie sieht Zweistein, der sich mitdreht, den Ball fliegen, den er genau zur Mitte geworfen hat?',
         opts: [
           { t: 'Auf einer Kurve, in Wurfrichtung gesehen nach rechts abgelenkt.', ok: true, why: 'Genau: Dieselbe gerade Bahn, aus dem drehenden System betrachtet, ist gekrümmt. Im rotierenden System erklärt man die Ablenkung mit der **Corioliskraft**.' },
           { t: 'Auf einer Kurve, in Wurfrichtung gesehen nach links abgelenkt.', why: 'Bei Drehung gegen den Uhrzeigersinn dreht sich das Ringelspiel unter dem Ball nach links weg – relativ dazu weicht der Ball nach rechts ab.' },
           { t: 'Genau geradeaus durch die Mitte, so wie er ihn absichtlich geworfen hat.', why: 'Gerade ist die Bahn nur von außen. Zweistein dreht sich mit – für ihn krümmt sich die Bahn.' }
         ], hint: 'Das Ringelspiel dreht sich unter dem fliegenden Ball weiter.' } },
     { s: 'coriolis', cap: 'Im rotierenden System wird ein **bewegter** Körper seitlich abgelenkt (außer er bewegt sich parallel zur Drehachse): die **Corioliskraft**, ebenfalls eine Scheinkraft. Dreht sich das System gegen den Uhrzeigersinn (von oben), lenkt sie nach **rechts** ab. Ihr Betrag in der Schulform (für $v ⟂ ω$): $F = 2·m·v·ω$.',
-      q: { q: 'Ein Ringelspiel dreht sich im Uhrzeigersinn (von oben). Zweistein rollt eine Kugel über den Boden des Ringelspiels. Wohin lenkt die Corioliskraft sie in seinem mitrotierenden System ab, in Bewegungsrichtung gesehen?',
+      q: { m: 'comic', q: 'Ein Ringelspiel dreht sich im Uhrzeigersinn (von oben). Zweistein rollt eine Kugel über den Boden des Ringelspiels. Wohin lenkt die Corioliskraft sie in seinem mitrotierenden System ab, in Bewegungsrichtung gesehen?',
         opts: [
           { t: 'Nach links, es dreht im Uhrzeigersinn.', ok: true, why: 'Genau: umgekehrter Drehsinn, umgekehrte Ablenkung. Gegen den Uhrzeigersinn nach rechts, im Uhrzeigersinn nach links.' },
           { t: 'Nach rechts, das ist immer so.', why: 'Nach rechts gilt für Drehung gegen den Uhrzeigersinn (wie auf der Nordhalbkugel). Hier dreht es sich andersrum.' },
           { t: 'Gar nicht, das gibt es nur auf der Erde.', why: 'Coriolis gibt es in jedem rotierenden System, auch auf dem Ringelspiel.' }
         ], hint: 'Gegen den Uhrzeigersinn lenkt sie nach rechts ab – hier ist der Drehsinn umgekehrt.' } },
     { s: 'tief', cap: 'Auch die **Erde** dreht sich: einmal pro Tag, also $ω_{Erde} = \\frac{2π}{24\\,\\text{h}} = 7{,}27·10^{−5}\\,\\text{1/s}$. Darum ist die Erdoberfläche nur **näherungsweise** ein Inertialsystem. Auf der Wetterkarte strömt Luft vom Hoch zum **Tief**; auf der Nordhalbkugel lenkt Coriolis sie nach rechts ab. Ergebnis: **Tiefs drehen auf der Nordhalbkugel gegen den Uhrzeigersinn.**',
-      q: { q: 'Auf der Nordhalbkugel drehen Tiefdruckgebiete gegen den Uhrzeigersinn. Wie drehen sie sich auf der Südhalbkugel, von oben auf die Wetterkarte gesehen?',
+      q: { m: 'comic', q: 'Auf der Nordhalbkugel drehen Tiefdruckgebiete gegen den Uhrzeigersinn. Wie drehen sie sich auf der Südhalbkugel, von oben auf die Wetterkarte gesehen?',
         opts: [
           { t: 'Im Uhrzeigersinn, weil Coriolis dort nach links ablenkt.', ok: true, why: 'Genau. Von oben auf die Südhalbkugel gesehen dreht sich die Erde im Uhrzeigersinn – die Ablenkung ist nach links, der Wirbel dreht andersrum.' },
           { t: 'Auch gegen den Uhrzeigersinn, Coriolis wirkt überall gleich.', why: 'Auf der Südhalbkugel lenkt Coriolis nach links ab. Darum drehen Tiefs dort im Uhrzeigersinn.' },
           { t: 'Gar nicht, auf der Südhalbkugel gibt es keine Corioliskraft.', why: 'Die gibt es dort auch, nur in die andere Richtung. Null ist ihr waagrechter Anteil nur am Äquator.' }
         ], hint: 'Auf der Südhalbkugel ist die Ablenkung umgekehrt.' } },
     { s: 'tub', cap: 'Zweistein: „Dann dreht mein Badewannen-Wirbel auch wegen Coriolis!“ Stimmt das? Erst abschätzen: $a = 2·v·ω ≈ 1{,}5·10^{−5}\\,\\text{m/s}^2$ – rund ein Millionstel der Fallbeschleunigung.',
-      q: { label: 'Nachgedacht', q: 'In einer Badewanne strömt Wasser mit etwa $0{,}1\\,\\text{m/s}$ zum Abfluss. Die Coriolisbeschleunigung ist dabei nur rund $1{,}5·10^{−5}\\,\\text{m/s}^2$. Bestimmt die Corioliskraft, in welche Richtung der Abflusswirbel dreht?',
+      q: { m: 'comic', label: 'Nachgedacht', q: 'In einer Badewanne strömt Wasser mit etwa $0{,}1\\,\\text{m/s}$ zum Abfluss. Die Coriolisbeschleunigung ist dabei nur rund $1{,}5·10^{−5}\\,\\text{m/s}^2$. Bestimmt die Corioliskraft, in welche Richtung der Abflusswirbel dreht?',
         opts: [
           { t: 'Nein: Sie ist viel zu schwach, Restströmungen und die Form der Wanne entscheiden.', ok: true, why: 'Genau – der Badewannen-Wirbel ist ein **Mythos**. Beim Tief wirkt Coriolis über Hunderte Kilometer und Tage. In der Wanne gewinnen Restströmungen; nur in sorgfältig beruhigten Laborversuchen sieht man den Effekt.' },
           { t: 'Ja: Auf der Nordhalbkugel dreht jeder Abflusswirbel wegen Coriolis gegen den Uhrzeigersinn.', why: 'So erzählt es der Mythos. Die Coriolisbeschleunigung ist aber rund ein Millionstel von $g$, Restströmungen sind viel stärker. Auch auf der Nordhalbkugel drehen Wannen mal so, mal so.' },
@@ -305,7 +305,7 @@
         ], hint: 'Vergleich $1{,}5·10^{−5}\\,\\text{m/s}^2$ mit $g = 9{,}81\\,\\text{m/s}^2$.' } },
     { s: 'foucault', cap: '**1851, Paris:** Léon Foucault hängt im **Panthéon** ein 67 m langes Pendel auf. Seine Schwingungsebene dreht sich langsam gegenüber dem Boden – auf der Nordhalbkugel im Uhrzeigersinn (von oben). Wie lange die Menschen über die Erddrehung gestritten haben, kommt in **Welt 9**.',
       sayAfter: { p: FOU, html: 'Ihr seid eingeladen, der Erde beim Drehen zuzusehen!' },
-      q: { label: 'Nachgedacht', q: 'Foucault ließ 1851 in Paris ein langes Pendel schwingen. Seine Schwingungsebene drehte sich langsam gegenüber dem Boden. Was zeigt das?',
+      q: { m: 'comic', label: 'Nachgedacht', q: 'Foucault ließ 1851 in Paris ein langes Pendel schwingen. Seine Schwingungsebene drehte sich langsam gegenüber dem Boden. Was zeigt das?',
         opts: [
           { t: 'Dass sich die Erde dreht – ganz ohne Blick zum Himmel.', ok: true, why: 'Genau. Das Pendel behält seine Schwingungsebene, der Boden dreht sich mit der Erde darunter weg. Ein Nachweis der Erdrotation im Gebäude.' },
           { t: 'Dass die Erde keine Scheibe, sondern eine Kugel ist.', why: 'Die Kugelgestalt war längst bekannt (mehr dazu in Welt 9). Das Pendel zeigt die Drehung.' },
@@ -443,4 +443,7 @@
   }
   render.data = { PANELS }; // für die Tests (Node, ohne DOM)
   registerMode('w8', 'comic', render);
+
+  /* Wiederholungs-Pool (Welt 10): die Vorhersage-Fragen (jede nennt ihre Situation selbst) */
+  if (typeof registerReview === 'function') registerReview('w8', { mcq: PANELS.filter(P => P.q).map(P => P.q) });
 })();

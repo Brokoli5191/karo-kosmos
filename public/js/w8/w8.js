@@ -3,6 +3,8 @@
    Welt 8: Bezugssysteme, Inertialsysteme, Scheinkräfte, Corioliskraft
    Diese Datei meldet die Welt an (Modi + Formeln). Jeder Modus hängt
    sich in seiner eigenen Datei per registerMode('w8', id, render) ein.
+   Formel-Memory (Welt 10): memoGroup = dieselbe Physik in einer anderen Welt,
+   memo = Bedeutung statt Titel, memo: false = nicht ins Memory (reiner Zahlenwert).
    ===================================================================== */
 registerWorld({
   id: 'w8',
@@ -31,7 +33,7 @@ registerWorld({
       desc: 'Die ganze Welt auf einem Zettel: Bezugssysteme, Kreisformeln, Scheinkräfte, Coriolis, Foucault.' }
   ],
   formulas: [
-    { id: 'w8-gal', unlock: 'comic', title: 'Galilei: Geschwindigkeit im anderen System',
+    { id: 'w8-gal', unlock: 'comic', title: 'Galilei: Geschwindigkeit im anderen System', memoGroup: 'galilei',
       tex: "u' = u − v",
       note: '$u$ = Geschwindigkeit eines Körpers im System S (z. B. Boden), $v$ = Geschwindigkeit des Systems S′ (z. B. Zug) relativ zu S, $u′$ = Geschwindigkeit des Körpers relativ zu S′. Richtungen über das Vorzeichen. Gilt für $v ≪ c$, für Licht nicht (Welt 1).' },
     { id: 'w8-omega', unlock: 'drehscheibe', title: 'Winkelgeschwindigkeit',
@@ -40,13 +42,13 @@ registerWorld({
     { id: 'w8-v', unlock: 'drehscheibe', title: 'Bahngeschwindigkeit',
       tex: 'v = ω·r',
       note: 'Auch $v = \\frac{2π·r}{T}$. Je weiter außen, desto schneller; in der Mitte ($r = 0$) ist $v = 0$.' },
-    { id: 'w8-zp', unlock: 'kreis', title: 'Zentripetalkraft',
+    { id: 'w8-zp', unlock: 'kreis', title: 'Zentripetalkraft', memoGroup: 'zentripetal',
       tex: 'F = \\frac{m·v^2}{r} = m·ω^2·r',
       note: 'Im Inertialsystem die **resultierende** Kraft zur Mitte, geliefert von einer echten Kraft (Seil, Reibung, Normalkraft, Gravitation). Gleich groß, aber nach außen: die **Zentrifugalkraft** – eine Scheinkraft, nur im mitrotierenden System.' },
-    { id: 'w8-cor', unlock: 'wetter', title: 'Corioliskraft (optional)',
+    { id: 'w8-cor', unlock: 'wetter', title: 'Corioliskraft (optional)', memo: 'Corioliskraft', memoGroup: 'coriolis',
       tex: 'F = 2·m·v·ω',
       note: 'Schulform, gilt nur für $v ⟂ ω$ (z. B. waagrecht auf der Drehscheibe oder am Pol). Lenkt im rotierenden System bewegte Körper ab: auf der Nordhalbkugel nach rechts, auf der Südhalbkugel nach links.' },
-    { id: 'w8-erde', unlock: 'wetter', title: 'Winkelgeschwindigkeit der Erde',
+    { id: 'w8-erde', unlock: 'wetter', title: 'Winkelgeschwindigkeit der Erde', memo: false,
       tex: 'ω_{Erde} = 7{,}27·10^{−5}\\;\\text{1/s}',
       note: '$ω = \\frac{2π}{24\\,\\text{h}} = \\frac{2π}{86\\,400\\,\\text{s}}$. Bonus: Gegenüber den Sternen dauert eine Drehung 23 h 56 min (Sterntag), damit $7{,}29·10^{−5}$ 1/s.' }
   ]
