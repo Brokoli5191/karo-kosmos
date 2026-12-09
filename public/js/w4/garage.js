@@ -53,7 +53,7 @@
     const timeSlider = h('input', { type: 'range', min: 0, max: 1000, step: 1, value: 0, id: 'gar-t', 'aria-label': 'Zeit im gewählten System' });
     const playBtn = h('button', { class: 'btn small primary', type: 'button' });
     const syncPlay = () => { playBtn.textContent = playing ? 'Pause' : 'Abspielen'; };
-    timeSlider.addEventListener('input', () => { playing = false; p = +timeSlider.value / 1000; lastT = null; syncPlay(); });
+    timeSlider.addEventListener('input', () => { playing = false; p = +timeSlider.value / 1000; syncPlay(); });   // lastT bleibt: Auch beim Spulen klonken die Tore, wenn E1/E2 überquert werden
     playBtn.addEventListener('click', () => { if (!playing && p >= 1) p = 0; playing = !playing; syncPlay(); Sound.play('click'); });
     const againBtn = h('button', { class: 'btn small', type: 'button' }, 'Von vorn');
     againBtn.addEventListener('click', () => { p = 0; lastT = null; playing = true; flash = { E1: 0, E2: 0 }; syncPlay(); Sound.play('click'); });
@@ -114,19 +114,23 @@
       c.fillText(t, Math.max(4, Math.min(S.w - 4 - tw, cx - tw / 2)), cy - 15 - dy); // nie über den Rand
     }
 
+    let deco = 0;
+    const sparks = [];
     function draw(dt) {
       const W = S.w, H = S.h, c = S.ctx;
       const sc = scene();
       if (playing) {
         p += dt / 10;
-        if (p >= 1) { p = 1; playing = false; syncPlay(); }
+        deco += dt;
+        if (p >= 1) { p = 1; playing = false; syncPlay(); Sound.play('w4Arrive'); Haptics.buzz(12); }
         timeSlider.value = Math.round(p * 1000);
       }
       // Ereignisse beim Überqueren aufblitzen lassen
       if (lastT !== null) for (const k of ['E1', 'E2']) {
         const te = sc['t' + k];
         // Tore klonken in der Reihenfolge des gewählten Systems: E1 (Einfahrt schließt, links, tief), E2 (Ausfahrt öffnet, rechts, hoch)
-        if (lastT < te && sc.t >= te) { flash[k] = .9; Sound.play('w4Gate', { pan: k === 'E1' ? -.6 : .6, pitch: k === 'E1' ? 1 : 1.5, force: true }); }
+        // (auch rückwärts beim Spulen: das Tor schaltet dann zurück, der Klonk ist derselbe)
+        if ((lastT < te && sc.t >= te) || (lastT >= te && sc.t < te)) { flash[k] = .9; sparks.push(k); Haptics.buzz(12); Sound.play('w4Gate', { pan: k === 'E1' ? -.6 : .6, pitch: k === 'E1' ? 1 : 1.5, force: true }); }
       }
       lastT = sc.t;
       flash.E1 = Math.max(0, flash.E1 - dt); flash.E2 = Math.max(0, flash.E2 - dt);
@@ -166,6 +170,8 @@
       };
       gate(xe, entClosed, flash.E1);
       gate(xx, !exOpen, flash.E2);
+      // Funken am Tor beim Klonk (Deko-Partikel auf der Partikel-Ebene)
+      while (sparks.length) { const k = sparks.pop(), r = S.cv.getBoundingClientRect(); Particles.burst(r.left + (k === 'E1' ? xe : xx), r.top + (top + road) / 2, 'spark', 6); }
       /** Text ganz im Bild (align wie bei fillText); zurück kommen linker und rechter Rand */
       const put = (t, x, y, align = 'center') => {
         const tw = c.measureText(t).width;
@@ -187,6 +193,15 @@
       c.fillRect(xr + (xf - xr) * .52, cy + 4, (xf - xr) * .3, ch * .38);
       c.fillStyle = cols.text;
       [xr + (xf - xr) * .2, xr + (xf - xr) * .8].forEach(wx => { c.beginPath(); c.arc(wx, road - 6, 6, 0, Math.PI * 2); c.fill(); });
+      // Bewegungslinien ∝ β (Deko): im Garagensystem hinter dem Auto, im Autosystem hinter der Garage
+      if (playing && beta >= .5) {
+        const n = beta >= .8 ? 4 : 3, len = Math.round(10 + beta * 30), ph = Math.floor(deco * 12);
+        c.fillStyle = cols.pencil;
+        for (let k = 0; k < n; k++) {
+          const ly = Math.round(road - 8 - k * (gh * .22)), l2 = len - ((ph + k) % 3) * 6;
+          if (view === 'garage') c.fillRect(Math.round(xr - 8 - l2), ly, l2, 2); else c.fillRect(Math.round(xx + 14), ly, l2, 2);
+        }
+      }
       c.fillStyle = cols.red; c.fillRect(xr - 2, cy + 6, 4, 7);           // Rücklicht
       c.fillStyle = cols.beam; c.fillRect(xf - 2, cy + 6, 4, 7);          // Scheinwerfer
       // Längen
