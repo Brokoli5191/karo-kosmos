@@ -36,9 +36,13 @@ registerWorld({
     { id: 'w6-laufzeit', unlock: 'kamera', title: 'Lichtlaufzeit',
       tex: 't = \\frac{s}{c}',
       note: 'Was du siehst, wurde vor $t = s/c$ ausgesandt: Mond ≈ 1,3 s, Sonne ≈ 8 min 19 s. Ein Foto sammelt Licht, das **gleichzeitig ankommt**, ausgesandt zu **verschiedenen** Zeiten.' },
-    { id: 'w6-sehen', unlock: 'stab', title: 'Sehen ≠ Messen',
+    { id: 'w6-sehen', unlock: 'stab', title: 'Sehen ≠ Messen', memo: false,
       text: '**Gesehen:** Licht, das gleichzeitig beim Auge ankommt. **Gemessen:** Orte gleichzeitig im eigenen Inertialsystem markiert.',
       note: 'Quer anfliegender Stab: gemessen gerade und volle Länge (quer zur Bewegung keine Kontraktion), gesehen nach hinten gebogen (Hyperbel). Die Längenkontraktion ist eine Messung, keine Täuschung – das Aussehen ist ein zusätzlicher Effekt.' },
+    /* 2.1: die dritte Formel des Spickzettels (Stabmitte gesehen), damit auch fürs Formel-Memory der Welt 10 */
+    { id: 'w6-mitte', unlock: 'stab', title: 'Gesehene Lage der Stabmitte',
+      tex: 'X = \\frac{x}{1 − v/c}',
+      note: 'Gerader Stab, **quer** zu seiner Flugrichtung, fliegt mit $v$ direkt auf die Kamera zu. Beim Foto ist er gemessen $x$ entfernt. Das Licht der Mitte war $τ = \\frac{x}{c − v}$ unterwegs, gesehen wird sie bei $x + v·τ$. Die Enden erscheinen **nach hinten gebogen**, exakt auf einer Hyperbel.' },
     { id: 'w6-schein', unlock: 'ueberlicht', title: 'Scheinbare Geschwindigkeit bei Annäherung',
       tex: 'v_{schein} = \\frac{v}{1 − v/c}',
       note: 'Für ein Objekt, das direkt auf dich zufliegt. Beispiel: $v = 0{,}8\\,c$ ⇒ $v_{schein} = 4\\,c$. Reiner Laufzeiteffekt: Die Ankunftszeiten sind um den Faktor $(1 − v/c)$ gestaucht. Nichts ist schneller als Licht.' }

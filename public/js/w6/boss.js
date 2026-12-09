@@ -250,4 +250,9 @@
     root.append(paper, status, h('div', { class: 'row', style: { justifyContent: 'center' } }, toOpen), submit, result);
     update();
   });
+
+  /* Wiederholung (Welt 10): nur die Aufgaben dieser Welt (world/mode bleiben). Den Wiederholungsteil aus Welt 2 bis 4
+     melden diese Welten selbst; die Herleitung von Teil C steht im Pool des Herleitungs-Puzzles. */
+  const own = x => x.world === 'w6';
+  if (typeof registerReview === 'function') registerReview('w6', { mcq: MC.filter(own), num: CALC.filter(own), explain: EXPLAIN.filter(own) });
 })();

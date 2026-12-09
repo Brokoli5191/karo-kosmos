@@ -161,4 +161,11 @@
       why('**Gesehen** (Laufzeiteffekte): Fotos, Teleskopbilder, was beim Auge ankommt. Typisch: gebogener Stab, scheinbare Überlichtgeschwindigkeit, „das Bild ist alt“, die beim Anflug schneller tickende Uhr.<br>**Gemessen** (Relativität): gleichzeitige Marken, Uhren vor Ort. Typisch: Längenkontraktion $L = \\frac{L_0}{γ}$, Zeitdilatation $Δt = γ·Δt_0$.<br>Beides kann zusammenkommen: Die blinkende Borduhr geht gemessen langsamer und wird beim Anflug trotzdem schneller gesehen.', 'Gesehen oder gemessen?'));
     P.save();
   });
+
+  /* Wiederholung (Welt 10): die Rechenaufgabe jedes Falltyps als Generator (dieselben CASES, dieselbe Ziehung
+     KKSeen.genDetective, je Aufruf neue Zahlen). Die Zuordnungsfragen tragen Zufallszahlen im Text; für mcq gibt es
+     keinen Generator, darum bleiben sie im Modus. */
+  if (typeof registerReview === 'function') registerReview('w6', {
+    num: S.DETECTIVE_TYPES.map(t => ({ m: 'detektiv', key: t, gen: () => CASES[t](S.genDetective(t, Math.random)).calc }))
+  });
 })();

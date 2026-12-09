@@ -181,14 +181,14 @@
     { s: 'title', cap: 'Einstein hat eine neue **Kamera**. Zweistein fliegt mit seinem **Lampenstab** direkt auf ihn zu: $v = 0{,}6\\,c$, der Stab ist 4 Lichtsekunden (Ls) lang, steht **quer** zur Flugrichtung und trägt fünf Lampen.',
       say: { who: 'Zweistein', sprite: 'prof', over: ZWO, html: 'Mach ein Foto, Einstein! Dann sieht man endlich die Längenkontraktion!' } },
     { s: 'past', cap: 'Mitschrift (IMG_45843): „Alles, was man sieht, ist in der Vergangenheit passiert. Je weiter etwas weg ist, desto weiter in der Vergangenheit.“ Licht braucht für die Strecke $s$ die Zeit $t = \\frac{s}{c}$.',
-      q: { q: 'Die Sonne ist etwa $1{,}5·10^{8}\\,\\text{km}$ von der Erde entfernt, Licht legt $3·10^{5}\\,\\text{km}$ pro Sekunde zurück. Wie alt ist das Bild der Sonne, das du gerade siehst?',
+      q: { m: 'comic', q: 'Die Sonne ist etwa $1{,}5·10^{8}\\,\\text{km}$ von der Erde entfernt, Licht legt $3·10^{5}\\,\\text{km}$ pro Sekunde zurück. Wie alt ist das Bild der Sonne, das du gerade siehst?',
         opts: [
           { t: 'Etwa 8 min 20 s, so lange war ihr Licht unterwegs.', ok: true, why: '$t = \\frac{s}{c} = \\frac{1{,}5·10^{8}\\,\\text{km}}{3·10^{5}\\,\\text{km/s}} = 500\\,\\text{s} ≈ 8\\,\\text{min}\\,20\\,\\text{s}$. Du siehst die Sonne so, wie sie vor gut 8 Minuten war. Mit der genauen Entfernung ($1{,}496·10^{8}$ km) sind es 8 min 19 s.' },
           { t: 'Es ist ganz aktuell, Licht braucht ja praktisch keine Zeit.', why: 'Licht ist schnell, aber nicht unendlich schnell. Für $1{,}5·10^{8}$ km braucht es $500$ s.' },
           { t: 'Etwa 1,3 Sekunden, genauso wie beim Licht vom Mond.', why: '1,3 s braucht das Licht vom **Mond** (rund $384\\,000$ km). Die Sonne ist ungefähr 400-mal weiter weg.' }
         ], hint: 'Zeit = Weg durch Geschwindigkeit: $t = s/c$.' } },
     { s: 'photo', cap: 'Ein Foto sammelt Licht, das **im selben Moment** bei der Kamera ankommt. Von den Enden des Stabs ist der Weg zur Kamera länger als von der Mitte.',
-      q: { q: 'Einsteins Foto enthält Licht von der Mitte und von einem Ende des Stabs, das **gleichzeitig** bei der Kamera ankommt. Der Weg vom Ende zur Kamera ist länger als der von der Mitte. Welches Licht wurde früher losgeschickt?',
+      q: { m: 'comic', q: 'Einsteins Foto enthält Licht von der Mitte und von einem Ende des Stabs, das **gleichzeitig** bei der Kamera ankommt. Der Weg vom Ende zur Kamera ist länger als der von der Mitte. Welches Licht wurde früher losgeschickt?',
         opts: [
           { t: 'Das Licht vom Ende, weil es für den längeren Weg länger braucht.', ok: true, why: 'Gleiche Ankunft, längerer Weg ⇒ früherer Start. Auf einem Foto stammen die Lichtpunkte aus **verschiedenen Zeiten**.' },
           { t: 'Das Licht von der Mitte, weil die Mitte näher bei der Kamera ist.', why: 'Gerade weil die Mitte näher ist, braucht ihr Licht weniger Zeit. Es darf später losfliegen und kommt trotzdem gleichzeitig an.' },
@@ -196,14 +196,14 @@
         ], hint: 'Gleiche Ankunftszeit, verschieden lange Wege.' } },
     { s: 'ghosts', pre: 'Das Licht der Stabenden flog also **früher** los als das Licht der Mitte. Exakt gerechnet: Das Licht der Mitte flog $5{,}0$ s vor dem Foto los, das der Enden schon $5{,}9$ s vorher. Und der Stab fliegt die ganze Zeit auf Einstein zu …',
       cap: 'Als das Licht losflog, war der Stab **weiter weg**, er fliegt ja auf Einstein zu. Exakt gerechnet: Das Licht der Mitte flog vor $5{,}0$ s los, das der Enden schon vor $5{,}9$ s, als der Stab noch weiter hinten war.',
-      q: { q: 'Zweisteins Stab fliegt quer zu seiner Länge direkt auf die Kamera zu. Das Licht von den Stabenden wurde früher losgeschickt als das Licht von der Mitte. Wo erscheinen die Enden deshalb auf dem Foto?',
+      q: { m: 'comic', q: 'Zweisteins Stab fliegt quer zu seiner Länge direkt auf die Kamera zu. Das Licht von den Stabenden wurde früher losgeschickt als das Licht von der Mitte. Wo erscheinen die Enden deshalb auf dem Foto?',
         opts: [
           { t: 'Weiter weg als die Mitte: Damals war der Stab weiter hinten.', ok: true, why: 'Der Stab kommt näher. Je früher ein Lichtpunkt losflog, desto weiter weg war der Stab da. Die Enden erscheinen **nach hinten gebogen**.' },
           { t: 'Näher als die Mitte, weil ihr Licht schon länger zur Kamera unterwegs ist.', why: 'Länger unterwegs heißt früher losgeschickt, also zu einer Zeit, als der Stab **weiter weg** war, nicht näher.' },
           { t: 'Auf einer geraden Linie mit der Mitte, der Stab ist ja gerade.', why: 'Gemessen ist er gerade. Das Foto zeigt aber, wo die Lampen **beim Aussenden** waren, und das war für die Enden weiter hinten.' }
         ], hint: 'Wo war ein Stab, der auf dich zufliegt, vor ein paar Sekunden?' } },
     { s: 'hyper', cap: 'Für alle Punkte exakt ausgerechnet, liegen die Lichtpunkte auf einer **Hyperbel**. Die Mitschrift nennt das „hyperbolischer Stab: sehen“ und stellt „Stab: beobachten“ gegenüber. **Beobachten** heißt hier **messen**.',
-      q: { q: 'Das Foto zeigt Zweisteins quer anfliegenden Stab (4 Ls lang, fünf Lampen, $v = 0{,}6\\,c$) als Hyperbel, die Stabmitte ist beim Foto gemessen 2 Ls von der Kamera entfernt. Wie liegt der Stab **gemessen** in Einsteins Inertialsystem im Moment des Fotos, wenn man alle Lampenorte zur selben Zeit markiert?',
+      q: { m: 'comic', q: 'Das Foto zeigt Zweisteins quer anfliegenden Stab (4 Ls lang, fünf Lampen, $v = 0{,}6\\,c$) als Hyperbel, die Stabmitte ist beim Foto gemessen 2 Ls von der Kamera entfernt. Wie liegt der Stab **gemessen** in Einsteins Inertialsystem im Moment des Fotos, wenn man alle Lampenorte zur selben Zeit markiert?',
         task: 'Ein Stab (4 Lichtsekunden lang, quer zur Flugrichtung, fünf Lampen) fliegt mit v = 0,6 c direkt auf eine Kamera zu. Beim Foto ist die Stabmitte gemessen 2 Ls von der Kamera entfernt (Abstand in Flugrichtung); auf dem Foto liegen die Lichtpunkte auf einer Hyperbel. Wie liegt der Stab gemessen im Inertialsystem der Kamera im Moment des Fotos, wenn man alle Lampenorte zur selben Zeit markiert?',
         opts: [
           { t: 'Gerade: Alle Lampen liegen auf einer Linie quer zur Flugrichtung.', ok: true, why: 'Gemessen heißt: alle Orte zur selben Zeit im eigenen System markieren. Dann liegen alle Punkte im selben Abstand in Flugrichtung: gerade.' },
@@ -212,7 +212,7 @@
         ], hint: 'Messen heißt: alle Orte zur selben Zeit im eigenen System markieren.' } },
     { s: 'stages', pre: 'Zweistein fliegt weiter auf Einstein zu. Hier die **erste Stufe**, exakt berechnet: Der Stab ist gemessen 2 Ls entfernt, gemessen gerade (blau), gesehen gebogen (violett). Wie sieht das Foto bei 1 Ls, 0,5 Ls und 0,2 Ls aus?',
       cap: 'Vier Stufen beim Anflug, exakt berechnet (Vorbild ist die Skizze der Mitschrift): Gemessen bleibt der Stab immer gerade (blau). Das gesehene Bild (violett) biegt sich von Stufe zu Stufe stärker.',
-      q: { q: 'Zweisteins Stab fliegt mit $0{,}6\\,c$ immer näher an die Kamera heran: gemessen erst 2 Ls, dann 1 Ls, 0,5 Ls und 0,2 Ls entfernt. Was passiert dabei mit der Biegung des gesehenen Bildes?',
+      q: { m: 'comic', q: 'Zweisteins Stab fliegt mit $0{,}6\\,c$ immer näher an die Kamera heran: gemessen erst 2 Ls, dann 1 Ls, 0,5 Ls und 0,2 Ls entfernt. Was passiert dabei mit der Biegung des gesehenen Bildes?',
         opts: [
           { t: 'Sie wird stärker: Die Enden bleiben immer weiter zurück.', ok: true, why: 'Genau. Je näher der Stab, desto größer ist der Umweg zu den Enden im Vergleich zum Weg zur Mitte. Ganz nah wird die Hyperbel fast zu einem Knick.' },
           { t: 'Sie wird schwächer, bis der Stab ganz nah wieder gerade aussieht.', why: 'Umgekehrt: Ganz nah ist der Unterschied zwischen dem Weg zur Mitte und dem Weg zu den Enden am größten.' },
@@ -221,21 +221,21 @@
     { s: 'notLC', pre: 'Zweistein jubelt: „Na bitte, die Längenkontraktion!“ Sein Stab steht **quer** zur Flugrichtung, das Foto zeigt ihn gebogen. Prof. Gamma runzelt die Stirn.',
       cap: 'Zweistein jubelt: „Na bitte, die Längenkontraktion!“ Prof. Gamma bremst ihn: Der Stab steht **quer** zur Flugrichtung, und Längenkontraktion gibt es nur **in Bewegungsrichtung** (Welt 2).',
       say: { who: 'Prof. Gamma', sprite: 'prof', html: 'Die Biegung kommt vom Licht, nicht vom Stab.' }, sayPre: null,
-      q: { q: 'Zweistein behauptet: „Die Biegung auf dem Foto ist die Längenkontraktion!“ Sein Stab steht quer zur Flugrichtung. Hat er recht?',
+      q: { m: 'comic', q: 'Zweistein behauptet: „Die Biegung auf dem Foto ist die Längenkontraktion!“ Sein Stab steht quer zur Flugrichtung. Hat er recht?',
         opts: [
           { t: 'Nein: Quer zu $v$ wird nicht kontrahiert; die Biegung ist ein Laufzeiteffekt.', ok: true, why: 'Genau. Längenkontraktion gibt es nur in Bewegungsrichtung (Welt 2). Die Biegung entsteht, weil das Licht von den Enden früher losgeflogen ist.' },
           { t: 'Ja: Die Enden werden in Flugrichtung kontrahiert und biegen sich deshalb nach hinten.', why: 'Kontraktion verkürzt längs der Bewegung, sie biegt nichts. Und der Stab selbst steht quer zur Bewegung, er wird gar nicht kontrahiert.' },
           { t: 'Ja: Auf einem Foto sieht man die Längenkontraktion eines Stabs immer direkt.', why: 'Ein Foto zeigt Licht aus verschiedenen Zeiten. Die Längenkontraktion ist eine Messung mit gleichzeitigen Markierungen und ist auf Fotos nicht direkt zu sehen.' }
         ], hint: 'In welche Richtung wirkt die Längenkontraktion?' } },
     { s: 'measure', cap: '**Messen** heißt: Orte **gleichzeitig** im eigenen Inertialsystem markieren, mit synchronisierten Uhren direkt vor Ort (Welt 2 und 3). **Sehen** heißt: Licht, das **gleichzeitig ankommt**. Zwei verschiedene „gleichzeitig“!',
-      q: { q: 'Ein Körper fliegt schnell an dir vorbei. Was stimmt über seine Längenkontraktion?',
+      q: { m: 'comic', q: 'Ein Körper fliegt schnell an dir vorbei. Was stimmt über seine Längenkontraktion?',
         opts: [
           { t: 'Sie ist eine Messung, keine Täuschung. Das Aussehen ist ein zusätzlicher Effekt.', ok: true, why: 'Genau. Gemessen wird mit gleichzeitigen Markierungen im eigenen Inertialsystem. Wie etwas aussieht, hängt zusätzlich von den Lichtlaufzeiten ab.' },
           { t: 'Sie ist nur eine optische Täuschung, die durch die verschiedenen Lichtlaufzeiten entsteht.', why: 'Nein: Gleichzeitig gesetzte Marken haben wirklich den Abstand $L_0/γ$. Die Laufzeiteffekte kommen erst beim Sehen dazu.' },
           { t: 'Man sieht sie auf jedem Foto direkt, ganz ohne Rechnung und ohne Marken.', why: 'Ein Foto mischt Licht aus verschiedenen Zeiten. Was man sieht, ist nicht direkt die gemessene Länge.' }
         ], hint: 'Messen: gleichzeitig markiert. Sehen: gleichzeitig angekommen.' } },
     { s: 'race', cap: 'Neues Rennen: Zweistein fliegt mit $0{,}8\\,c$ direkt auf Einstein zu, von **Boje 1** (10 Lichtjahre entfernt) bis **Boje 2** (2 Lj entfernt). Gemessen braucht er $\\frac{8\\,\\text{Lj}}{0{,}8\\,c} = 10$ Jahre. Bei jeder Boje blitzt seine Lampe.',
-      q: { q: 'Zweistein fliegt mit $0{,}8\\,c$ direkt auf Einstein zu, von Boje 1 (10 Lj entfernt, Blitz bei $t = 0$) bis Boje 2 (2 Lj entfernt). Für die 8 Lj braucht er gemessen 10 Jahre, bei Boje 2 blitzt es wieder. Wie viel Zeit liegt zwischen den **Ankünften** der beiden Blitze bei Einstein?',
+      q: { m: 'comic', q: 'Zweistein fliegt mit $0{,}8\\,c$ direkt auf Einstein zu, von Boje 1 (10 Lj entfernt, Blitz bei $t = 0$) bis Boje 2 (2 Lj entfernt). Für die 8 Lj braucht er gemessen 10 Jahre, bei Boje 2 blitzt es wieder. Wie viel Zeit liegt zwischen den **Ankünften** der beiden Blitze bei Einstein?',
         opts: [
           { t: '2 Jahre', ok: true, why: 'Blitz 1 startet bei $t = 0$ und braucht 10 Jahre: Ankunft bei 10 J. Blitz 2 startet bei 10 J und braucht nur 2 Jahre: Ankunft bei 12 J. Dazwischen liegen 2 Jahre.' },
           { t: '10 Jahre', why: 'Gemessen dauert der Flug 10 Jahre. Aber der zweite Blitz hat einen 8 Lj kürzeren Weg und kommt darum 8 Jahre früher an, als man denkt.' },
@@ -243,7 +243,7 @@
         ], hint: 'Ankunft = Zeitpunkt des Blitzes + Laufzeit des Lichts.' } },
     { s: 'fourc', cap: 'Einstein **sieht** Zweistein in 2 Jahren 8 Lj näher kommen: scheinbar $4\\,c$! Allgemein gilt bei Annäherung $v_{schein} = \\frac{v}{1 − v/c} = \\frac{0{,}8\\,c}{0{,}2} = 4\\,c$.',
       say: { who: 'Einstein', sprite: 'einstein', html: 'Gesehen $4\\,c$, gemessen $0{,}8\\,c$. Ich glaube meinen Bojen, nicht meinen Augen.' }, sayPre: null,
-      q: { q: 'Einstein sieht Zweistein in 2 Jahren 8 Lichtjahre näher kommen, also scheinbar mit $4\\,c$. Gemessen fliegt Zweistein mit $0{,}8\\,c$. Ist er schneller als das Licht?',
+      q: { m: 'comic', q: 'Einstein sieht Zweistein in 2 Jahren 8 Lichtjahre näher kommen, also scheinbar mit $4\\,c$. Gemessen fliegt Zweistein mit $0{,}8\\,c$. Ist er schneller als das Licht?',
         opts: [
           { t: 'Nein: Nur die Ankunftszeiten sind gestaucht, ein Laufzeiteffekt.', ok: true, why: '$v_{schein} = \\frac{v}{1 − v/c} = \\frac{0{,}8\\,c}{0{,}2} = 4\\,c$. Jeder Blitz hat einen kürzeren Weg als der vorige, darum kommen sie dichter an. Nichts bewegt sich schneller als Licht.' },
           { t: 'Ja: Er legt 8 Lj in 2 Jahren zurück, also ist er schneller als Licht.', why: 'Die 2 Jahre sind nur die **gesehene** Dauer. Gemessen braucht er für die 8 Lj 10 Jahre, also $0{,}8\\,c$. Die $4\\,c$ sind scheinbar, die Relativitätstheorie ist nicht widerlegt.' },
@@ -251,7 +251,7 @@
         ], hint: 'Vergleich gesehene und gemessene Dauer.' } },
     { s: 'clock', pre: 'Und Zweisteins Borduhr? **Gemessen** geht sie langsamer: $γ = \\frac{5}{3}$ (Welt 2). Beim **Sehen** kommt die Laufzeit dazu: Jeder Tick startet näher bei Einstein als der vorige.',
       cap: 'Und Zweisteins Borduhr? **Gemessen** geht sie langsamer: $γ = \\frac{5}{3}$ (Welt 2). **Gesehen** kommen ihre Ticks gestaucht an, Faktor $1 − 0{,}8 = 0{,}2$. Zusammen: $\\frac{5}{3}·0{,}2 = \\frac{1}{3}$. Kennst du aus Welt 4: Im Anflug kommen 3 Geburtstagsgrüße pro Jahr an.',
-      q: { q: 'Zweistein fliegt mit $0{,}8\\,c$ ($γ = \\frac{5}{3}$) direkt auf Einstein zu. Gemessen geht seine Borduhr langsamer. Wie **sieht** Einstein die Borduhr gehen, verglichen mit seiner eigenen Uhr?',
+      q: { m: 'comic', q: 'Zweistein fliegt mit $0{,}8\\,c$ ($γ = \\frac{5}{3}$) direkt auf Einstein zu. Gemessen geht seine Borduhr langsamer. Wie **sieht** Einstein die Borduhr gehen, verglichen mit seiner eigenen Uhr?',
         opts: [
           { t: '3-mal so schnell wie seine eigene', ok: true, why: 'Gemessen dauert ein Bordjahr $\\frac{5}{3}$ Erdjahre. Beim Anflug kommen die Bilder um den Faktor $1 − 0{,}8 = 0{,}2$ gestaucht an: $\\frac{5}{3}·0{,}2 = \\frac{1}{3}$ Jahr. Einstein sieht ein Bordjahr in 4 Monaten vergehen.' },
           { t: 'Langsamer, um den Faktor $γ$', why: 'So läuft sie **gemessen** (Zeitdilatation). Beim Sehen kommt die Laufzeit dazu: Beim Anflug werden die Ankünfte gestaucht, und das überwiegt.' },
@@ -259,7 +259,7 @@
         ], hint: 'Erst messen ($γ$), dann sehen (mal $1 − v/c$).' } },
     { s: 'summary', cap: 'Der rote Faden: **Sehen ≠ Messen.** Und es geht noch weiter: Eine schnell bewegte Kugel wirkt trotz Kontraktion rund, und aus einem sehr schnellen Raumschiff gesehen rücken die Sterne nach vorne.',
       say: { who: 'Einstein', sprite: 'einstein', html: 'Mein Foto ist ein Foto aus der Vergangenheit. Jeder Lichtpunkt aus einer anderen.' },
-      q: { q: 'Welcher Satz fasst „Sehen ≠ Messen“ richtig zusammen?',
+      q: { m: 'comic', q: 'Welcher Satz fasst „Sehen ≠ Messen“ richtig zusammen?',
         opts: [
           { t: 'Gemessen wird gleichzeitig markiert, gesehen wird gleichzeitig Angekommenes.', ok: true, why: 'Genau. Zwei verschiedene „gleichzeitig“: gleichzeitig vor Ort markiert (Messung) gegen gleichzeitig beim Auge angekommen (Sehen).' },
           { t: 'Was ich sehe, passiert genau jetzt, darum ist Sehen dasselbe wie Messen.', why: 'Was du siehst, ist in der Vergangenheit passiert (IMG_45843): je weiter weg, desto früher.' },
@@ -398,4 +398,7 @@
     show(0);
     return () => { document.removeEventListener('keydown', onKey); clearTimeout(twTimer); };
   });
+
+  /* Wiederholung (Welt 10): alle Vorhersage-Fragen, dieselben Objekte wie in den Panels (jede ohne Bild verständlich) */
+  if (typeof registerReview === 'function') registerReview('w6', { mcq: PANELS.filter(P => P.q).map(P => P.q) });
 })();

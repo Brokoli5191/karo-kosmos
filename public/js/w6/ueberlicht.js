@@ -16,6 +16,60 @@
     return { R: S.genRace(rng), F: S.genFormula(rng), I: S.genInverse(rng), Cl: S.genClock(rng) };
   }
 
+  /* Aufgaben, die ohne Zeitstrahl verständlich sind, als Bauanleitung aus den gezogenen Zahlen:
+     Der Modus zieht sie mit seinem seed (makeCases), die Wiederholung (Welt 10) mit neuen Zahlen (siehe unten). */
+  /** Zeitstrahl 1: Flugdauer zwischen den Bojen (R aus KKSeen.genRace) */
+  function flightQ(R) {
+    const b = tex2(R.beta), d1 = tex2(R.d1), d2 = tex2(R.d2), s = tex2(R.s), dt = tex2(R.dt);
+    return { unit: 'Jahre', answer: R.dt, rel: .02,
+      q: `Ein Raumschiff fliegt mit $v = ${b}\\,c$ direkt auf Einstein zu. Es passiert **Boje 1** in $${d1}$ Lj Entfernung (Erdzeit $t = 0$) und danach **Boje 2** in $${d2}$ Lj Entfernung. Wie viele Jahre braucht es von Boje 1 bis Boje 2, gemessen im Erdsystem? (Mit $c = 1$ Lj pro Jahr ist $v = ${b}$ Lj pro Jahr.)`,
+      checks: [
+        { test: v => Math.abs(v - R.s) < R.s * .02, msg: `Das ist die Strecke $s = ${s}$ Lj. Zeit = Weg **durch** Geschwindigkeit: $Δt = \\frac{s}{v}$.` },
+        { test: v => Math.abs(v - R.s * R.beta) < R.s * R.beta * .02, msg: 'Mal $v$ ist falsch herum. Zeit = Weg durch Geschwindigkeit: $Δt = \\frac{s}{v}$.' },
+        { test: v => Math.abs(v - R.d1 / R.beta) < R.d1 / R.beta * .02, msg: 'Das wäre der Flug von Boje 1 bis zu Einstein. Gefragt ist nur die Strecke zwischen den Bojen.' }
+      ],
+      hint: 'Strecke zwischen den Bojen: $s = d_1 − d_2$, dann $Δt = \\frac{s}{v}$.',
+      solution: `$s = ${d1} − ${d2} = ${s}$ Lj, $Δt = \\frac{s}{v} = \\frac{${s}\\,\\text{Lj}}{${b}\\,\\text{Lj/J}} = ${dt}$ J.`,
+      explain: `Gemessen braucht das Schiff $Δt = ${dt}$ Jahre. Es passiert Boje 2 also bei $t = ${dt}$ J.` };
+  }
+  /** Umkehrung: echte Geschwindigkeit aus v_schein (I aus KKSeen.genInverse) */
+  function inverseQ(I) {
+    return { unit: '$c$', answer: I.beta, rel: .02,
+      q: `Ein Teleskop zeigt ein Objekt, das sich dir direkt nähert und dabei scheinbar mit $v_{schein} = ${tex2(I.vs)}\\,c$ näher kommt. Wie schnell ist es wirklich? Gib $v$ in Vielfachen von $c$ an.`,
+      checks: [
+        { test: v => Math.abs(v - I.vs) < .01, msg: 'Das ist die **scheinbare** Geschwindigkeit. Echt kann ein Objekt nie $c$ oder schneller sein.' },
+        { test: v => v < 0, msg: 'Eine negative Geschwindigkeit passt nicht. Prüf das Vorzeichen beim Umformen von $v_{schein}·(1 − \\frac{v}{c}) = v$.' },
+        { test: v => v >= 1, msg: 'Das wäre mindestens $c$, für ein echtes Objekt unmöglich. Forme $v_{schein} = \\frac{v}{1 − v/c}$ nach $v$ um.' },
+        { test: v => Math.abs(v - 1 / I.vs) < .01, msg: 'Nur der Kehrwert reicht nicht. Forme $v_{schein}·(1 − \\frac{v}{c}) = v$ nach $v$ um.' }
+      ],
+      hint: '$v_{schein}·(1 − \\frac{v}{c}) = v$, mit $c = 1$: $v_{schein} − v_{schein}·v = v$.',
+      solution: `$v_{schein} − v_{schein}·v = v$ ⇒ $v = \\frac{v_{schein}}{1 + v_{schein}} = \\frac{${tex2(I.vs)}}{1 + ${tex2(I.vs)}} ≈ ${tex2(I.beta)}$, also $v ≈ ${tex2(I.beta)}\\,c$.`,
+      explain: 'Aus jeder noch so großen scheinbaren Geschwindigkeit wird ein echtes $v < c$.' };
+  }
+  /** Uhr im Anflug: gesehener Abstand der Blitze (Cl aus KKSeen.genClock) */
+  function clockQ(Cl) {
+    return { unit: 'min', answer: Cl.seen, rel: .02,
+      q: `Zweistein fliegt mit $v = ${tex2(Cl.beta)}\\,c$ ($γ ≈ ${fmt(Cl.gamma, 3).replace(',', '{,}')}$) direkt auf Einstein zu. Seine Borduhr lässt jede Stunde eine Lampe blinken (Eigenzeit $Δt_0 = 60$ min). **Gemessen** im Erdsystem liegen die Blitze $γ·60$ min auseinander (Zeitdilatation), beim Anflug kommen sie aber gestaucht an. Wie viele Minuten liegen zwischen zwei Blitzen, die Einstein **sieht**?`,
+      checks: [
+        { test: v => Math.abs(v - Cl.measured) < Cl.measured * .02, msg: 'Das ist die **gemessene** Zeit $γ·Δt_0$. Beim Anflug kommen die Blitze gestaucht an: mal $(1 − v/c)$.' },
+        { test: v => Math.abs(v - 60 * (1 - Cl.beta)) < 60 * (1 - Cl.beta) * .02, msg: 'Die Zeitdilatation fehlt: Gemessen liegen die Blitze $γ·60$ min auseinander, erst das wird mal $(1 − v/c)$ gestaucht.' },
+        { test: v => Math.abs(v - 60 / Cl.gamma) < .6, msg: 'Durch $γ$ ist die falsche Richtung: Die bewegte Uhr geht gemessen **langsamer**, also $γ·60$ min. Danach mal $(1 − v/c)$.' },
+        { test: v => Math.abs(v - Cl.gamma * (1 + Cl.beta) * 60) < 1, msg: 'Mal $(1 + v/c)$ gilt beim **Wegflug**. Beim Anflug werden die Abstände kürzer: mal $(1 − v/c)$.' },
+        { test: v => Math.abs(v - 60) < .3, msg: '60 min ist die Eigenzeit an Bord. Gefragt ist, was Einstein sieht.' }
+      ],
+      hint: 'Erst messen: $γ·60$ min. Dann sehen: mal $(1 − v/c)$.',
+      solution: `Gemessen: $Δt = γ·60\\,\\text{min} ≈ ${tex2(Cl.measured)}$ min. Gesehen: $Δt_{sehen} = ${tex2(Cl.measured)}\\,\\text{min}·(1 − ${tex2(Cl.beta)}) ≈ ${tex2(Cl.seen)}$ min.`,
+      explain: 'Gemessen geht die Uhr langsamer, gesehen beim Anflug **schneller**. Der Faktor $γ·(1 − v/c)$ ist genau der Kehrwert $\\frac{1}{k}$ des Dopplerfaktors $k$ (Welt 5). Bei $0{,}8\\,c$ ist $k = 3$, wie bei den 3 Geburtstagsgrüßen pro Jahr im Anflug (Welt 4).' };
+  }
+  /** Nachgedacht: gemessen langsamer, gesehen schneller (ohne Zufallszahlen) */
+  const CLOCK_MCQ = { m: 'ueberlicht',
+    q: 'Zweisteins Borduhr geht **gemessen** langsamer (Zeitdilatation), Einstein **sieht** sie beim Anflug aber schneller gehen als seine eigene. Ist das ein Widerspruch?',
+    opts: [
+      { t: 'Nein: Gemessen wird mit Uhren vor Ort, gesehen wird Licht mit immer kürzerem Weg.', ok: true, why: 'Genau. Zwei verschiedene Fragen: Wann tickt die Uhr (Messung mit synchronisierten Uhren im Erdsystem)? Wann kommt das Bild des Ticks an (Laufzeit)? Beim Anflug wird jeder Weg kürzer, das staucht die Ankünfte.' },
+      { t: 'Ja: Gemessen und gesehen müssten übereinstimmen, eine der beiden Aussagen ist falsch.', why: 'Beide stimmen. Gemessen: Faktor $γ$ langsamer. Gesehen: zusätzlich mal $(1 − v/c)$, und das überwiegt beim Anflug.' },
+      { t: 'Nein, denn die Zeitdilatation gilt nur, solange sich die Uhr von Einstein entfernt.', why: 'Die Zeitdilatation hängt nicht von der Richtung ab: Gemessen geht die bewegte Uhr immer um den Faktor $γ$ langsamer. Nur das **Sehen** hängt von der Richtung ab.' }
+    ], hint: 'Messen: Uhren vor Ort. Sehen: Licht mit Laufzeit.' };
+
   registerMode('w6', 'ueberlicht', (root, ctx) => {
     let seed = 0, tab = 0, fbeta = .8, away = false;
     // Zufallsaufgaben: Nach dem Abschluss beginnt immer ein frischer Durchgang mit neuen Zahlen
@@ -74,16 +128,7 @@
     /* ---------- Aufträge ---------- */
     const dSeen = tex2(R.dtSeen), vSeen = tex2(R.vSeen);
     const defs = [
-      { type: 'numq', label: 'Zeitstrahl 1', unit: 'Jahre', answer: R.dt, rel: .02,
-        q: `Ein Raumschiff fliegt mit $v = ${b}\\,c$ direkt auf Einstein zu. Es passiert **Boje 1** in $${d1}$ Lj Entfernung (Erdzeit $t = 0$) und danach **Boje 2** in $${d2}$ Lj Entfernung. Wie viele Jahre braucht es von Boje 1 bis Boje 2, gemessen im Erdsystem? (Mit $c = 1$ Lj pro Jahr ist $v = ${b}$ Lj pro Jahr.)`,
-        checks: [
-          { test: v => Math.abs(v - R.s) < R.s * .02, msg: `Das ist die Strecke $s = ${s}$ Lj. Zeit = Weg **durch** Geschwindigkeit: $Δt = \\frac{s}{v}$.` },
-          { test: v => Math.abs(v - R.s * R.beta) < R.s * R.beta * .02, msg: 'Mal $v$ ist falsch herum. Zeit = Weg durch Geschwindigkeit: $Δt = \\frac{s}{v}$.' },
-          { test: v => Math.abs(v - R.d1 / R.beta) < R.d1 / R.beta * .02, msg: 'Das wäre der Flug von Boje 1 bis zu Einstein. Gefragt ist nur die Strecke zwischen den Bojen.' }
-        ],
-        hint: 'Strecke zwischen den Bojen: $s = d_1 − d_2$, dann $Δt = \\frac{s}{v}$.',
-        solution: `$s = ${d1} − ${d2} = ${s}$ Lj, $Δt = \\frac{s}{v} = \\frac{${s}\\,\\text{Lj}}{${b}\\,\\text{Lj/J}} = ${dt}$ J.`,
-        explain: `Gemessen braucht das Schiff $Δt = ${dt}$ Jahre. Es passiert Boje 2 also bei $t = ${dt}$ J.` },
+      Object.assign({ type: 'numq', label: 'Zeitstrahl 1' }, flightQ(R)),
       { type: 'numq', label: 'Zeitstrahl 2', unit: 'Jahre', answer: R.a1, rel: .02,
         q: `Am Schiff blitzt bei jeder Boje eine Lampe. Der Blitz bei **Boje 1** ($${d1}$ Lj von Einstein entfernt) wird zur Erdzeit $t = 0$ ausgesandt. Zu welcher Erdzeit (in Jahren) kommt er bei Einstein an? ($c = 1$ Lj pro Jahr)`,
         task: SCENE_R + ' Zu welcher Erdzeit kommt der Blitz von Boje 1 bei Einstein an?',
@@ -144,36 +189,9 @@
         hint: `Nenner: $1 − ${tex2(F.beta)}$.`,
         solution: `$v_{schein} = \\frac{${tex2(F.beta)}\\,c}{1 − ${tex2(F.beta)}} = \\frac{${tex2(F.beta)}\\,c}{${tex2(1 - F.beta)}} ≈ ${tex2(S.apparentApproach(F.beta))}\\,c$.`,
         explain: 'Je näher $v$ an $c$, desto kleiner der Nenner und desto größer die scheinbare Geschwindigkeit.' },
-      { type: 'numq', label: 'Umkehrung', unit: '$c$', answer: I.beta, rel: .02,
-        q: `Ein Teleskop zeigt ein Objekt, das sich dir direkt nähert und dabei scheinbar mit $v_{schein} = ${tex2(I.vs)}\\,c$ näher kommt. Wie schnell ist es wirklich? Gib $v$ in Vielfachen von $c$ an.`,
-        checks: [
-          { test: v => Math.abs(v - I.vs) < .01, msg: 'Das ist die **scheinbare** Geschwindigkeit. Echt kann ein Objekt nie $c$ oder schneller sein.' },
-          { test: v => v < 0, msg: 'Eine negative Geschwindigkeit passt nicht. Prüf das Vorzeichen beim Umformen von $v_{schein}·(1 − \\frac{v}{c}) = v$.' },
-          { test: v => v >= 1, msg: 'Das wäre mindestens $c$, für ein echtes Objekt unmöglich. Forme $v_{schein} = \\frac{v}{1 − v/c}$ nach $v$ um.' },
-          { test: v => Math.abs(v - 1 / I.vs) < .01, msg: 'Nur der Kehrwert reicht nicht. Forme $v_{schein}·(1 − \\frac{v}{c}) = v$ nach $v$ um.' }
-        ],
-        hint: '$v_{schein}·(1 − \\frac{v}{c}) = v$, mit $c = 1$: $v_{schein} − v_{schein}·v = v$.',
-        solution: `$v_{schein} − v_{schein}·v = v$ ⇒ $v = \\frac{v_{schein}}{1 + v_{schein}} = \\frac{${tex2(I.vs)}}{1 + ${tex2(I.vs)}} ≈ ${tex2(I.beta)}$, also $v ≈ ${tex2(I.beta)}\\,c$.`,
-        explain: 'Aus jeder noch so großen scheinbaren Geschwindigkeit wird ein echtes $v < c$.' },
-      { type: 'numq', label: 'Uhr im Anflug', unit: 'min', answer: Cl.seen, rel: .02,
-        q: `Zweistein fliegt mit $v = ${tex2(Cl.beta)}\\,c$ ($γ ≈ ${fmt(Cl.gamma, 3).replace(',', '{,}')}$) direkt auf Einstein zu. Seine Borduhr lässt jede Stunde eine Lampe blinken (Eigenzeit $Δt_0 = 60$ min). **Gemessen** im Erdsystem liegen die Blitze $γ·60$ min auseinander (Zeitdilatation), beim Anflug kommen sie aber gestaucht an. Wie viele Minuten liegen zwischen zwei Blitzen, die Einstein **sieht**?`,
-        checks: [
-          { test: v => Math.abs(v - Cl.measured) < Cl.measured * .02, msg: 'Das ist die **gemessene** Zeit $γ·Δt_0$. Beim Anflug kommen die Blitze gestaucht an: mal $(1 − v/c)$.' },
-          { test: v => Math.abs(v - 60 * (1 - Cl.beta)) < 60 * (1 - Cl.beta) * .02, msg: 'Die Zeitdilatation fehlt: Gemessen liegen die Blitze $γ·60$ min auseinander, erst das wird mal $(1 − v/c)$ gestaucht.' },
-          { test: v => Math.abs(v - 60 / Cl.gamma) < .6, msg: 'Durch $γ$ ist die falsche Richtung: Die bewegte Uhr geht gemessen **langsamer**, also $γ·60$ min. Danach mal $(1 − v/c)$.' },
-          { test: v => Math.abs(v - Cl.gamma * (1 + Cl.beta) * 60) < 1, msg: 'Mal $(1 + v/c)$ gilt beim **Wegflug**. Beim Anflug werden die Abstände kürzer: mal $(1 − v/c)$.' },
-          { test: v => Math.abs(v - 60) < .3, msg: '60 min ist die Eigenzeit an Bord. Gefragt ist, was Einstein sieht.' }
-        ],
-        hint: 'Erst messen: $γ·60$ min. Dann sehen: mal $(1 − v/c)$.',
-        solution: `Gemessen: $Δt = γ·60\\,\\text{min} ≈ ${tex2(Cl.measured)}$ min. Gesehen: $Δt_{sehen} = ${tex2(Cl.measured)}\\,\\text{min}·(1 − ${tex2(Cl.beta)}) ≈ ${tex2(Cl.seen)}$ min.`,
-        explain: 'Gemessen geht die Uhr langsamer, gesehen beim Anflug **schneller**. Der Faktor $γ·(1 − v/c)$ ist genau der Kehrwert $\\frac{1}{k}$ des Dopplerfaktors $k$ (Welt 5). Bei $0{,}8\\,c$ ist $k = 3$, wie bei den 3 Geburtstagsgrüßen pro Jahr im Anflug (Welt 4).' },
-      { type: 'mcq', label: 'Nachgedacht',
-        q: 'Zweisteins Borduhr geht **gemessen** langsamer (Zeitdilatation), Einstein **sieht** sie beim Anflug aber schneller gehen als seine eigene. Ist das ein Widerspruch?',
-        opts: [
-          { t: 'Nein: Gemessen wird mit Uhren vor Ort, gesehen wird Licht mit immer kürzerem Weg.', ok: true, why: 'Genau. Zwei verschiedene Fragen: Wann tickt die Uhr (Messung mit synchronisierten Uhren im Erdsystem)? Wann kommt das Bild des Ticks an (Laufzeit)? Beim Anflug wird jeder Weg kürzer, das staucht die Ankünfte.' },
-          { t: 'Ja: Gemessen und gesehen müssten übereinstimmen, eine der beiden Aussagen ist falsch.', why: 'Beide stimmen. Gemessen: Faktor $γ$ langsamer. Gesehen: zusätzlich mal $(1 − v/c)$, und das überwiegt beim Anflug.' },
-          { t: 'Nein, denn die Zeitdilatation gilt nur, solange sich die Uhr von Einstein entfernt.', why: 'Die Zeitdilatation hängt nicht von der Richtung ab: Gemessen geht die bewegte Uhr immer um den Faktor $γ$ langsamer. Nur das **Sehen** hängt von der Richtung ab.' }
-        ], hint: 'Messen: Uhren vor Ort. Sehen: Licht mit Laufzeit.' }
+      Object.assign({ type: 'numq', label: 'Umkehrung' }, inverseQ(I)),
+      Object.assign({ type: 'numq', label: 'Uhr im Anflug' }, clockQ(Cl)),
+      Object.assign({ type: 'mcq', label: 'Nachgedacht' }, CLOCK_MCQ)
     ];
 
     /* ---------- Freies Spiel ---------- */
@@ -232,5 +250,17 @@
     if (tab === 0 || !allDone()) helpA();
     P.save();
     return () => { T1.stop(); T2.stop(); };
+  });
+
+  /* Wiederholung (Welt 10): dieselben Bauanleitungen, je Aufruf neue Zahlen aus denselben Ziehungen (KKSeen.gen…).
+     Zeitstrahl 2 bis 5 und die erste Nachgedacht-Frage bauen auf den Bojen der vorigen Fragen auf, die Formel-Frage
+     beginnt mit „Ein anderes Raumschiff“: Sie bleiben im Modus. */
+  if (typeof registerReview === 'function') registerReview('w6', {
+    mcq: [CLOCK_MCQ],
+    num: [
+      { m: 'ueberlicht', key: 'flug', gen: () => flightQ(S.genRace(Math.random)) },
+      { m: 'ueberlicht', key: 'umkehrung', gen: () => inverseQ(S.genInverse(Math.random)) },
+      { m: 'ueberlicht', key: 'uhr', gen: () => clockQ(S.genClock(Math.random)) }
+    ]
   });
 })();

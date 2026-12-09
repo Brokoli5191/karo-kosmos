@@ -77,4 +77,18 @@
         h('button', { class: 'btn ghost', type: 'button', onclick: () => Router.back('w6') }, 'Zurück zu Welt 6')));
     return () => {};
   });
+
+  /* Wiederholung (Welt 10), „Stimmt's?“: wörtlich aus diesem Zettel. Zwei Merksätze aus je zwei Sätzen (Aussage und
+     Begründung) und zwei „Häufige Fehler“ („Aussage“ ✗ → Korrektur ✓; die Korrektur bekommt nur einen Schlusspunkt).
+     Quellmodus ist, wo man es übt (Spickzettel ist erst nach dem Boss offen). */
+  const pair = (m, s) => { const [t, why] = s.split(/(?<=\.) /); return { m, t, ok: true, why }; };
+  const fault = s => { const [, t, why] = /^„(.+)“ ✗ → (.+) ✓$/.exec(s); return { m: 'errors', t, ok: false, why: why + '.' }; };
+  if (typeof registerReview === 'function') registerReview('w6', {
+    statements: [
+      pair('detektiv', NOTES[0].b[2]),                                       // Messungen, keine Täuschung
+      pair('kamera', NOTES[1].b[1].replace(/^Mitschrift \(IMG_45843\): „|“$/g, '')),   // Alles, was man sieht …
+      fault(NOTES[7].b[1]),                                                  // Überlicht widerlegt die RT
+      fault(NOTES[7].b[3])                                                   // Verzerrung = Längenkontraktion
+    ]
+  });
 })();

@@ -137,14 +137,16 @@
       }
     };
   }
-  const reasonDef = (I, k) => ({ type: 'mcq', label: `Karte ${k + 1}: begründen`, q: `„${I.title}“: Diese Zeile ist falsch: „${I.lines[I.wrong].replace(/[.!?]$/, '').replace(/„/g, '‚').replace(/“/g, '‘')}“. Warum?`, opts: I.opts, hint: I.hint,
-    task: `Aussagen zum Thema „${I.title}“: ${I.lines.map((l, i) => `(${i + 1}) ${plain(l)}`).join(' ')} Falsch ist Aussage ${I.wrong + 1}. Warum ist sie falsch?` });
+  /** Begründen-Karte je Fehlerjagd-Karte (mcq-Optionen; dieselben Objekte nutzt die Wiederholung, Welt 10) */
+  const REASONS = ITEMS.map(I => ({ m: 'errors', q: `„${I.title}“: Diese Zeile ist falsch: „${I.lines[I.wrong].replace(/[.!?]$/, '').replace(/„/g, '‚').replace(/“/g, '‘')}“. Warum?`, opts: I.opts, hint: I.hint,
+    task: `Aussagen zum Thema „${I.title}“: ${I.lines.map((l, i) => `(${i + 1}) ${plain(l)}`).join(' ')} Falsch ist Aussage ${I.wrong + 1}. Warum ist sie falsch?` }));
+  const reasonDef = k => Object.assign({ type: 'mcq', label: `Karte ${k + 1}: begründen` }, REASONS[k]);
 
   registerMode('w6', 'errors', (root, ctx) => {
     const P = K.part('errors', ctx);
     const st = P.st;
     ctx.setHelp({ task: 'Aussagen zur optischen Verzerrung: In jeder Gruppe von drei Aussagen ist genau eine falsch. Sie soll gefunden und begründet werden.' });
-    const defs = ITEMS.flatMap((I, k) => [markDef(I, k), reasonDef(I, k)]);
+    const defs = ITEMS.flatMap((I, k) => [markDef(I, k), reasonDef(k)]);
     // Die Liste der Fallen verrät die Fehler: erst nach der letzten Frage (und beim Nachlesen)
     const classics = why('**Die vier Fallen:** „Wir sehen die Längenkontraktion direkt.“ – „Scheinbare Überlichtgeschwindigkeit widerlegt die Relativitätstheorie.“ – „Was ich sehe, passiert jetzt.“ – „Die Verzerrung ist die Längenkontraktion.“ Gegen alle hilft derselbe Satz: **Sehen ≠ Messen.**', 'Die vier Fallen');
     classics.hidden = !P.readOnly;
@@ -162,4 +164,28 @@
       classics
     );
   });
+
+  /* ---------- Wiederholung (Welt 10) ----------
+     mcq: die Begründen-Karten, deren falsche Zeile ohne die beiden anderen Zeilen verständlich ist (Karte 1 und 3).
+     Stimmt's?: wörtlich aus den Karten. Richtige Zeilen mit ihrem „Stimmt“-Satz, die falsche Zeile mit der richtigen
+     Begründung als Korrektur. Falsche Zeilen, die auf die Zeilen davor verweisen („Damals“, „Also“, „Darum“), stehen als
+     eigenständige Fassung da (origin: 'abgeleitet', Quellen im Bericht docs/release-2.1/reports/w6-pool.md). */
+  const okOf = (k, i) => ITEMS[k].ok[i < ITEMS[k].wrong ? i : i - 1].replace(/^Stimmt: /, '');
+  const lineOk = (k, i) => ({ m: 'errors', t: ITEMS[k].lines[i], ok: true, why: okOf(k, i) });
+  const lineBad = k => ({ m: 'errors', t: ITEMS[k].lines[ITEMS[k].wrong], ok: false, why: ITEMS[k].opts.find(o => o.ok).t });
+  const STATEMENTS = [
+    lineOk(0, 0), lineOk(0, 1), lineBad(0),   // Längenkontraktion auf dem Foto?
+    lineOk(2, 0), lineOk(2, 1), lineBad(2),   // Was ich sehe, passiert jetzt?
+    lineOk(8, 0),                             // Die Uhr im Anflug
+    { m: 'errors', origin: 'abgeleitet', ok: false,
+      t: 'Fliegt ein Stab quer zu seiner Länge direkt auf eine Kamera zu, erscheinen seine Enden auf dem Foto nach vorne gebogen.',
+      why: 'Ihr Licht flog früher los, als der anfliegende Stab weiter weg war, also Biegung nach hinten.' },
+    { m: 'errors', origin: 'abgeleitet', ok: false,
+      t: 'Bei Annäherung gilt $v_{schein} = \\frac{v}{1 + v/c}$.',
+      why: 'Bei Annäherung gilt $\\frac{v}{1 − v/c}$; $1 + v/c$ gehört zum Wegflug.' },
+    { m: 'errors', origin: 'abgeleitet', ok: false,
+      t: 'Beim Anflug sieht man die Borduhr eines Raumschiffs langsamer gehen als die eigene Uhr.',
+      why: 'Die Stauchung überwiegt: Gesehen geht die Uhr beim Anflug schneller.' }
+  ];
+  if (typeof registerReview === 'function') registerReview('w6', { mcq: [REASONS[0], REASONS[2]], statements: STATEMENTS });
 })();

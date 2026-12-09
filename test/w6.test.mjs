@@ -178,7 +178,7 @@ test('Zufall Detektiv: je Falltyp 1500 Fälle, Antworten endlich und nie gleich 
   }
 });
 
-test('Welt-6-Definition: 10 Modi, 3 Formeln, Spickzettel nach dem Boss, Bonus markiert', () => {
+test('Welt-6-Definition: 10 Modi, 4 Formeln, Spickzettel nach dem Boss, Bonus markiert', () => {
   let def = null;
   vm.runInNewContext(src('js/w6/w6.js'), { registerWorld: d => { def = d; } });
   assert.equal(def.id, 'w6');
@@ -191,13 +191,14 @@ test('Welt-6-Definition: 10 Modi, 3 Formeln, Spickzettel nach dem Boss, Bonus ma
   assert.equal(sp.requires, 'boss'); assert.equal(sp.stars, false);
   const bu = def.modes.find(m => m.id === 'bullauge');
   assert.match(bu.title, /Bonus/); assert.match(bu.desc, /Bonus/);
-  assert.equal(def.formulas.map(f => f.id).join(','), 'w6-laufzeit,w6-sehen,w6-schein');
+  assert.equal(def.formulas.map(f => f.id).join(','), 'w6-laufzeit,w6-sehen,w6-mitte,w6-schein');
   for (const f of def.formulas) {
     assert.ok(f.title && (f.tex || f.text) && f.note, `Formel ${f.id} unvollständig`);
     assert.ok(def.modes.some(m => m.id === f.unlock), `Formel ${f.id}: Modus ${f.unlock} fehlt`);
     assert.notEqual(f.unlock, 'bullauge', 'Bonus schaltet keine Formel frei');
   }
   assert.equal(def.formulas.find(f => f.id === 'w6-schein').tex, 'v_{schein} = \\frac{v}{1 − v/c}');
+  assert.equal(def.formulas.find(f => f.id === 'w6-mitte').tex, 'X = \\frac{x}{1 − v/c}');
 });
 
 test('Registry: core.js + Welt-6-Skripte im vm, alle Modi gerendert, Symbole vorhanden', () => {

@@ -50,17 +50,16 @@
       ] }
   ];
 
+  /** Die beiden Reihenfolgen als orderq-Optionen (dieselben Objekte nutzt die Wiederholung, Welt 10) */
+  const ORDERS = [K.DERIV_SCHEIN, STAB].map(P => ({ m: 'herleitung', q: `Bring die Schritte in eine richtige Reihenfolge: **${P.title}**`, steps: P.steps, free: P.free, task: P.task, intro: INTRO }));
+
   /* Fehlversuche zählt die Fragen-Folge (liveMiss: ein Fehlversuch je falscher Prüfung), darum finish(0) */
-  const orderDef = (P, okText) => {
-    const q = `Bring die Schritte in eine richtige Reihenfolge: **${P.title}**`;
-    const base = { q, label: P === K.DERIV_SCHEIN ? 'Herleitung' : 'Erklärung', steps: P.steps, free: P.free, task: P.task, intro: INTRO };
-    return {
-      type: 'custom', q,
-      // gelöst: orderq zeigt die fertige Reihenfolge (ohne alte Antworten: deren Buchstaben gehörten zur damaligen Mischung)
-      done: () => orderq(Object.assign({}, base, { done: true })),
-      make: finish => K.kbdSort(orderq(Object.assign({}, base, { okText, onSolved: () => finish(0) })))
-    };
-  };
+  const orderDef = (O, label, okText) => ({
+    type: 'custom', q: O.q,
+    // gelöst: orderq zeigt die fertige Reihenfolge (ohne alte Antworten: deren Buchstaben gehörten zur damaligen Mischung)
+    done: () => orderq(Object.assign({}, O, { label, done: true })),
+    make: finish => K.kbdSort(orderq(Object.assign({}, O, { label, okText, onSolved: () => finish(0) })))
+  });
   const gapDef = G => ({
     type: 'custom', q: G.q,
     done: rec => K.withTries(gapq(Object.assign({}, G, { done: true })), rec),
@@ -72,8 +71,8 @@
     const st = P.st;
     ctx.setHelp({ task: 'Herleitungen zur optischen Verzerrung: die scheinbare Geschwindigkeit v_schein = v/(1 − v/c) aus zwei Lichtblitzen und die Erklärung, warum ein quer anfliegender Stab gebogen aussieht.' });
     const defs = [
-      orderDef(K.DERIV_SCHEIN, 'Von den zwei Blitzen über die gestauchten Ankünfte bis $v_{schein} = \\frac{v}{1 − v/c}$: Jeder Schritt folgt aus den vorherigen. Die beiden Ankunftszeiten dürfen tauschen.'),
-      orderDef(STAB, 'Gleichzeitig ankommen ⇒ früher losgeschickt ⇒ weiter weg ⇒ Hyperbel. Gemessen bleibt der Stab gerade.'),
+      orderDef(ORDERS[0], 'Herleitung', 'Von den zwei Blitzen über die gestauchten Ankünfte bis $v_{schein} = \\frac{v}{1 − v/c}$: Jeder Schritt folgt aus den vorherigen. Die beiden Ankunftszeiten dürfen tauschen.'),
+      orderDef(ORDERS[1], 'Erklärung', 'Gleichzeitig ankommen ⇒ früher losgeschickt ⇒ weiter weg ⇒ Hyperbel. Gemessen bleibt der Stab gerade.'),
       ...GAPS.map(gapDef)
     ];
     root.append(
@@ -88,4 +87,8 @@
       }).el,
       why('**Tipp zum Vorgehen:** Frag dich bei jedem Schritt: Woraus folgt er? Bei der Überlicht-Herleitung beginnt alles mit zwei Blitzen, dann kommen die Ankunftszeiten, dann ihr Abstand, zum Schluss $v_{schein}$. Die beiden Ankunftszeiten dürfen in beliebiger Reihenfolge stehen.', 'Warum? (Reihenfolge)'));
   });
+
+  /* Wiederholung (Welt 10): beide Reihenfolgen (keine Herleitung für Teil C, die kommt aus Welt 1 und 2).
+     Die Lückentexte bleiben im Modus: Sie setzen den Stab bzw. das anfliegende Objekt der Karte davor voraus. */
+  if (typeof registerReview === 'function') registerReview('w6', { order: ORDERS });
 })();
