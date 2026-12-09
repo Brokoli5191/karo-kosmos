@@ -194,3 +194,38 @@ test('Comic: Rahmen zeichnet sich, Blase poppt, Sprecher je Figur, Kritzel-Paral
   assert.ok((src.match(/\$\{speed\(/g) || []).length >= 2);
   assert.match(src, /doodle\('far', DOODLE_FAR\) \+ doodle\('near', DOODLE_NEAR\) \+ SCENES\[P\.s\]\(\) \+ FRAME/);
 });
+
+/* ---------- Release 2.0: Simulationen, Sorter, Klang ---------- */
+test('Klänge der Welt 1: Ereignisse der Simulation sind phys, Rückmeldungen nicht, Moduskarten tragen music', () => {
+  const reg = {};
+  const ctx = vm.createContext({ console, performance: { now: () => 0 }, Sound: { register: (n, f, o) => { reg[n] = o || {}; } } });
+  vm.runInContext(fs.readFileSync(new URL('../public/js/w1/w1.js', import.meta.url), 'utf8').replace('registerWorld({', 'globalThis.__w = ({'), ctx);
+  for (const n of ['w1Fringe', 'w1Splash', 'w1Arrive', 'w1Start', 'w1Stuck']) assert.equal(reg[n].cls, 'phys', n);
+  assert.equal(reg.w1LampOn.cls, 'fb'); assert.equal(reg.w1LampOn.tonal, true);
+  assert.equal(reg.w1Notch.cls, 'ui'); assert.equal(reg.w1Notch.variants, 3);
+  const modes = Object.fromEntries(vm.runInContext('__w.modes', ctx).map(m => [m.id, m.music]));
+  assert.deepEqual([modes.comic, modes.boot, modes.labor], ['calm', 'lively', 'lively']);
+});
+
+test('Boot: Dekoebene verändert die Simulation nicht (Kielwasser, Sterne, Kringel nur lesend), Stottern zum Zeitpunkt t1', () => {
+  const src = fs.readFileSync(new URL('../public/js/w1/boot.js', import.meta.url), 'utf8');
+  assert.match(src, /v >= c && !race\.stuck && t >= p\.t1/); // Moment, in dem das Längs-Boot wenden müsste
+  assert.match(src, /Sound\.play\('w1Start'\)/);
+  assert.match(src, /Sound\.play\('w1Arrive', \{ pan, pitch: id === 'q' \? 1 : 1\.122 \}\)/);
+  assert.match(src, /Fx\.countUp\(bs\[i\], 0, val/);
+  // race.t wird nur an einer Stelle fortgeschrieben
+  assert.equal((src.match(/race\.t \+= /g) || []).length, 1);
+  assert.ok(!/race\.t\s*=\s*(?!0)/.test(src.replace(/race = \{[^}]*\}/, '')), 'race.t wird von der Deko nicht gesetzt');
+});
+
+test('Sorter: Karte fliegt auf ihren Stapel, Zähler poppt mit Tick; Labor: Schweif und Raster-Tick', () => {
+  const sorter = fs.readFileSync(new URL('../public/js/w1/sorter.js', import.meta.url), 'utf8');
+  const labor = fs.readFileSync(new URL('../public/js/w1/labor.js', import.meta.url), 'utf8');
+  const css = fs.readFileSync(new URL('../public/css/w1.css', import.meta.url), 'utf8');
+  assert.match(sorter, /'fly-' \+ bin/);
+  assert.deepEqual(['p1', 'p2', 'f'].every(id => css.includes(`.scard.fly-${id}`)), true);
+  assert.match(css, /:root\[data-fx="voll"\] \.scard\.fly-p1/);
+  assert.match(sorter, /Sound\.play\('tick'\)/);
+  assert.match(labor, /const TRAIL = 4/);
+  assert.match(labor, /Sound\.play\('w1Notch'\)/);
+});

@@ -92,9 +92,10 @@
 .scard::before { content: ""; position: absolute; inset: 0; border: 2.5px solid var(--ink); border-radius: inherit; filter: url(#wobble); pointer-events: none; }
 .scard .drag-tip { font-size: .85rem; text-align: right; }
 .scard.wiggle { animation: shake .4s ease; }
-.scard.fly-p1 { animation: flyL .45s ease-in forwards; }
-.scard.fly-p2 { animation: flyD .45s ease-in forwards; }
-.scard.fly-f { animation: flyR .45s ease-in forwards; }
+/* Die Karte fliegt auf ihren Stapel, nur in Stufe voll; Begründung und Weiter-Knopf stehen daneben und bleiben lesbar */
+:root[data-fx="voll"] .scard.fly-p1 { animation: flyL .45s ease-in .25s forwards; }
+:root[data-fx="voll"] .scard.fly-p2 { animation: flyD .45s ease-in .25s forwards; }
+:root[data-fx="voll"] .scard.fly-f { animation: flyR .45s ease-in .25s forwards; }
 @keyframes flyL { to { transform: translate(-30%, 120px) scale(.3) rotate(-12deg); opacity: 0; } }
 @keyframes flyD { to { transform: translate(0, 140px) scale(.3) rotate(6deg); opacity: 0; } }
 @keyframes flyR { to { transform: translate(30%, 120px) scale(.3) rotate(12deg); opacity: 0; } }
@@ -182,3 +183,9 @@
 @keyframes w1Bob { to { transform: translateY(3px); } }
 :root[data-fx="voll"] .w1-earth { animation: w1Earth 2.4s steps(6) infinite alternate; }
 @keyframes w1Earth { to { transform: translate(-9px, -13px); } }
+
+/* ---------- Sorter-Zähler poppt, Labor-Ablage über der klebrigen Leiste (Release 2.0) ---------- */
+:root[data-fx="voll"] .bin .bc.pop { display: inline-block; animation: w1CountPop .3s var(--ease-spring); }
+@keyframes w1CountPop { 40% { transform: scale(1.5); } }
+.w1-lab-body { padding-bottom: 80px; }
+.tray-wrap { scroll-margin-bottom: 96px; }

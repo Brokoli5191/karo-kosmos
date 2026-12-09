@@ -132,7 +132,7 @@
     const startBtn = h('button', { class: 'btn primary', type: 'button' }, 'Rennen starten');
     const fastBtn = h('button', { class: 'btn small', type: 'button', disabled: true }, 'Vorspulen ×4');
     startBtn.addEventListener('click', () => { if (!pickOpen()) startRace(); });
-    fastBtn.addEventListener('click', () => { if (race) { race.speed = race.speed === 1 ? 4 : 1; fastBtn.textContent = race.speed === 1 ? 'Vorspulen ×4' : 'Normal'; } });
+    fastBtn.addEventListener('click', () => { if (race) { race.speed = race.speed === 1 ? 4 : 1; Sound.play('w1Fast', { pitch: race.speed === 1 ? .75 : 1 }); fastBtn.textContent = race.speed === 1 ? 'Vorspulen ×4' : 'Normal'; } });
     ctrl.append(h('h3', {}, 'Regler'), sc, sv, h('div', { class: 'stack-s' }, h('span', { class: 'muted' }, 'Schnell einstellen:'), presets), h('div', { class: 'row' }, startBtn, fastBtn));
 
     function lockSliders(lock) {
@@ -289,6 +289,9 @@
     const boatBlue = Sprites.canvas('boat');
     const boatRed = Sprites.canvas('boat', { b: '#d8343a', B: '#ff9a9a' });
     let flowOff = 0;
+    /* Deko auf der Bühne (liest nur Positionen aus der Simulation): Kielwasser-Pixel, Zielsterne, Strichlinien beim Vorspulen */
+    const wake = { q: [], l: [] }, pops = [];
+    let fastOff = 0;
 
     function geo() {
       const W = S.w, H = S.h;
@@ -305,6 +308,8 @@
       const mission = mode === 'mission' && STEPS[st.index] ? STEPS[st.index].k : null;
       race = { p, k, t: 0, speed: 1, onEnd, mission, tEnd: v < c ? Math.max(p.tq, p.tl) : p.t1 + 3 / k, rang: {} };
       Sound.play('w1Splash');
+      Sound.play('w1Start');
+      wake.q.length = 0; wake.l.length = 0; pops.length = 0;
       lastResult = null;
       resultBox.innerHTML = '';
       fastBtn.disabled = false; fastBtn.textContent = 'Vorspulen ×4';
@@ -338,7 +343,10 @@
       if (p.winner === 'none') body = v === c ? 'Bei $v = c$ kommt **keines** zurück: Längs steht auf dem Rückweg still, quer kommt nicht hinüber.' : 'Bei $v > c$ kommt **keines** zurück: Beide werden flussabwärts abgetrieben.';
       else if (p.winner === 'tie') body = `Gleichstand: beide ${fmt(p.tq, 1)} s.`;
       else body = `Quer: **${fmt(p.tq, 1)} s** · Längs: **${fmt(p.tl, 1)} s**. ` + (followOpen ? 'Quer gewinnt.' : `Quer gewinnt mit dem Faktor $γ = ${fmt(p.gamma, 3)}$.`);
-      resultBox.append(h('div', { class: 'note result-note', html: `<span class="pixel ink">Ergebnis</span><br>${rich(body)}` }));
+      const note = h('div', { class: 'note result-note', html: `<span class="pixel ink">Ergebnis</span><br>${rich(body)}` });
+      resultBox.append(note);
+      // Zeiten zählen kurz hoch (Deko: der Endwert steht im Text exakt so, wie ihn die Simulation geliefert hat)
+      if (p.winner === 'quer') { const bs = $('b', note); [p.tq, p.tl].forEach((val, i) => { if (bs[i]) Fx.countUp(bs[i], 0, val, { ms: 600, fmt: x => fmt(x, 1) + ' s' }); }); }
     }
     function changed(silent) {
       renderValues();
@@ -390,12 +398,39 @@
         t = race.t;
         // Glocke bei der Ankunft, genau im Moment der Simulation: das langsamere Boot hört man später (quer links, längs rechts)
         for (const [id, tt, pan] of [['q', p.tq, -.45], ['l', p.tl, .45]]) {
-          if (!race.rang[id] && Number.isFinite(tt) && v < c && t >= tt) { race.rang[id] = true; Sound.play('w1Arrive', { pan, pitch: id === 'q' ? 1 : 1.122 }); }
+          if (!race.rang[id] && Number.isFinite(tt) && v < c && t >= tt) { race.rang[id] = true; Sound.play('w1Arrive', { pan, pitch: id === 'q' ? 1 : 1.122 }); pops.push({ id, age: 0 }); }
         }
+        // v ≥ c: In dem Moment, in dem das Längs-Boot am Ziel wenden müsste, kommt es nicht voran: Motor stottert (phys, Zeitpunkt t1 der Simulation)
+        if (v >= c && !race.stuck && t >= p.t1) { race.stuck = true; Sound.play('w1Stuck', { pan: .45 }); }
       }
       const qs = quer(g, p, t), ls = laengs(g, p, t);
+      // Kielwasser: ganzzahlige Pixel hinter den Booten, Positionen aus der Simulation, verblassen nach 0,5 s
+      const px1 = (list, bx, by) => { list.forEach(w => w.a -= dt * 2); while (list.length && list[0].a <= 0) list.shift(); if (race && list.length < 30) list.push({ x: Math.round(bx), y: Math.round(by), a: 1 }); };
+      px1(wake.q, qs.x, qs.y); px1(wake.l, ls.x, ls.y);
+      if (Fx.level() !== 'aus') for (const list of [wake.q, wake.l]) for (const w of list) { x.globalAlpha = Math.max(0, w.a) * .6; x.fillStyle = '#ffffff'; x.fillRect(w.x - 1, w.y - 1, 3, 3); x.globalAlpha = 1; }
       drawBoat(boatBlue, qs.x, qs.y, qs.th);
       drawBoat(boatRed, ls.x, ls.y, ls.th);
+      // Zielsterne über dem Boot, das gerade angekommen ist (Sieger größer)
+      for (let i = pops.length - 1; i >= 0; i--) {
+        const pp = pops[i]; pp.age += dt;
+        if (pp.age > .9) { pops.splice(i, 1); continue; }
+        const b = pp.id === 'q' ? qs : ls, big = pp.id === 'q' && p.winner === 'quer' ? 2 : 1, yy = Math.round(b.y - 22 - pp.age * 16), xx = Math.round(b.x);
+        x.globalAlpha = Math.min(1, (.9 - pp.age) * 3); x.fillStyle = '#ffd43b';
+        x.fillRect(xx - 1 * big, yy - 3 * big, 2 * big, 6 * big); x.fillRect(xx - 3 * big, yy - 1 * big, 6 * big, 2 * big);
+        x.globalAlpha = 1;
+      }
+      // v ≥ c: roter Kringel über dem festsitzenden Längs-Boot (Deko)
+      if (v >= c && ((race && race.stuck) || lastResult)) {
+        x.strokeStyle = '#d8343a'; x.lineWidth = 2; x.beginPath();
+        for (let a = 0; a < 12; a += .5) { const r = 1 + a * .9, cxx = Math.round(ls.x + Math.cos(a) * r), cyy = Math.round(ls.y - 30 + Math.sin(a) * r); a ? x.lineTo(cxx, cyy) : x.moveTo(cxx, cyy); }
+        x.stroke();
+      }
+      // Vorspulen ×4: Strichlinien am Bildrand (Deko, eigener Versatz)
+      if (race && race.speed === 4 && Fx.level() === 'voll') {
+        fastOff = (fastOff + dt * 700) % g.W;
+        x.fillStyle = 'rgba(255,255,255,.55)';
+        for (let i = 0; i < 6; i++) x.fillRect(Math.round(g.W - ((fastOff + i * 83) % g.W)), Math.round(g.yTop + 14 + i * (g.dpx - 28) / 5), 20, 2);
+      }
       // Vektor-Skizze für das Quer-Boot
       vectorSketch(g, p);
       // Uhr
@@ -403,8 +438,12 @@
       x.fillStyle = cols.text;
       const clock = race ? 't = ' + fmt(t, 1) + ' s' : (lastResult ? 'fertig' : 'bereit');
       x.fillText(clock, g.W - 96, g.H - 8);
-      x.fillStyle = '#2a46c9'; x.fillText('quer', 6, g.H - 8);
-      x.fillStyle = '#d8343a'; x.fillText('längs', 52, g.H - 8);
+      // Legende oben rechts (unten links lag sie unter dem Boot am Start)
+      const ly = Math.max(14, g.yTop - 14);
+      x.textAlign = 'right';
+      x.fillStyle = '#d8343a'; x.fillText('längs', g.W - 8, ly);
+      x.fillStyle = '#2a46c9'; x.fillText('quer', g.W - 8 - x.measureText('längs ').width, ly);
+      x.textAlign = 'left';
       if (race && t >= race.tEnd) endRace();
     }
     function drawBoat(cv, bx, by, th) {
