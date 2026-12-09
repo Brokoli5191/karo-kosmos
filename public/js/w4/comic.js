@@ -25,7 +25,20 @@
   /** Rakete waagrecht: dir = 1 nach rechts, −1 nach links (Sprite 12×12) */
   const rocket = (x, y, s = 3, dir = 1) => {
     const c = 6 * s;
-    return `<g transform="rotate(${dir > 0 ? 90 : -90} ${x + c} ${y + c})">${spr('rocket', x, y, s)}</g>`;
+    // Speedlines hinter dem fliegenden Schiff (reine Deko, stehen in ganzen Pixeln); Rütteln über eine äußere Gruppe
+    const bx = dir > 0 ? x - 4 : x + 12 * s + 4, sx = -dir;
+    const lines = [-.55, 0, .55].map((k, i) => { const yy = Math.round(y + c + k * c * 1.2), len = 14 + (i === 1 ? 10 : 0); return `<line x1="${bx}" y1="${yy}" x2="${bx + sx * len}" y2="${yy}" class="w4-speed"/>`; }).join('');
+    return `<g class="w4-rumble">${lines}<g transform="rotate(${dir > 0 ? 90 : -90} ${x + c} ${y + c})">${spr('rocket', x, y, s)}</g></g>`;
+  };
+  /** Panel „zeichnet sich“: erst die Striche (Umriss), dann Sprites, Texte und gestrichelte Linien als Füllung */
+  const drawScene = el => {
+    const svg = el.querySelector('svg');
+    if (!svg) return;
+    let i = 0;
+    svg.querySelectorAll('line:not(.dash):not(.w4-speed), polyline, path, circle').forEach(n => {
+      n.setAttribute('pathLength', '1'); n.classList.add('kk-draw'); n.style.setProperty('--d', Math.min(i++ * 40, 400) + 'ms');
+    });
+    svg.querySelectorAll('image, text, .dash').forEach((n, k) => { n.classList.add('kk-fill'); n.style.setProperty('--d', Math.min(k * 25, 250) + 'ms'); });
   };
   const clockFace = (cx, cy, r, ang = -60, cls = 'st-ink') => {
     const a = ang * Math.PI / 180;
@@ -347,7 +360,13 @@
     }
     // Für Claude ohne die Spiel-Etiketten „Rezept, Schritt n“ (Claude kennt die sechs Schritte nicht); im Comic bleiben sie sichtbar
     const askCap = cap => plain(cap).replace(/(?:Rezept, )?Schritte? \d+(?: und \d+)?(?:, \S+ Teil)?(?:: |, )(\S)/g, (m, c) => (/[a-zäöü]/.test(c) ? c.toUpperCase() : c));
-    const sayEl = say => (say ? profSays(say.html, { scale: 2, who: say.who, sprite: say.sprite, over: say.over }) : null);
+    const sayEl = say => {
+      if (!say) return null;
+      const box = profSays(say.html, { scale: 2, who: say.who, sprite: say.sprite, over: say.over });
+      const b = box.querySelector('.bubble');
+      if (b) { b.classList.add('kk-pop'); b.style.setProperty('--d', '420ms'); }   // Blase poppt nach dem gezeichneten Bild
+      return box;
+    };
 
     function show(dir = 0) {
       const P = PANELS[idx];
@@ -355,9 +374,11 @@
       ctx.setHelp({ task: askCap(P.cap), answer: '', feedback: '', values: {} });
       stage.innerHTML = '';
       const sceneEl = h('div', { class: 'scene', html: SCENES[P.s](solved.has(idx)) });
+      drawScene(sceneEl);
       // sayAfter: Die Sprechblase verrät die Antwort der Vorhersage – sie erscheint erst, wenn die Frage gelöst ist
       let sayLater = !!P.sayAfter && !!P.q && !solved.has(idx);
       const panel = h('article', { class: 'panel' + (dir ? (dir > 0 ? ' in-r' : ' in-l') : '') },
+        h('div', { class: 'w4-doodle', 'aria-hidden': 'true' }),
         P.bonus ? W4.bonus(P.bonus) : null,
         h('div', { class: 'cap', html: rich(P.cap) }),
         sceneEl,
