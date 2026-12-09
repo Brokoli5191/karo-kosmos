@@ -69,7 +69,7 @@ const Juice = {
   document.addEventListener('pointerdown', mark, true);
   document.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') mark(e); }, true);
   // Regler: leise Rasterticks (20 Raster), Tonhöhe folgt dem Wert. Texteingabe: leises Kratzen, gedrosselt.
-  let typeT = 0;
+  let typeT = 0, rangeDrag = false;
   document.addEventListener('input', e => {
     const t = e.target;
     if (!t || !t.matches) return;
@@ -77,8 +77,9 @@ const Juice = {
       if (t.dataset.tick === 'off') return; // Regler mit eigenem Messklang (z. B. Lichtuhr): kein Rastertick darüber
       const min = +t.min || 0, max = t.max === '' ? 100 : +t.max, v = +t.value;
       const f = max > min ? (v - min) / (max - min) : 0;
-      const cell = Math.round(f * 20);
-      if (cell !== t._kkCell) { t._kkCell = cell; Sound.play('tick', { pitch: .75 + .75 * f }); }
+      const cell = Math.round(f * 20), now = performance.now();
+      // Ziehen: 20 Raster. Tastatur (Pfeil, Bild auf/ab): jeder Schritt hörbar, sonst bliebe ein feiner Regler stumm
+      if (cell !== t._kkCell || (e.isTrusted && !rangeDrag && now - (t._kkT || 0) > 45)) { t._kkCell = cell; t._kkT = now; Sound.play('tick', { pitch: .75 + .75 * f }); }
     } else if (t.matches('input[type="text"], input:not([type]), textarea')) {
       const now = performance.now();
       if (now - typeT > 90) { typeT = now; Sound.play('scratch', { vol: .6 }); }
@@ -88,8 +89,8 @@ const Juice = {
   document.addEventListener('pointerdown', e => {
     const t = e.target;
     if (!t || !t.matches || !t.matches('input[type="range"]') || t.disabled) return;
-    t.style.setProperty('--th', '1.2');
-    const up = () => { t.style.removeProperty('--th'); document.removeEventListener('pointerup', up, true); document.removeEventListener('pointercancel', up, true); };
+    t.style.setProperty('--th', '1.2'); rangeDrag = true;
+    const up = () => { rangeDrag = false; t.style.removeProperty('--th'); document.removeEventListener('pointerup', up, true); document.removeEventListener('pointercancel', up, true); };
     document.addEventListener('pointerup', up, true);
     document.addEventListener('pointercancel', up, true);
   }, true);

@@ -3,7 +3,7 @@
 **Eingefroren** zu Beginn von Phase 4. Ab hier ändert der Lead die API nur noch additiv; braucht eine Welt mehr, meldet sie es als Anforderung (Format: Befund/Änderung · Ort · Beleg · Status).
 
 Alles global (klassische Skripte, kein Modul-System). Ladereihenfolge in `index.html`:
-`merge → core → sync → sprites → ui → fx → motion → fehlerheft → screens → wN/* → music → erfolge → title → sprites/*.js → main`.
+`merge → core → sync → sprites → ui → fx → motion → fehlerheft → screens → wN/* → music → sprites/*.js → erfolge → title → urkunde → main`.
 Stufen: `Fx.level()` = `'voll' | 'dezent' | 'aus'` (auto: `prefers-reduced-motion` → dezent). `<html data-fx="…">` spiegelt sie für CSS.
 
 ## 1. Motion-Tokens
@@ -41,7 +41,7 @@ SpriteAnim.define('prof', () => ({          // Funktion: wird erst beim ersten G
 
 ### Abspielen
 - `Sprites.img(name, scale, opts)` wie bisher. Figuren mit `idle` atmen von selbst (reines CSS, kein JS). `<img>` trägt `data-spr`, Figuren zusätzlich `data-fig`.
-- `Anim.play(el, 'prof.jump', { onEnd }) → stop()` – `el` ist so ein `<img>` (auch mit Palette, `data-over`). Fehlt die Animation, passiert nichts.
+- `Anim.play(el, 'prof.jump', { onEnd }) → stop()` – `el` ist so ein `<img>` (auch mit Palette, `data-over`). Fehlt die Animation, passiert nichts. Neustart ohne Reflow: `Anim` wechselt zwischen `kk-frames` und dem gleichen `kk-frames-r` (ebenso `kk-jump/-r` usw.); eigene Inline-Animationen auf Sprites nicht mit `void el.offsetWidth` neu starten.
 - `Anim.has('w7resi.wave')`, `Anim.stop(el)` (zurück zu idle), `Anim.list()` (alle Definitionen).
 - SVG-Szenen: `Sprites.svgAnim(name, anim, x, y, scale, over?)` → `<svg>`-Schnipsel mit laufender Frame-Animation.
 - Antippen von Figuren: zufällige Animation + kurzer Spruch kommt zentral (`Figures.poke`). Eigene Sprüche: `Figures.lines['w7resi'] = ['…', …]`.
@@ -70,7 +70,7 @@ Regel: Deko verfälscht nie Simulationswerte (eigene Ebene, nur Lesen aus dem Si
 ### 6a. CSS-Bausteine (ui.css)
 - `.kk-draw` auf SVG-Strichen mit `pathLength="1"`: Linie zeichnet sich (`--d` = Verzögerung). `.kk-fill`: Füllung folgt dem Umriss. `.kk-pop`: Blase/Zettel poppt mit Feder auf (`--pop-origin`, Standard `15% 100%` = Zipfel unten links). Stufen sind eingebaut (dezent: nur Einblenden, aus: sofort).
 - Regler federn automatisch: jeder `input[type=range]` bekommt beim Anfassen `--th: 1.2` (Griff wächst) und federt beim Loslassen zurück. Nichts zu tun; eigene Griff-Transforms nicht überschreiben.
-- Regler ticken beim Ziehen (20 Rasterstufen). Ein Regler, dessen Simulation selbst einen Messklang spielt, setzt `input.dataset.tick = 'off'` (z. B. Lichtuhr), damit sich die Ticks nicht überlagern.
+- Regler ticken beim Ziehen (20 Rasterstufen), mit der Tastatur bei jedem Schritt (sonst bliebe ein feiner Regler stumm). Ein Regler, dessen Simulation selbst einen Messklang spielt, setzt `input.dataset.tick = 'off'` (z. B. Lichtuhr), damit sich die Ticks nicht überlagern.
 
 ## 7. Sprechblasen (Schreibmaschine)
 `profSays(html, { scale, who, sprite, over, side, type = true, onNext })` – tippt mit 50 Zeichen/s (dezent 100, „aus“ oder Einstellung „Text sofort“: sofort).
@@ -173,3 +173,4 @@ merkt sich `settings.onboarded` (pro Gerät). Reihenfolge in `main.js`: Titel �
 - Kästchen (`input[type=checkbox]`) sind überall gezeichnet; der Haken zieht sich beim Abhaken.
 - Zeilenlänge: Lesetexte haben `max-width: var(--measure)` (28 em ≈ 68 Zeichen in Patrick Hand). Eigene lange Absätze ebenso begrenzen.
 
+- Formeln: Inline-Formeln mit mehr als 22 Zeichen stehen in `.m-long` und brechen bei Platzmangel nach `=`, `≈` oder `⇒` auf oberster Ebene um (nicht in `{…}`, `(…)`, `[…]`); ein Satzzeichen direkt nach `$…$` bleibt im Rahmen. Seitlich scrollen nur noch einzelne Stücke, die allein zu breit sind (`scripts/layout-check.cjs` meldet das).

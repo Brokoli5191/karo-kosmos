@@ -153,3 +153,23 @@ test('Minuszeichen: Ausgabe mit U+2212, nie „−0“, und die Eingabe liest es
   near(parseNum(fmtSci(-2.9e-3, 2)), -2.9e-3);
   near(toUnit(parseQty(fmtQty(-1.2e-9, 's')), 'ns').value, -1.2);
 });
+
+test('Lange Formeln: Umbruch nur nach =, ≈, ⇒ auf oberster Ebene, kurze bleiben ein Stück', () => {
+  const TeX = vm.runInContext('TeX', ctx);
+  assert.deepEqual([...TeX.splitRel("Δt'' = Δt'·\\frac{1}{\\sqrt{1 − v^2/c^2}} = Δt'·γ")], ["Δt'' =", "Δt'·\\frac{1}{\\sqrt{1 − v^2/c^2}} =", "Δt'·γ"]);
+  // nicht in Klammern, Brüchen oder Indizes, nicht ohne Leerzeichen davor
+  assert.deepEqual([...TeX.splitRel('f(x = 1) = \\frac{a = b}{c} ≈ 2')], ['f(x = 1) =', '\\frac{a = b}{c} ≈', '2']);
+  assert.deepEqual([...TeX.splitRel('a_{i=1}=b')], ['a_{i=1}=b']);
+  // kurz: eine Formel, ohne Rahmen; lang: Rahmen mit je einem .m pro Stück
+  assert.equal(TeX.inline('E = m·c^2'), '<span class="m"><i>E</i> = <i>m</i>·<i>c</i><sup>2</sup></span>');
+  const long = TeX.inline("(c·Δt')^2 = (c·Δt'')^2 − (v·Δt'')^2");
+  assert.match(long, /^<span class="m-long"><span class="m">.*=<\/span> <span class="m">.*<\/span><\/span>$/);
+  assert.equal((long.match(/class="m"/g) || []).length, 2);
+});
+
+test('Satzzeichen nach einer langen Formel bleiben im Formelrahmen', () => {
+  const rich = vm.runInContext('rich', ctx);
+  const html = rich("So: $Δt'' = Δt'·\\frac{1}{\\sqrt{1 − v^2/c^2}} = Δt'·γ$. Fertig");
+  assert.match(html, /<\/span>\.<\/span> Fertig$/);
+  assert.equal(rich('Mit $x$, dann $y$.'), 'Mit <span class="m"><i>x</i></span>, dann <span class="m"><i>y</i></span>.');
+});

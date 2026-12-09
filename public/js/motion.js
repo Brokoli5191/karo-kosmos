@@ -35,9 +35,10 @@ const Anim = (() => {
     const s = el.style;
     s.aspectRatio = `${st.w}/${st.h}`; s.objectFit = 'cover'; s.objectPosition = '0 0';
     s.setProperty('--u', scale + 'px');
-    s.animation = 'none';
-    void el.offsetWidth;            // gleiche Animation erneut starten
-    s.animation = animation;
+    // Neu starten ohne Reflow: abwechselnd die gleichen Keyframes unter zweitem Namen (kk-frames ↔ kk-frames-r).
+    // Ein erzwungenes Layout (void offsetWidth) kostete beim Bildschirmaufbau je Figur ein volles Layout der halb gebauten Seite.
+    const alt = !/\bkk-frames-r\b/.test(s.animation);
+    s.animation = alt ? animation.replace(/\bkk-(frames|jump|hop|trip|bob|rattle)\b/g, 'kk-$1-r') : animation;
   }
   /** zurück in den Ruhezustand: idle-Streifen (zufällige Phase) oder das Grundbild */
   function idle(el) {
@@ -88,7 +89,26 @@ const Anim = (() => {
     for (const f of SpriteAnim.figs()) for (const n of SpriteAnim.names(f)) out.push(f + '.' + n);
     return out;
   }
-  return { play, has, stop: idle, idle, list, split };
+  /* Vorwärmen: Die Filmstreifen „idle“ und „talk“ entstehen sonst erst beim ersten Gebrauch (Canvas + toDataURL),
+     mitten im Aufbau eines Bildschirms oder im ersten Frame der Sprechblase. Nach dem Laden rechnet sie der Leerlauf
+     vor, ein Streifen pro Schritt (Safari ohne requestIdleCallback: kurze Pausen dazwischen). */
+  let warmed = false;
+  function warm() {
+    if (typeof SpriteAnim === 'undefined' || typeof Sprites === 'undefined' || !Sprites.strip) return;
+    const first = ['prof', 'karo', 'einstein', 'zweistein'];
+    const figs = SpriteAnim.figs().sort((a, b) => (first.indexOf(b) + 1 ? 1 : 0) - (first.indexOf(a) + 1 ? 1 : 0));
+    const todo = [];
+    for (const f of figs) for (const n of ['idle', 'talk']) if (SpriteAnim.anim(f, n)) todo.push([f, n]);
+    const ric = typeof requestIdleCallback === 'function' ? fn => requestIdleCallback(fn, { timeout: 2000 }) : fn => setTimeout(() => fn({ timeRemaining: () => 0 }), 60);
+    const step = dl => {   // höchstens ~12 ms Arbeit am Stück, auch wenn der Leerlauf mehr anbietet (langsame Geräte)
+      const t0 = performance.now();
+      do { const t = todo.shift(); if (!t) { warmed = true; return; } try { Sprites.strip(t[0], t[1]); } catch (e) { /* egal */ } } while (todo.length && dl.timeRemaining() > 8 && performance.now() - t0 < 12);
+      ric(step);
+    };
+    ric(step);
+  }
+  if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('load', () => setTimeout(warm, 1500));
+  return { play, has, stop: idle, idle, list, split, warm, get warmed() { return warmed; } };
 })();
 
 /* ---------------- Partikel: eine Canvas-Ebene ohne Zeiger, ohne Glättung ----------------

@@ -7,11 +7,35 @@
 
 const APP = {
   name: 'Karo & Kosmos',
-  version: '1.9.0',
-  date: '08.12.2026'
+  version: '2.0.0',
+  date: '09.12.2026'
 };
 
 const CHANGELOG = [
+  {
+    v: '2.0.0', date: '09.12.2026', items: [
+      '**Hintergrundmusik:** Jede Welt hat ihr eigenes Musikthema, live im Browser erzeugt. Beim Lesen wird sie ruhiger, im Labor lebendiger, in der Schularbeit blendet sie aus (Prüfungsruhe, abschaltbar). Betrittst du eine Welt, spielt ihr kurzes Erkennungsmotiv. In der Musik-Box hörst du alle Themen an. Ein- und ausschalten kannst du sie oben mit dem Notenknopf, die Lautstärke stellst du unter „Einstellungen“ ein.',
+      '**Alles bewegt sich:** Prof Gamma, Einstein, Zweistein und Karo haben echte Pixel-Animationen. Auf der Weltkarte läuft Karo von Welt zu Welt, Comics zeichnen sich Strich für Strich, Sprechblasen tippen ihren Text (ein Tipp zeigt alles sofort, unter „Einstellungen“ gibt es auch „Text sofort“). Jede Welt hat einen eigenen Hintergrund: Lichtwellen, Zahnräder, Regen, Konfetti, Schallringe, Linsenreflexe, funkelnde Sterne, Blätter und Sternenhimmel.',
+      '**Feiern:** Jede Welt feiert anders, wenn du einen Modus schaffst: Interferenzringe, tickende Uhren, Blitze, ein Geburtstagskuchen, Schallwellen, ein Kamerablitz, eine Sternexplosion, ein Wirbel und eine Planetenbahn. Für eine Eins in der Schularbeit gibt es Feuerwerk, und vor jeder Schularbeit stehen sich Prof und Karo gegenüber. Hast du alle neun Welten geschafft, zeichnet sich deine Urkunde „Schularbeit-bereit“.',
+      '**Mehr Klang:** Jeder Knopf, jeder Regler (auch mit den Pfeiltasten) und jede Antwort klingt. Richtig-, Stern- und Fanfarenklänge passen sich der Tonart der laufenden Musik an. Häufige Klänge wechseln leicht, und der Klang kommt von der Stelle, an der du getippt hast. Fehlerheft, Formelheft, Musik-Box und Urkunde klingen jeweils eigen.',
+      '**Neu beim Start:** Zuerst kommt ein Titelbild. Beim allerersten Mal erklären drei Zettel die Weltkarte, das Formelheft und das Fehlerheft mit „Frag Claude“. Danach fragt das Spiel nach Ton und Musik.',
+      '**Fortschritt:** Pixel-Leisten zeigen, wie viele Fragen gelöst und wie viele Sterne gesammelt sind. Ein gesperrter Modus rüttelt am Schloss, ein frei gewordener schließt sich auf. Beim Abschluss hält Karo die neue Formel hoch, bevor sie ins Formelheft fliegt, dazu siehst du Fehlversuche und deine beste Serie. Es gibt vier neue Orden: Volle Welt, Lichtgeschwindigkeit, Heft sauber und Formelsammler.',
+      '**Feinschliff:** Am Laptop sind die Zeilen kürzer (höchstens etwa 70 Zeichen). Lange Formeln brechen am Handy nach dem Gleichheitszeichen um, statt seitlich zu scrollen. Kästchen sind gezeichnet, Hinweise kleben als Zettel, am Laptop gibt es einen Pixel-Mauszeiger, und die Warum-Klappe faltet sich wie Papier auf. Bist du offline, sagt dir ein Zettel, dass dein Fortschritt gespeichert bleibt. Die Schriften kommen jetzt direkt vom Spiel, deshalb springt beim Laden nichts mehr. Alles Bewegte richtet sich nach „Effekte: voll, dezent, aus“.',
+      '**Schularbeit:** Bei Note 5 stand „Geschafft!“. Jetzt steht „Abgegeben“ da, und du kannst gleich nochmal antreten.',
+      '**Korrektur Welt 1, 2 und 4:** In der Schularbeit behauptete ein falscher Satz, kein Signal könne genau so schnell wie Licht sein. Ein Lichtsignal ist aber genau so schnell. Jetzt steht da: Kein Signal ist schneller als Licht, und kein Körper mit Masse erreicht die Lichtgeschwindigkeit.',
+      '**Korrektur Welt 1:** Springt der Spiegel im Interferometer um mehrere Streifen, hörst du jetzt so viele Ticks, wie Streifen durchwandern. Vorher waren es höchstens vier. Beim Wechsel zwischen Lampe und Laser tickt nichts mehr, weil dabei kein Streifen wandert.',
+      '**Korrektur Welt 2:** Die Ticks der Lichtuhr kommen jetzt von der Seite, auf der die Uhr am Bildschirm steht (A links, B rechts). In der Sicht von RS1 kamen sie vorher von der falschen Seite, und es klang, als würde die ruhende Uhr langsamer ticken. Wer zurücksetzt, hört keine Ticks mehr, die noch für die alte Messung geplant waren.',
+      '**Korrektur Welt 3:** Licht aus der Mitte kommt nur bei Uhren gleichzeitig an, die im jeweiligen System ruhen. Die Frage behauptete das vorher für jedes Inertialsystem. Eine Begründung im Lampen-Labor nannte die falsche Laufzeit der vorderen Zuguhr (richtig: 200 ns in den 250 ns zwischen den Treffern). Der Rechenhinweis zur Zuglänge war ein abgebrochener Satz und zeigt jetzt den Ansatz Δt = γ·200 ns. Zwei Lösungswege beginnen jetzt mit der gesuchten Größe, und ein Titel im Formelheft ist sprachlich berichtigt.',
+      '**Korrektur Welt 4:** Bei den Grüßen der Zwillinge fehlte wegen eines Rundungsfehlers der letzte hörbare Gruß an Einstein. Falsche Versuche in der Schularbeit zählen jetzt auch nach dem Neuladen, wie in den anderen Welten. Die Lösungswege zu B3 und B5 zeigen jetzt die Rechnung statt nur Zwischenergebnisse, und die Sternreise im Rezept-Trainer ist wie Garage und Station als Standardbeispiel gekennzeichnet.',
+      '**Korrektur Welt 5:** In einer Antwort stand „auch aus ihrer Sicht“, ohne dass klar war, wessen Sicht gemeint ist. Jetzt heißt es „auch in diesem System“. Ein Stern wackelt durch seinen Planeten um einige bis einige zehn m/s, vorher stand nur „einige m/s“ (51 Pegasi: rund 56 m/s). Die Sirene im Labor ist nach einem kurzen App-Wechsel wieder zu hören.',
+      '**Korrektur Welt 6:** γ·(1 − v/c) heißt jetzt richtig „Kehrwert des Dopplerfaktors“, bei 0,8 c ist der Dopplerfaktor 3 und nicht 1/3. Im Fall „Überlicht im Teleskop“ fotografiert das Teleskop, denn „beobachten“ heißt in dieser Welt „messen“. Bei der Laufzeit-Kamera steht jetzt, dass der Auslöseklang nur Stimmung ist. Die langen Formeln im Herleitungs-Puzzle sind am Handy nicht mehr abgeschnitten.',
+      '**Korrektur Welt 7:** Bei Weißglut kommen Gelb, Grün und etwas Blau dazu, weiß wirkt das Eisen vor allem wegen der Helligkeit. Überriesen stehen im Spickzettel ganz oben, kühl wie Beteigeuze oder heiß wie Rigel. Der Wien-Rechner rechnet °C-Aufgaben durchgehend mit T = ϑ + 273. Ein Stern mit 10 Sonnenmassen strahlt einige tausend Mal so hell, nicht nur tausendmal. Im Stern-Detektiv kommt „Roter Riese, dann Weißer Zwerg“ bei Roten Zwergen nicht mehr als falsche Antwort vor, „Nano heißt 10⁻⁹“ nennt die echte Wellenlänge in Meter, und bei der Temperatur steht „Temperaturbereich der Spektralklasse“, weil Weiße Zwerge eigene Klassen haben. Der Michelson-Morley-Versuch zeigt „keinen Ätherwind“. Dass es keinen Äther gibt, folgt erst aus Einstein.',
+      '**Korrektur Welt 8:** Nur am Pol bleibt die Schwingungsebene des Foucault-Pendels gegenüber den Sternen fest, anderswo dreht sich der Boden langsamer darunter weg. Die Corioliskraft lenkt nicht jeden bewegten Körper ab, bei Bewegung parallel zur Drehachse ist sie null. Unter der Wetterkarte steht, dass das Windrauschen nur Stimmung ist. Zahlen stehen wie im restlichen Spiel (echtes Minus, 1200 kg). In der Fehlerjagd zum Kettenkarussell steht 504 N, damit die Zeile nur noch den gesuchten Fehler enthält. Der Lösungsweg zum Pendel am Nordpol nennt die gesuchte Größe, und die Uhr der Wetterkarte springt nach 23 h richtig auf den nächsten Tag.',
+      '**Korrektur Welt 9:** Die Mars-Bahn in Tychos Modell schließt jetzt die Erde ein, vorher hätte Mars nie gegenüber der Sonne stehen können. Aristarchs Lehre kennen wir vor allem, aber nicht nur aus Archimedes. Beim Abschluss steht „Ein Fehlversuch“ wie überall. Der Lösungsweg bei Eratosthenes rundet auf drei Ziffern, denn genauer als die Messung ist die Rechnung nicht.',
+      '**Weltkarte:** Die gepunkteten Wege liefen auf der zweiten Seite durch die Weltnamen und über den Rand, weil sie während des Umblätterns vermessen wurden. Jetzt sitzen sie richtig.',
+      'Bei den °C-Aufgaben im Wien-Rechner verschiebt sich die Lösung um höchstens 0,05 %, Antworten mit 273,15 gelten weiter als richtig. Sonst hat sich keine Zahlen-Antwort geändert. Einträge im Fehlerheft zeigen den berichtigten Text.'
+    ]
+  },
   {
     v: '1.9.0', date: '08.12.2026', items: [
       '**Formelheft komplett:** Im Formelheft stehen jetzt von Anfang an alle Formeln, so wie in deinem Schulheft und bei der Schularbeit. Unter jeder Formel steht, in welchem Modus du sie übst.',
@@ -701,13 +725,30 @@ const TeX = (() => {
     }
     return seq(null);
   }
+  /** Umbruchstellen einer langen Formel: nach =, ≈, ⇒ auf oberster Ebene (nicht in {…}, (…), […]), nur mit Leerzeichen davor.
+      Das Zeichen bleibt am Ende der Zeile (wie im Heft). Passt die Formel in die Zeile, bricht nichts um. */
+  function splitRel(s) {
+    const out = []; let d = 0, last = 0;
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      if (c === '\\') { i++; continue; }
+      if (c === '{' || c === '(' || c === '[') d++;
+      else if (c === '}' || c === ')' || c === ']') d = Math.max(0, d - 1);
+      else if (d === 0 && i > 0 && s[i - 1] === ' ' && (c === '=' || c === '≈' || c === '⇒')) { out.push(s.slice(last, i + 1)); last = i + 1; }
+    }
+    out.push(s.slice(last));
+    return out.map(x => x.trim()).filter(Boolean);
+  }
   return {
     html: src => parse(String(src)),
-    inline: src => {
-      const html = `<span class="m">${parse(String(src))}</span>`;
-      // Lange Formeln dürfen am Handy nicht abgeschnitten werden: eigener Rahmen, notfalls seitlich scrollbar
-      const visible = String(src).replace(/\\[a-zA-Z]+/g, '').replace(/[{}^_\\]/g, '').length;
-      return visible > 22 ? `<span class="m-long">${html}</span>` : html;
+    splitRel,
+    // trail: Satzzeichen direkt nach der Formel; bei langen Formeln steht es im Rahmen, sonst rutscht es allein in die nächste Zeile
+    inline: (src, trail = '') => {
+      const s = String(src);
+      // Lange Formeln dürfen am Handy nicht abgeschnitten werden: eigener Rahmen, Umbruch nach =/≈/⇒, notfalls seitlich scrollbar
+      const visible = s.replace(/\\[a-zA-Z]+/g, '').replace(/[{}^_\\]/g, '').length;
+      if (visible <= 22) return `<span class="m">${parse(s)}</span>${esc(trail)}`;
+      return `<span class="m-long">${splitRel(s).map(p => `<span class="m">${parse(p)}</span>`).join(' ')}${esc(trail)}</span>`;
     },
     block: src => `<div class="fx">${parse(String(src))}</div>`
   };
@@ -718,7 +759,7 @@ function rich(s) {
   if (s == null) return '';
   return String(s)
     .replace(/\$\$([^$]+)\$\$/g, (_, f) => TeX.block(f))
-    .replace(/\$([^$]+)\$/g, (_, f) => TeX.inline(f))
+    .replace(/\$([^$]+)\$([.,;:!?](?!\d))?/g, (_, f, p) => TeX.inline(f, p || ''))
     .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
     .replace(/==([^=]+)==/g, '<mark>$1</mark>');
 }
@@ -1127,7 +1168,9 @@ const Theme = {
   isDark() {
     const a = document.documentElement.getAttribute('data-theme');
     if (a) return a === 'dark';
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    // eine MediaQueryList für alle Aufrufe (Sprites fragen das je Bild ab; matchMedia neu anlegen kostet beim Bildschirmaufbau spürbar)
+    if (this._mq === undefined) this._mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    return !!(this._mq && this._mq.matches);
   }
 };
 

@@ -377,16 +377,23 @@ img.px, canvas.px { image-rendering: pixelated; image-rendering: crisp-edges; }
 img.px { display: inline-block; vertical-align: middle; }
 .pxs image, image.pxi { image-rendering: pixelated; }
 /* Frame-Animationen: ein Filmstreifen im <img>, object-position springt Frame für Frame (steps, jump-none) */
+/* -r: gleiche Keyframes unter zweitem Namen, damit Anim.play ohne Reflow neu starten kann (motion.js) */
 @keyframes kk-frames { from { object-position: 0% 0; } to { object-position: 100% 0; } }
+@keyframes kk-frames-r { from { object-position: 0% 0; } to { object-position: 100% 0; } }
 /* dasselbe in SVG-Szenen: der Streifen rutscht im Fenster um ganze Frames */
 .kk-svgf { animation-name: kk-svgf; }
 @keyframes kk-svgf { to { transform: translateX(var(--to)); } }
 /* Wege von Figuren in ganzen Sprite-Pixeln (--u = Vergrößerung); step-end hält jede Stufe, nichts verschmiert */
 @keyframes kk-jump { 0% { translate: 0 0; } 12% { translate: 0 calc(var(--u) * -3); } 24% { translate: 0 calc(var(--u) * -5); } 36% { translate: 0 calc(var(--u) * -6); } 50% { translate: 0 calc(var(--u) * -6); } 62% { translate: 0 calc(var(--u) * -5); } 74% { translate: 0 calc(var(--u) * -3); } 86% { translate: 0 0; } 100% { translate: 0 0; } }
+@keyframes kk-jump-r { 0% { translate: 0 0; } 12% { translate: 0 calc(var(--u) * -3); } 24% { translate: 0 calc(var(--u) * -5); } 36% { translate: 0 calc(var(--u) * -6); } 50% { translate: 0 calc(var(--u) * -6); } 62% { translate: 0 calc(var(--u) * -5); } 74% { translate: 0 calc(var(--u) * -3); } 86% { translate: 0 0; } 100% { translate: 0 0; } }
 @keyframes kk-hop { 0% { translate: 0 0; } 20% { translate: 0 calc(var(--u) * -2); } 40% { translate: 0 calc(var(--u) * -3); } 60% { translate: 0 calc(var(--u) * -2); } 80%, 100% { translate: 0 0; } }
+@keyframes kk-hop-r { 0% { translate: 0 0; } 20% { translate: 0 calc(var(--u) * -2); } 40% { translate: 0 calc(var(--u) * -3); } 60% { translate: 0 calc(var(--u) * -2); } 80%, 100% { translate: 0 0; } }
 @keyframes kk-trip { 0% { translate: 0 0; } 20% { translate: var(--u) 0; } 40% { translate: calc(var(--u) * 2) var(--u); } 60% { translate: calc(var(--u) * 2) var(--u); } 80% { translate: var(--u) 0; } 100% { translate: 0 0; } }
+@keyframes kk-trip-r { 0% { translate: 0 0; } 20% { translate: var(--u) 0; } 40% { translate: calc(var(--u) * 2) var(--u); } 60% { translate: calc(var(--u) * 2) var(--u); } 80% { translate: var(--u) 0; } 100% { translate: 0 0; } }
 @keyframes kk-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 calc(var(--u) * -1); } }
+@keyframes kk-bob-r { 0%, 100% { translate: 0 0; } 50% { translate: 0 calc(var(--u) * -1); } }
 @keyframes kk-rattle { 0%, 100% { translate: 0 0; } 20% { translate: var(--u) 0; } 40% { translate: calc(var(--u) * -1) 0; } 60% { translate: var(--u) 0; } 80% { translate: calc(var(--u) * -1) 0; } }
+@keyframes kk-rattle-r { 0%, 100% { translate: 0 0; } 20% { translate: var(--u) 0; } 40% { translate: calc(var(--u) * -1) 0; } 60% { translate: var(--u) 0; } 80% { translate: calc(var(--u) * -1) 0; } }
 :root[data-fx="aus"] img.px, :root[data-fx="aus"] .kk-svgf { animation: none !important; translate: none !important; }
 /* Hit-Stop (Fx.hitStop): Sprites halten kurz an, Eingaben laufen weiter */
 :root.kk-hitstop img.px, :root.kk-hitstop .kk-svgf { animation-play-state: paused !important; }
