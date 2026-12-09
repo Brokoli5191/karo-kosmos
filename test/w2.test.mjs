@@ -241,3 +241,49 @@ test('w4-02: Ablenker in der Schularbeit behauptet nicht mehr, ein Lichtsignal s
   assert.equal(b.split('erreicht oder überschreitet die Geschwindigkeit').length - 1, 1);
   assert.match(b, /Fehlerheft\.correct\('w2'/);
 });
+
+/* Welt-Datei in einer Stub-Umgebung laden: Ambient und Feier müssen sich anmelden */
+function loadW2(level = 'voll') {
+  const defs = {}, bursts = [], plays = [];
+  const ctx = vm.createContext({
+    registerWorld() {}, cssVar: n => '#123456', Math, console, Promise, innerHeight: 800, innerWidth: 400,
+    window: {}, document: { documentElement: { getAttribute: () => '' } },
+    Particles: { define: (t, d) => { defs[t] = d; }, burst: (x, y, t, n, o) => { bursts.push({ x, y, t, n, o }); }, worlds: {} },
+    Fx: { celebrations: {} }, Sound: { register() {}, play: (n, o) => plays.push([n, o]) }
+  });
+  vm.runInContext(fs.readFileSync(new URL('../public/js/w2/w2.js', import.meta.url), 'utf8'), ctx);
+  return { ctx, defs, bursts, plays };
+}
+const fakeCtx = () => { const ops = []; return { ops, set globalAlpha(v) { ops.push(['a', v]); }, set fillStyle(v) {}, fillRect: (...a) => ops.push(a) }; };
+
+test('Ambient: Zahnräder als eigener Partikeltyp, ganzzahlig, dezent', () => {
+  const { ctx, defs } = loadW2();
+  const w = vm.runInContext('Particles.worlds.w2', ctx);
+  assert.equal(w.type, 'w2gear');
+  assert.ok(w.rate > 0 && w.rate <= 2, 'Rate dezent');
+  const d = defs.w2gear, p = { x: 100.4, y: 0, t: 3.3, life: 10 };
+  d.spawn(p);
+  assert.ok(Number.isInteger(p.y) && p.y > 0);
+  const c = fakeCtx(); d.draw(c, p, .5);
+  assert.ok(c.ops.some(o => o.length === 4), 'zeichnet Pixel');
+  for (const o of c.ops.filter(o => o.length === 4)) assert.ok(o.every(Number.isInteger), 'ganzzahlig ' + o);
+  assert.ok(c.ops.filter(o => o[0] === 'a')[0][1] <= .25, 'Alpha dezent');
+  assert.equal(d.step(p, .05), true);
+});
+
+test('Themen-Feier: tickende Uhren, kurz, nur Partikel und Klang', () => {
+  const { ctx, defs, bursts, plays } = loadW2();
+  vm.runInContext('Fx.celebrations.w2(100, 200)', ctx);
+  const clocks = bursts.filter(b => b.t === 'w2clock');
+  assert.equal(clocks.length, 5);
+  const d = defs.w2clock, p = { x: 100, y: 200, t: 0, life: 1 };
+  d.spawn(p, clocks[4].o);
+  assert.ok(p.life <= 1.2, 'höchstens ≈ 1,2 s');
+  assert.ok(p.t >= -.5, 'Verzögerung kurz');
+  assert.ok(Math.max(...clocks.map(b => b.o.delay)) + p.life <= 1.4);
+  assert.ok(plays.every(([n]) => n === 'w2Tick'));
+  // Zeiger springt: zwei Zeitpunkte zeichnen unterschiedliche Pixel
+  const q = { x: 100, y: 200, t: .01, life: 1, ph: 0 }, q2 = { ...q, t: .2 };
+  const a = fakeCtx(), b = fakeCtx(); d.draw(a, q, .1); d.draw(b, q2, .2);
+  assert.notDeepEqual(a.ops.filter(o => o.length === 4), b.ops.filter(o => o.length === 4));
+});

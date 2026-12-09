@@ -82,3 +82,75 @@ if (typeof Sound !== 'undefined') {
 Sound.register('w2Tick', K => { K.tone(2093, 0, .025, { type: 'square', v: .3, exact: true }); K.noise(0, .01, { type: 'highpass', f: 6000, v: .3 }); }, { cls: 'phys', vary: false });
 Sound.register('w2Geiger', K => { K.noise(0, .006, { type: 'highpass', f: 2500, v: 1.2, a: .0005 }); K.tone(3200, 0, .004, { type: 'square', v: .25, exact: true }); }, { cls: 'phys', vary: false });
 }
+
+/* =====================================================================
+   Ambient und Themen-Feier (Release 2.0): Zahnräder und tickende Uhren.
+   Reine Deko auf der Partikel-Ebene, ganzzahlig, Farben aus der Weltpalette.
+   ===================================================================== */
+const W2_GEARS = [
+  ['...#...', '.#####.', '.##.##.', '###.###', '.##.##.', '.#####.', '...#...'],
+  ['#.....#', '.#.#.#.', '..###..', '.##.##.', '..###..', '.#.#.#.', '#.....#']
+];
+/** Farbe der Welt: Akzent, im dunklen Thema heller (Zahnräder bleiben dezent über Alpha) */
+function w2DecoColor(name, fallback) {
+  try { return cssVar(name) || fallback; } catch { return fallback; }
+}
+if (typeof Particles !== 'undefined' && Particles.define) {
+  Particles.define('w2gear', {
+    spawn(p) {
+      const s = Math.random();
+      p.x = Math.round(p.x); p.y = Math.round(innerHeight * (.55 + .5 * Math.random()));
+      p.vx = (Math.random() - .5) * 8; p.vy = -(5 + 9 * Math.random());
+      p.life = 9 + 6 * Math.random();
+      p.dir = Math.random() < .5 ? 1 : -1;               // Drehrichtung
+      p.big = s < .3 ? 2 : 1;                            // Skalierung in Sprite-Pixeln
+      p.ph = Math.floor(Math.random() * 2);
+      p.col = w2DecoColor('--w-accent', '#2a46c9');
+    },
+    step(p, dt) { p.x += p.vx * dt; p.y += p.vy * dt; return true; },
+    draw(ctx, p, k) {
+      const u = 2 * p.big, fr = (Math.floor(p.t * 1.5) + p.ph) % 2, rows = W2_GEARS[p.dir > 0 ? fr : 1 - fr];
+      const fade = Math.min(1, k * 6, (1 - k) * 6);
+      ctx.globalAlpha = .2 * Math.max(0, fade);
+      ctx.fillStyle = p.col;
+      const x0 = Math.round(p.x), y0 = Math.round(p.y);
+      for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) if (rows[y][x] === '#') ctx.fillRect(x0 + x * u, y0 + y * u, u, u);
+      ctx.globalAlpha = 1;
+    }
+  });
+  /* Uhr der Feier: 9×9 Zifferblatt, der Zeiger springt viertelstündlich (tickt) */
+  Particles.define('w2clock', {
+    spawn(p, o) {
+      p.vx = o.vx || 0; p.vy = o.vy || -60; p.life = 1.05; p.t = -(o.delay || 0);
+      p.ph = Math.floor(Math.random() * 4);
+    },
+    step(p, dt) { if (p.t < 0) return true; p.x += p.vx * dt; p.y += p.vy * dt; p.vy *= Math.max(0, 1 - 1.8 * dt); return p.t < p.life; },
+    draw(ctx, p, k) {
+      if (p.t < 0) return;
+      const u = 2, x0 = Math.round(p.x) - 9, y0 = Math.round(p.y) - 9;
+      const ink = w2DecoColor('--ink', '#2a46c9'), red = w2DecoColor('--red', '#d8343a'), paper = w2DecoColor('--paper', '#fffdf5');
+      const R = [[3, 0], [4, 0], [5, 0], [2, 1], [6, 1], [1, 2], [7, 2], [0, 3], [8, 3], [0, 4], [8, 4], [0, 5], [8, 5], [1, 6], [7, 6], [2, 7], [6, 7], [3, 8], [4, 8], [5, 8]];
+      ctx.globalAlpha = Math.min(1, (1 - k) * 4);
+      ctx.fillStyle = paper; ctx.fillRect(x0 + u, y0 + u, 7 * u, 7 * u);
+      ctx.fillStyle = ink; for (const [x, y] of R) ctx.fillRect(x0 + x * u, y0 + y * u, u, u);
+      const st = (p.ph + Math.floor(p.t * 8)) % 4;      // 8 Ticks je Sekunde
+      const hand = [[4, 3], [5, 4], [4, 5], [3, 4]][st], hand2 = [[4, 2], [6, 4], [4, 6], [2, 4]][st];
+      ctx.fillRect(x0 + 4 * u, y0 + 4 * u, u, u);
+      ctx.fillStyle = red; ctx.fillRect(x0 + hand[0] * u, y0 + hand[1] * u, u, u); ctx.fillRect(x0 + hand2[0] * u, y0 + hand2[1] * u, u, u);
+      ctx.globalAlpha = 1;
+    }
+  });
+  Particles.worlds.w2 = { type: 'w2gear', rate: 1.1 };
+}
+if (typeof Fx !== 'undefined' && Fx.celebrations) {
+  /** Themen-Feier „tickende Uhren“ (≈ 1,1 s): fünf Uhren fächern auf und ticken, dazu leise Tick-Klänge */
+  Fx.celebrations.w2 = (x, y) => {
+    const n = Particles.burst ? 5 : 0;
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + (i - 2) * .5;
+      Particles.burst(x, y, 'w2clock', 1, { vx: Math.cos(a) * 120, vy: Math.sin(a) * 120, delay: i * .07 });
+      if (typeof Sound !== 'undefined') Sound.play('w2Tick', { when: i * .07 + .05, vol: .35, pan: (i - 2) * .25 });
+    }
+    Particles.burst(x, y, 'spark', 6);
+  };
+}
