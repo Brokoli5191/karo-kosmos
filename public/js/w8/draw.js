@@ -52,6 +52,17 @@ const W8 = (() => {
     }
     return s + `<circle cx="${cx}" cy="${cy}" r="3.5" class="fl-ink"/>`;
   }
+  /** Hintergrundkritzel für die Comic-Parallaxe: Blätter, Karussell-Dach, Pferdchen, Kreise (faint, reine Deko) */
+  function doodles() {
+    const leaf = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 0 C10 -10 22 -6 26 0 C22 8 10 10 0 0 Z M0 0 L26 0"/></g>`;
+    return `<svg viewBox="0 0 320 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      ${leaf(20, 40, 20)}${leaf(250, 110, 200)}${leaf(60, 200, 340)}${leaf(270, 260, 150)}${leaf(120, 330, 40)}${leaf(24, 410, 250)}
+      <path d="M150 60 L196 30 L242 60 Z M196 30 L196 14 M160 60 L160 96 M232 60 L232 96"/>
+      <path d="M40 270 C40 252 70 252 70 270 L76 290 M44 270 L38 298 M62 270 L66 298 M70 262 L82 254"/>
+      <circle cx="270" cy="380" r="22"/><circle cx="270" cy="380" r="10"/>
+      <path d="M190 190 A30 30 0 1 1 188 194 M188 194 L180 184 M188 194 L200 190"/>
+    </svg>`;
+  }
   /** Ringelspiel von der Seite: gestreiftes Dach, Stange, Plattform, Gondeln */
   function carouselSvg(cx, top, w, { seats = true } = {}) {
     const h = w * .62, roofH = w * .2;
@@ -253,7 +264,7 @@ const W8 = (() => {
 
   return {
     ZW, EIN, FOU, PROF, ZW_OVER, say,
-    spr, txt, fsub, arrow, wrap, pts, spin, diskSvg, carouselSvg, weatherSvg, airPaths, pathArrow,
+    spr, txt, fsub, arrow, wrap, pts, spin, diskSvg, carouselSvg, doodles, weatherSvg, airPaths, pathArrow,
     colors, arrowCv, labelCv, NUM, HAND,
     checksOf, scene, own, flow, fineSlider, lat, hours
   };

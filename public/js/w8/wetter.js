@@ -269,13 +269,17 @@
         ctx.setHelp({ task: 'Luft strömt in ein Tiefdruckgebiet hinein bzw. aus einem Hochdruckgebiet heraus und wird dabei von der Corioliskraft abgelenkt (Draufsicht wie auf einer Wetterkarte).', values: { Druckgebiet: st.low ? 'Tief' : 'Hoch', 'geografische Breite': W8.lat(st.phi) } });
       }
       refresh = update;
+      let arrived = false;
       function step(dt) {
         const o = { low: st.low, phi: st.phi };
         parcels = parcels.map((p, i) => {
           let q = Object.assign(KKRot.airStep(p, dt, o), { age: p.age + dt, trail: p.trail });
           if (Math.floor(q.age / 1800) !== Math.floor(p.age / 1800)) { q.trail.push([q.x, q.y]); if (q.trail.length > 44) q.trail.shift(); }
           const r = Math.hypot(q.x, q.y);
-          if ((st.low && r < .05 * D) || (!st.low && r > 1.05 * D) || q.age > 4 * 86400) q = spawn(i, parcels.length);
+          if ((st.low && r < .05 * D) || (!st.low && r > 1.05 * D) || q.age > 4 * 86400) {
+            if (i === 0 && q.age <= 4 * 86400) arrived = true;   // Ereignis für den Klang (markiertes Paket am Ziel)
+            q = spawn(i, parcels.length);
+          }
           return q;
         });
       }
@@ -338,6 +342,7 @@
           let guard = 0;
           while (acc >= DT && guard++ < 40) { step(DT); acc -= DT; simT += DT; }
           if (!wind) wind = Sound.hold('w8Wind');
+          if (arrived) { arrived = false; Sound.play('w8Arrive'); }
         } else if (wind) { wind.stop(); wind = null; }
         draw();
       });
@@ -378,11 +383,21 @@
       function reset() { t = 0; update(); }
       runBtn.addEventListener('click', () => { running = !running; runBtn.textContent = running ? 'Pause' : 'Start'; Sound.play('click'); });
       resetBtn.addEventListener('click', () => { reset(); Sound.play('click'); });
+      const fullEl = h('strong', { class: 'w8-full' });
+      const fullP = h('p', { class: 'w8-live' }, 'Volle Drehung nach ', fullEl);
+      let fullShown = false;
       function update() {
         const Tp = KKRot.foucaultPeriodH(st.fphi);
         // Die Dauer einer vollen Drehung steht erst nach dem Bonus da (sonst wäre er schon beantwortet)
-        liveP.innerHTML = rich(`Drehung nach $${fmt(t, 1)}\\,\\text{h}$: $${fmt(Math.abs(KKRot.foucaultRate(st.fphi) * t), 1)}°$` +
-          (bonusSolved ? `<br>Volle Drehung nach $${Number.isFinite(Tp) ? fmt(Tp, 1) + '\\,\\text{h}' : '∞'}$` : ''));
+        liveP.innerHTML = rich(`Drehung nach $${fmt(t, 1)}\\,\\text{h}$: $${fmt(Math.abs(KKRot.foucaultRate(st.fphi) * t), 1)}°$`);
+        // Volle Drehung: eigene Zeile, zählt beim ersten Erscheinen kurz hoch (nur Anzeige, der Wert bleibt exakt)
+        if (bonusSolved) {
+          if (!fullP.isConnected) liveP.after(fullP);
+          const txt = v => (Number.isFinite(Tp) ? fmt(v, 1) + ' h' : '∞');
+          if (!fullShown) { fullShown = true; Fx.countUp(fullEl, 0, Number.isFinite(Tp) ? Tp : 0, { ms: 600, fmt: txt }).then(() => { fullEl.textContent = txt(KKRot.foucaultPeriodH(st.fphi)); }); }
+          else if (fullEl.dataset.tp !== String(Tp)) fullEl.textContent = txt(Tp);
+          fullEl.dataset.tp = String(Tp);
+        }
         ctx.setHelp({ task: 'Foucault-Pendel an verschiedenen Orten der Erde: Die Schwingungsebene dreht sich langsam gegenüber dem Boden.', values: { 'geografische Breite': W8.lat(st.fphi) } });
       }
       refresh = () => { addBonus(); update(); };
@@ -420,7 +435,14 @@
       reset();
       let acc = 0;
       const stop = loop(dt => {
-        if (running) { t += dt; if (t > 72) t = 72; acc += dt; if (acc > .2) { acc = 0; update(); } }
+        if (running) {
+          const t0 = t;
+          t += dt; if (t > 72) t = 72; acc += dt; if (acc > .2) { acc = 0; update(); }
+          // Klang folgt dem Bild: Tick bei jedem vollen Stunden-Strich, Glocke bei jeder vollen Drehung (360°)
+          if (Math.floor(t) !== Math.floor(t0)) Sound.play('w8Hour');
+          const turn = Math.abs(KKRot.foucaultRate(st.fphi));
+          if (turn > 0 && Math.floor(turn * t / 360 + 1e-9) !== Math.floor(turn * t0 / 360 + 1e-9)) { Sound.play('w8Bell'); Haptics.buzz(12); }
+        }
         draw();
       });
       return () => { stop(); S.dispose(); };

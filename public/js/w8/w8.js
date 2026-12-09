@@ -78,6 +78,111 @@ Sound.register('w8Wind', K => {
   src.connect(f).connect(g).connect(K.out); src.start(); lfo.start();
   return { stop() { try { src.stop(); lfo.stop(); } catch (e) { /* aus */ } } };
 }, { cls: 'phys', hold: true });
+
+/* ---- Release 2.0: Klänge für jede Interaktion (alles synthetisiert) ---- */
+// Drehscheibe: Faden durchschneiden (Schnitt + kurzes Sirren), Kugel anstoßen (dumpfer Stoß), Werfen (Luftzug)
+Sound.register('w8Snip', (K, o) => { const v = o.variant | 0; K.noise(0, .02, { type: 'highpass', f: 4200 + 500 * v, v: .5, a: .002 }); K.tone(2400 + 200 * v, .01, .07, { type: 'triangle', v: .22, f2: 1500 }); }, { cls: 'ui', variants: 3 });
+Sound.register('w8Push', (K, o) => { K.tone(150 + 20 * (o.variant | 0), 0, .1, { type: 'sine', v: .55, f2: 80 }); K.noise(0, .03, { type: 'lowpass', f: 900, v: .25 }); }, { cls: 'ui', variants: 3 });
+Sound.register('w8Whoosh', K => { K.noise(0, .26, { type: 'bandpass', f: 500, f2: 1900, q: 1.2, v: .45, a: .06 }); K.tone(330, .02, .16, { type: 'triangle', v: .12, f2: 660 }); }, { cls: 'fb' });
+// Ereignis der Simulation: Kugel verlässt das Bild (sinkender Ton, immer gleich)
+Sound.register('w8Out', K => { K.tone(520, 0, .22, { type: 'sine', v: .3, f2: 240 }); }, { cls: 'phys', vary: false });
+// Kräfte-Zeichner: echte Kraft = heller, voller Ton; Scheinkraft = hohler, gedämpfter Ton (tonal, drei Varianten)
+Sound.register('w8Real', (K, o) => { const m = 72 + [0, 4, 7][o.variant | 0]; K.tone(K.note(m), 0, .1, { type: 'triangle', v: .35 }); K.tone(K.note(m + 12), 0, .08, { type: 'sine', v: .12 }); }, { cls: 'ui', tonal: true, variants: 3 });
+Sound.register('w8Schein', (K, o) => { const m = 60 + [0, 3, 7][o.variant | 0]; K.tone(K.note(m), 0, .1, { type: 'square', v: .16, f2: K.note(m) * .97 }); K.noise(0, .08, { type: 'bandpass', f: 600, q: 4, v: .12 }); }, { cls: 'ui', tonal: true, variants: 3 });
+// Comic: Blättern (Papier) und Aufdecken der Szene (kleiner aufsteigender Zweiklang)
+Sound.register('w8Turn', (K, o) => { K.noise(0, .07, { type: 'bandpass', f: 2500, f2: 1400, q: .8, v: .3, a: .01 }); K.tone(K.note(76 + [0, 4, 7][o.variant | 0]), .01, .05, { type: 'triangle', v: .12 }); }, { cls: 'ui', tonal: true, variants: 3 });
+Sound.register('w8Reveal', K => { K.tone(K.note(72), 0, .09, { type: 'triangle', v: .3 }); K.tone(K.note(79), .08, .14, { type: 'triangle', v: .26 }); }, { cls: 'fb', tonal: true });
+// Wetterkarte: Das markierte Luftpaket erreicht das Zentrum (Ereignis der Simulation, fester Ton)
+Sound.register('w8Arrive', K => { K.tone(880, 0, .35, { type: 'sine', v: .28 }); K.tone(1320, 0, .2, { type: 'sine', v: .1 }); }, { cls: 'phys', vary: false });
+// Foucault: Stundentick (1 Simulationsstunde = 1 s, genau wie die Striche im Bild) und Glocke bei voller Drehung
+Sound.register('w8Hour', K => { K.tone(1400, 0, .03, { type: 'square', v: .18, exact: true }); K.noise(0, .012, { type: 'highpass', f: 4000, v: .2 }); }, { cls: 'phys', vary: false });
+Sound.register('w8Bell', K => { K.tone(660, 0, .9, { type: 'sine', v: .35 }); K.tone(990, 0, .6, { type: 'sine', v: .15 }); K.tone(1660, 0, .3, { type: 'sine', v: .06 }); }, { cls: 'phys', vary: false });
+// Themen-Feier Wirbel: Luftzug, der um die Mitte kreist, mit kreisendem Arpeggio (tonal)
+Sound.register('w8Swirl', K => {
+  K.noise(0, .9, { type: 'bandpass', f: 350, f2: 2400, q: 1, v: .3, a: .25 });
+  [72, 76, 79, 84, 79, 76].forEach((m, i) => K.tone(K.note(m), .08 + i * .13, .14, { type: 'triangle', v: .2 }));
+}, { cls: 'fan', tonal: true });
+}
+
+/* ---- Ambient „kreisende Blätter“ und Themen-Feier „Wirbel“ (Deko auf der Partikel-Ebene, ganzzahlig) ---- */
+const W8_LEAF = [
+  ['..#..', '.###.', '#####', '.###.', '..#..'],
+  ['#....', '###..', '.###.', '..###', '....#']
+];
+const W8_ARROW = ['..#..', '...#.', '#####', '...#.', '..#..'];   // kleiner Drehpfeil (Spitze rechts)
+function w8Col(name, fb) {
+  try { const v = getComputedStyle(document.getElementById('app') || document.documentElement).getPropertyValue(name).trim(); return v || fb; } catch (e) { return fb; }
+}
+let w8Stage = { t: -1, r: null };
+/** Bühne der Simulationen: Blätter zeichnen sich nie darüber (Rechteck wird höchstens alle 0,4 s neu gelesen) */
+function w8OverStage(x, y, now) {
+  if (typeof document === 'undefined') return false;
+  if (now - w8Stage.t > 400) {
+    w8Stage.t = now;
+    const el = document.querySelector('.w8-stage');
+    w8Stage.r = el && el.isConnected ? el.getBoundingClientRect() : null;
+  }
+  const r = w8Stage.r;
+  return !!r && x > r.left - 8 && x < r.right + 8 && y > r.top - 8 && y < r.bottom + 8;
+}
+function w8Px(ctx, rows, x0, y0, u) {
+  for (let y = 0; y < rows.length; y++) for (let x = 0; x < rows[y].length; x++) if (rows[y][x] === '#') ctx.fillRect(x0 + x * u, y0 + y * u, u, u);
+}
+if (typeof Particles !== 'undefined' && Particles.define) {
+  Particles.define('w8leaf', {
+    spawn(p) {
+      p.cx = Math.round(p.x); p.cy = Math.round(p.y);
+      p.r = 14 + 22 * Math.random(); p.a0 = Math.random() * 6.283; p.w = (Math.random() < .5 ? -1 : 1) * (.9 + 1.1 * Math.random());
+      p.dx = 3 + 7 * Math.random(); p.dy = (Math.random() - .5) * 6;
+      p.life = 9 + 5 * Math.random(); p.col = Math.random() < .35 ? w8Col('--ink', '#2a46c9') : w8Col('--w-accent', '#0f7d84');
+    },
+    step(p, dt) {
+      p.cx += p.dx * dt; p.cy += p.dy * dt;
+      const a = p.a0 + p.w * p.t;
+      p.x = p.cx + p.r * Math.cos(a); p.y = p.cy + p.r * .62 * Math.sin(a);
+      return true;
+    },
+    draw(ctx, p, k) {
+      const x = Math.round(p.x), y = Math.round(p.y);
+      if (w8OverStage(x, y, p.t * 1000 + p.a0 * 1e6)) return;
+      const fade = Math.max(0, Math.min(1, k * 5, (1 - k) * 5));
+      ctx.globalAlpha = .3 * fade; ctx.fillStyle = p.col;
+      w8Px(ctx, W8_LEAF[Math.floor(p.t * 3 + p.a0) & 1], x - 5, y - 5, 2);
+      ctx.globalAlpha = 1;
+    }
+  });
+  let swirlI = 0;
+  Particles.define('w8swirl', {
+    spawn(p, o) {
+      const n = 14, i = swirlI++ % n;
+      p.x0 = p.x; p.y0 = p.y; p.a0 = i / n * 6.283; p.dir = (o.dir || 1);
+      p.arrow = i % 3 === 0; p.life = 1.0; p.t = -(i % 4) * .03;
+      p.col = i % 2 ? w8Col('--w-accent', '#0f7d84') : w8Col('--ink', '#2a46c9');
+    },
+    step(p, dt) {
+      if (p.t < 0) return true;
+      const k = p.t / p.life, e = 1 - Math.pow(1 - k, 2);
+      const a = p.a0 + p.dir * 5.5 * e, r = 6 + 120 * e;
+      p.x = p.x0 + r * Math.cos(a); p.y = p.y0 + r * .8 * Math.sin(a); p.ang = a;
+      return p.t < p.life;
+    },
+    draw(ctx, p, k) {
+      if (p.t < 0) return;
+      ctx.globalAlpha = Math.min(1, (1 - k) * 3); ctx.fillStyle = p.col;
+      const x = Math.round(p.x) - 5, y = Math.round(p.y) - 5;
+      if (p.arrow) w8Px(ctx, W8_ARROW, x, y, 2); else w8Px(ctx, W8_LEAF[Math.floor(p.t * 10) & 1], x, y, 2);
+      ctx.globalAlpha = 1;
+    }
+  });
+  if (Particles.worlds) Particles.worlds.w8 = { type: 'w8leaf', rate: 1.3 };
+}
+if (typeof Fx !== 'undefined' && Fx.celebrations) {
+  /** Themen-Feier „Wirbel“ (≈ 1,1 s): Blätter und Drehpfeile kreisen nach außen, dazu Funken */
+  Fx.celebrations.w8 = (x, y) => {
+    Particles.burst(x, y, 'w8swirl', 14, { dir: 1 });
+    Particles.burst(x, y, 'spark', 4);
+    Sound.play('w8Swirl');
+  };
 }
 
 /* Textkorrekturen (Release 2.0): auch für schon gespeicherte Fehlerheft-Einträge */
