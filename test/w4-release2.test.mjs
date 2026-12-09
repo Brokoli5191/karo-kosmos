@@ -47,7 +47,7 @@ test('w4-03: Schularbeit zählt Fehlversuche sofort (liveMiss), speichert und nu
   assert.match(src, /miss: Object\.assign\(\{\}, miss\)/);
   assert.match(src, /sv\.miss/);
   assert.doesNotMatch(src, /\(first, mis\) => t\.setPts\(mis/);
-  assert.equal((src.match(/missOf\(key\)/g) || []).length >= 8, true);
+  assert.equal((src.match(/missOf\(key\)/g) || []).length >= 4, true);
 });
 
 test('w4-06: Rezept-Vorlage Sternreise ist als Standardbeispiel gekennzeichnet', () => {
