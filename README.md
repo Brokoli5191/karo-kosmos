@@ -43,6 +43,9 @@ scripts/ui-check.cjs  Browser-Prüfung mit Playwright (Sprechblasen, Konsole, rA
 scripts/coverage-check.cjs  Abdeckung: tippt jedes Bedienelement an und meldet fehlenden Klang oder fehlende Rückmeldung
 scripts/layout-check.cjs    alle Seiten in 360×780 und 1440×900, hell und dunkel: Overflow, Formeln, Tippflächen, Konsole
 scripts/perf-check.cjs      Long Tasks und Bildrate bei Musik + Effekten (360×780, CPU ×4)
+scripts/music-check.cjs     rendert jedes Musik-Thema offline: Pegel, Clipping, Wiederholung, Ducking, Musik-Box
+scripts/sprite-check.cjs    Frame-Animationen ohne Browser: Pflicht-Animationen je Figur, Frame-Größen, Paletten
+scripts/sharp-check.cjs     Sprites bei DPR 1–3 (auch 1,5 und 2,625): keine Mischfarben im Inneren
 docs/release-2.0/API.md     Kern-API für Animation, Ton, Musik, Sprites, Fortschritt (Vertrag für neue Welten)
 wrangler.jsonc     Worker + Static Assets, /api/* läuft immer zuerst durch den Worker
 ```
@@ -115,4 +118,16 @@ node scripts/coverage-check.cjs
 
 ```bash
 node scripts/perf-check.cjs
+```
+
+```bash
+node scripts/sharp-check.cjs
+```
+
+```bash
+node scripts/sprite-check.cjs --strict
+```
+
+```bash
+KK_URL=http://localhost:8765/ node scripts/music-check.cjs
 ```
