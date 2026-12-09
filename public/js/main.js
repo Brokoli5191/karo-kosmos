@@ -10,11 +10,11 @@
     if (!prev || typeof Transition === 'undefined') return Router.render();
     let kind = 'wipe', pos = {};
     if (st.length >= 2 && st[st.length - 2] === next) kind = 'checker';
-    else if (prev === 'karte' && /^w\d$/.test(next)) {
+    else if (prev === 'karte' && /^w\d+$/.test(next)) {
       kind = 'iris';
       const k = document.querySelector('[data-karo]') || document.querySelector(`[data-world="${next}"]`);
       if (k) { const r = k.getBoundingClientRect(); pos = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
-    } else if (/^w\d$/.test(prev) && new RegExp('^' + prev + '-[a-z]+$').test(next)) kind = 'mosaic';
+    } else if (/^w\d+$/.test(prev) && new RegExp('^' + prev + '-[a-z]+$').test(next)) kind = 'mosaic';
     Transition.run(kind, () => Router.render(), pos);
   });
   Router.render();

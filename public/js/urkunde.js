@@ -8,7 +8,7 @@
    ===================================================================== */
 const Urkunde = (() => {
   const all = () => {
-    const ids = (typeof WORLD_INDEX !== 'undefined' ? WORLD_INDEX : []).map(w => w.id).filter(id => isWorldPlayable(id));
+    const ids = (typeof WORLD_INDEX !== 'undefined' ? WORLD_INDEX : []).filter(w => !w.review).map(w => w.id).filter(id => isWorldPlayable(id));
     return ids.length >= 9 && ids.every(id => worldComplete(id));
   };
   const seen = () => !!(Store.data.settings && Store.data.settings.certSeen);

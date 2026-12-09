@@ -18,7 +18,7 @@
 const Sync = (() => {
   const DEBOUNCE = 10e3, MAX_WAIT = 60e3, LAZY = 5 * 60e3;
   const KEEP_ROUTES = /^(fehlerheft|wiederholen)$/;     // hier sind Fehlerheft-Änderungen bewusst
-  const MODE_ROUTE = /^(w\d-.+|wiederholen)$/;       // beim Verlassen wird Offenes hochgeladen
+  const MODE_ROUTE = /^(w\d+-.+|wiederholen)$/;       // beim Verlassen wird Offenes hochgeladen
   let state = 'check', busy = false;
   let dirty = false, dirtySince = 0;                     // etwas ist lokal neuer als der Server
   let urgentT = 0, urgentSince = 0, lazyT = 0, pauseT = 0;
@@ -78,7 +78,7 @@ const Sync = (() => {
     Store.save(true);
     seen = snap(Store.data);                             // was vom Server kommt, ist keine eigene Änderung
     const changed = before !== JSON.stringify(KKMerge.clean(Store.data));
-    if (changed && typeof Router !== 'undefined' && /^(karte|formelheft|info|w\d)$/.test(Router.current)) Router.render();
+    if (changed && typeof Router !== 'undefined' && /^(karte|formelheft|info|w\d+)$/.test(Router.current)) Router.render();
   }
 
   function markDirty() { dirty = true; if (!dirtySince) dirtySince = now(); }

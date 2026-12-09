@@ -837,7 +837,7 @@ const Music = (() => {
   /** Thema wählen: 'karte' oder 'w1'…'w9' (auch 'w3-comic' → 'w3'); läuft Musik, 2 s Überblendung */
   function theme(id) {
     if (id == null) return cur;
-    const m = /^(w[1-9])(?:$|-)/.exec(String(id));
+    const m = /^(w\d+)(?:$|-)/.exec(String(id));
     const next = THEMES[id] ? id : m ? m[1] : null;
     if (!next) return false;
     cur = next;
@@ -871,7 +871,7 @@ const Music = (() => {
   /** Kurzer Jingle (≤ 2 s) aus dem Motiv des Welt-Themas – auch ohne Musik, aber nur mit Ton; ohne Ducking */
   function signature(wid) {
     if (typeof Sound === 'undefined' || !Sound.on) return false;
-    const id = THEMES[wid] ? wid : (/^(w[1-9])/.exec(String(wid)) || [])[1] || 'karte';
+    const id = THEMES[wid] ? wid : (/^(w\d+)/.exec(String(wid)) || [])[1] || 'karte';
     if (!ensure()) return false;
     const c = E.c, now = c.currentTime;
     if (c.state === 'suspended' && !(typeof document !== 'undefined' && document.hidden)) { try { c.resume().catch(() => {}); } catch (e) { /* egal */ } }

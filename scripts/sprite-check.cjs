@@ -17,7 +17,7 @@ const ctx = vm.createContext({ console: { log: noop, warn: (...a) => console.war
 const run = f => { try { vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f }); return true; } catch (e) { return e.message; } };
 
 run(path.join(root, 'sprites.js'));
-for (const d of fs.readdirSync(root).filter(d => /^w\d$/.test(d))) { const f = path.join(root, d, 'sprites.js'); if (fs.existsSync(f)) run(f); }
+for (const d of fs.readdirSync(root).filter(d => /^w\d+$/.test(d))) { const f = path.join(root, d, 'sprites.js'); if (fs.existsSync(f)) run(f); }
 const groupDir = path.join(root, 'sprites');
 const loadErr = [];
 for (const f of fs.existsSync(groupDir) ? fs.readdirSync(groupDir).filter(f => f.endsWith('.js')).sort() : []) {

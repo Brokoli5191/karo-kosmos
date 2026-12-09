@@ -633,8 +633,12 @@ const WORLD_INDEX = [
   { id: 'w6', num: 6, title: 'Optische Verzerrung', full: 'Optische Verzerrung bei hohen Geschwindigkeiten', icon: 'iW6' },
   { id: 'w7', num: 7, title: 'Wien, HRD & Sternleben', full: 'Wien’sches Verschiebungsgesetz, Hertzsprung-Russell-Diagramm, Lebenszyklen der Sterne', icon: 'iW7' },
   { id: 'w8', num: 8, title: 'Bezugssysteme & Coriolis', full: 'Bezugssysteme, Inertialsysteme, Scheinkräfte, Corioliskraft', icon: 'iW8' },
-  { id: 'w9', num: 9, title: 'Weltbilder & Kepler', full: 'Weltbilder & Kepler’sche Gesetze', icon: 'iW9' }
+  { id: 'w9', num: 9, title: 'Weltbilder & Kepler', full: 'Weltbilder & Kepler’sche Gesetze', icon: 'iW9' },
+  // Wiederholungswelt: kein neuer Stoff, zählt nicht für Urkunde und Sammel-Orden (review: true)
+  { id: 'w10', num: 10, title: 'Generalprobe', full: 'Generalprobe: alles aus Welt 1 bis 9 wiederholen', icon: 'iW10', motif: 'w10Room', review: true }
 ];
+/** Welten mit eigenem Stoff (1–9), ohne die Wiederholungswelt */
+function contentWorlds() { return WORLD_INDEX.filter(w => !w.review).map(w => w.id); }
 
 /** id → { id, title, intro, modes:[{id,title,desc,icon,stars,render,locked?}], formulas:[...] } */
 const WORLDS = {};
@@ -1210,7 +1214,7 @@ const Router = {
     app.className = '';
     app.innerHTML = '';
     // Farbakzent pro Welt: CSS liest #app[data-world="wN"] { --w-accent … }
-    const wm = /^(w\d)(?:-|$)/.exec(raw);
+    const wm = /^(w\d+)(?:-|$)/.exec(raw);
     if (wm) app.dataset.world = wm[1]; else delete app.dataset.world;
     const st = this.stack;
     if (typeof Fx !== 'undefined') Fx.stopAll(); // laufende Effekt-Schleifen enden mit der Seite
@@ -1221,7 +1225,7 @@ const Router = {
     this.replacing = false;
     this.current = raw;
     let fn = this.screens[raw], param = null;
-    const m = /^(w\d)(?:-([a-z]+))?$/.exec(raw);
+    const m = /^(w\d+)(?:-([a-z]+))?$/.exec(raw);
     if (!fn && m) { fn = m[2] ? this.screens.mode : this.screens.world; param = { world: m[1], mode: m[2] }; }
     if (!fn) fn = this.screens.karte;
     const root = h('div', { class: 'screen-in' });

@@ -268,7 +268,7 @@ const Particles = (() => {
      Lesebildschirme (Welt-Übersicht, Comic, Spickzettel) fast still, Schularbeit ohne (Prüfungsruhe). */
   const worlds = {};
   if (typeof Router !== 'undefined' && Router.after) Router.after.push(raw => {
-    const m = /^(w\d)(?:-([a-z]+))?$/.exec(raw || '');
+    const m = /^(w\d+)(?:-([a-z]+))?$/.exec(raw || '');
     const a = m && worlds[m[1]];
     if (!a || !a.type || m[2] === 'boss') return;
     ambient(a.type, { rate: a.rate || 3 });

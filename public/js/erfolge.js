@@ -80,7 +80,8 @@ const Erfolge = (() => {
   const unlockOne = (id, silent) => unlock(id, silent);
 
   /* ---------- Bedingungen ---------- */
-  const worlds = () => (typeof WORLD_INDEX !== 'undefined' ? WORLD_INDEX : []).map(w => w.id).filter(id => typeof isWorldPlayable === 'function' && isWorldPlayable(id));
+  // Sammel-Orden zählen nur Welten mit eigenem Stoff; die Wiederholungswelt (review) hat eigene Orden
+  const worlds = () => (typeof WORLD_INDEX !== 'undefined' ? WORLD_INDEX : []).filter(w => !w.review).map(w => w.id).filter(id => typeof isWorldPlayable === 'function' && isWorldPlayable(id));
   function checkProgress(silent = false) {
     const unlock = id => unlockOne(id, silent);
     const ws = worlds();

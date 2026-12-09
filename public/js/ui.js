@@ -280,7 +280,7 @@ function feedback(ok, { title, body = '', hint = '', more = '', reason = '', rea
    Bei Fehler: Begründung + Tipp, dann nochmal probieren.
    task = vollständige, eigenständige Aufgabe für „Frag Claude“ (Standard: q),
    done = schon gelöst anzeigen (Zwischenstand nach dem Neuladen), ruft onDone nicht auf. */
-function mcq({ q, label = '', opts, hint = '', explain = '', more = '', mix = true, onDone = null, compact = false, task = '', done: solvedBefore = false, grid = false }) {
+function mcq({ q, label = '', opts, hint = '', explain = '', more = '', mix = true, onDone = null, compact = false, task = '', done: solvedBefore = false, grid = false, once = false }) {
   const card = h('div', { class: 'q-card' });
   card.append(h('div', { class: 'q-text', html: lblHtml(label) + rich(q) }));
   const list = h('div', { class: 'opts' + (grid ? ' grid' : ''), role: 'group' });
@@ -298,6 +298,20 @@ function mcq({ q, label = '', opts, hint = '', explain = '', more = '', mix = tr
       if (done || b.classList.contains('wrong')) return;
       fbSlot.innerHTML = '';
       card._ask.tries.push({ t: o.t, ok: !!o.ok });
+      if (once && !o.ok) {
+        // Ein Versuch (Blitzrunde): sofort auflösen, richtige Antwort zeigen, weiter geht's
+        done = true;
+        mistakes++;
+        b.classList.add('wrong');
+        const right = items.find(x => x.ok) || {};
+        $$('.opt', list).forEach((x, j) => { x.disabled = true; if (items[j] === right) x.classList.add('right'); });
+        askCtx(card, { solved: true, feedback: (o.why || '') + ' Richtig ist: ' + (right.t || '') + '. ' + (right.why || explain || '') });
+        fbSlot.append(feedback(false, { title: 'Leider falsch.', body: '**Richtig ist:** ' + (right.t || ''), reason: [o.why, right.why || explain].filter(Boolean).join(' '), reasonOpen: true }));
+        stamp(card, false);
+        if (onDone) onDone(false, mistakes);
+        if (!compact) fbSlot.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
+        return;
+      }
       if (o.ok) {
         done = true;
         b.classList.add('right');
@@ -349,7 +363,7 @@ function lblHtml(label) {
   return label ? `<span class="lbl">${esc(String(label).replace(/[a-zäöüß]/g, c => c.toUpperCase()))}</span>` : '';
 }
 
-function numq({ q, label = '', unit = '', answer, tol = null, rel = 0.02, hint = '', explain = '', solution = '', checks = [], placeholder = 'Zahl', onDone = null, countReveal = true, task = '', done: solvedBefore = false, doneValue = '' }) {
+function numq({ q, label = '', unit = '', answer, tol = null, rel = 0.02, hint = '', explain = '', solution = '', checks = [], placeholder = 'Zahl', onDone = null, countReveal = true, task = '', done: solvedBefore = false, doneValue = '', once = false }) {
   const card = h('div', { class: 'q-card' });
   card.append(h('div', { class: 'q-text', html: lblHtml(label) + rich(q) }));
   askCtx(card, { task: (task || q) + (unit ? ` (Antwort in ${unitDat(plain(unit))})` : ''), about: q, tries: [] }, false);
@@ -388,6 +402,16 @@ function numq({ q, label = '', unit = '', answer, tol = null, rel = 0.02, hint =
     const c = checks.find(c => { try { return c.test(v); } catch (e) { return false; } });
     const step = firstStep(solution, ok);
     card._ask.tries.push({ t: typed, ok: false });
+    if (once) {
+      // Ein Versuch (Blitzrunde): Lösungsweg gleich zeigen, keine zweite Runde
+      done = true;
+      inp.disabled = true; btn.disabled = true;
+      askCtx(card, { solved: true, shown: true, feedback: (c ? c.msg + ' ' : '') + 'Lösungsweg: ' + solution });
+      fbSlot.append(feedback(false, { title: 'Leider falsch.', body: solution ? '**Lösungsweg:** ' + solution : `Richtig wäre ${fmt(answer, 4)}${unit ? ' ' + unitDat(unit) : ''}.`, reason: c ? c.msg : '', reasonOpen: true }));
+      stamp(card, false);
+      if (onDone) onDone(false, mistakes, true);
+      return;
+    }
     askCtx(card, { feedback: (c ? c.msg : (step ? 'So fängt die Rechnung an: ' + step : 'Das Ergebnis passt nicht.')) + (hint ? ' Tipp: ' + hint : '') });
     fbSlot.append(feedback(false, {
       title: 'Noch nicht – nochmal!',

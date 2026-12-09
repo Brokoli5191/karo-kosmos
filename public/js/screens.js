@@ -283,7 +283,7 @@ const MapKaro = {
   at() { try { return localStorage.getItem('kk.mapAt'); } catch (e) { return null; } },
   set(wid) { try { localStorage.setItem('kk.mapAt', wid); } catch (e) { /* ohne Speicher steht Karo an der nächsten offenen Welt */ } }
 };
-Router.after.push(raw => { const m = /^(w\d)(?:-|$)/.exec(raw); if (m && MapKaro.at() !== m[1]) MapKaro.set(m[1]); });
+Router.after.push(raw => { const m = /^(w\d+)(?:-|$)/.exec(raw); if (m && MapKaro.at() !== m[1]) MapKaro.set(m[1]); });
 
 /* ---------------- Welt-Übersicht ---------------- */
 Router.add('world', (root, p) => {
@@ -425,7 +425,7 @@ Router.after.push(raw => {
   const prev = musicLast;
   musicLast = raw;
   if (typeof Music === 'undefined' || raw === 'musik') return; // music.js lädt nach screens.js
-  const m = /^(w\d)(?:-([a-z]+))?$/.exec(raw);
+  const m = /^(w\d+)(?:-([a-z]+))?$/.exec(raw);
   Music.theme(m ? m[1] : 'karte');
   const card = m && m[2] && WORLDS[m[1]] ? WORLDS[m[1]].modes.find(x => x.id === m[2]) : null;
   Music.mood(card && card.music ? card.music
@@ -587,7 +587,7 @@ const FbDock = {
   el: null, key: '',
   wide() { return !!(this.mq && this.mq.matches); },
   on() { return !!Store.data.settings.fbDock; },
-  allowed() { return /^w\d/.test(Router.current || ''); },
+  allowed() { return /^w\d+/.test(Router.current || ''); },
   shown() { return this.on() && this.allowed() && this.wide(); },
   toggle() { Store.data.settings.fbDock = !this.on(); Store.save(); this.refresh(); },
   refresh() {
@@ -598,7 +598,7 @@ const FbDock = {
     if (!this.el) { this.el = h('aside', { class: 'fb-dock', 'aria-label': 'Mein Formelheft' }); document.body.append(this.el); }
     this.el.hidden = false;
     const where = Help.where || {};
-    const wid = where.world ? where.world.id : (/^(w\d)/.exec(Router.current || '') || [])[1] || null;
+    const wid = where.world ? where.world.id : (/^(w\d+)/.exec(Router.current || '') || [])[1] || null;
     const exam = !!(where.mode && where.mode.id === 'boss');
     const key = [wid, exam].join('|');
     if (key === this.key && this.el.childElementCount) return; // gleiche Welt: Scrollstand behalten
@@ -627,7 +627,7 @@ Router.after.push(() => FbDock.refresh());
  */
 function openFormelheft() {
   const where = Help.where || {};
-  const wid = where.world ? where.world.id : (/^(w\d)/.exec(Router.current || '') || [])[1] || null;
+  const wid = where.world ? where.world.id : (/^(w\d+)/.exec(Router.current || '') || [])[1] || null;
   const exam = !!(where.mode && where.mode.id === 'boss');
   let close = () => {};
   const secs = formelSections({ first: wid, skipEmpty: true });

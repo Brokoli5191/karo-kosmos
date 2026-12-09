@@ -17,7 +17,7 @@ const Fehlerheft = (() => {
   const ROUND = 10;        // Aufgaben pro Wiederholung
   const KINDS = ['mcq', 'numq', 'orderq', 'gapq'];
   // Rückrufe und Zwischenstände gehören nicht zur Aufgabe; checks/okText sind Funktionen (typische Fehler)
-  const DROP = new Set(['onDone', 'onSolved', 'onMiss', 'done', 'doneValue', 'checks', 'okText', 'countReveal', 'more']);
+  const DROP = new Set(['onDone', 'onSolved', 'onMiss', 'done', 'doneValue', 'checks', 'okText', 'countReveal', 'more', 'once']);
   const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 
   function all() { const d = Store.data; if (!isObj(d.fehler)) d.fehler = {}; return d.fehler; }
