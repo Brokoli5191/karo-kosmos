@@ -25,29 +25,29 @@
 .w7-ax { stroke: var(--text); stroke-width: 1.6; }
 .w7-ax.thin { stroke-width: 1; opacity: .7; }
 .w7-grid { stroke: rgba(230, 236, 255, .14); stroke-width: 1; }
-.w7-tick { font-family: var(--font-math); font-size: 12.5px; fill: var(--text); }
-.w7-axl { font-family: var(--font-hand); font-size: 13px; fill: var(--pencil); }
-.w7-cls { font-family: var(--font-pixel); font-size: 13px; font-weight: 600; fill: var(--w-accent, var(--ink)); }
+.w7-tick { font-family: var(--font-math); font-size: calc(14px * var(--w7-k, 1)); fill: var(--text); }
+.w7-axl { font-family: var(--font-hand); font-size: calc(15px * var(--w7-k, 1)); fill: var(--pencil); }
+.w7-cls { font-family: var(--font-pixel); font-size: calc(13px * var(--w7-k, 1)); font-weight: 600; fill: var(--w-accent, var(--ink)); }
 .w7-reg { fill: rgba(220, 228, 255, .10); stroke: rgba(220, 228, 255, .38); stroke-width: 1.2; stroke-dasharray: 5 4; }
 .w7-reg-ms { fill: rgba(255, 228, 140, .12); }
 .w7-reg-wd { fill: rgba(190, 210, 255, .14); }
-.w7-reg-lab { font-family: var(--font-hand); font-size: 14px; fill: #eef2ff; paint-order: stroke; stroke: #141a33; stroke-width: 3px; }
+.w7-reg-lab { font-family: var(--font-hand); font-size: calc(16px * var(--w7-k, 1)); fill: #eef2ff; paint-order: stroke; stroke: #141a33; stroke-width: 3px; }
 .w7-star circle { stroke: rgba(10, 12, 24, .85); stroke-width: 1.2; }
-.w7-star-lab { font-family: var(--font-hand); font-size: 12.5px; fill: #fff6c9; paint-order: stroke; stroke: #141a33; stroke-width: 3px; }
+.w7-star-lab { font-family: var(--font-hand); font-size: calc(14px * var(--w7-k, 1)); fill: #fff6c9; paint-order: stroke; stroke: #141a33; stroke-width: 3px; }
 .w7-star.hl circle { stroke: #ffffff; stroke-width: 2.4; }
 .w7-mark { fill: none; stroke: #ffffff; stroke-width: 2; }
 .w7-cross { stroke: rgba(255, 255, 255, .55); stroke-width: 1; stroke-dasharray: 3 3; }
 .w7-track { fill: none; stroke: #ffd34d; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; opacity: .9; }
 .w7-track.future { stroke-dasharray: 4 4; opacity: .45; }
-.w7-stage-lab { font-family: var(--font-hand); font-size: 12px; fill: #fff6c9; paint-order: stroke; stroke: #141a33; stroke-width: 3px; }
-.w7-off { font-family: var(--font-hand); font-size: 12px; fill: #ffd34d; }
+.w7-stage-lab { font-family: var(--font-hand); font-size: calc(14px * var(--w7-k, 1)); fill: #fff6c9; paint-order: stroke; stroke: #141a33; stroke-width: 3px; }
+.w7-off { font-family: var(--font-hand); font-size: calc(14px * var(--w7-k, 1)); fill: #ffd34d; }
 
 /* ---------- Labor ---------- */
 .w7-intro { font-size: 1rem; }
 .w7-stage { position: relative; width: 100%; border-radius: 4px; overflow: hidden; box-shadow: 3px 4px 0 var(--shade); background: var(--paper); }
 .w7-stage canvas { display: block; width: 100%; height: auto; }
 .w7-swrow { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--sheet); border-radius: 6px; box-shadow: 2px 3px 0 var(--shade); }
-.w7-swatch { flex: none; width: 64px; height: 64px; border-radius: 50%; border: 3px solid var(--text); box-shadow: 0 0 0 4px var(--sheet), 0 0 18px 2px var(--shade); }
+.w7-swatch { transition: background-color var(--dur-s) ease-out; flex: none; width: 64px; height: 64px; border-radius: 50%; border: 3px solid var(--text); box-shadow: 0 0 0 4px var(--sheet), 0 0 18px 2px var(--shade); }
 .w7-sw-lab { font-size: .8rem; color: var(--pencil); }
 .w7-sw-word { font-size: 1.05rem; }
 .w7-mini-h { font-size: .8rem; color: var(--pencil); }
@@ -87,7 +87,7 @@
 .w7-tl-track { position: relative; padding: 6px 0; }
 .w7-tl-bar { display: flex; height: 16px; border: 2px solid var(--text); border-radius: 3px; overflow: hidden; background: var(--paper); }
 .w7-tl-seg { display: block; height: 100%; min-width: 2px; }
-.w7-tl-cur { position: absolute; top: 0; bottom: 0; width: 0; border-left: 3px solid var(--text); transform: translateX(-1.5px); pointer-events: none; }
+.w7-tl-cur { transition: left var(--dur-s) linear; position: absolute; top: 0; bottom: 0; width: 0; border-left: 3px solid var(--text); transform: translateX(-1.5px); pointer-events: none; }
 .w7-tl-cur::before { content: ''; position: absolute; top: -2px; left: -7px; border: 6px solid transparent; border-top: 7px solid var(--text); }
 .w7-tl-note { margin: 0; font-size: .9rem; }
 
@@ -101,3 +101,22 @@
 @media (max-width: 380px) {
   .w7-swatch { width: 54px; height: 54px; }
 }
+
+/* ---------- Glühen (Release 2.0) ---------- */
+.w7-swatch.hot { animation: w7Glow 2s ease-in-out infinite; }
+@keyframes w7Glow { 0%, 100% { box-shadow: 0 0 0 4px var(--sheet), 0 0 14px 2px var(--w7-glow); } 50% { box-shadow: 0 0 0 4px var(--sheet), 0 0 24px 6px var(--w7-glow); } }
+.w7-core { animation: w7Core .5s ease-in-out infinite alternate; }
+@keyframes w7Core { from { opacity: calc(var(--g, 1) * .55); } to { opacity: var(--g, 1); } }
+:root[data-fx="dezent"] .w7-swatch.hot, :root[data-fx="aus"] .w7-swatch.hot, :root[data-fx="dezent"] .w7-core, :root[data-fx="aus"] .w7-core { animation: none; }
+:root[data-fx="aus"] .w7-swatch { transition: none; }
+
+:root[data-fx="aus"] .w7-tl-cur { transition: none; }
+.cap.w7-unfold { animation: unfold var(--dur-m) var(--ease-out) both; transform-origin: top; }
+:root[data-fx="aus"] .cap.w7-unfold { animation: none; }
+.w7-spec { margin-bottom: 8px; padding: 4px; background: var(--sheet); border-radius: 4px; box-shadow: 3px 4px 0 var(--shade); }
+.w7-spec .scene-svg { display: block; width: 100%; height: auto; }
+.w7-spec-t { font-size: calc(14px * var(--w7-k, 1)); }
+.w7-cross-s { stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 3 3; }
+
+/* ---------- Zeilenlänge (≤ 70 Zeichen) ---------- */
+.w7-intro, .w7-hrd-tip, .note.w7-lock, .note.w7-groups, .w7-life-card p, .w7-tl-note, .w7-fig figcaption { max-width: 62ch; }

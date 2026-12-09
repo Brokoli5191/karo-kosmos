@@ -87,12 +87,12 @@
     const A = fmt(R.alpha, 1), Sk = fmt(R.s, 0);
     const T = type === 'eU'
       ? { q: `Zwei Orte liegen auf demselben Längengrad, ${Sk} km voneinander entfernt. Zur selben Mittagszeit unterscheiden sich die Schattenwinkel senkrechter Stäbe um $${A}°$. Welchen Erdumfang ergibt das?`,
-        solution: `$U = \\frac{360°}{${A}°}·${Sk}\\,\\text{km} ≈ ${fmt(R.answer, 0)}\\,\\text{km}$` }
+        solution: `$U = \\frac{360°}{${A}°}·${Sk}\\,\\text{km} ≈ ${fmtSig(R.answer, 3)}\\,\\text{km}$` }
       : type === 'eAlpha'
         ? { q: `Der Erdumfang ist $U = 40\\,000$ km. Zwei Orte liegen auf demselben Längengrad, ${Sk} km voneinander entfernt. Um wie viel Grad unterscheiden sich die Schattenwinkel senkrechter Stäbe zur selben Mittagszeit?`,
-          solution: `$α = \\frac{${Sk}\\,\\text{km}}{40\\,000\\,\\text{km}}·360° ≈ ${fmt(R.answer, 2)}°$` }
+          solution: `$α = \\frac{${Sk}\\,\\text{km}}{40\\,000\\,\\text{km}}·360° ≈ ${fmtSig(R.answer, 3)}°$` }
         : { q: `Der Erdumfang ist $U = 40\\,000$ km. Zur selben Mittagszeit unterscheiden sich die Schattenwinkel an zwei Orten auf demselben Längengrad um $${A}°$. Wie weit sind die Orte voneinander entfernt?`,
-          solution: `$s = \\frac{${A}°}{360°}·40\\,000\\,\\text{km} ≈ ${fmt(R.answer, 0)}\\,\\text{km}$` };
+          solution: `$s = \\frac{${A}°}{360°}·40\\,000\\,\\text{km} ≈ ${fmtSig(R.answer, 3)}\\,\\text{km}$` };
     return Object.assign(T, {
       kind: 'num', random: true, type, unit: R.unit, answer: R.answer,
       checks: R.wrong.map(w => ({ test: v => Math.abs(v - w.v) <= Math.abs(w.v) * .02, msg: WHY_WRONG[type][w.why] || 'Der Winkel ist derselbe Bruchteil des Vollkreises wie die Strecke vom Umfang.' })),
@@ -182,10 +182,17 @@
     const vals = h('div', { class: 'w9-vals' });
     let saveT = 0;
     const later = () => { clearTimeout(saveT); saveT = setTimeout(() => F && F.persist(), 400); };
-    const aSl = W9Draw.fineSlider({ id: 'w9e-a', label: 'Schattenwinkel $α$ in Alexandria', min: 0.5, max: 30, step: 0.1, value: S.alpha, show: v => `${fmt(v, 1)}°`, oninput: v => { S.alpha = v; upd(); later(); } });
+    const aSl = W9Draw.fineSlider({ id: 'w9e-a', label: 'Schattenwinkel $α$ in Alexandria', min: 0.5, max: 30, step: 0.1, value: S.alpha, show: v => `${fmt(v, 1)}°`, oninput: v => { S.alpha = v; upd(); later(); lock(v); } });
     const sSl = slider({ id: 'w9e-s', label: 'Entfernung $s$ Syene–Alexandria', min: 1000, max: 10000, step: 100, value: S.s, show: v => `${fmt(v, 0)} Stadien`, oninput: v => { S.s = v; upd(); later(); } });
     const lSl = slider({ id: 'w9e-l', label: 'Länge eines Stadions', min: 150, max: 200, step: 0.5, value: S.L, show: v => `${fmt(v, 1)} m`, oninput: v => { S.L = v; upd(); later(); } });
-    function upd() {
+    // Einrasten auf 7,2° (Eratosthenes' Wert): einmaliger Klang, solange man im Fenster bleibt (Deko, ändert nichts am Wert)
+    let atEra = false;
+    function lock(v) {
+      const on = Math.abs(v - 7.2) < .05;
+      if (on && !atEra) { Sound.play('snap'); Particles.at(stage, 'spark', 6); }
+      atEra = on;
+    }
+    function upd(fresh = false) {
       stage.innerHTML = scene(S.alpha);
       const n = solvedN();
       const frac = 360 / S.alpha, U = K.circumference(S.alpha, S.s), Ukm = U * S.L / 1000;
@@ -199,12 +206,17 @@
         ['heutiger Wert', n >= 4 ? 'rund 40 000 km' : '–']
       ];
       vals.innerHTML = `<div class="tbl-wrap"><table class="vals"><tbody>${rows.map(([k, v]) => `<tr><td>${rich(k)}</td><td class="v">${v}</td></tr>`).join('')}</tbody></table></div>`;
+      if (fresh && typeof Fx !== 'undefined') {
+        const cell = r => vals.querySelectorAll('td.v')[r];
+        if (n === 3 && cell(4)) Fx.countUp(cell(4), 0, U, { ms: 400, fmt: x => `${fmt(x, 0)} Stadien` });
+        if (n === 4 && cell(5)) Fx.countUp(cell(5), 0, Ukm, { ms: 400, fmt: x => `${fmt(x, 0)} km` });
+      }
       ctx.setHelp({ values: { 'Schattenwinkel α': `${fmt(S.alpha, 1)}°`, 'Entfernung s': `${fmt(S.s, 0)} Stadien`, 'Länge eines Stadions': `${fmt(S.L, 1)} m` } });
     }
 
     function make(j, done, next) {
       const T = ALL[j];
-      const onDone = () => { next(); upd(); showGeo(); };
+      const onDone = () => { next(); upd(true); showGeo(); };
       if (T.kind === 'set') {
         return W9Draw.checkCard({
           q: T.q, task: T.task, why: T.why, hint: T.hint, done, doneTry: 'α = 7,2°', doneValues: {},
@@ -236,9 +248,10 @@
 
     geo = why('**Warum Wechselwinkel?** Der Sonnenstrahl in Syene zeigt genau zum Erdmittelpunkt (die Sonne steht dort im Zenit). Der Strahl in Alexandria ist dazu parallel. Die Gerade durch den Stab in Alexandria geht ebenfalls durch den Erdmittelpunkt und schneidet beide Parallelen: Der Winkel beim Stab (zwischen Stab und Strahl) und der Winkel am Mittelpunkt sind **Wechselwinkel** und damit gleich groß.<br>**Annahmen:** Sonne sehr weit weg (parallele Strahlen), beide Orte ungefähr auf demselben Längengrad, die Entfernung $s$ ist richtig geschätzt.<br>**Unsicher** ist vor allem die Länge eines Stadions: Je nach Annahme (etwa 157,5 m bis 185 m) kommt man auf etwa 39 000 bis 46 000 km.', 'Warum? (Geometrie und Annahmen)');
 
+    const controls = h('div', { class: 'w9-controls sheet' }, aSl, sSl, lSl, vals);
     root.append(
       W9Draw.say(W9Draw.ERA, 'Mein Experiment: In **Syene** wirft ein Stab am Mittag der Sommersonnenwende keinen Schatten, in **Alexandria** zur selben Zeit schon. Stell den Schattenwinkel ein und schau, was am Erdmittelpunkt passiert. Das Bild ist **maßstäblich**: So klein ist der Winkel wirklich.'),
-      labSplit([stage, h('div', { class: 'w9-controls sheet' }, aSl, sSl, lSl, vals)], [F.tally, F.el]),
+      labSplit([stage, controls], [F.tally, F.el], [F.tally, F.el, stage, controls]),
       geo);
     ctx.setHelp({ task: 'Eratosthenes bestimmt den Erdumfang: In Syene steht die Sonne am Mittag der Sommersonnenwende im Zenit. In Alexandria wirft ein senkrechter Stab zur selben Zeit einen Schatten, der Winkel zwischen Stab und Sonnenstrahl ist α. Mit der Entfernung s der beiden Orte gilt U = (360°/α)·s.' });
     upd();

@@ -111,7 +111,7 @@
         if (i < 4) {
           const Q = MCS[i - 2], planets = i === 3;
           const card = mcq({ q: Q.q, label: 'Frage', opts: Q.opts, hint: Q.hint, done,
-            onDone: () => { if (planets) card.add(figure()); api.solved(card); } });
+            onDone: () => { if (planets) { card.add(figure()); Sound.play('w7Fade'); } api.solved(card); } });
           if (done && planets) card.add(figure());
           return card;
         }

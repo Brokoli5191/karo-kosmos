@@ -49,7 +49,7 @@
   color: var(--ink);
   font-family: var(--font-hand);
   font-size: 1.05rem;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   border-radius: 10px;
 }
 .why-btn .q {
@@ -132,7 +132,7 @@
   line-height: 1.25;
   border-radius: var(--r-hand);
   box-shadow: 2px 3px 0 var(--shade);
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   touch-action: manipulation;
 }
 .opt::before {
@@ -248,7 +248,7 @@
   font-size: .86rem;
   border-radius: 10px 10px 4px 4px;
   box-shadow: 0 3px 0 var(--grid);
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
 }
 .tab[aria-selected="true"] { color: var(--sheet); background: var(--ink); box-shadow: 0 3px 0 var(--ink-2); }
 .tab .done-dot { display: inline-block; width: 9px; height: 9px; margin-left: 6px; background: var(--ok); border-radius: 2px; vertical-align: middle; }
@@ -423,7 +423,7 @@ input[type="range"] {
   height: var(--tap);
   background: transparent;
   touch-action: pan-y;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
 }
 input[type="range"]::-webkit-slider-runnable-track { height: 8px; background: var(--grid); border-radius: 4px; border: 1.5px solid var(--pencil); }
 input[type="range"]::-moz-range-track { height: 8px; background: var(--grid); border-radius: 4px; border: 1.5px solid var(--pencil); }
@@ -452,7 +452,7 @@ input[type="range"]:disabled, .chip:disabled { opacity: .45; cursor: not-allowed
   font-family: var(--font-hand);
   font-size: 1rem;
   border-radius: 999px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
 }
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
 
@@ -507,7 +507,7 @@ textarea.answer {
   font-size: 1rem;
   border-radius: 3px;
   box-shadow: 3px 4px 0 var(--shade);
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   transition: transform .15s ease;
 }
 .mode-card:active { transform: translate(1px, 2px) rotate(-.3deg); }
@@ -707,7 +707,7 @@ textarea.answer {
   border: 0;
   border-bottom: 2.5px solid var(--ink);
   border-radius: 6px 6px 0 0;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
 }
 .gap.active { background: var(--hl); outline: 2px dashed var(--ink); outline-offset: 2px; }
 .gap.ok { border-bottom-color: var(--ok); }
@@ -735,7 +735,7 @@ textarea.answer {
 .pbox.full { color: var(--ok); border-color: var(--ok); }
 .pbox.part { color: var(--ink); border-color: var(--ink); }
 .pbox.zero { color: var(--red); border-color: var(--red); }
-.key-row { display: flex; align-items: flex-start; gap: 10px; min-height: var(--tap); padding: 6px 4px; cursor: pointer; }
+.key-row { display: flex; align-items: flex-start; gap: 10px; min-height: var(--tap); padding: 6px 4px; cursor: var(--cursor-pointer, pointer); }
 .key-row input { flex: none; width: 24px; height: 24px; margin-top: 2px; accent-color: var(--ink); }
 .grade-card { margin-top: 18px; }
 .grade { font-size: 1.6rem; color: var(--red); }
@@ -765,7 +765,7 @@ textarea.answer {
   line-height: 1.35;
   border-radius: 10px;
   box-shadow: 2px 3px 0 var(--shade);
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
 }
 .err-line::before {
   content: "";
@@ -787,7 +787,7 @@ textarea.answer {
 }
 
 /* ---------- Ton: Knopf in der Kopfzeile, Zettel beim ersten Start ---------- */
-.snd-top img.px { display: block; }
+.snd-top img.px, .mus-top img.px { display: block; }
 .snd-ask {
   position: fixed;
   left: 50%;
@@ -803,6 +803,10 @@ textarea.answer {
   animation: sndIn .22s ease-out;
 }
 .snd-ask .q { font-size: 1.1rem; }
+.snd-ask { flex-direction: column; align-items: stretch; width: min(340px, calc(100vw - 32px)); }
+.snd-ask .ask-row { display: flex; align-items: center; gap: 10px; }
+.snd-ask .ask-row .q { flex: 1 1 auto; }
+.snd-ask .ask-row > span:first-child { display: flex; flex: none; }
 .snd-ask > span:first-child { display: flex; flex: none; }
 .snd-ask.out { opacity: 0; transform: translateX(-50%) translateY(12px) rotate(-1deg); transition: opacity .2s, transform .2s; }
 @keyframes sndIn { from { opacity: 0; transform: translateX(-50%) translateY(16px) rotate(-1deg); } }
@@ -871,3 +875,143 @@ input[type="range"]::-moz-range-thumb {
   width: 34px; height: 22px; border: 0; border-radius: 0;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 22' shape-rendering='crispEdges'%3E%3Cpath d='M2 6h20v10H2z' fill='%23f2b705'/%3E%3Cpath d='M2 6h20v3H2z' fill='%23ffd43b'/%3E%3Cpath d='M22 6h4l6 5-6 5h-4z' fill='%23e8cf92'/%3E%3Cpath d='M29 9l3 2-3 2z' fill='%231c2032'/%3E%3Cpath d='M0 6h3v10H0z' fill='%23d8343a'/%3E%3C/svg%3E") center / contain no-repeat;
 }
+
+/* ---------- 2.0: Spruch beim Antippen einer Figur ---------- */
+.poke-tip {
+  position: absolute; z-index: 1; transform: translate(-50%, -100%);
+  max-width: min(260px, 80vw); padding: 5px 10px;
+  background: var(--sheet); color: var(--text); border: 2px solid var(--text); border-radius: 10px;
+  box-shadow: 2px 2px 0 var(--shade); font-size: .88rem; line-height: 1.3; text-align: center;
+  pointer-events: none; animation: pokeTip 1.9s var(--ease-out) both;
+}
+@keyframes pokeTip { 0% { opacity: 0; transform: translate(-50%, -88%) scale(.9); } 10%, 82% { opacity: 1; transform: translate(-50%, -100%); } 100% { opacity: 0; transform: translate(-50%, -104%); } }
+:root[data-fx="dezent"] .poke-tip { animation-name: fadeInOut; }
+@keyframes fadeInOut { 0%, 100% { opacity: 0; } 10%, 85% { opacity: 1; } }
+img[data-fig] { cursor: var(--cursor-pointer, pointer); }
+
+/* ---------- 2.0: Schreibmaschine in Sprechblasen ---------- */
+.tw-h { visibility: hidden; }
+.sr-only { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.bubble[aria-busy="true"] { cursor: var(--cursor-pointer, pointer); }
+.tw-next {
+  position: absolute; right: 8px; bottom: 6px; min-width: 44px; min-height: 44px; margin: -16px -6px -10px 0;
+  display: grid; place-items: end; padding: 0 4px 6px 0; background: none; border: 0; cursor: var(--cursor-pointer, pointer);
+}
+.tw-next img { display: block; }
+.bubble:has(.tw-next) { padding-right: 34px; }
+
+/* ---------- Abschluss: Notenstempel und Item-Get ---------- */
+.grade-reveal { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 96px; }
+.gr-pts { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.gr-slot { display: block; width: 60px; height: 60px; }
+.gr-slot.in > img { animation: gradeIn calc(var(--dur-m) * 1.2) steps(4, jump-none) both; transform-origin: 50% 70%; }
+@keyframes gradeIn {
+  0% { opacity: 0; transform: scale(2.4) rotate(-10deg); }
+  45% { opacity: 1; transform: scale(1.25, .75) rotate(-4deg); }
+  75% { transform: scale(.92, 1.1) rotate(-6deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-6deg); }
+}
+:root[data-fx="dezent"] .gr-slot.in > img { animation: fadeIn .18s ease-out both; transform: rotate(-6deg); }
+.item-get { display: flex; align-items: center; gap: 10px; }
+.ig-hold { display: inline-flex; flex-direction: column; align-items: center; flex: none; line-height: 0; }
+.ig-hold > img + img { margin-top: -6px; }
+/* Level-Clear: Banner fährt in Stufen ein wie in einem Pixel-Game, darunter Fehlversuche und beste Serie */
+.clear-banner { margin: 0; color: var(--sheet); background: var(--ink); padding: 6px 14px 4px; text-transform: uppercase; letter-spacing: .06em; font-size: 1.2rem; box-shadow: 3px 3px 0 var(--red); }
+:root[data-fx="voll"] .clear-banner { animation: bannerIn var(--dur-l) steps(6, jump-none) both; }
+:root[data-fx="dezent"] .clear-banner { animation: fadeIn var(--dur-s) ease-out both; }
+@keyframes bannerIn { from { transform: translateX(-120vw); } to { transform: none; } }
+.clear-stats { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; }
+.clear-stats .cs { display: inline-flex; align-items: baseline; gap: 6px; color: var(--pencil); }
+.clear-stats .cs-v { color: var(--ink); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.fbook-top.got { animation: kkPop var(--dur-m) var(--ease-spring); }
+.item-get > img { flex: none; }
+
+/* ---------- Orden-Zettel ---------- */
+.erfolg-toast { display: flex; align-items: center; gap: 10px; cursor: var(--cursor-pointer, pointer); padding: 8px 14px 8px 10px; }
+.erfolg-toast .et-icon { flex: none; display: grid; place-items: center; }
+.erfolg-toast .et-txt { display: flex; flex-direction: column; line-height: 1.2; }
+.erfolg-toast .et-k { font-size: .8rem; opacity: .85; }
+.erfolg-toast b { color: inherit; }
+
+/* ---------- 2.0: Bausteine für Welten ----------
+   .kk-draw   SVG-Strich zeichnet sich (Element braucht pathLength="1"); --d = Verzögerung
+   .kk-fill   Füllung kommt nach dem Umriss
+   .kk-pop    Sprechblase/Zettel poppt auf (--pop-origin = Ankerpunkt, z. B. am Zipfel) */
+.kk-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: kkDraw var(--dur-xl) var(--ease-paper) var(--d, 0ms) forwards; }
+@keyframes kkDraw { to { stroke-dashoffset: 0; } }
+.kk-fill { animation: fadeIn var(--dur-m) ease-out calc(var(--d, 0ms) + var(--dur-l)) both; }
+.kk-pop { animation: kkPop var(--dur-m) var(--ease-spring) var(--d, 0ms) both; transform-origin: var(--pop-origin, 15% 100%); }
+@keyframes kkPop { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: scale(1); } }
+:root[data-fx="dezent"] .kk-draw { animation: none; stroke-dashoffset: 0; }
+:root[data-fx="dezent"] .kk-fill, :root[data-fx="dezent"] .kk-pop { animation: fadeIn var(--dur-s) ease-out both; }
+:root[data-fx="aus"] .kk-draw { animation: none; stroke-dashoffset: 0; }
+:root[data-fx="aus"] .kk-fill, :root[data-fx="aus"] .kk-pop { animation: none; }
+
+/* Regler federn (--th setzt fx.js beim Anfassen) */
+input[type="range"]::-webkit-slider-thumb { transform: scale(var(--th, 1)); transition: transform var(--dur-m) var(--ease-spring); }
+input[type="range"]::-moz-range-thumb { transform: scale(var(--th, 1)); transition: transform var(--dur-m) var(--ease-spring); }
+:root[data-fx="aus"] input[type="range"]::-webkit-slider-thumb, :root[data-fx="aus"] input[type="range"]::-moz-range-thumb { transition: none; }
+
+/* Schularbeit Nicht genügend: Prof muntert auf */
+.cheer-up { justify-content: center; gap: 10px; flex-wrap: nowrap; text-align: left; max-width: 34ch; margin: 0 auto; }
+.cheer-up img { flex: none; }
+.cheer-txt { margin: 0; }
+
+/* Segmentierte Pixel-Leiste (pxBar): Segmente füllen sich mit Tick */
+.pxbar { display: inline-flex; align-items: center; gap: 2px; vertical-align: middle; line-height: 0; }
+.pxbar i { width: 8px; height: 10px; background: var(--paper); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--pencil) 55%, transparent); }
+.pxbar i.on { background: var(--w-accent, var(--ink)); box-shadow: inset 0 0 0 2px var(--w-accent, var(--ink)); }
+.pxbar i.cur { box-shadow: inset 0 0 0 2px var(--ink), 0 2px 0 0 var(--ink); }
+:root[data-fx="voll"] .pxbar i.in { animation: pxIn var(--dur-s) steps(3, jump-none); transform-origin: 50% 100%; }
+:root[data-fx="dezent"] .pxbar i.in { animation: fadeIn var(--dur-s) ease-out; }
+@keyframes pxIn { 0% { transform: scaleY(.2); } 60% { transform: scaleY(1.35); } 100% { transform: none; } }
+.qsteps-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.wh-prog { align-items: center; flex-wrap: wrap; }
+
+/* ---------- Feinschliff 2.0: Zeiger, Fokus, Warum-Klappe, Klebezettel, Kästchen ---------- */
+body { cursor: var(--cursor-default, auto); }
+/* Fokus: zusätzlich zum Rahmen eine gekritzelte Unterstreichung */
+.btn:focus-visible, .why-btn:focus-visible, .note-btn:focus-visible { text-decoration: underline wavy var(--red) 2px; text-underline-offset: 5px; text-decoration-skip-ink: none; }
+/* Warum-Klappe faltet sich wie Papier auf (oben angeschlagen, kurz überschwingend) */
+:root[data-fx="voll"] .why-body { animation: whyFold var(--dur-m) var(--ease-paper, ease-out); transform-origin: 50% 0; }
+:root[data-fx="dezent"] .why-body { animation: fadeIn var(--dur-s) ease-out; }
+:root[data-fx="aus"] .why-body { animation: none; }
+@keyframes whyFold {
+  0% { transform: perspective(700px) rotateX(-88deg); opacity: .2; background-image: linear-gradient(rgba(0,0,0,.18), transparent 60%); }
+  55% { transform: perspective(700px) rotateX(12deg); opacity: 1; }
+  80% { transform: perspective(700px) rotateX(-4deg); }
+  100% { transform: none; background-image: none; }
+}
+/* Klebezettel-Tooltip: data-zettel an Knöpfen ohne sichtbare Beschriftung (Maus und Tastatur) */
+[data-zettel] { position: relative; }
+@media (hover: hover) and (pointer: fine) {
+  [data-zettel]:is(:hover, :focus-visible)::after {
+    content: attr(data-zettel); position: absolute; left: 50%; top: calc(100% + 8px); z-index: 60; translate: -50% 0; rotate: -2deg;
+    padding: 4px 10px 5px; white-space: nowrap; pointer-events: none;
+    font: 400 .95rem/1.2 var(--font-hand); color: var(--text); background: var(--note);
+    box-shadow: 2px 3px 0 var(--shade); clip-path: polygon(0 0, 100% 0, 100% 78%, 90% 100%, 0 100%);
+  }
+  :root[data-fx="voll"] [data-zettel]:is(:hover, :focus-visible)::after { animation: tipIn var(--dur-s) steps(3, jump-none) .35s both; }
+  @keyframes tipIn { from { opacity: 0; translate: -50% -4px; } to { opacity: 1; translate: -50% 0; } }
+}
+/* Gezeichnete Kästchen: Bleistiftrahmen, Haken zieht sich beim Abhaken */
+input[type="checkbox"] { appearance: none; -webkit-appearance: none; flex: none; width: 24px; height: 24px; margin: 0; vertical-align: middle;
+  border: 2px solid var(--text); border-radius: 3px 5px 2px 6px; background: var(--sheet); cursor: var(--cursor-pointer, pointer); position: relative; }
+input[type="checkbox"]::after { content: ''; position: absolute; inset: -6px -8px -2px -2px;
+  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M5 16 L12 23 L27 4' fill='none' stroke='%23cf2430' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  clip-path: inset(0 100% 0 0); }
+input[type="checkbox"]:checked::after { clip-path: inset(0 0 0 0); }
+:root[data-fx="voll"] input[type="checkbox"]:checked::after { animation: tickDraw var(--dur-s) steps(5, jump-none); }
+@keyframes tickDraw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+input[type="checkbox"]:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+/* ---------- Zeilenlänge: am Desktop höchstens etwa 70 Zeichen ----------
+   em statt ch: Patrick Hand ist schmal (≈ 0,41 em je Zeichen), 28 em ≈ 68 Zeichen. Nur linksbündige Lesetexte. */
+:root { --measure: 28em; }
+.q-text, .why-body, .opts, .sort-list, .clog li,
+.mode-body > p.muted, .mode-body > .stack > p.muted, .q-card > p.muted, .test-paper > p.muted, .sheet > .stack-s > p,
+.q-scene p, .lab-sim > p.muted, .lab-q p.muted, .mode-body > details > p.muted { max-width: var(--measure); }
+/* Labor breit: der Absatz bleibt bündig mit der 760-px-Spalte, nur seine Zeilen enden früher */
+@media (min-width: 1000px) { #app.lab-wide .mode-body > p.muted, #app.lab-wide .mode-body > .stack > p.muted { max-width: none; padding-inline-end: max(0px, calc(100% - var(--measure))); } }
+.bubble { max-width: calc(var(--measure) + 2.4em); }
+.opts.grid { max-width: calc(var(--measure) * 1.3); }

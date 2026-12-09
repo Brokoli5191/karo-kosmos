@@ -140,6 +140,7 @@
       btns.push({ b, L });
       b.addEventListener('click', () => {
         if (found || b.disabled) return;
+        Sound.play('pen', { el: b });
         fb.innerHTML = '';
         if (L.wrong) {
           found = true;

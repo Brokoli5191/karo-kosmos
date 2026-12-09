@@ -90,3 +90,20 @@ test('Merge: Reset (höhere Epoch) leert auch das Fehlerheft der anderen Seite; 
   assert.deepEqual(Object.keys(KKMerge.clean(dirty).fehler), ['e']);
   assert.ok(!KKMerge.same({ fehler: {} }, { fehler: { e: { t: 3 } } }), 'Fehlerheft-Änderung löst Sync aus');
 });
+
+test('Textkorrekturen der Welten erreichen schon gespeicherte Einträge, ohne ID oder Speicher zu ändern', () => {
+  const { Fehlerheft: F, Store } = load();
+  const d = F.recipe({ q: 'Licht aus der Mitte erreicht in jedem IS beide Enden gleichzeitig?', opts: [{ t: 'ja, in jedem IS', ok: false, why: 'in jedem IS' }, { t: 'nein', ok: true }] });
+  const id = F.idOf('w3', 'boss', 'mcq', d);
+  F.miss({ w: 'w3', m: 'boss', k: 'mcq', d, id });
+  F.correct('w3', [['in jedem IS', 'im Zug-IS'], ['', 'leer zählt nicht'], 'kein Paar']);
+  const e = F.list()[0];
+  assert.equal(e.id, id);
+  assert.match(e.d.q, /im Zug-IS/);
+  assert.equal(e.d.opts[0].t, 'ja, im Zug-IS');
+  assert.equal(e.d.opts[0].why, 'im Zug-IS');
+  assert.equal(e.d.opts[1].ok, true, 'Nicht-Text bleibt');
+  assert.match(Store.data.fehler[id].d.q, /in jedem IS/, 'gespeichert bleibt das Original (Sync unberührt)');
+  F.correct('w4', [['IS', 'XX']]);
+  assert.match(F.list()[0].d.q, /Zug-IS/, 'Korrekturen gelten nur für ihre Welt');
+});

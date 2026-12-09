@@ -568,3 +568,87 @@ test('Multiple Choice: die richtige Antwort ist höchstens in 45 % der festen Fr
 test('Licht: die Lichtkurve fehlt in beiden Richtungen, solange eine Lichtfrage offen ist', () => {
   assert.match(SRC['licht.js'], /dir: k === 'light' \? undefined/);
 });
+
+/* ---------------- 2.0 Inhaltskorrekturen ---------------- */
+test('2.0 w5-01: „ihrer“ ohne Bezug ist weg, Antwort bleibt √3', () => {
+  assert.ok(!SRC['licht.js'].includes('aus ihrer Sicht'));
+  assert.ok(SRC['licht.js'].includes('auch in diesem System.'));
+});
+test('2.0 w5-03: Exoplaneten-Wackeln „einige bis einige zehn m/s“, ohne neue Zahl', () => {
+  for (const f of ['spektrum.js', 'spick.js']) {
+    assert.ok(SRC[f].includes('einigen bis einigen zehn m/s'), f);
+    assert.ok(!/mit einigen m\/s/.test(SRC[f]), f);
+    assert.ok(!SRC[f].includes('56 m/s'), f);
+  }
+});
+test('2.0 w5-03/w5-01: Korrekturen sind beim Fehlerheft angemeldet', () => {
+  const calls = [];
+  const ctx = vm.createContext({ console, Math, JSON, Date, window: {}, document: {}, Fehlerheft: { correct: (w, p) => calls.push([w, p]) } });
+  for (const f of ['../public/js/merge.js', '../public/js/core.js', '../public/js/ui.js', '../public/js/w5/physics.js', '../public/js/w5/kit.js', '../public/js/w5/w5.js']) vm.runInContext(read(f), ctx, { filename: f });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], 'w5');
+  assert.ok(calls[0][1].some(p => p[0].includes('aus ihrer Sicht') && p[1].includes('in diesem System')));
+});
+test('2.0 w5-N1: Sirene startet nach App-Wechsel wieder', () => {
+  const m = SRC['labor.js'].match(/function toneUpdate\(sm\) \{([^\n]*)\}/);
+  assert.ok(m && /playingB && tone && !tone\.alive && !document\.hidden\) startTone\(\)/.test(m[1]));
+});
+
+/* ---------------- 2.0 Atmosphäre: Ambient und Themen-Feier ---------------- */
+function loadAtmo() {
+  const types = {}, bursts = [], rects = [];
+  const P = { U: 2, worlds: {}, define: (n, d) => { types[n] = d; }, burst: (x, y, t, n, o) => { bursts.push([t, n, o]); } };
+  const ctx = vm.createContext({ console, Math, JSON, Date, window: {}, document: {}, Particles: P, Fx: { celebrations: {} } });
+  for (const f of ['../public/js/merge.js', '../public/js/core.js', '../public/js/ui.js', '../public/js/w5/physics.js', '../public/js/w5/kit.js', '../public/js/w5/w5.js']) vm.runInContext(read(f), ctx, { filename: f });
+  const g = { fillRect: (x, y, w, h) => rects.push([x, y, w, h]), set globalAlpha(v) {}, set fillStyle(v) {} };
+  return { types, bursts, rects, P, Fx: vm.runInContext('Fx', ctx), g };
+}
+test('2.0 Ambient: Typ w5ring ist angemeldet, zeichnet nur ganzzahlig', () => {
+  const A = loadAtmo();
+  assert.equal(A.P.worlds.w5.type, 'w5ring');
+  assert.ok(A.P.worlds.w5.rate > 0 && A.P.worlds.w5.rate <= 2);
+  const p = { x: 100.4, y: 50.6, t: 0, life: 4 }; A.types.w5ring.spawn(p);
+  A.types.w5ring.draw(A.g, Object.assign(p, { t: 2 }), .5);
+  assert.ok(A.rects.length > 8);
+  assert.ok(A.rects.every(r => r.every(Number.isInteger)));
+});
+test('2.0 Themen-Feier: Schallwellenringe, höchstens 1,2 s', () => {
+  const A = loadAtmo();
+  assert.equal(typeof A.Fx.celebrations.w5, 'function');
+  A.Fx.celebrations.w5(100, 100);
+  const waves = A.bursts.filter(b => b[0] === 'w5wave');
+  assert.equal(waves.length, 4);
+  let max = 0;
+  for (const [, , o] of waves) { const p = { x: 1, y: 1 }; A.types.w5wave.spawn(p, o); max = Math.max(max, p.life); }
+  assert.ok(max <= 1.2 + 1e-9, 'Dauer ' + max);
+});
+
+/* ---------------- 2.0 Comic ---------------- */
+test('2.0 Comic: Panels zeichnen sich, Blasen poppen, Parallaxe, Speedlines nur als Deko', () => {
+  const c = SRC['comic.js'];
+  assert.ok(c.includes('kk-draw') && c.includes('kk-fill') && c.includes('kk-pop'));
+  assert.ok(c.includes('w5-doodle') && c.includes('w5-speed'));
+  assert.ok(!/Math\.random|setInterval|requestAnimationFrame\(\s*function/.test(c.replace(/requestAnimationFrame\(\(\) => requestAnimationFrame/g, '')), 'keine eigene Schleife');
+  const css = read('../public/css/w5.css');
+  assert.ok(/data-fx="aus"\][^{]*w5-speed/.test(css) && /data-fx="dezent"\][^{]*w5-speed/.test(css));
+});
+
+/* ---------------- 2.0 Klang ---------------- */
+test('2.0 Klang: Simulations-Ereignisse sind phys, Bedienklänge ui mit 3 Varianten', () => {
+  const ctx = vm.createContext({ console, Math, JSON, Date, window: {}, document: {} });
+  for (const f of ['../public/js/merge.js', '../public/js/core.js', '../public/js/ui.js', '../public/js/w5/physics.js', '../public/js/w5/kit.js', '../public/js/w5/w5.js']) vm.runInContext(read(f), ctx, { filename: f });
+  const reg = vm.runInContext('Sound._test.REG', ctx);
+  for (const n of ['w5Siren', 'w5Tick', 'w5Letter', 'w5Turn']) assert.equal(reg[n].cls, 'phys', n);
+  for (const n of ['w5Tick', 'w5Letter', 'w5Turn']) assert.equal(reg[n].vary, false, n);
+  for (const n of ['w5Grab', 'w5Drop', 'w5Shift']) { assert.equal(reg[n].cls, 'ui', n); assert.equal(reg[n].variants, 3, n); }
+});
+test('2.0 Klang: Labor und Grüße rufen die Physik-Klänge an den Ereigniszeitpunkten', () => {
+  assert.ok(/w5Tick/.test(SRC['labor.js']) && /w5Grab/.test(SRC['labor.js']) && /w5Drop/.test(SRC['labor.js']));
+  assert.ok(/w5Letter/.test(SRC['gruss.js']) && /w5Turn/.test(SRC['gruss.js']));
+  // der Dauerton verrät keine noch verborgene Antwort
+  assert.ok(/earHidden\(hear\)/.test(SRC['labor.js']));
+});
+test('2.0 Moduskarten tragen music, Figuren Sprüche', () => {
+  assert.match(SRC['w5.js'], /music: 'lively'/);
+  assert.match(SRC['w5.js'], /Figures\.lines\.w5sani/);
+});

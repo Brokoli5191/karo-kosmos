@@ -150,6 +150,21 @@
         l.style.opacity = mine.some(q => q.width && r.left < q.right + m && r.right > q.left - m && r.top < q.bottom + m && r.bottom > q.top - m) ? '0' : '';
       });
     }
+    /* Phasenwechsel beim Abspielen: Chime, bei der Supernova Blitz und Wackeln, am Ende ein Ton je Überrest (Deko, ändert den Weg nicht) */
+    let lastSt = null, lastEnd = false;
+    function phaseCue(p, remnant) {
+      const st = p.st, end = !!p.end;
+      if (playing && lastSt != null && (st !== lastSt || end !== lastEnd)) {
+        if (end) Sound.play(tr.fate === 'bh' ? 'w7Dark' : tr.fate === 'wd' ? 'w7Fade' : tr.fate === 'ns' ? 'w7Fade' : 'w7Phase');
+        else if (st === 'sn') Sound.play('w7Nova');
+        else Sound.play('w7Phase');
+        if (st === 'sn' && typeof Fx !== 'undefined' && typeof Particles !== 'undefined') {
+          const c = view.el.querySelector('.w7-dyn circle');
+          if (c && Fx.on()) { const r = c.getBoundingClientRect(); Particles.burst(r.left + r.width / 2, r.top + r.height / 2, 'w7flash', 1); Particles.burst(r.left + r.width / 2, r.top + r.height / 2, 'w7nova', 26); Fx.shake(2, 150); }
+        }
+      }
+      lastSt = st; lastEnd = end;
+    }
     function update() {
       const p = S.trackAt(tr, u);
       // beweglicher Teil: gelaufener Weg (abgeschnitten) und der Stern (frei, damit er am Rand sichtbar bleibt)
@@ -169,6 +184,7 @@
         `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${remnant ? '#9aa3b5' : S.color(Math.min(p.T, 40000)).hex}" stroke="#ffffff" stroke-width="2"${remnant ? ' opacity=".45"' : ''}/>` +
         (edge ? '' : W7.txt(left ? x + 11 : x - 11, y > W7.G.y0 + 20 ? y - 10 : y + 20, stageName, 'w7-stage-lab', `text-anchor="${left ? 'start' : 'end'}"`)) + off);
       declutter();
+      phaseCue(p, remnant);
       const ph = S.phases(tr), total = ph[ph.length - 1].to;
       const cur = timeline.querySelector('.w7-tl-cur');
       if (cur) cur.style.left = `${clamp(100 * p.age / total, 0, 100)}%`;
@@ -261,7 +277,7 @@
     const split = labSplit([view.el, lockNote, controls], [tasksHead, F.tally, F.el, readout, timeline], [view.el, lockNote, controls, readout, timeline, tasksHead, F.tally, F.el]);
     split.classList.add('w7-life');
     root.append(split);
-    root.append(why('**Warum leben massereiche Sterne kürzer?** Ein Stern mit 10-facher Masse hat 10-mal so viel Wasserstoff, strahlt aber tausendmal so hell. Er verbraucht seinen Vorrat darum viel schneller.<br>**Bonus-Faustformel:** $t ≈ 10^{10}\\,\\text{a}·(M/M_☉)^{−2{,}5}$ für die Zeit auf der Hauptreihe. Für sehr massereiche Sterne liefert sie zu kurze Zeiten, die Größenordnung stimmt aber.<br>**Wo liegt die Grenze?** Bis etwa 8 Sonnenmassen: Roter Riese, planetarischer Nebel, Weißer Zwerg. Darüber: Überriese, Supernova, Neutronenstern – bei den massereichsten Sternen ein Schwarzes Loch. Sterne unter etwa 0,08 Sonnenmassen zünden gar kein Wasserstoffbrennen (Braune Zwerge, Bonus).', 'Warum? (Masse und Lebensdauer)'));
+    root.append(why('**Warum leben massereiche Sterne kürzer?** Ein Stern mit 10-facher Masse hat 10-mal so viel Wasserstoff, strahlt aber einige tausend Mal so hell. Er verbraucht seinen Vorrat darum viel schneller.<br>**Bonus-Faustformel:** $t ≈ 10^{10}\\,\\text{a}·(M/M_☉)^{−2{,}5}$ für die Zeit auf der Hauptreihe. Für sehr massereiche Sterne liefert sie zu kurze Zeiten, die Größenordnung stimmt aber.<br>**Wo liegt die Grenze?** Bis etwa 8 Sonnenmassen: Roter Riese, planetarischer Nebel, Weißer Zwerg. Darüber: Überriese, Supernova, Neutronenstern – bei den massereichsten Sternen ein Schwarzes Loch. Sterne unter etwa 0,08 Sonnenmassen zünden gar kein Wasserstoffbrennen (Braune Zwerge, Bonus).', 'Warum? (Masse und Lebensdauer)'));
 
     setupTrack();
     syncLock();

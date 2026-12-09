@@ -61,13 +61,14 @@
   registerMode('w9', 'spick', (root, ctx) => {
     root.classList.add('w9-root');
     ctx.setHelp({ task: 'Zusammenfassung zu Weltbildern und Kepler’schen Gesetzen: Belege für die Kugelgestalt, Eratosthenes, geo- und heliozentrisches Weltbild, Mars-Schleife, Kepler 1–3, Zahlen und typische Fehler.' });
+    Sound.play('rustleOpen');
     root.append(
       W9Draw.say(W9Draw.KEP, 'Dein Spickzettel für Welt 9: alles auf einen Blick, mit den typischen Fallen. (Nur zum Lernen, nicht für die echte Schularbeit!)'),
-      h('div', { class: 'spick-grid' }, ...NOTES.map((n, i) => h('section', { class: `note spick ${i % 2 ? 'tilt-r' : ''} ${i % 3 === 0 ? 'tape' : ''}` },
+      h('div', { class: 'spick-grid' }, ...NOTES.map((n, i) => h('section', { class: `note spick kk-pop ${i % 2 ? 'tilt-r' : ''} ${i % 3 === 0 ? 'tape' : ''}`, style: { '--d': Math.min(i * 70, 420) + 'ms', '--pop-origin': '50% 50%' } },
         h('h3', { class: 'ink' }, n.h),
         h('ul', {}, ...n.b.map(t => t.startsWith('$$') ? h('li', { class: 'fx-li', html: rich(t) }) : h('li', { html: rich(t) })))))),
       h('div', { class: 'row', style: { justifyContent: 'center' } },
         h('button', { class: 'btn', type: 'button', onclick: () => Router.go('formelheft') }, 'Zum Formelheft'),
-        h('button', { class: 'btn ghost', type: 'button', onclick: () => Router.go('w9') }, 'Zurück zu Welt 9')));
+        h('button', { class: 'btn ghost', type: 'button', onclick: () => Router.back('w9') }, 'Zurück zu Welt 9')));
   });
 })();

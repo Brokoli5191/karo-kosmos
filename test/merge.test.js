@@ -105,3 +105,21 @@ test('Merge ist idempotent und reihenfolgeunabhängig', () => {
   assert.ok(same(merge(ab, ab), ab));
   assert.ok(same({ modes: { a: 1, b: 2 } }, { modes: { b: 2, a: 1 } }));
 });
+
+test('erfolge: monoton – Vereinigung, frühester Zeitstempel, Reihenfolge egal', () => {
+  const a = { erfolge: { ersteWelt: 50, serie10: 70 } };
+  const b = { erfolge: { ersteWelt: 30, fehlerLeer: 90, kaputt: 'x', null0: 0 } };
+  const m = merge(a, b);
+  assert.deepEqual(m.erfolge, { ersteWelt: 30, serie10: 70, fehlerLeer: 90 });
+  assert.deepEqual(merge(b, a).erfolge, m.erfolge);
+  // Ein Gerät ohne Erfolge (älterer Stand) nimmt keinen weg
+  assert.deepEqual(merge(m, { modes: {} }).erfolge, m.erfolge);
+  assert.ok(same(merge(m, m), m));
+});
+
+test('erfolge: Reset mit höherer Epoch leert sie, gleiche Epoch bleibt monoton', () => {
+  const old = { epoch: 1, erfolge: { serie10: 5 } };
+  const reset = { epoch: 2, erfolge: {} };
+  assert.deepEqual(merge(old, reset).erfolge, {});
+  assert.deepEqual(merge({ epoch: 2, erfolge: { a: 1 } }, reset).erfolge, { a: 1 });
+});

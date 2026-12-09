@@ -60,7 +60,7 @@
   function bar(x, y, w, hgt, T, glare = 0) {
     const c = T < 700 ? '#5a6070' : S.color(T).hex;
     return `<rect x="${x}" y="${y}" width="${w}" height="${hgt}" rx="2" fill="${c}" class="st-text" stroke-width="1"/>` +
-      (glare > 0 ? `<rect x="${x + 2}" y="${y + hgt * .3}" width="${w - 4}" height="${hgt * .4}" rx="1" fill="#fffbe8" opacity="${glare.toFixed(2)}"/>` : '');
+      (glare > 0 ? `<rect x="${x + 2}" y="${y + hgt * .3}" width="${w - 4}" height="${hgt * .4}" rx="1" fill="#fffbe8" class="w7-core" style="--g:${glare.toFixed(2)}"/>` : '');
   }
   const disc = (cx, cy, r, T) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${S.color(T).hex}" class="st-text" stroke-width="1.2"/>`;
   const ZW = W7.ZW_OVER;
@@ -353,6 +353,18 @@
     }
     const sayEl = say => (say ? profSays(say.html, { scale: 2, who: say.who, sprite: say.sprite, over: say.over }) : null);
 
+    /* Szene zeichnet sich: erst Umrisse (kk-draw, gestaffelt), dann Füllflächen (kk-fill). Reine Deko auf den vorhandenen Elementen. */
+    function drawIn(scene) {
+      if (typeof Fx !== 'undefined' && !Fx.on()) return;
+      let i = 0;
+      for (const el of scene.querySelectorAll('svg path, svg line, svg polyline, svg polygon, svg circle, svg rect')) {
+        const c = el.getAttribute('class') || '', tag = el.tagName.toLowerCase();
+        if (/fl-star|fl-space|w7-visband|w7-core|\bkk-/.test(c) || el.closest('.w7-hrd-mini, defs, pattern, filter, clipPath')) continue;
+        if (/\bst-/.test(c) && tag !== 'rect') {
+          el.setAttribute('pathLength', '1'); el.classList.add('kk-draw'); el.style.setProperty('--d', Math.min(i++, 14) * 70 + 'ms');
+        } else if (/\bfl-/.test(c) || el.hasAttribute('fill')) { el.classList.add('kk-fill'); el.style.setProperty('--d', Math.min(i, 14) * 40 + 'ms'); }
+      }
+    }
     function show(dir = 0) {
       const P = PANELS[idx];
       const d = solved.has(idx);
@@ -374,7 +386,9 @@
             persist();
             // Jetzt erst die Auflösung: Bild und Text danach
             scene.innerHTML = SCENES[P.s](true);
-            if (P.after) after.hidden = false;
+            drawIn(scene); W7.fit(scene.querySelector('.w7-hrd-mini'));
+            if (P.after) { after.hidden = false; after.classList.add('w7-unfold'); }
+            Sound.play('w7Aha');
             ctx.setHelp({ task: plain(P.cap) + (P.after ? ' ' + plain(P.after) : '') });
             updateNav();
           }
@@ -385,6 +399,8 @@
         panel.append(h('div', { class: 'cq' }, card));
       }
       stage.append(panel);
+      if (!d) drawIn(scene);
+      W7.fit(scene.querySelector('.w7-hrd-mini'));
       updateNav();
       persist();
     }

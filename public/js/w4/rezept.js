@@ -38,7 +38,7 @@
       const T = KKLink.trip({ L0: L, beta: b });
       const g = T.gamma, lead = T.tEarth - T.earthNowShip;
       return {
-        key: 'trip', title: 'Sternreise', std: false,
+        key: 'trip', title: 'Sternreise', std: true,
         text: `Ein Raumschiff fliegt mit $v = ${f2(b)}\\,c$ von der Erde zu einem Stern. Erde und Stern ruhen zueinander; im Erdsystem ist die Strecke Erde–Stern $s = L_0 = ${L}$ Lj lang. Am Stern steht eine Uhr (Sternuhr). Erd- und Sternuhr ruhen im Erdsystem, sind dort synchronisiert und zeigen beim Start 0, die Borduhr auch. Gesucht: die Reisezeit für die Besatzung mit Gegenprobe, und was die Besatzung über die Erd- und die Sternuhr sagt. Rechne in Lichtjahren und Jahren, dann ist $c = 1$ Lj pro Jahr.`,
         items: [
           { step: 0, type: 'mc', q: 'Welche zwei Systeme brauchst du, und was ruht in welchem?',
@@ -290,12 +290,15 @@
       const known = task.items.slice(0, i).map(x => x.sum).filter(Boolean);
       const taskText = `${plain(task.text)}${known.length ? ' Bekannt: ' + known.map(x => plain(x)).join('; ') + '.' : ''} ${plain(it.q)}`;
       const label = `Rezept-Schritt ${it.step + 1}: ${W4.RECIPE_LBL[it.step]}`;
-      const onDone = (first, m) => { mistakes += m; showTally(); next(); };
+      const onDone = () => next();
       const el = it.type === 'mc'
         ? mcq({ q: it.q, label, opts: it.opts, hint: it.hint, task: taskText, done, onDone })
         : numq({ q: it.q, label, unit: it.unit, answer: it.answer, tol: it.tol, checks: it.checks, hint: it.hint, solution: it.solution, explain: it.explain || '', task: taskText, done, onDone });
       W4.scene(el, task.title, task.text + (known.length ? `<span class="w4-known-h">Bekannt:</span><ul class="w4-known">${known.map(x => `<li>${x}</li>`).join('')}</ul>` : ''));
-      return askCtx(el, { lab: false }, false);
+      askCtx(el, { lab: false }, false);
+      // Fehlversuche sofort zählen und speichern: Neuladen vor dem Lösen löscht sie nicht
+      if (!done) liveMiss(el, d => { mistakes += d; showTally(); persist(); });
+      return el;
     }
     function startTask() {
       task = build(seed, ti);

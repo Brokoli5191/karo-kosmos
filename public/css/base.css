@@ -32,6 +32,18 @@ img { max-width: 100%; }
   --beam: #f2b705;
   --fringe: #9be31f;
 
+  /* Motion-Tokens (gleiche Werte in Motion.T, per Test geprüft). UI-Bewegung weich, Sprites in steps(). */
+  --dur-xs: 90ms;
+  --dur-s: 160ms;
+  --dur-m: 260ms;
+  --dur-l: 400ms;
+  --dur-xl: 600ms;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-in: cubic-bezier(.5, 0, .75, 0);
+  --ease-spring: cubic-bezier(.3, 1.45, .5, 1);
+  --ease-paper: cubic-bezier(.35, .1, .25, 1);
+  --spr-fps: 10;
+
   --font-pixel: "Pixelify Sans", ui-monospace, "Courier New", monospace;
   --font-hand: "Patrick Hand", "STIX Two Text", "Comic Sans MS", "Segoe Print", cursive;
   --font-math: "STIX Two Text", "Cambria Math", "Times New Roman", serif;
@@ -206,7 +218,11 @@ body::before {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
-  overflow-wrap: anywhere;
+  /* Nie mitten im Wort brechen („Schularb/eit“): Silbentrennung nach Sprache, nur notfalls hart */
+  overflow-wrap: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphenate-limit-chars: auto 3 4;
 }
 .topbar .title small {
   display: block;
@@ -233,7 +249,7 @@ body::before {
   font-family: var(--font-hand);
   font-size: 1.08rem;
   line-height: 1.15;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   border-radius: var(--r-hand);
   box-shadow: 2px 3px 0 var(--shade);
   transition: transform .08s ease-out, background-color .12s;
@@ -359,6 +375,34 @@ body::before {
 /* Pixel-Sprites */
 img.px, canvas.px { image-rendering: pixelated; image-rendering: crisp-edges; }
 img.px { display: inline-block; vertical-align: middle; }
+.pxs image, image.pxi { image-rendering: pixelated; }
+/* Frame-Animationen: ein Filmstreifen im <img>, object-position springt Frame für Frame (steps, jump-none) */
+/* -r: gleiche Keyframes unter zweitem Namen, damit Anim.play ohne Reflow neu starten kann (motion.js) */
+@keyframes kk-frames { from { object-position: 0% 0; } to { object-position: 100% 0; } }
+@keyframes kk-frames-r { from { object-position: 0% 0; } to { object-position: 100% 0; } }
+/* dasselbe in SVG-Szenen: der Streifen rutscht im Fenster um ganze Frames */
+.kk-svgf { animation-name: kk-svgf; }
+@keyframes kk-svgf { to { transform: translateX(var(--to)); } }
+/* Wege von Figuren in ganzen Sprite-Pixeln (--u = Vergrößerung); step-end hält jede Stufe, nichts verschmiert */
+@keyframes kk-jump { 0% { translate: 0 0; } 12% { translate: 0 calc(var(--u) * -3); } 24% { translate: 0 calc(var(--u) * -5); } 36% { translate: 0 calc(var(--u) * -6); } 50% { translate: 0 calc(var(--u) * -6); } 62% { translate: 0 calc(var(--u) * -5); } 74% { translate: 0 calc(var(--u) * -3); } 86% { translate: 0 0; } 100% { translate: 0 0; } }
+@keyframes kk-jump-r { 0% { translate: 0 0; } 12% { translate: 0 calc(var(--u) * -3); } 24% { translate: 0 calc(var(--u) * -5); } 36% { translate: 0 calc(var(--u) * -6); } 50% { translate: 0 calc(var(--u) * -6); } 62% { translate: 0 calc(var(--u) * -5); } 74% { translate: 0 calc(var(--u) * -3); } 86% { translate: 0 0; } 100% { translate: 0 0; } }
+@keyframes kk-hop { 0% { translate: 0 0; } 20% { translate: 0 calc(var(--u) * -2); } 40% { translate: 0 calc(var(--u) * -3); } 60% { translate: 0 calc(var(--u) * -2); } 80%, 100% { translate: 0 0; } }
+@keyframes kk-hop-r { 0% { translate: 0 0; } 20% { translate: 0 calc(var(--u) * -2); } 40% { translate: 0 calc(var(--u) * -3); } 60% { translate: 0 calc(var(--u) * -2); } 80%, 100% { translate: 0 0; } }
+@keyframes kk-trip { 0% { translate: 0 0; } 20% { translate: var(--u) 0; } 40% { translate: calc(var(--u) * 2) var(--u); } 60% { translate: calc(var(--u) * 2) var(--u); } 80% { translate: var(--u) 0; } 100% { translate: 0 0; } }
+@keyframes kk-trip-r { 0% { translate: 0 0; } 20% { translate: var(--u) 0; } 40% { translate: calc(var(--u) * 2) var(--u); } 60% { translate: calc(var(--u) * 2) var(--u); } 80% { translate: var(--u) 0; } 100% { translate: 0 0; } }
+@keyframes kk-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 calc(var(--u) * -1); } }
+@keyframes kk-bob-r { 0%, 100% { translate: 0 0; } 50% { translate: 0 calc(var(--u) * -1); } }
+@keyframes kk-rattle { 0%, 100% { translate: 0 0; } 20% { translate: var(--u) 0; } 40% { translate: calc(var(--u) * -1) 0; } 60% { translate: var(--u) 0; } 80% { translate: calc(var(--u) * -1) 0; } }
+@keyframes kk-rattle-r { 0%, 100% { translate: 0 0; } 20% { translate: var(--u) 0; } 40% { translate: calc(var(--u) * -1) 0; } 60% { translate: var(--u) 0; } 80% { translate: calc(var(--u) * -1) 0; } }
+:root[data-fx="aus"] img.px, :root[data-fx="aus"] .kk-svgf { animation: none !important; translate: none !important; }
+/* Hit-Stop (Fx.hitStop): Sprites halten kurz an, Eingaben laufen weiter */
+:root.kk-hitstop img.px, :root.kk-hitstop .kk-svgf { animation-play-state: paused !important; }
+/* Partikel- und Übergangsebene: ohne Zeiger, ohne Glättung */
+#px-layer { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 78; image-rendering: pixelated; }
+.tr-layer { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 100; image-rendering: pixelated; }
+/* Fx.shake: Wackeln in ganzen Pixeln (nur Stufe voll) */
+.kk-shake { animation: kk-shake var(--shake-ms, 150ms) step-end 1; }
+@keyframes kk-shake { 0%, 100% { translate: 0 0; } 20% { translate: var(--shake, 2px) 0; } 40% { translate: calc(var(--shake, 2px) * -1) calc(var(--shake, 2px) * .5); } 60% { translate: calc(var(--shake, 2px) * .5) calc(var(--shake, 2px) * -.5); } 80% { translate: calc(var(--shake, 2px) * -.5) 0; } }
 
 /* Formeln */
 .m { font-family: var(--font-math); font-size: 1.02em; white-space: nowrap; color: inherit; }
@@ -385,16 +429,15 @@ img.px { display: inline-block; vertical-align: middle; }
 .m sup, .m sub { font-size: .7em; line-height: 0; }
 .m sub { font-style: normal; }
 
-/* Fokus und Bewegung */
+/* Fokus und Bewegung. prefers-reduced-motion schaltet über Fx.level() auf „aus“ (data-fx), „aus“ hält alles an. */
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-}
+:root[data-fx="aus"] *, :root[data-fx="aus"] *::before, :root[data-fx="aus"] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 
 .screen-in { animation: screenIn .24s ease-out both; }
 /* Bildschirmwechsel = kurzes Umblättern (≤ 250 ms), vorwärts von rechts, zurück von links */
 #app[data-turn="back"] > .screen-in { animation-name: screenInBack; }
 :root[data-fx="dezent"] .screen-in, :root[data-fx="aus"] .screen-in { animation: fadeIn .18s ease-out both; }
+:root[data-tr] .screen-in { animation: none; }
 @keyframes screenIn {
   from { opacity: 0; transform: perspective(1200px) translateX(18px) rotateY(-8deg); transform-origin: left center; }
   to { opacity: 1; transform: none; }
@@ -403,3 +446,35 @@ img.px { display: inline-block; vertical-align: middle; }
   from { opacity: 0; transform: perspective(1200px) translateX(-18px) rotateY(8deg); transform-origin: right center; }
   to { opacity: 1; transform: none; }
 }
+
+/* Handy: Knöpfe oben in einer Zeile, der Titel bekommt darunter die volle Breite (sonst ~80 px und Wortbruch) */
+@media (max-width: 560px) {
+  .topbar { flex-wrap: wrap; row-gap: 2px; min-height: 0; padding-top: 6px; padding-bottom: 6px; }
+  .topbar > .btn:first-child { margin-right: auto; }
+  .topbar .title { order: 9; flex: 1 0 100%; font-size: 1rem; -webkit-line-clamp: 3; }
+  /* Untertitel bricht um statt abgeschnitten zu werden (lange Welt-Untertitel) */
+  .topbar .title small { display: inline; margin-left: .5em; white-space: normal; }
+  /* Modus mit Frag Claude (6 Teile): Beschriftungen von Zurück und Formelheft weg, damit alle Knöpfe in eine Zeile passen */
+  .topbar:has(> :nth-child(6)) .btn .bl { display: none; }
+}
+
+/* ---------- Zustände: Laden (Pixel-Planet), Offline ---------- */
+.boot { min-height: 60vh; display: grid; place-content: center; justify-items: center; gap: 14px; font-family: var(--font-pixel), monospace; color: var(--pencil); }
+/* Planet: 12×12-Pixelkreis per clip-path, Bänder ziehen in 8 Schritten vorbei = er dreht sich */
+.px-planet { --u: 4px; display: inline-block; width: calc(var(--u) * 12); height: calc(var(--u) * 12);
+  clip-path: polygon(33.33% 0, 66.67% 0, 66.67% 8.33%, 83.33% 8.33%, 83.33% 16.67%, 91.67% 16.67%, 91.67% 33.33%, 100% 33.33%, 100% 66.67%, 91.67% 66.67%, 91.67% 83.33%, 83.33% 83.33%, 83.33% 91.67%, 66.67% 91.67%, 66.67% 100%, 33.33% 100%, 33.33% 91.67%, 16.67% 91.67%, 16.67% 83.33%, 8.33% 83.33%, 8.33% 66.67%, 0 66.67%, 0 33.33%, 8.33% 33.33%, 8.33% 16.67%, 16.67% 16.67%, 16.67% 8.33%, 33.33% 8.33%);
+  background: linear-gradient(90deg, var(--ink) 0 25%, color-mix(in srgb, var(--ink) 55%, var(--sheet)) 25% 37.5%, var(--ink) 37.5% 62.5%, color-mix(in srgb, var(--red) 70%, var(--ink)) 62.5% 75%, var(--ink) 75% 100%) 0 0 / 200% 100%;
+  box-shadow: inset calc(var(--u) * -2) calc(var(--u) * -2) 0 rgba(0, 0, 0, .28), inset var(--u) var(--u) 0 rgba(255, 255, 255, .25);
+  animation: pxSpin 1.2s steps(8) infinite; }
+.px-planet.small { --u: 2px; vertical-align: -6px; margin-right: 6px; }
+@keyframes pxSpin { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .px-planet { animation-duration: 4s; } }
+:root[data-fx="aus"] .px-planet { animation: none; }
+.net-off { position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%) rotate(-.6deg); z-index: 80;
+  display: flex; align-items: center; gap: 10px; width: min(30rem, calc(100vw - 32px)); padding: 10px 14px; font-size: .98rem; }
+.net-off[hidden] { display: none; }
+/* Offline-Kritzel: Wolke mit durchgestrichenem Funkbogen (Pixel, 2px) */
+.px-off { flex: none; width: 28px; height: 22px; background:
+  linear-gradient(var(--red), var(--red)) 2px 18px / 24px 3px no-repeat,
+  radial-gradient(circle at 50% 100%, transparent 5px, var(--pencil) 5px 7px, transparent 7px 10px, var(--pencil) 10px 12px, transparent 12px) 0 0 / 28px 22px no-repeat;
+  transform: rotate(-4deg); }

@@ -103,7 +103,7 @@
         { value: 1, msg: 'So schnell geht es nicht: Am Pol dreht sich die Erde unter dem Pendel einmal pro Tag.' }
       ],
       hint: 'Am Pol dreht sich die Erde unter dem Pendel genau einmal pro Erddrehung.',
-      solution: 'Am Pol dreht sich der Boden einmal pro Erddrehung unter dem Pendel weg: $≈ 24\\,\\text{h}$ (Bonus: genau ein Sterntag, 23 h 56 min).',
+      solution: 'Am Pol dreht sich der Boden einmal pro Erddrehung unter dem Pendel weg: $T = T_{Erde} ≈ 24\\,\\text{h}$ (Bonus: genau ein Sterntag, 23 h 56 min).',
       explain: 'Bonus: Genau ein Sterntag, 23 h 56 min – auf ganze Stunden gerundet 24 h.' },
     { type: 'mcq', label: 'Beobachten', setup: { phi: 0 }, todo: 'Tipp auf **Pendel einstellen** (Äquator).',
       q: 'Am Äquator schwingt ein Foucault-Pendel. Was passiert mit seiner Schwingungsebene gegenüber dem Boden?',
@@ -231,7 +231,7 @@
       const phiSl = W8.fineSlider({ id: 'w8-phi', label: 'Breite $φ$', min: -70, max: 70, step: 5, value: st.phi, show: v => W8.lat(v), oninput: v => { st.phi = v; reset(); put(); } });
       const liveP = h('p', { class: 'w8-live', 'aria-live': 'polite' });
       const controls = h('div', { class: 'sheet stack-s w8-controls' }, h('div', { class: 'row' }, runBtn, resetBtn), h('span', { class: 'pixel w8-cap' }, 'Druckgebiet'), kindSeg, phiSl, liveP,
-        h('p', { class: 'muted w8-small', html: rich('Modell: Druckkraft zum tiefen Druck, Corioliskraft, Bodenreibung. Zeitraffer: 1 s = 3 h.') }));
+        h('p', { class: 'muted w8-small', html: rich('Modell: Druckkraft zum tiefen Druck, Corioliskraft, Bodenreibung. Zeitraffer: 1 s = 3 h. Das Windrauschen ist nur Stimmung: Es zeigt nicht, wie stark der Wind weht.') }));
       const legend = h('div', { class: 'w8-legend', html: `
         <span><svg width="30" height="10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" class="w8-st-acc"/></svg> Spur eines Luftpakets</span>
         <span><svg width="30" height="10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" class="st-ink"/></svg> Druckkraft</span>
@@ -244,7 +244,7 @@
       }, 0);
       body.append(
         h('p', { class: 'muted', html: rich('Draufsicht auf eine Wetterkarte, 2500 km breit. Die Ringe sind **Isobaren** (Linien gleichen Luftdrucks, in hPa). Die Luftpakete starten in Ruhe.') }),
-        labSplit([stage, legend], [controls, tally, F.el]),
+        labSplit([stage, legend], [controls, tally, F.el], [stage, controls, legend, tally, F.el]),
         why('**Warum dreht sich ein Tief?** Luft strömt vom hohen zum tiefen Druck, also zum Tief hin. Die Erde dreht sich unter der strömenden Luft weg: Auf der Nordhalbkugel wird die Luft nach **rechts** abgelenkt, auf der Südhalbkugel nach **links**. Die nach rechts abbiegende Luft kreist gegen den Uhrzeigersinn ins Tief. Beim Hoch strömt die Luft hinaus – der Drehsinn ist umgekehrt.<br>**Äquator:** Der waagrechte Anteil der Corioliskraft ist (Bonus) $2·m·v·ω·\\sin φ$ – bei $φ = 0°$ null.<br>**Badewanne:** $a = 2·v·ω ≈ 10^{−5}\\,\\text{m/s}^2$ – viel zu schwach. Den Drehsinn bestimmen Restströmungen und die Form der Wanne.', 'Warum? (Wetterkarte)'));
 
       const S = makeCanvas(stage, 1, stageH);
@@ -269,13 +269,17 @@
         ctx.setHelp({ task: 'Luft strömt in ein Tiefdruckgebiet hinein bzw. aus einem Hochdruckgebiet heraus und wird dabei von der Corioliskraft abgelenkt (Draufsicht wie auf einer Wetterkarte).', values: { Druckgebiet: st.low ? 'Tief' : 'Hoch', 'geografische Breite': W8.lat(st.phi) } });
       }
       refresh = update;
+      let arrived = false;
       function step(dt) {
         const o = { low: st.low, phi: st.phi };
         parcels = parcels.map((p, i) => {
           let q = Object.assign(KKRot.airStep(p, dt, o), { age: p.age + dt, trail: p.trail });
           if (Math.floor(q.age / 1800) !== Math.floor(p.age / 1800)) { q.trail.push([q.x, q.y]); if (q.trail.length > 44) q.trail.shift(); }
           const r = Math.hypot(q.x, q.y);
-          if ((st.low && r < .05 * D) || (!st.low && r > 1.05 * D) || q.age > 4 * 86400) q = spawn(i, parcels.length);
+          if ((st.low && r < .05 * D) || (!st.low && r > 1.05 * D) || q.age > 4 * 86400) {
+            if (i === 0 && q.age <= 4 * 86400) arrived = true;   // Ereignis für den Klang (markiertes Paket am Ziel)
+            q = spawn(i, parcels.length);
+          }
           return q;
         });
       }
@@ -338,6 +342,7 @@
           let guard = 0;
           while (acc >= DT && guard++ < 40) { step(DT); acc -= DT; simT += DT; }
           if (!wind) wind = Sound.hold('w8Wind');
+          if (arrived) { arrived = false; Sound.play('w8Arrive'); }
         } else if (wind) { wind.stop(); wind = null; }
         draw();
       });
@@ -370,7 +375,7 @@
       body.append(
         W8.say(W8.FOU, 'Paris, 1851: Mein Pendel im Panthéon ist 67 m lang, die Kugel wiegt 28 kg. Schaut genau hin, was mit der Schwingungsebene passiert, während die Stunden vergehen!'),
         labSplit([stage], [controls, tally, F.el, bonusSlot]),
-        why('**Foucault-Pendel:** Ein langes, frei aufgehängtes Pendel hält seine Schwingungsebene (gegenüber den Sternen). Am Pol dreht sich der Boden einmal pro Sterntag (Bonus: 23 h 56 min) darunter weg. Auf der Nordhalbkugel dreht sich die Ebene relativ zum Boden im Uhrzeigersinn, auf der Südhalbkugel gegen den Uhrzeigersinn, am Äquator gar nicht.<br>**Bonus:** Bei der Breite $φ$ dauert eine volle Drehung $T ≈ \\frac{24\\,\\text{h}}{\\sin φ}$ (genauer: Sterntag/$\\sin φ$).<br>Wie lange über die Erddrehung gestritten wurde, kommt in **Welt 9**.', 'Warum? (Foucault)'));
+        why('**Foucault-Pendel:** Ein langes, frei aufgehängtes Pendel hält seine Schwingungsebene, der Boden dreht sich darunter weg. Am Pol bleibt die Ebene dabei gegenüber den Sternen fest, und der Boden dreht sich einmal pro Sterntag (Bonus: 23 h 56 min) ganz darunter weg. Abseits des Pols dreht sich der Boden langsamer unter dem Pendel weg, eine volle Drehung dauert länger. Auf der Nordhalbkugel dreht sich die Ebene relativ zum Boden im Uhrzeigersinn, auf der Südhalbkugel gegen den Uhrzeigersinn, am Äquator gar nicht.<br>**Bonus:** Bei der Breite $φ$ dauert eine volle Drehung $T ≈ \\frac{24\\,\\text{h}}{\\sin φ}$ (genauer: Sterntag/$\\sin φ$).<br>Wie lange über die Erddrehung gestritten wurde, kommt in **Welt 9**.', 'Warum? (Foucault)'));
       addBonus();
 
       const S = makeCanvas(stage, .86, stageH);
@@ -378,11 +383,21 @@
       function reset() { t = 0; update(); }
       runBtn.addEventListener('click', () => { running = !running; runBtn.textContent = running ? 'Pause' : 'Start'; Sound.play('click'); });
       resetBtn.addEventListener('click', () => { reset(); Sound.play('click'); });
+      const fullEl = h('strong', { class: 'w8-full' });
+      const fullP = h('p', { class: 'w8-live' }, 'Volle Drehung nach ', fullEl);
+      let fullShown = false;
       function update() {
         const Tp = KKRot.foucaultPeriodH(st.fphi);
         // Die Dauer einer vollen Drehung steht erst nach dem Bonus da (sonst wäre er schon beantwortet)
-        liveP.innerHTML = rich(`Drehung nach $${fmt(t, 1)}\\,\\text{h}$: $${fmt(Math.abs(KKRot.foucaultRate(st.fphi) * t), 1)}°$` +
-          (bonusSolved ? `<br>Volle Drehung nach $${Number.isFinite(Tp) ? fmt(Tp, 1) + '\\,\\text{h}' : '∞'}$` : ''));
+        liveP.innerHTML = rich(`Drehung nach $${fmt(t, 1)}\\,\\text{h}$: $${fmt(Math.abs(KKRot.foucaultRate(st.fphi) * t), 1)}°$`);
+        // Volle Drehung: eigene Zeile, zählt beim ersten Erscheinen kurz hoch (nur Anzeige, der Wert bleibt exakt)
+        if (bonusSolved) {
+          if (!fullP.isConnected) liveP.after(fullP);
+          const txt = v => (Number.isFinite(Tp) ? fmt(v, 1) + ' h' : '∞');
+          if (!fullShown) { fullShown = true; Fx.countUp(fullEl, 0, Number.isFinite(Tp) ? Tp : 0, { ms: 600, fmt: txt }).then(() => { fullEl.textContent = txt(KKRot.foucaultPeriodH(st.fphi)); }); }
+          else if (fullEl.dataset.tp !== String(Tp)) fullEl.textContent = txt(Tp);
+          fullEl.dataset.tp = String(Tp);
+        }
         ctx.setHelp({ task: 'Foucault-Pendel an verschiedenen Orten der Erde: Die Schwingungsebene dreht sich langsam gegenüber dem Boden.', values: { 'geografische Breite': W8.lat(st.fphi) } });
       }
       refresh = () => { addBonus(); update(); };
@@ -420,7 +435,14 @@
       reset();
       let acc = 0;
       const stop = loop(dt => {
-        if (running) { t += dt; if (t > 72) t = 72; acc += dt; if (acc > .2) { acc = 0; update(); } }
+        if (running) {
+          const t0 = t;
+          t += dt; if (t > 72) t = 72; acc += dt; if (acc > .2) { acc = 0; update(); }
+          // Klang folgt dem Bild: Tick bei jedem vollen Stunden-Strich, Glocke bei jeder vollen Drehung (360°)
+          if (Math.floor(t) !== Math.floor(t0)) Sound.play('w8Hour');
+          const turn = Math.abs(KKRot.foucaultRate(st.fphi));
+          if (turn > 0 && Math.floor(turn * t / 360 + 1e-9) !== Math.floor(turn * t0 / 360 + 1e-9)) { Sound.play('w8Bell'); Haptics.buzz(12); }
+        }
         draw();
       });
       return () => { stop(); S.dispose(); };

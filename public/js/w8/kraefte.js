@@ -103,7 +103,7 @@
           if (locked) return;
           if (chosen.has(x.id)) chosen.delete(x.id); else chosen.add(x.id);
           b.setAttribute('aria-pressed', String(chosen.has(x.id)));
-          redraw(); Sound.play('click');
+          redraw(); Sound.play(x.kind === 'schein' ? 'w8Schein' : 'w8Real');
         });
         b.dataset.id = x.id;
         return b;

@@ -222,7 +222,7 @@
       <circle cx="250" cy="76" r="5" class="w9-fl-earth st-text" stroke-width="1"/>
       <circle cx="250" cy="76" r="30" class="st-ink2 dash" fill="none"/>
       ${sunSvg(274, 58, 5, false)}
-      <circle cx="274" cy="58" r="22" class="w9-st-mars thin dash" fill="none"/>
+      <circle cx="274" cy="58" r="46" class="w9-st-mars thin dash" fill="none"/>
       <circle cx="274" cy="58" r="12" class="st-ink thin dash" fill="none"/>
       ${txt(196, 128, 'Tychos Modell:', 'svt tiny ink')}
       ${txt(196, 142, 'Sonne um die Erde,', 'svt tiny')}${txt(196, 156, 'Planeten um die Sonne', 'svt tiny')}
@@ -351,7 +351,7 @@
           { t: 'Alles zugleich: Es wird kleiner, bis es ein Punkt ist.', why: 'So wäre es auf einer flachen Erde, und mit dem Fernglas sähe man dann wieder das ganze Schiff. Tatsächlich bleibt der Rumpf weg: Er ist verdeckt, nicht nur klein.' }
         ],
         hint: 'Was liegt zwischen dir und dem Schiff, wenn die Wasseroberfläche gewölbt ist?' } },
-    { s: 'aristarch', date: 'um 280 v. Chr.', cap: '**Aristarch von Samos** schlägt vor: Die **Sonne** steht in der Mitte, die Erde läuft in einem Jahr um sie herum. (Wir kennen das nur aus einer Schrift von Archimedes.) Ein starkes Gegenargument: Dann müssten nahe Sterne im Lauf des Jahres ein wenig hin- und herrücken, die **Fixsternparallaxe**. Man sah aber keine.',
+    { s: 'aristarch', date: 'um 280 v. Chr.', cap: '**Aristarch von Samos** schlägt vor: Die **Sonne** steht in der Mitte, die Erde läuft in einem Jahr um sie herum. (Wir kennen das vor allem aus einer Schrift von Archimedes.) Ein starkes Gegenargument: Dann müssten nahe Sterne im Lauf des Jahres ein wenig hin- und herrücken, die **Fixsternparallaxe**. Man sah aber keine.',
       q: { q: 'Läuft die Erde um die Sonne, blickt man im Jänner und im Juli von zwei verschiedenen Orten auf einen nahen Stern. Er müsste sich vor den fernen Sternen ein wenig verschieben. Man sah aber keine Verschiebung. Wie erklärte Aristarch das?',
         opts: [
           { t: 'Die Sterne sind so weit weg, dass die Verschiebung winzig ist.', ok: true, why: 'Genau. Aristarch nahm an, dass die Fixsterne extrem weit entfernt sind. Er hatte recht: Die Parallaxe ist kleiner als eine Bogensekunde und wurde erst 1838 gemessen.' },
@@ -465,6 +465,23 @@
       Store.save();
     }
     const sayEl = s => (s ? W9Draw.say(W9Draw[s.w], s.html) : null);
+    /* Panels zeichnen sich: Striche per .kk-draw (Umriss zuerst, gestaffelt), Füllungen folgen mit .kk-fill.
+       Gestrichelte Linien bleiben unberührt (sonst kollidiert die Strichelung mit dem Zeichnen). Reine Deko an fertigem SVG. */
+    const inkScene = scene => {
+      let i = 0;
+      scene.querySelectorAll('svg line, svg path, svg polyline, svg circle, svg ellipse').forEach(el => {
+        const cl = el.getAttribute('class') || '';
+        if (/dash/.test(cl) || el.closest('defs, clipPath, mask')) return;
+        const d = Math.min(900, i++ * 35) + 'ms';
+        el.style.setProperty('--d', d);
+        if (/w9-fl-/.test(cl)) { el.classList.add('kk-fill'); return; }
+        if (el.getAttribute('fill') && el.getAttribute('fill') !== 'none') return;
+        el.setAttribute('pathLength', '1');
+        el.classList.add('kk-draw');
+      });
+    };
+    /* Hintergrundkritzel (Bahnen, Sterne): laufen beim Blättern mit halber Geschwindigkeit des Vordergrunds (Parallaxe) */
+    const doodles = dir => h('div', { class: 'w9-doodles' + (dir ? (dir > 0 ? ' dr' : ' dl') : ''), 'aria-hidden': 'true', html: `<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice"><ellipse cx="270" cy="150" rx="170" ry="70" transform="rotate(-14 270 150)" class="dd"/><ellipse cx="270" cy="150" rx="105" ry="42" transform="rotate(-14 270 150)" class="dd"/><circle cx="330" cy="120" r="5" class="df"/><circle cx="96" cy="200" r="3" class="df"/><path d="M60 40 v10 M55 45 h10 M360 30 v8 M356 34 h8 M200 215 v8 M196 219 h8" class="dd"/></svg>` });
 
     function show(dir = 0) {
       const P = PANELS[idx], here = idx, isSolved = !P.q || solved.has(idx);
@@ -479,12 +496,14 @@
         h('span', { class: 'w9-date pixel' }, P.date),
         h('div', { class: 'cap', html: rich(P.cap) }),
         scene, sayEl(P.say));
+      panel.prepend(doodles(dir));
+      inkScene(scene);
       if (isSolved) post();
       if (P.q) {
         // Gelöste Fragen bleiben als gelöste Karte stehen (auch nach dem Neuladen), mit eigenem Kontext
         const card = W9Draw.mc({ q: P.q.q, label: 'Vorhersage', opts: P.q.opts, hint: P.q.hint, compact: true,
           task: P.q.task || P.q.q, done: solved.has(idx),
-          onDone: () => { solved.add(here); persist(); updateNav(); scene.innerHTML = SCENES[P.s](true); post(); } });
+          onDone: () => { solved.add(here); persist(); updateNav(); scene.innerHTML = SCENES[P.s](true); inkScene(scene); post(); } });
         W9Draw.own(card);
         if (!solved.has(idx)) liveMiss(card, d => { mistakes += d; persist(); });
         panel.append(h('div', { class: 'cq' }, card));
@@ -507,7 +526,7 @@
         if (next.disabled) return; // auch nach dem Abschluss („Hier bleiben“) weiter blättern bzw. erneut abschließen
         if (idx === PANELS.length - 1) {
           ended = true;
-          ctx.finish(starsFrom(mistakes, 1, 3), `Comic geschafft! ${mistakes === 0 ? 'Alle Vorhersagen auf Anhieb richtig.' : `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'} bei den Vorhersagen.`} Weiter geht’s mit den Belegen für die Kugelgestalt.`);
+          ctx.finish(starsFrom(mistakes, 1, 3), `Comic geschafft! ${mistakes === 0 ? 'Alle Vorhersagen auf Anhieb richtig.' : `${mistakes === 1 ? 'Ein Fehlversuch' : `${mistakes} Fehlversuche`} bei den Vorhersagen.`} Weiter geht’s mit den Belegen für die Kugelgestalt.`);
           Progress.clearPart('w9', 'comic');
           return;
         }

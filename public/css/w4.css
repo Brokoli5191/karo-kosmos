@@ -183,3 +183,61 @@ table.fill td.k { font-size: 1rem; line-height: 1.2; }
 /* Spickzettel: Motivleiste (Kalender, Raumschiff, Garage, Kuchen) */
 .w4-spick-motif { justify-content: center; gap: 18px; margin: 4px 0 2px; }
 .w4-spick-motif img { image-rendering: pixelated; }
+
+/* ---------- Release 2.0: Comic (Speedlines, Rütteln, Parallaxe) und Weltseite ---------- */
+/* Speedlines hinter fliegenden Schiffen: wandern in 4 Stufen (steps), Wege in ganzen Pixeln */
+.scene-svg .w4-speed { stroke: var(--ink-2); stroke-width: 2; stroke-linecap: butt; stroke-dasharray: 8 6; opacity: .75; animation: w4Speed .45s steps(4) infinite; }
+@keyframes w4Speed { to { stroke-dashoffset: -14; } }
+.scene-svg .w4-rumble { animation: w4Rumble .24s steps(2) infinite; }
+@keyframes w4Rumble { 0% { transform: translate(0, 0); } 50% { transform: translate(0, 2px); } 100% { transform: translate(0, 0); } }
+:root[data-fx="dezent"] .scene-svg .w4-speed, :root[data-fx="dezent"] .scene-svg .w4-rumble,
+:root[data-fx="aus"] .scene-svg .w4-speed, :root[data-fx="aus"] .scene-svg .w4-rumble { animation: none; }
+:root[data-fx="aus"] .scene-svg .w4-speed { opacity: .5; }
+
+/* Parallaxe: Hintergrundkritzel hinter der Szene bewegen sich langsamer als der Vordergrund
+   (beim Umblättern halb so weit, dazu ein sehr langsames Treiben) */
+.panel > *:not(.w4-doodle) { position: relative; z-index: 1; }
+.panel .w4-doodle {
+  position: absolute; z-index: 0; top: 0; bottom: 0; left: -160px; right: -160px; overflow: hidden; pointer-events: none;
+  background: var(--w-accent); opacity: .13;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='120' viewBox='0 0 160 120' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 18l4 8 9 1-6 6 2 9-8-5-8 5 2-9-6-6 9-1z'/%3E%3Cpath d='M96 14c8-4 14 4 8 9s-14 2-12-6 14-10 20-2'/%3E%3Crect x='118' y='62' width='26' height='22' rx='2'/%3E%3Cpath d='M118 70h26M126 58v6M136 58v6'/%3E%3Cpath d='M30 84a10 10 0 1 0 .1 0zM30 84v-6M30 84l5 3'/%3E%3Cpath d='M70 100c4-4 8 4 12 0s8 4 12 0'/%3E%3C/svg%3E") 0 0 / 160px 120px repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='120' viewBox='0 0 160 120' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 18l4 8 9 1-6 6 2 9-8-5-8 5 2-9-6-6 9-1z'/%3E%3Cpath d='M96 14c8-4 14 4 8 9s-14 2-12-6 14-10 20-2'/%3E%3Crect x='118' y='62' width='26' height='22' rx='2'/%3E%3Cpath d='M118 70h26M126 58v6M136 58v6'/%3E%3Cpath d='M30 84a10 10 0 1 0 .1 0zM30 84v-6M30 84l5 3'/%3E%3Cpath d='M70 100c4-4 8 4 12 0s8 4 12 0'/%3E%3C/svg%3E") 0 0 / 160px 120px repeat;
+  animation: w4Drift 48s linear infinite;
+}
+.panel.in-r .w4-doodle { animation: w4DriftR .3s ease-out, w4Drift 48s linear infinite; }
+.panel.in-l .w4-doodle { animation: w4DriftL .3s ease-out, w4Drift 48s linear infinite; }
+@keyframes w4Drift { from { transform: translateX(0); } to { transform: translateX(-160px); } }
+@keyframes w4DriftR { from { margin-left: -14px; } to { margin-left: 0; } }
+@keyframes w4DriftL { from { margin-left: 14px; } to { margin-left: 0; } }
+:root[data-fx="dezent"] .panel .w4-doodle, :root[data-fx="aus"] .panel .w4-doodle { animation: none !important; }
+
+/* Weltseite: das Randmotiv wippt ganz leicht (Hintergrund, langsamer als der Text) */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-fx="voll"] #app[data-world="w4"] .world-head::after { animation: w4Sway 7s ease-in-out infinite alternate; }
+}
+@keyframes w4Sway { from { transform: rotate(4deg) translateY(0); } to { transform: rotate(1.5deg) translateY(-3px); } }
+
+/* ---------- Release 2.0: Zwillinge (Altersanzeige, Kuchen) ---------- */
+.age-card .w4-sub { display: block; font-size: .8rem; line-height: 1.2; }
+.age-card.w4-wobble { animation: w4Wobble .5s steps(8) 1; }
+@keyframes w4Wobble { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-3px, 0); } 40% { transform: translate(3px, 1px); } 60% { transform: translate(-2px, 0); } 80% { transform: translate(2px, -1px); } }
+.age-card.w4-pulse { animation: w4Pulse .35s var(--ease-out) 1; }
+@keyframes w4Pulse { 0% { box-shadow: 0 0 0 0 var(--w-accent); } 100% { box-shadow: 0 0 0 8px transparent; } }
+.w4-cake.w4-pop { display: inline-block; animation: kkPop var(--dur-l) var(--ease-spring) both; transform-origin: 50% 100%; }
+:root[data-fx="dezent"] .age-card.w4-wobble, :root[data-fx="aus"] .age-card.w4-wobble,
+:root[data-fx="aus"] .age-card.w4-pulse, :root[data-fx="aus"] .w4-cake.w4-pop { animation: none; }
+:root[data-fx="dezent"] .age-card.w4-pulse, :root[data-fx="dezent"] .w4-cake.w4-pop { animation-duration: .15s; }
+.w4-phase { flex: 1 1 12em; min-width: 0; }
+
+/* ---------- Release 2.0: Gericht (Stempel fällt) und Fehlerjagd (Kringel) ---------- */
+.court-verdict .stamp.w4-drop { animation: w4Drop .3s cubic-bezier(.5, 0, 1, .6) both; }
+@keyframes w4Drop { 0% { opacity: 0; transform: translateY(-46px) scale(1.8) rotate(-10deg); } 70% { opacity: 1; transform: translateY(0) scale(1.05) rotate(-4deg); } 100% { opacity: 1; transform: translateY(0) scale(1) rotate(-4deg); } }
+:root[data-fx="dezent"] .court-verdict .stamp.w4-drop { animation: fadeIn var(--dur-s) ease-out both; }
+:root[data-fx="aus"] .court-verdict .stamp.w4-drop { animation: none; }
+.err-line .w4-ring { position: absolute; inset: -4px -6px; width: calc(100% + 12px); height: calc(100% + 8px); pointer-events: none; overflow: visible; }
+.err-line .w4-ring ellipse { fill: none; stroke: var(--red); stroke-width: 2.6; stroke-linecap: round; }
+.court-claim .who { font-size: .9rem; }
+
+/* ---------- Release 2.0: Rezept-Leiste (zuletzt erledigter Schritt poppt) ---------- */
+.recipe-steps li.done:has(+ li.now) .rn { animation: kkPop var(--dur-m) var(--ease-spring) both; }
+:root[data-fx="aus"] .recipe-steps li.done:has(+ li.now) .rn { animation: none; }

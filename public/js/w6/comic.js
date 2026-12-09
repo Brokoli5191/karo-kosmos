@@ -14,8 +14,13 @@
   const B = 0.6, X0 = 2; // Lampenstab: 0,6 c, beim Foto gemessen 2 Ls entfernt
 
   /* Sternenhimmel (in beiden Themes dunkel, wie in Welt 2) */
-  const space = (n = 28) => `<rect x="0" y="0" width="320" height="180" class="fl-space"/>` +
-    Array.from({ length: n }, (_, k) => `<rect x="${(k * 71 + 13) % 320}" y="${(k * 43 + 7) % 180}" width="2" height="2" class="fl-star"/>`).join('');
+  const space = (n = 28) => {
+    const stars = (from, to) => Array.from({ length: to - from }, (_, j) => { const k = from + j; return `<rect x="${(k * 71 + 13) % 320}" y="${(k * 43 + 7) % 180}" width="2" height="2" class="fl-star"/>`; }).join('');
+    // zwei Ebenen: Kritzel-Sterne hinten driften langsamer als die vorderen (Parallaxe, nur Deko, CSS)
+    return `<rect x="0" y="0" width="320" height="180" class="fl-space"/><g class="w6-plx-b">${stars(0, n >> 1)}</g><g class="w6-plx-f">${stars(n >> 1, n)}</g>`;
+  };
+  /* Speedlines hinter einem schnellen Objekt (Flug nach links: Linien rechts davon), reine Deko */
+  const speed = (x, y, n = 4) => `<g class="st-red thin w6-speed">${Array.from({ length: n }, (_, i) => { const yy = y + (i - (n - 1) / 2) * 12, len = 14 + (i % 2) * 10; return `<line x1="${x}" y1="${yy}" x2="${x + len}" y2="${yy}" style="--i:${i}"/>`; }).join('')}</g>`;
   /* Lampenstab senkrecht mit fünf Lampen */
   const rodShip = (x, yc, len, zw = true) => {
     let out = `<rect x="${x - 3}" y="${yc - len / 2}" width="6" height="${len}" rx="2" class="fl-sheet st-text" stroke-width="1.6"/>`;
@@ -39,6 +44,7 @@
       ${txt(8, 156, 'Einstein mit Kamera', 'svt light')}
       ${rodShip(244, 92, 128)}
       ${vArrow(220, 112, 'v = 0,6 c')}
+      ${speed(292, 92)}
       ${txt(314, 18, 'Zweisteins Lampenstab (4 Ls)', 'svt light halo', 'text-anchor="end"')}
     `),
     past: done => wrap(`
@@ -285,7 +291,29 @@
       Store.data.parts['w6/comic'] = { page: idx, solved: [...solved], mistakes, tries };
       Store.save();
     }
-    const sayEl = say => (say ? profSays(say.html, { scale: 2, who: say.who, sprite: say.sprite, over: say.over }) : null);
+    let twTimer = 0;
+    /* Blase poppt nach dem Bild auf, dann tippt sie (Tipp zeigt alles); ohne Animation sofort wie bisher */
+    const sayEl = (say, anim) => {
+      if (!say) return null;
+      if (!anim || !Fx.on()) return profSays(say.html, { scale: 2, who: say.who, sprite: say.sprite, over: say.over });
+      const box = profSays(say.html, { scale: 2, who: say.who, sprite: say.sprite, over: say.over, type: false });
+      const bubble = box.querySelector('.bubble'), fig = box.querySelector('.prof-fig');
+      bubble.classList.add('kk-pop'); bubble.style.setProperty('--d', '500ms');
+      clearTimeout(twTimer);
+      twTimer = setTimeout(() => { if (bubble.isConnected) Typewriter.run(bubble, { fig }); }, 560);
+      return box;
+    };
+    /* Panel zeichnet sich: Striche zuerst (kk-draw), Füllungen, Bilder und Text folgen (kk-fill). Sterne bleiben für die Parallaxe */
+    const drawIn = svg => {
+      let i = 0;
+      svg.querySelectorAll('line, polyline, path, circle, rect, image, text').forEach(el => {
+        if (el.matches('.fl-space, .fl-star, .w6-speed *')) return;
+        const cl = el.getAttribute('class') || '';
+        el.style.setProperty('--d', Math.min(i++ * 30, 500) + 'ms');
+        if (el.tagName === 'image' || el.tagName === 'text' || /\bfl-/.test(cl) || el.closest('.dash')) el.classList.add('kk-fill');
+        else { el.setAttribute('pathLength', '1'); el.classList.add('kk-draw'); }
+      });
+    };
 
     function show(dir = 0) {
       const P = PANELS[idx];
@@ -293,21 +321,23 @@
       const sceneEl = h('div', { class: 'scene' });
       const sayBox = h('div', { class: 'prof-slot' });
       // Bild, Text und Sprechblase passend zum Stand der Frage: vorher nichts verraten
-      const fill = done => {
+      const fill = (done, anim = false) => {
         const cap = done || !P.pre ? P.cap : P.pre;
         capEl.innerHTML = rich(cap);
         sceneEl.innerHTML = SCENES[P.s](done);
+        if (anim) sceneEl.querySelectorAll('svg').forEach(drawIn);
         sayBox.innerHTML = '';
-        const se = sayEl(done || P.sayPre === undefined ? P.say : P.sayPre);
+        const se = sayEl(done || P.sayPre === undefined ? P.say : P.sayPre, anim);
         if (se) sayBox.append(se);
         sayBox.hidden = !se;
         // Ohne Frage-Karte bekommt Claude nur den Bildtext (keine Bildnummer: Claude kennt das Spiel nicht)
         ctx.setHelp({ task: plain(cap), answer: '', feedback: '', values: {} });
       };
       stage.innerHTML = '';
+      clearTimeout(twTimer);
       const panel = h('article', { class: 'panel' + (dir ? (dir > 0 ? ' in-r' : ' in-l') : '') }, capEl, sceneEl, sayBox);
       const isDone = !P.q || solved.has(idx);
-      fill(isDone);
+      fill(isDone, true);
       if (P.q) {
         const here = idx;
         let card = null;
@@ -335,6 +365,7 @@
       prev.disabled = idx === 0;
       const blocked = !!(P.q && !solved.has(idx));
       next.disabled = blocked;
+      next.setAttribute('aria-label', blocked ? 'Erst Frage lösen' : (idx === PANELS.length - 1 ? 'Comic abschließen' : 'Nächstes Bild'));
       next.textContent = blocked ? 'Erst Frage lösen' : (idx === PANELS.length - 1 ? 'Comic abschließen' : 'Weiter →');
     }
     function go(d) {
@@ -365,6 +396,6 @@
     };
     document.addEventListener('keydown', onKey);
     show(0);
-    return () => document.removeEventListener('keydown', onKey);
+    return () => { document.removeEventListener('keydown', onKey); clearTimeout(twTimer); };
   });
 })();

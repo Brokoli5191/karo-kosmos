@@ -12,7 +12,7 @@
       opts: [
         { t: 'Licht hat im Vakuum in jedem Inertialsystem die Geschwindigkeit $c$, egal wie sich Quelle oder Beobachter bewegen.', ok: true, why: 'Genau: die Konstanz von $c$.' },
         { t: 'Die Naturgesetze haben in allen Inertialsystemen dieselbe Form, kein Inertialsystem ist vor einem anderen ausgezeichnet.', why: 'Das ist **Postulat 1**, das Relativitätsprinzip.' },
-        { t: 'Kein Körper und kein Signal kann schneller als das Licht sein, auch nicht genau so schnell wie das Licht.', why: 'Das folgt erst aus der Theorie, ist aber kein Postulat.' }
+        { t: 'Kein Signal kann schneller als das Licht sein, und kein Körper mit Masse erreicht je die Lichtgeschwindigkeit.', why: 'Das folgt erst aus der Theorie, ist aber kein Postulat.' }
       ], hint: 'Postulat 2 handelt von $c$.' },
     { world: 'w2', mode: 'eigenzeit', q: 'Eine Uhr fliegt an einer Beobachterin vorbei. Wer misst die **Eigenzeit** zwischen zwei Ticks dieser Uhr?',
       opts: [
@@ -68,13 +68,13 @@
       explain: '$600$ m $< Δx = 900$ m: Kein Signal kann das eine Ereignis mit dem anderen verbinden, die Reihenfolge kann je nach System verschieden sein.' },
     { world: 'w4', mode: 'raumschiff', q: 'Ein Stern ist im Erdsystem 12 Lj entfernt, ein Raumschiff fliegt mit $0,6\\,c$ ($γ = 1,25$) hin. Wie lange dauert der Flug für die **Besatzung**, gemessen mit der Borduhr?', unit: 'Jahre', answer: 16, tol: .2,
       checks: [{ test: v => Math.abs(v - 20) < .2, msg: 'Das ist die Erdzeit. Die Bordzeit ist um den Faktor $γ = 1,25$ kürzer.' }, { test: v => Math.abs(v - 25) < .2, msg: 'Mal $γ$ ist die falsche Richtung.' }, { test: v => Math.abs(v - 9.6) < .1, msg: 'Das ist die Strecke für die Besatzung in Lj, nicht die Zeit.' }],
-      hint: '$t_{Erde} = 12/0,6$, dann durch $γ$.', solution: '$t_{Erde} = 20$ J, $τ = 20/1,25 = 16$ J' },
+      hint: '$t_{Erde} = 12/0,6$, dann durch $γ$.', solution: '$t_{Erde} = 12/0,6 = 20$ J, $τ = 20/1,25 = 16$ J' },
     { world: 'w4', mode: 'raumschiff', q: 'Gleiche Reise (Strecke $s = 12$ Lj im Erdsystem, $0,6\\,c$, $γ = 1,25$): Wie lang ist die Strecke Erde–Stern für die **Besatzung**?', unit: 'Lj', answer: 9.6, tol: .1,
       checks: [{ test: v => Math.abs(v - 12) < .1, msg: 'Strecke für die Besatzung nicht kontrahiert! Für sie bewegen sich Erde und Stern.' }, { test: v => Math.abs(v - 15) < .1, msg: 'Durch $γ$, nicht mal $γ$.' }],
       hint: '$s_{Schiff} = s/γ$', solution: '$s_{Schiff} = \\frac{12}{1,25} = 9,6$ Lj; Gegenprobe $\\frac{9,6}{0,6} = 16$ J ✓' },
     { world: 'w4', mode: 'zwillinge', q: 'Zweistein fliegt mit $0,8\\,c$ ($γ = \\frac{5}{3}$) zu einem Stern, der im Erdsystem 6 Lj entfernt ist, und sofort zurück. Um wie viele Jahre ist er beim Wiedersehen jünger als sein Zwilling auf der Erde?', unit: 'Jahre', answer: 6, tol: .1,
       checks: [{ test: v => Math.abs(v - 9) < .1, msg: '9 J ist Zweisteins Bordzeit. Gefragt ist der Unterschied.' }, { test: v => Math.abs(v - 15) < .1, msg: '15 J ist die Erdzeit. Gefragt ist der Unterschied.' }, { test: v => Math.abs(v - 10) < .1, msg: 'Das wäre $t_{Erde}·(γ − 1)$. Richtig: $t_{Erde}·(1 − 1/γ)$.' }],
-      hint: '$t_{Erde} = 2·6/0,8$, dann $τ = t_{Erde}/γ$.', solution: '$t_{Erde} = 15$ J, $τ = 9$ J, Unterschied $6$ J' },
+      hint: '$t_{Erde} = 2·6/0,8$, dann $τ = t_{Erde}/γ$.', solution: '$t_{Erde} = 2·6/0,8 = 15$ J, $τ = 15·\\frac{3}{5} = 9$ J, $t_{Erde} − τ = 15 − 9 = 6$ J' },
     { world: 'w4', mode: 'garage', q: 'Eine Garage hat die Eigenlänge 3 m, ein Auto die Eigenlänge 5 m. Wie schnell muss das Auto mindestens fahren, damit es im Garagensystem hineinpasst? Gib $v/c$ an.', unit: '', answer: .8, tol: .008,
       checks: [{ test: v => Math.abs(v - 5 / 3) < .01, msg: 'Das ist $γ_{min}$. Jetzt $v = c·\\sqrt{1 − 1/γ^2}$.' }, { test: v => Math.abs(v - .6) < .008, msg: '$0,6\\,c$ reicht für eine 4-m-Garage. Hier ist sie nur 3 m lang.' }],
       hint: 'Bedingung $5\\,\\text{m}/γ ≤ 3\\,\\text{m}$, also $γ_{min} = \\frac{5}{3}$.', solution: '$γ_{min} = 5/3$ ⇒ $v = c·\\sqrt{1 − 9/25} = 0,8\\,c$' }
@@ -131,6 +131,10 @@
     // Zwischenstand { pts, ek, at }; ein Altstand bis 1.4.0 ({ run, rN }) passt nicht zu den neuen Aufgaben und wird ignoriert
     const saved = sv.pts && !Number.isInteger(sv.run) ? sv.pts : {};
     const ek = Object.assign({}, sv.ek || {});
+    // Fehlversuche je Aufgabe, sofort gespeichert: Nach dem Neuladen gibt es dafür nicht wieder volle Punkte
+    const miss = Object.assign({}, sv.miss || {});
+    const missOf = key => miss[key] || 0;
+    const addMiss = key => d => { miss[key] = missOf(key) + d; persist(); };
     let ready = false, submitted = false;
     ctx.setHelp({ task: 'Schularbeit zur speziellen Relativitätstheorie: Garagen-Paradoxon, Sternreise, Zwillingsparadoxon, dazu Postulate, Eigenzeit, Längenkontraktion und Relativität der Gleichzeitigkeit.', values: {} });
     const TASKS = [];
@@ -151,7 +155,7 @@
 
     function persist() {
       if (submitted) return; // nach der Abgabe ist der Zwischenstand leer (Wiederholung startet frisch)
-      Store.data.parts[KEY] = { pts: Object.assign({}, pts), ek: Object.assign({}, ek), at: Math.max(0, st.index) };
+      Store.data.parts[KEY] = { pts: Object.assign({}, pts), ek: Object.assign({}, ek), miss: Object.assign({}, miss), at: Math.max(0, st.index) };
       Store.save();
     }
     function update() {
@@ -188,15 +192,19 @@
 
     MC.forEach((m, i) => {
       let t;
-      const card = mcq({ q: m.q, opts: m.opts, hint: m.hint, done: was('mc' + i), onDone: (first, mis) => t.setPts(mis === 0 ? 1 : mis === 1 ? .5 : 0) });
+      const key = 'mc' + i;
+      const card = mcq({ q: m.q, opts: m.opts, hint: m.hint, done: was(key), onDone: () => t.setPts(missOf(key) === 0 ? 1 : missOf(key) === 1 ? .5 : 0) });
       askCtx(card, { lab: false }, false);
+      if (!was(key)) liveMiss(card, addMiss(key));
       t = task('mc' + i, 1, 'Teil A · Multiple Choice' + tag(m.world), card, m.mode, m.world);
     });
     CALC.forEach((c, i) => {
       let t;
-      const card = numq(Object.assign({}, c, { countReveal: false, done: was('r' + i) ? (saved['r' + i] === 0 ? 'shown' : true) : false,
-        onDone: (first, mis, revealed) => t.setPts(revealed ? 0 : mis === 0 ? 2 : mis === 1 ? 1 : .5) }));
+      const key = 'r' + i;
+      const card = numq(Object.assign({}, c, { countReveal: false, done: was(key) ? (saved[key] === 0 ? 'shown' : true) : false,
+        onDone: (first, mis, revealed) => t.setPts(revealed ? 0 : missOf(key) === 0 ? 2 : missOf(key) === 1 ? 1 : .5) }));
       askCtx(card, { lab: false }, false);
+      if (!was(key)) liveMiss(card, addMiss(key));
       t = task('r' + i, 2, 'Teil B · Rechnen' + tag(c.world), card, c.mode, c.world);
     });
     RECIPE.forEach((r, i) => {
@@ -204,13 +212,14 @@
       const key = 'c' + i;
       // Für Claude ohne die Spiel-Etiketten „Rezept, Schritt …“ (die sechs Schritte kennt Claude nicht); Systemwörter wie „Erdsystem“ bleiben
       const taskText = `${plain(RECIPE_SCENE)} ${plain(r.q).replace(/^(?:Rezept, )?Schritte? \d+(?: und \d+)?(?:, |: )/, '')}`;
-      const onDone = (first, mis, revealed) => t.setPts(revealed ? 0 : r.pts * (mis === 0 ? 1 : mis === 1 ? .5 : r.type === 'mc' ? 0 : .25));
+      const onDone = (first, mis, revealed) => t.setPts(revealed ? 0 : r.pts * (missOf(key) === 0 ? 1 : missOf(key) === 1 ? .5 : r.type === 'mc' ? 0 : .25));
       const card = r.type === 'mc'
         ? mcq({ q: r.q, opts: r.opts, hint: r.hint, task: taskText, done: was(key), onDone })
         : numq({ q: r.q, unit: r.unit, answer: r.answer, tol: r.tol, checks: r.checks, hint: r.hint, solution: r.solution, task: taskText, countReveal: false,
           done: was(key) ? (saved[key] === 0 ? 'shown' : true) : false, onDone });
       W4.scene(card, 'Verknüpfungsaufgabe: Sternreise', RECIPE_SCENE);
       askCtx(card, { lab: false }, false);
+      if (!was(key)) liveMiss(card, addMiss(key));
       t = task(key, r.pts, `Teil C · Verknüpfung nach Rezept (${i + 1}/${RECIPE.length})`, card, 'rezept', 'w4');
     });
     EXPLAIN.forEach((e, i) => {

@@ -35,7 +35,7 @@
   background: var(--paper);
   border: 2.5px dashed var(--pencil);
   border-radius: 12px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
 }
 :where(#app[data-world="w1"]) .slot.filled, :where(#app[data-world="w1"]) .slot.fixed { border-style: solid; border-color: var(--ink); background: var(--sheet); color: var(--ink); cursor: default; }
 :where(#app[data-world="w1"]) .slot.s-l { left: 13%; top: 50%; }
@@ -92,9 +92,10 @@
 .scard::before { content: ""; position: absolute; inset: 0; border: 2.5px solid var(--ink); border-radius: inherit; filter: url(#wobble); pointer-events: none; }
 .scard .drag-tip { font-size: .85rem; text-align: right; }
 .scard.wiggle { animation: shake .4s ease; }
-.scard.fly-p1 { animation: flyL .45s ease-in forwards; }
-.scard.fly-p2 { animation: flyD .45s ease-in forwards; }
-.scard.fly-f { animation: flyR .45s ease-in forwards; }
+/* Die Karte fliegt auf ihren Stapel, nur in Stufe voll; Begründung und Weiter-Knopf stehen daneben und bleiben lesbar */
+:root[data-fx="voll"] .scard.fly-p1 { animation: flyL .45s ease-in .25s forwards; }
+:root[data-fx="voll"] .scard.fly-p2 { animation: flyD .45s ease-in .25s forwards; }
+:root[data-fx="voll"] .scard.fly-f { animation: flyR .45s ease-in .25s forwards; }
 @keyframes flyL { to { transform: translate(-30%, 120px) scale(.3) rotate(-12deg); opacity: 0; } }
 @keyframes flyD { to { transform: translate(0, 140px) scale(.3) rotate(6deg); opacity: 0; } }
 @keyframes flyR { to { transform: translate(30%, 120px) scale(.3) rotate(12deg); opacity: 0; } }
@@ -117,7 +118,7 @@
   background: var(--sheet);
   border-radius: 6px 6px 14px 14px;
   box-shadow: 2px 4px 0 var(--shade);
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
 }
 :where(#app[data-world="w1"]) .bin::before { content: ""; position: absolute; inset: 0; border: 2.5px solid var(--pencil); border-radius: inherit; filter: url(#wobble2); pointer-events: none; }
 :where(#app[data-world="w1"]) .bin-p1::before { border-color: var(--ink); }
@@ -155,3 +156,36 @@
   #app.lab-wide .mode-body > .stack.w1-lab-body { max-width: none; }
   #app.lab-wide .w1-lab-body > :not(.lab-split) { width: 100%; max-width: 760px; margin-inline: auto; }
 }
+
+/* ---------- Comic: Rahmen zeichnet sich, Kritzel-Parallaxe, Speedlines, Bewegung in den Szenen (Release 2.0) ---------- */
+/* Nur Stufe „voll“ bewegt Dauer-Animationen; dezent und aus zeigen Standbilder (Rahmen und Szene sind dann sofort da, siehe ui.css). */
+.panel .scene > .scene-svg { position: relative; z-index: 1; }
+.w1-frame, .w1-doodle { position: absolute; left: 0; top: 0; height: 100%; pointer-events: none; }
+.w1-frame { width: 100%; z-index: 2; overflow: visible; }
+.w1-frame rect { fill: none; stroke: var(--text); stroke-width: 1.4; }
+.w1-doodle { width: 200%; z-index: 0; fill: none; stroke: var(--pencil); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.w1-doodle * { vector-effect: non-scaling-stroke; }
+.w1-doodle.far { opacity: .12; }
+.w1-doodle.near { opacity: .16; }
+:root[data-fx="voll"] .w1-doodle.far { animation: w1Drift 90s linear infinite; }
+:root[data-fx="voll"] .w1-doodle.near { animation: w1Drift 36s linear infinite; }
+@keyframes w1Drift { to { transform: translateX(-50%); } }
+
+.w1-speed line { stroke-width: 2.4; stroke-linecap: round; opacity: .8; }
+:root[data-fx="voll"] .w1-speed { animation: w1Speed .5s steps(4) infinite; }
+@keyframes w1Speed { from { transform: translateX(0); opacity: 1; } to { transform: translateX(-14px); opacity: 0; } }
+
+:root[data-fx="voll"] .w1-flow { stroke-dasharray: 7 6; animation: w1Flow 1.6s linear infinite; }
+@keyframes w1Flow { to { stroke-dashoffset: -26; } }
+:root[data-fx="voll"] .w1-stream { animation: w1Stream 1.2s steps(6) infinite; }
+@keyframes w1Stream { to { transform: translateX(22px); } }
+:root[data-fx="voll"] .w1-bob { animation: w1Bob .8s steps(2) infinite alternate; }
+@keyframes w1Bob { to { transform: translateY(3px); } }
+:root[data-fx="voll"] .w1-earth { animation: w1Earth 2.4s steps(6) infinite alternate; }
+@keyframes w1Earth { to { transform: translate(-9px, -13px); } }
+
+/* ---------- Sorter-Zähler poppt, Labor-Ablage über der klebrigen Leiste (Release 2.0) ---------- */
+:root[data-fx="voll"] .bin .bc.pop { display: inline-block; animation: w1CountPop .3s var(--ease-spring); }
+@keyframes w1CountPop { 40% { transform: scale(1.5); } }
+.w1-lab-body { padding-bottom: 80px; }
+.tray-wrap { scroll-margin-bottom: 96px; }

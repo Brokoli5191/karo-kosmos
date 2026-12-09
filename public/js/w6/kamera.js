@@ -36,13 +36,13 @@
     const legend = h('div', { class: 'w6-legend' },
       h('span', {}, h('span', { class: 'k' }), 'gemessen'), h('span', {}, h('span', { class: 'k see' }), 'gesehen (Foto)'), h('span', {}, h('span', { class: 'k beam' }), 'Licht'));
     const qBox = h('div', { class: 'stack' });
-    const split = labSplit([polaroid, legend, readout], [qBox]);
+    const split = labSplit([polaroid, legend, readout, K.hintLine('Ton: Das Auslöser-Klicken beim Festhalten ist nur Stimmung, es zeigt keine Physik.')], [qBox]);
     root.append(
       profSays('Einstein fotografiert Zweisteins Lampenstab im Anflug ($v = 0{,}6\\,c$). Auf dem Foto landet nur Licht, das **genau im Moment des Fotos** bei der Kamera ankommt. Finde für jede Lampe heraus, **wann** sie dieses Licht losgeschickt hat, und **wo** sie da war.', { scale: 2, who: 'Einstein', sprite: 'einstein' }),
       split);
 
     /* ---------- Canvas ---------- */
-    const STG = K.stage(wrapEl, .62, K.labH(split, vh => clamp(vh - 340, 250, 440), 440), () => draw());
+    const STG = K.stage(wrapEl, .62, K.labH(split, vh => clamp(vh - 340, 250, 440), 440), (cv, dt) => draw(dt));
     const CV = STG.CV;
     function view() {
       const W = CV.w, H = CV.h;
@@ -50,14 +50,17 @@
       const ox = (W - 7.9 * k) / 2 + .9 * k, oy = 24 + (H - 48) / 2;
       return { W, H, k, ox, oy, P: (X, y) => [ox + k * X, oy - k * y] };
     }
-    function draw() {
+    /* Deko über den echten Werten: Lichtkreis läuft nach dem Festhalten zur Kamera (400 ms), rot blinkender Kreis beim Fehlversuch */
+    let pulse = null, missT = 0, wasOk = false;
+    function draw(dtFrame = 0) {
       const c = CV.ctx, col = K.colors();
       const { W, H, k, ox, oy, P: at } = view();
       c.clearRect(0, 0, W, H);
       c.fillStyle = col.paper; c.fillRect(0, 0, W, H);
       // Raster: 1 Ls
       c.strokeStyle = col.grid; c.lineWidth = 1;
-      for (let x = 0; x <= 7; x++) { const [px] = at(x, 0); c.beginPath(); c.moveTo(px, 18); c.lineTo(px, H - 20); c.stroke(); K.label(c, String(x), px, H - 6, { font: K.NUM, color: col.pencil, align: 'center' }); }
+      c.save(); c.font = '12px "Patrick Hand", cursive'; const unitL = W - 6 - c.measureText('Ls').width - 6; c.restore();
+      for (let x = 0; x <= 7; x++) { const [px] = at(x, 0); c.beginPath(); c.moveTo(px, 18); c.lineTo(px, H - 20); c.stroke(); if (px + 5 < unitL) K.label(c, String(x), px, H - 6, { font: K.NUM, color: col.pencil, align: 'center' }); }
       K.label(c, 'Ls', W - 6, H - 6, { font: '12px "Patrick Hand", cursive', color: col.pencil, align: 'right' });
       // Bahnen der Lampen
       c.save(); c.setLineDash([3, 5]); c.strokeStyle = col.pencil; c.globalAlpha = .45;
@@ -94,7 +97,7 @@
         const [ex, ey] = at(e.X, sel);
         const ok = Math.abs(e.offset) <= TOL;
         c.save();
-        c.strokeStyle = ok ? col.ok : col.beam; c.lineWidth = 2.2; c.globalAlpha = .9;
+        c.strokeStyle = missT > 0 ? col.red : ok ? col.ok : col.beam; c.lineWidth = missT > 0 ? 3.2 : 2.2; c.globalAlpha = .9;
         c.beginPath(); c.arc(ex, ey, dt * k, 0, Math.PI * 2); c.stroke();
         c.setLineDash([5, 5]); c.strokeStyle = col.beam; c.lineWidth = 1.6;
         c.beginPath(); c.moveTo(ex, ey); c.lineTo(ox, oy); c.stroke();
@@ -102,6 +105,20 @@
         c.fillStyle = col.beam; c.strokeStyle = col.text; c.lineWidth = 1.4;
         c.beginPath(); c.arc(ex, ey, 6, 0, Math.PI * 2); c.fill(); c.stroke();
       }
+      let more = false;
+      if (missT > 0) { missT = Math.max(0, missT - dtFrame); more = true; }
+      if (pulse) {
+        const e = S.emission(X0, pulse.y, B, pulse.dt), [ex, ey] = at(e.X, pulse.y);
+        const f = Fx.level() === 'aus' ? 1 : Math.min(1, pulse.t / .4);
+        c.save(); c.strokeStyle = col.see; c.lineWidth = 2.6; c.globalAlpha = 1 - .5 * f;
+        c.beginPath(); c.arc(ex, ey, pulse.dt * k * f, 0, Math.PI * 2); c.stroke(); c.restore();
+        pulse.t += dtFrame;
+        if (f >= 1) {
+          if (!pulse.flash) { pulse.flash = true; const r = CV.cv.getBoundingClientRect(); if (typeof Particles !== 'undefined') Particles.burst(r.left + ox, r.top + oy, 'spark', 6, { speed: .6 }); }
+          pulse = null;
+        } else more = true;
+      }
+      return more;
     }
 
     function updateReadout() {
@@ -117,7 +134,13 @@
       readout.innerHTML = rich(`**${lampName(sel)}:** ${fmt(dt, 2)} s vor dem Foto war die Lampe bei $X = 2 + 0{,}6·${fmt(dt, 2)} = ${fmt(e.X, 2)}$ Ls. Weg zur Kamera: ${fmt(e.dist, 2)} Ls, das Licht braucht ${fmt(e.dist, 2)} s und ${when}`);
       ctx.setHelp({ values: { v: '0,6 c', 'Stab beim Foto (gemessen)': '2 Ls entfernt', Lampe: lampName(sel), 'Licht losgeschickt': fmt(dt, 2) + ' s vor dem Foto', 'Ort beim Aussenden': fmt(e.X, 2) + ' Ls', 'Ankunft gegenüber dem Foto': (e.offset >= 0 ? '+' : '−') + fmt(Math.abs(e.offset), 2) + ' s' } });
     }
-    const refresh = () => { STG.redraw(); updateReadout(); };
+    const refresh = () => {
+      STG.redraw(); updateReadout();
+      // Einrast-Tick, nur beim Übergang in den Toleranzbereich (aus den echten Werten gelesen)
+      const ok = pinned.length < 5 && !P.readOnly && Math.abs(S.emission(X0, sel, B, dt).offset) <= TOL;
+      if (ok && !wasOk) { Sound.play('w6Snap'); Haptics.buzz(4); }
+      wasOk = ok;
+    };
 
     /* ---------- Festhalte-Aufgabe: Lampe wählen, Δt einstellen, festhalten ---------- */
     function pinTask(card, lamps, onPinned) {
@@ -146,7 +169,8 @@
           pinned.push(sel);
           dt = tau(sel); sl.set(dt);
           askTry(card, tryTxt, true);
-          Sound.play('w6Shutter'); // Bildpunkt aus ankommendem Licht entsteht
+          Sound.play('w6Shutter', { vol: .7 }); // Stimmung: Bildpunkt aus ankommendem Licht entsteht (nur Beschriftung „Ton“, keine Physik)
+          pulse = { y: sel, dt, t: 0 }; STG.redraw();
           P.save(); stamp(card, true);
           const rest = lamps.filter(y => !pinned.includes(y));
           if (rest.length) {
@@ -166,6 +190,7 @@
           : `Mit $Δt = ${fmt(dt, 2)}$ s war dieses Licht schon ${fmt(-e.offset, 2)} s **vor** dem Foto bei der Kamera, es fehlt auf dem Foto. Schick es **später** los ($Δt$ kleiner).`;
         askTry(card, tryTxt, false, { feedback: plain(reason) });
         fb.append(feedback(false, { title: 'Noch nicht – nochmal!', reason, hint: 'Der Lichtkreis zeigt, wie weit das Licht bis zum Foto gekommen ist. Er muss genau durch die Kamera gehen.' }));
+        missT = .35; STG.redraw();
         stamp(card, false);
       });
       drawChips();

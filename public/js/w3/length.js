@@ -49,7 +49,7 @@
     { v: 2, f: 'station', q: '**Bahnhofssystem:** Beide Schützen feuern, wenn ihre Zuguhr denselben Wert zeigt. Im Bahnhofssystem geht die vordere Zuguhr $200\\,\\text{ns}$ nach und läuft als bewegte Uhr langsamer ($γ = 1{,}25$). Um wie viele Nanosekunden **später** (Bahnhofszeit) feuert vorne?',
       task: V2T + ' Beide Schützen feuern, wenn ihre Zuguhr denselben Wert zeigt. Im Bahnhofssystem geht die vordere Zuguhr 200 ns nach (hintere Uhren gehen vor), und Zuguhren gehen im Bahnhofssystem um den Faktor γ = 1,25 langsamer. Um wie viele Nanosekunden später (in Bahnhofszeit) wird vorne gefeuert als hinten?', unit: 'ns', answer: V2L.dtStation * 1e9,
       checks: [{ test: v => Math.abs(v - 200) < 3, msg: '$200\\,\\text{ns}$ ist die Zugzeit, die die vordere Uhr noch laufen muss. Als bewegte Uhr braucht sie dafür im Bahnhofssystem länger: mal $γ$.' }, { test: v => Math.abs(v - 160) < 3, msg: 'Durch $γ$ geteilt? Die bewegte Uhr geht im Bahnhofssystem **langsamer**: Für $200\\,\\text{ns}$ Zugzeit vergehen $γ·200\\,\\text{ns}$ Bahnhofszeit.' }],
-      hint: '$Δt = γ·200\\,\\text{ns}$', solution: 'Die vordere Uhr muss noch $200\\,\\text{ns}$ (Zugzeit) laufen. Im Bahnhofssystem dauert das $γ·200\\,\\text{ns} = 1{,}25·200\\,\\text{ns} = 250\\,\\text{ns}$.', explain: '$250\\,\\text{ns} = γ·200\\,\\text{ns}$ – dieselbe Zahl wie bei der Lampe in der Zugmitte.' },
+      hint: '$Δt = γ·200\\,\\text{ns}$', solution: '$Δt = γ·200\\,\\text{ns} = 1{,}25·200\\,\\text{ns} = 250\\,\\text{ns}$. Die vordere Uhr muss noch $200\\,\\text{ns}$ (Zugzeit) laufen, im Bahnhofssystem dauert das um den Faktor $γ$ länger.', explain: '$250\\,\\text{ns} = γ·200\\,\\text{ns}$ – dieselbe Zahl wie bei der Lampe in der Zugmitte.' },
     { v: 2, f: 'station', q: 'Wie weit **fährt der Zug** in diesen $250\\,\\text{ns}$ (Bahnhofssystem)?',
       task: V2T + ' Im Bahnhofssystem wird vorne 250 ns später gefeuert als hinten. Wie weit fährt der Zug (0,6c = 0,18 m/ns) in diesen 250 ns?', unit: 'm', answer: V2L.drift,
       checks: [{ test: v => Math.abs(v - 75) < 1, msg: 'Mit $c$ gerechnet. Der Zug fährt mit $0{,}6\\,c = 0{,}18\\,\\text{m/ns}$.' }, { test: v => Math.abs(v - 36) < 1, msg: '$36\\,\\text{m}$ gehört zu Version 1 ($200\\,\\text{ns}$).' }],
@@ -83,12 +83,12 @@
     const frameSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Bezugssystem' });
     [['station', 'Bahnhofssystem'], ['train', 'Zugsystem']].forEach(([kk, l]) => {
       const b = h('button', { class: 'chip', type: 'button', 'data-f': kk, 'aria-pressed': String(frame === kk) }, l);
-      b.addEventListener('click', () => { frame = kk; syncSeg(); restart(); Sound.play('click'); });
+      b.addEventListener('click', () => { frame = kk; syncSeg(); restart(); });
       frameSeg.append(b);
     });
     const syncSeg = () => $$('.chip', frameSeg).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.f === frame)));
     const playBtn = h('button', { class: 'btn small', type: 'button' }, 'Pause');
-    playBtn.addEventListener('click', () => { playing = !playing; if (playing && tau >= range()[1]) tau = range()[0]; playBtn.textContent = playing ? 'Pause' : 'Abspielen'; Sound.play('click'); });
+    playBtn.addEventListener('click', () => { playing = !playing; if (playing && tau >= range()[1]) tau = range()[0]; playBtn.textContent = playing ? 'Pause' : 'Abspielen'; });
     const tSlider = h('input', { type: 'range', min: 0, max: 1000, step: 1, value: 0, 'aria-label': 'Zeit im gewählten System' });
     tSlider.addEventListener('input', () => { playing = false; playBtn.textContent = 'Abspielen'; const [a, b] = range(); tau = a + (b - a) * tSlider.value / 1000; });
     const tLabel = h('span', { class: 'val' });
@@ -188,8 +188,14 @@
     const stop = loop(dt => {
       const [a, b] = range();
       if (playing) {
+        const t0 = tau;
         tau += dt * (b - a) / 6;
         if (tau >= b) { tau = b; playing = false; playBtn.textContent = 'Nochmal'; }
+        // Klang im Moment jeder Markierung (Spritzer / Schuss), im Takt der Animation; beim Ziehen am Zeitregler bleibt es still
+        for (const e of VERS[ver].events) {
+          const ta = appear(e, frame);
+          if (t0 < ta && tau >= ta) Sound.play('w3Splat', { pan: e.w === 'back' ? -.5 : .5, pitch: e.w === 'back' ? 1 : 1.19, force: true });
+        }
       }
       tSlider.value = String(Math.round((tau - a) / (b - a) * 1000));
       draw();

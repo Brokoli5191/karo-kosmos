@@ -36,7 +36,7 @@
   /* typische Fehler bei T = b/λ, Antwort in K; lam in m, given = Einheit der Angabe */
   function tChecks(ans, lam, given) {
     const c = [chk(ans * 1000, 'Dein Ergebnis ist 1000-mal zu groß: Die Konstante ist $2{,}9·10^{−3}\\,\\text{m·K}$, nicht $2{,}9\\,\\text{m·K}$.'), chk(B * lam, 'Umstellen! $T = \\frac{2{,}9·10^{−3}\\,\\text{m·K}}{λ_{max}}$ – durch $λ_{max}$ teilen.')];
-    if (given === 'nm') c.unshift(chk(ans * 1e-9, `Du hast $λ_{max}$ in nm eingesetzt. Erst in Meter umrechnen: $${n0(lam * 1e9)}\\,\\text{nm} = ${sciTex(lam)}\\,\\text{m}$.`), chk(ans * 1e-6, 'Du hast $λ_{max}$ in µm umgerechnet, aber dann nicht in Meter. Erst in Meter umrechnen.'), chk(ans * 1e-3, 'Nano heißt $10^{−9}$, nicht $10^{−6}$: $λ_{max} = … \\,\\text{nm} = … ·10^{−7}\\,\\text{m}$. Mit dem falschen Faktor wird $T$ 1000-mal zu klein.'));
+    if (given === 'nm') c.unshift(chk(ans * 1e-9, `Du hast $λ_{max}$ in nm eingesetzt. Erst in Meter umrechnen: $${n0(lam * 1e9)}\\,\\text{nm} = ${sciTex(lam)}\\,\\text{m}$.`), chk(ans * 1e-6, 'Du hast $λ_{max}$ in µm umgerechnet, aber dann nicht in Meter. Erst in Meter umrechnen.'), chk(ans * 1e-3, `Nano heißt $10^{−9}$, nicht $10^{−6}$: $λ_{max} = ${n0(lam * 1e9)}\\,\\text{nm} = ${sciTex(lam)}\\,\\text{m}$. Mit dem falschen Faktor wird $T$ 1000-mal zu klein.`));
     if (given === 'µm') c.unshift(chk(ans * 1e-6, `Du hast $λ_{max}$ in µm eingesetzt. Erst in Meter umrechnen: $${fmt(lam * 1e6, 2)}\\,\\text{µm} = ${sciTex(lam)}\\,\\text{m}$.`));
     // nur, solange sich °C und K deutlich unterscheiden (bei sehr heißen Sternen liegt T − 273 innerhalb der Toleranz)
     if (ans < 6000) c.push(chk(ans - 273, 'Das ist die Temperatur in °C. Wien liefert direkt Kelvin – nichts abziehen.'));
@@ -81,7 +81,7 @@
         ['Resi schmiedet ein Eisen in Gelbglut bei', 1050, 1250],
         ['Der Glühfaden einer Glühbirne hat etwa', 2400, 2600]]);
       const C = W7.between(r, o[1], o[2], 10);
-      const T = C + 273.15, ans = B / T * 1e6;
+      const T = C + 273, ans = B / T * 1e6;
       return { kind: 'num', type: 'glowC', given: { C },
         q: `${o[0]} $${n0(C)}\\,\\text{°C}$. Bei welcher Wellenlänge liegt das Strahlungsmaximum? Gib $λ_{max}$ in µm an.`,
         unit: 'µm', answer: ans, checks: lamChecks(ans, 'µm', 1e-6, T, C),
@@ -117,7 +117,7 @@
     coolC(r) {
       const o = W7.pick(r, [['Die Haut eines Menschen hat etwa', 32, 35], ['Ein Pizzaofen hat innen etwa', 380, 450], ['Die Erdoberfläche hat im Mittel etwa', 14, 16], ['Eine heiße, aber nicht glühende Herdplatte hat etwa', 250, 350]]);
       const C = W7.between(r, o[1], o[2], o[2] - o[1] > 20 ? 10 : 1);
-      const T = C + 273.15, ans = B / T * 1e6;
+      const T = C + 273, ans = B / T * 1e6;
       return { kind: 'num', type: 'coolC', given: { C },
         q: `${o[0]} $${n0(C)}\\,\\text{°C}$. Bei welcher Wellenlänge liegt das Maximum der Wärmestrahlung? Gib $λ_{max}$ in µm an.`,
         unit: 'µm', answer: ans, checks: lamChecks(ans, 'µm', 1e-6, T, C),

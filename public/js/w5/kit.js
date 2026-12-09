@@ -17,6 +17,19 @@ const W5Kit = (() => {
     toni: { who: 'Sanitäter Toni', sprite: 'w5sani' }
   };
   const say = (w, html, scale = 2) => profSays(html, { scale, who: w.who, sprite: w.sprite, over: w.over || null });
+  /** Zahlen zählen hoch, wenn ein „?“ aufgedeckt wird. Reine Anzeige: Der Text steht schon fest, am Ende steht genau er da.
+      prev = Texte der .big-num vor dem Neuaufbau; box._hold verhindert, dass ein Neuaufbau die Zählung überschreibt. */
+  function reveal(box, prev) {
+    if (typeof Fx === 'undefined' || !Fx.countUp || !box) return;
+    [...box.querySelectorAll('.big-num')].forEach((el, i) => {
+      const m = /^(-?\d+(?:,\d+)?)(\D.*)?$/.exec(el.textContent);
+      if (prev[i] !== '?' || !m) return;
+      const to = parseFloat(m[1].replace(',', '.')), dec = m[1].includes(',') ? m[1].split(',')[1].length : 0, tail = m[2] || '';
+      if (!Number.isFinite(to)) return;
+      box._hold = performance.now() + 700;
+      Fx.countUp(el, 0, to, { ms: 600, fmt: v => v.toFixed(dec).replace('.', ',') + tail });
+    });
+  }
   /** Bonus-Schild: Bonus ist sichtbar markiert und nie Pflicht */
   const bonus = (text = 'Bonus') => h('span', { class: 'w5-bonus' }, text);
 
@@ -279,5 +292,5 @@ const W5Kit = (() => {
     return card;
   }
 
-  return { ZW_OVER, WHO, say, bonus, spr, txt, arrow, wrap, crestsSvg, colors, palette, rr, arrowCv, label, NUM, nmRGB, nmColor, specStrip, fine, afterNote, card, flow, sliderCard };
+  return { ZW_OVER, WHO, say, bonus, spr, txt, arrow, wrap, crestsSvg, colors, palette, rr, arrowCv, label, NUM, nmRGB, nmColor, specStrip, fine, reveal, afterNote, card, flow, sliderCard };
 })();

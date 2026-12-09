@@ -11,6 +11,7 @@ function topbar({ title, sub = '', back = 'karte', backLabel = 'Zurück', right 
     back ? h('button', { class: 'btn small', onclick: () => { Sound.play('click'); Router.back(back); }, 'aria-label': backLabel }, h('span', { class: 'pixel', 'aria-hidden': 'true' }, '←'), h('span', { class: 'bl' }, backLabel)) : null,
     h('div', { class: 'title', html: `${esc(title)}${sub ? `<small>${esc(sub)}</small>` : ''}` }),
     right,
+    typeof musicBtn === 'function' ? musicBtn() : null,
     typeof soundBtn === 'function' ? soundBtn() : null
   );
   return bar;
@@ -21,14 +22,106 @@ function topbar({ title, sub = '', back = 'karte', backLabel = 'Zurück', right 
  * Umriss, Füllung, Versatzschatten und Zipfel sind EIN SVG-Pfad (BubbleTail): kein Loch, keine Doppellinie am Ansatz.
  * Wo der Zipfel sitzt, ergibt sich aus der tatsächlichen Lage der Figur – auch wenn ein Layout sie umstellt.
  */
-function profSays(html, { scale = 3, who = 'Prof. Gamma', sprite = 'prof', over = null, side = 'left' } = {}) {
+function profSays(html, { scale = 3, who = 'Prof. Gamma', sprite = 'prof', over = null, side = 'left', type = true, onNext = null } = {}) {
   const fig = Sprites.el(sprite, scale, { alt: who, over });
   if (fig) { fig.dataset.sprite = sprite; fig.classList.add('prof-fig'); }
   const bubble = h('div', { class: 'bubble', html: `<span class="who">${esc(who)}</span>${rich(html)}` });
   const box = h('div', { class: 'prof' + (side !== 'left' ? ' side-' + side : '') }, fig, bubble);
   BubbleTail.attach(box);
+  if (type) Typewriter.run(bubble, { fig, onNext });
+  else if (onNext) Typewriter.arrow(bubble, onNext);
   return box;
 }
+
+/* ---------------- Schreibmaschine für Sprechblasen ----------------
+   Text erscheint mit 50 Zeichen/s (dezent 100), das Layout steht von Anfang an (noch nicht getippte Zeichen sind
+   unsichtbar, nicht abwesend). Pro Zeichen ein leises Blip in der Tonhöhe der Figur, der Mund (talk) läuft mit.
+   Ein Tipp auf Blase oder Figur zeigt sofort alles. Stufe „aus“ oder Einstellung „Text sofort“: kein Effekt.
+   Formeln, Bilder und andere Bausteine erscheinen als Ganzes. Screenreader lesen von Anfang an den ganzen Text. */
+const Typewriter = (() => {
+  const voice = { prof: 1, einstein: 1.15, karo: 1.3, michelson: .95, morley: .85, w5sani: 1.25, w7resi: 1.1, w8foucault: .9, w9erato: .8, w9tycho: .85, w9galilei: 1, w9kepler: 1.05 };
+  const INLINE = /^(B|STRONG|EM|I|U|SPAN|A|MARK|SMALL|SUB|SUP|Q|ABBR)$/;
+  const atomic = el => !INLINE.test(el.tagName) || el.classList.contains('m') || el.classList.contains('fx') || el.classList.contains('who') || el.hasAttribute('data-atom');
+  const instant = () => (typeof Fx !== 'undefined' && Fx.level() === 'aus') || !!(Store.data.settings && Store.data.settings.textInstant);
+  /** Weiter-Pfeil unten rechts (blinkt; Tipp = onNext) */
+  function arrow(bubble, onNext) {
+    if (!bubble || bubble.querySelector('.tw-next')) return;
+    const b = h('button', { class: 'tw-next', type: 'button', 'aria-label': 'Weiter', html: Sprites.img('arrowNext', 3) });
+    b.addEventListener('click', e => { e.stopPropagation(); if (typeof onNext === 'function') onNext(); });
+    bubble.append(b);
+    const im = b.querySelector('img');
+    if (im && typeof Anim !== 'undefined' && Anim.has('arrowNext.bob')) Anim.play(im, 'arrowNext.bob', { loop: true });
+  }
+  function run(bubble, { fig = null, cps = 50, onNext = null, onDone = null } = {}) {
+    if (!bubble) return { finish() {} };
+    const units = [];
+    // Einheiten sammeln: Textknoten (zeichenweise) und Bausteine (als Ganzes)
+    const walk = node => {
+      for (const n of [...node.childNodes]) {
+        if (n.nodeType === 3) { if (n.data.trim() || n.data.length) units.push({ text: n }); }
+        else if (n.nodeType === 1) { if (n.classList.contains('who') || n.classList.contains('sr-only')) continue; if (atomic(n)) units.push({ el: n }); else walk(n); }
+      }
+    };
+    walk(bubble);
+    const total = units.reduce((s, u) => s + (u.text ? u.text.data.length : 3), 0);
+    const done = () => { if (onNext) arrow(bubble, onNext); if (onDone) try { onDone(); } catch (e) { console.error(e); } };
+    if (instant() || total < 2 || typeof Ticker === 'undefined') { done(); return { finish() {}, get typing() { return false; } }; }
+    // Screenreader: ganzer Text sofort, getippter Teil nur fürs Auge
+    const sr = h('span', { class: 'sr-only' }, bubble.textContent.replace(/\s+/g, ' ').trim());
+    const holders = [];
+    for (const u of units) {
+      if (u.text) {
+        const full = u.text.data, rest = h('span', { class: 'tw-h', 'aria-hidden': 'true' }, full);
+        u.text.data = ''; u.full = full; u.rest = rest; u.text.after(rest); holders.push(rest);
+      } else { u.el.classList.add('tw-h'); }
+    }
+    bubble.setAttribute('aria-busy', 'true');
+    bubble.prepend(sr);
+    const f = fig && fig.dataset ? (fig.dataset.fig || fig.dataset.spr) : '';
+    const pitch = (voice[f] || 1) * (fig && fig.dataset && fig.dataset.over ? .92 : 1);
+    let talking = null;
+    const canTalk = !!(fig && f && typeof Anim !== 'undefined' && Anim.has(f + '.talk'));
+    if (fig) fig._typing = true;
+    // Mund erst starten, wenn die Figur im Dokument hängt (profSays baut die Blase vor dem Einhängen)
+    const talk = () => { if (!talking && canTalk && fig.isConnected) talking = Anim.play(fig, f + '.talk', { loop: true }); };
+    const rate = (typeof Fx !== 'undefined' && Fx.level() === 'dezent' ? 2 : 1) * cps;
+    let shown = 0, ui = 0, ci = 0, acc = 0, ended = false, n = 0;
+    const show = k => {   // k Zeichen weiter
+      while (k > 0 && ui < units.length) {
+        const u = units[ui];
+        if (u.el) { u.el.classList.remove('tw-h'); k -= 3; ui++; ci = 0; continue; }
+        const take = Math.min(k, u.full.length - ci);
+        ci += take; k -= take;
+        u.text.data = u.full.slice(0, ci); u.rest.textContent = u.full.slice(ci);
+        const ch = u.full[ci - 1];
+        if (take && ch && /\S/.test(ch) && (n++ % 2 === 0)) Sound.play('blip', { pitch: pitch * (.96 + Math.random() * .08), vol: .55 });
+        if (ci >= u.full.length) { u.rest.remove(); ui++; ci = 0; }
+      }
+    };
+    const finish = () => {
+      if (ended) return; ended = true;
+      for (; ui < units.length; ui++) { const u = units[ui]; if (u.el) u.el.classList.remove('tw-h'); else { u.text.data = u.full; u.rest.remove(); } ci = 0; }
+      sr.remove(); bubble.removeAttribute('aria-busy');
+      bubble.removeEventListener('click', tap, true); if (fig) { fig.removeEventListener('click', tap, true); fig._typing = false; }
+      if (talking) talking();
+      done();
+    };
+    const tap = e => { if (!ended) { finish(); e.stopPropagation(); e.preventDefault(); } };
+    bubble.addEventListener('click', tap, true);
+    if (fig) fig.addEventListener('click', tap, true);
+    Ticker.add(dt => {
+      if (ended) return false;
+      if (!bubble.isConnected) { if (shown > 0) { finish(); return false; } return; }
+      talk();
+      acc += dt * rate;
+      const k = Math.floor(acc);
+      if (k > 0) { acc -= k; shown += k; show(k); }
+      if (ui >= units.length) { finish(); return false; }
+    });
+    return { finish, get typing() { return !ended; } };
+  }
+  return { run, arrow, voice };
+})();
 
 /* Sprechblase als ein Pfad: abgerundetes Rechteck (Radien aus dem CSS) mit eingesetztem Zipfel.
    Neu berechnet nur bei Größenänderung (ResizeObserver), nie pro Frame. */
@@ -579,14 +672,19 @@ function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
   const worldWasDone = worldComplete(worldId);
   const res = Progress.complete(worldId, modeId, stars);
   if (typeof FbDock !== 'undefined') FbDock.refresh();
-  // Klang: Schularbeit = Noten-Jingle (aus „(n)“ in der Meldung), Welt neu geschafft = lange Fanfare, sonst kurze;
-  // danach je Stern ein Ping (1-2-3 aufsteigend), bei neuer Formel Kritzeln + Glitzern
+  // Klang: Schularbeit = Trommelwirbel, Punkte zählen hoch, die Note knallt als Pixel-Stempel (dann Noten-Jingle);
+  // Welt neu geschafft = lange Fanfare, sonst kurze. Danach je Stern ein Ping (1-2-3 aufsteigend), bei neuer Formel Item-Get.
+  // Nichts davon hält auf: Meldung (mit Note) und Knöpfe sind sofort da.
   const grade = modeId === 'boss' ? +((/\((\d)\)/.exec(msg) || [])[1] || 0) : 0;
+  const bm = grade ? /([\d.,]+) von (\d+) Punkten/.exec(msg) : null;
   const worldNow = !worldWasDone && worldComplete(worldId);
-  Sound.play(grade ? 'grade' : worldNow ? 'worldDone' : 'modeDone', { grade });
+  const lv = Fx.level(), still = lv === 'aus';
+  const roll = grade ? (still ? 0 : lv === 'dezent' ? .55 : 1.1) : 0;
+  if (grade && roll) Sound.play('drumroll', { dur: roll });
+  Sound.play(grade ? 'grade' : worldNow ? 'worldDone' : 'modeDone', { grade, when: roll });
   Haptics.buzz('modeDone');
   const shownStars = starless ? 0 : stars;
-  const t0 = grade ? 1.2 : worldNow ? 1.5 : 1.05;
+  const t0 = grade ? roll + (grade <= 2 ? .8 : .55) : worldNow ? 1.5 : 1.05;
   // Sterne starten leer und füllen sich einzeln, wenn der fliegende Stern landet (Ping + Summen genau dann)
   const starBox = starless ? null : h('div', { html: starsHTML(0, 3, true) });
   const slots = starBox ? $$('img', starBox) : [];
@@ -600,24 +698,103 @@ function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
     setTimeout(() => Haptics.buzz('star'), at * 1000);
   }
   if (starBox) starBox.firstChild.setAttribute('aria-label', `${shownStars} von 3 Sternen`);
-  if (res.newFormulas.length) Sound.play('formula', { when: t0 + shownStars * .28 + .1 });
-  Fx.confetti();
-  Figures.react('amazed', 1200); setTimeout(() => Figures.react('thumbs', 2000), 1250);
+  // Ergebnis wie im Pixel-Game: Fehlversuche und beste Serie dieses Durchgangs (Schularbeit wertet über Punkte)
+  const run = (typeof Juice !== 'undefined' && Juice.run) || { miss: 0, best: 0, t0: Date.now() };
+  const statBox = !grade && (run.miss || run.best) ? h('div', { class: 'clear-stats' },
+    h('span', { class: 'cs' }, h('span', { class: 'cs-k' }, 'Fehlversuche'), h('b', { class: 'cs-v pixel' }, String(run.miss))),
+    h('span', { class: 'cs' }, h('span', { class: 'cs-k' }, 'Beste Serie'), h('b', { class: 'cs-v pixel' }, String(run.best)))) : null;
+  if (statBox && !still) $$('.cs-v', statBox).forEach((el, i) => { const v = i ? run.best : run.miss; if (v > 1) Fx.countUp(el, 0, v, { ms: 420 + i * 120, tick: false }); });
+  const tF = t0 + shownStars * .28 + .1;
   const formulas = allFormulas().filter(f => res.newFormulas.includes(f.id));
+  if (formulas.length) Sound.play('itemGet', { when: tF });
+  if (!grade) Fx.confetti();
+  Figures.cheer();
   const fBlocks = formulas.map(f => h('div', { html: `<b>${esc(f.title)}</b>${f.tex ? TeX.block(f.tex) : f.text ? `<div class="ftext">${rich(f.text)}</div>` : ''}` }));
-  fBlocks.forEach((el, i) => Fx.writeIn(el, Math.round((t0 + shownStars * .28 + .1) * 1000) + i * 250));
+  fBlocks.forEach((el, i) => Fx.writeIn(el, Math.round(tF * 1000) + i * 250));
   if (worldNow) Fx.pendingWorld = worldId; // Karte zeichnet beim nächsten Besuch den Weg zur nächsten Welt
+  // Schularbeit: Punkte und Note (für Screenreader steht beides von Anfang an in der Meldung darunter)
+  let gradeBox = null;
+  if (grade) {
+    const num = h('span', { class: 'gr-num' }, bm ? '0' : '');
+    const slot = h('span', { class: 'gr-slot' });
+    gradeBox = h('div', { class: 'grade-reveal', 'aria-hidden': 'true' },
+      bm ? h('div', { class: 'gr-pts pixel' }, num, ` / ${bm[2]} Punkte`) : null, slot);
+    const got = bm ? parseFloat(bm[1].replace(/\./g, '').replace(',', '.')) : 0;
+    const stampIt = () => {
+      if (!slot.isConnected) return;
+      slot.innerHTML = Sprites.img('orGrade' + grade, 5, { alt: '' });
+      slot.classList.add('in');
+      if (still) return;
+      Sound.play('stamp');
+      if (grade <= 4) { Fx.hitStop(70); Fx.shake(grade <= 2 ? 3 : 2, 160); }
+      const r = slot.getBoundingClientRect();
+      if (grade <= 2) setTimeout(() => Fx.celebrate(worldId, r.left + r.width / 2, r.top + r.height / 2), 120);
+      if (grade === 1) setTimeout(() => Fx.fireworks(), 380);
+      if (grade === 5 && cheer) cheer();
+      else if (typeof Particles !== 'undefined') Particles.burst(r.left + r.width / 2, r.bottom, 'dust', 6);
+    };
+    if (bm) Fx.countUp(num, 0, got, { ms: roll * 1000, fmt: v => v >= got ? bm[1] : String(Math.floor(v)) }).then(stampIt);
+    else setTimeout(stampIt, roll * 1000);
+  }
+  // Nicht genügend: Prof muntert auf (winkt, hüpft), dazu „Nochmal!“ – die Schularbeit beginnt von vorn
+  let cheerBox = null, cheer = null;
+  if (grade === 5) {
+    const fig = frag(Sprites.img('prof', 3, { alt: '' }));
+    cheerBox = h('div', { class: 'cheer-up row' }, fig, h('p', { class: 'cheer-txt' }, 'Kopf hoch! Beim zweiten Anlauf sitzt es. Schau vorher noch ins Fehlerheft.'));
+    cheer = () => {
+      if (!fig.isConnected || typeof Anim === 'undefined') return;
+      Anim.play(fig, 'prof.wave', { onEnd: () => { if (fig.isConnected && Anim.has('prof.jump')) Anim.play(fig, 'prof.jump'); } });
+    };
+    if (still) cheer = null;
+  }
+  // Neue Formel = Item-Fund: Karo hält die Schriftrolle über den Kopf (Glanz, Funken), danach fliegt sie ins Formelheft
+  const scroll = formulas.length ? frag(Sprites.img('itScroll', 4, { alt: '' })) : null;
+  const holder = formulas.length ? frag(Sprites.img('karo', 3, { alt: '' })) : null;
+  if (scroll && !still) setTimeout(() => {
+    if (!scroll.isConnected) return;
+    if (typeof Anim !== 'undefined' && Anim.has('itScroll.unroll')) Anim.play(scroll, 'itScroll.unroll', { onEnd: () => { if (Anim.has('itScroll.shine')) Anim.play(scroll, 'itScroll.shine'); } });
+    if (holder && typeof Anim !== 'undefined' && Anim.has('karo.cheer')) Anim.play(holder, 'karo.cheer');
+    if (typeof Particles !== 'undefined') Particles.at(scroll, 'spark', 8, { at: 'top' });
+    const book = $$('.fbook-top').find(b => b.offsetParent);
+    if (book && Fx.full()) setTimeout(() => {
+      if (!scroll.isConnected) return;
+      const a = Fx.box(scroll), t = Fx.box(book);
+      const fly = h('div', { class: 'fx-star fx-item' }, frag(Sprites.img('itScroll', 2, { alt: '' })));
+      Object.assign(fly.style, { left: a.x + a.w / 2 - 16 + 'px', top: a.y + a.h / 2 - 16 + 'px', '--dx': (t.x + t.w / 2 - a.x - a.w / 2) + 'px', '--dy': (t.y + t.h / 2 - a.y - a.h / 2) + 'px' });
+      Fx.put(fly, 460);
+      setTimeout(() => { Sound.play('fbook'); Fx.pulse(book, 'got', 400); }, 430);
+    }, 1500);
+  }, Math.round(tF * 1000));
+  // Themen-Feier der Welt bei jedem Abschluss mit Sternen, wenn der letzte Stern landet (Welt neu geschafft: schon beim ersten)
+  if (!grade && shownStars && !worldNow && starBox) setTimeout(() => {
+    if (!starBox.isConnected) return;
+    const r = starBox.getBoundingClientRect();
+    Fx.celebrate(worldId, r.left + r.width / 2, r.top + r.height / 2);
+  }, Math.round(tF * 1000));
+  if (worldNow) setTimeout(() => Fx.celebrate(worldId), Math.round(t0 * 1000));
+  // Musik-Belohnung: 8 Takte Zusatzstimme nach jedem geschafften Modus (nicht nach „Nicht genügend“)
+  if (typeof Music !== 'undefined' && Music.reward && grade !== 5) setTimeout(() => Music.reward(), Math.round((t0 + .9) * 1000));
+  const detail = { world: worldId, mode: modeId, stars: shownStars, firstTime: !!res.firstTime, grade, mistakes: run.miss, bestStreak: run.best, ms: Date.now() - run.t0 };
+  setTimeout(() => {
+    document.dispatchEvent(new CustomEvent('kk-mode-done', { detail }));
+    if (worldNow) document.dispatchEvent(new CustomEvent('kk-world-done', { detail: { world: worldId } }));
+  }, 0);
   const box = h('div', { class: 'modal tape stack center fx-page' },
-    h('h2', { class: 'ink' }, 'Geschafft!'),
+    h('h2', { class: 'clear-banner pixel' }, grade === 5 ? 'Abgegeben' : grade ? 'Schularbeit geschafft!' : worldNow ? 'Welt geschafft!' : 'Modus geschafft!'),
+    gradeBox,
     starBox,
+    statBox,
     h('p', { html: rich(msg || `Du hast **${esc(m.title)}** abgeschlossen.`) }),
+    cheerBox,
     res.improved && !res.firstTime && !starless ? h('p', { class: 'muted' }, 'Neuer Bestwert!') : null,
     formulas.length ? h('div', { class: 'note stack-s', style: { textAlign: 'left' } },
-      h('div', { class: 'pixel ink' }, formulas.length === 1 ? 'Diese Formel hast du geübt:' : 'Diese Formeln hast du geübt:'),
+      h('div', { class: 'pixel ink item-get' }, h('span', { class: 'ig-hold' }, scroll, holder),
+        h('span', {}, formulas.length === 1 ? `Du hast die Formel „${formulas[0].title}“ erhalten!` : `Du hast ${formulas.length} Formeln erhalten!`)),
       ...fBlocks
     ) : null,
     h('div', { class: 'row', style: { justifyContent: 'center' } },
-      h('button', { class: 'btn primary', onclick: () => Router.back(worldId) }, 'Zur Welt ' + w.num),
+      grade === 5 ? h('button', { class: 'btn primary', onclick: () => { Overlay.closeAll(); Router.go(worldId + '-' + modeId); } }, 'Nochmal!') : null,
+      h('button', { class: 'btn' + (grade === 5 ? '' : ' primary'), onclick: () => Router.back(worldId) }, 'Zur Welt ' + w.num),
       formulas.length ? h('button', { class: 'btn', onclick: () => Router.go('formelheft') }, 'Formelheft') : null,
       h('button', { class: 'btn ghost', onclick: () => Overlay.closeAll() }, 'Hier bleiben')
     )
@@ -793,6 +970,47 @@ Router.after.push(() => {
 });
 
 /**
+ * Segmentierte Pixel-Leiste: el = pxBar(wert, max, { label, from, segs }).
+ * Segmente = segs (Standard max, höchstens 30). Ist from < wert, füllen sich die neuen Segmente
+ * nacheinander mit Tick (dezent: ohne Bewegung, aus: sofort, ohne Ton). el.set(v, { tick }) stellt nach.
+ */
+function pxBar(value, max, { label = '', from = value, segs = max } = {}) {
+  const n = clamp(Math.round(segs) || 1, 1, 30);
+  const el = h('span', { class: 'pxbar', role: 'progressbar', 'aria-valuemin': '0' });
+  const cells = Array.from({ length: n }, () => h('i'));
+  el.append(...cells);
+  const cnt = v => Math.round(n * (max ? clamp(v, 0, max) / max : 0));
+  let shown = 0;
+  el.set = (v, { tick = true, cur = -1 } = {}) => {
+    const to = cnt(v), lv = Fx.level();
+    el.setAttribute('aria-valuemax', String(max));
+    el.setAttribute('aria-valuenow', String(v));
+    el.setAttribute('aria-label', label ? `${label}: ${v} von ${max}` : `${v} von ${max}`);
+    cells.forEach((c, k) => c.classList.toggle('cur', k === cur));
+    if (to <= shown || !tick || lv === 'aus') {
+      cells.forEach((c, k) => c.classList.toggle('on', k < to));
+      shown = to; return el;
+    }
+    cells.forEach((c, k) => c.classList.toggle('on', k < shown));
+    for (let k = shown; k < to; k++) {
+      let t = setTimeout(() => {
+        t = null; Fx.stops.delete(stop);
+        if (!el.isConnected) return;
+        cells[k].classList.add('on', 'in');
+        Sound.play('countTick', { pitch: .9 + .5 * (k + 1) / n, force: true, el: cells[k] });
+      }, 160 + (k - shown) * 70);
+      const stop = () => { if (t) { clearTimeout(t); t = null; } cells[k].classList.add('on'); Fx.stops.delete(stop); };
+      Fx.stops.add(stop);
+    }
+    shown = to;
+    return el;
+  };
+  cells.forEach((c, k) => c.classList.toggle('on', k < cnt(from)));
+  shown = cnt(from);
+  return el.set(value);
+}
+
+/**
  * Eine Frage pro Screen: st = qSteps({ label, total, onShow }); root.append(st.el); st.add(karte).
  * Sichtbar ist immer nur ein Eintrag (Frage-Karte oder eine Hülle, die eine Frage-Karte enthält).
  * Blättern mit „Zurück“/„Weiter“ (kein Wischen). Neue Fragen erscheinen erst nach „Weiter“ (der Knopf
@@ -802,7 +1020,9 @@ Router.after.push(() => {
  * die Knöpfe nach einer Antwort, wenn alle Fragen von Anfang an drin sind (freies Blättern, z. B. Schularbeit).
  */
 function qSteps({ label = 'Frage', total = 0, onShow = null } = {}) {
-  const head = h('div', { class: 'qsteps-head pixel', 'aria-live': 'polite' });
+  const headTxt = h('span', { 'aria-live': 'polite' });
+  let bar = null, barN = 0;
+  const head = h('div', { class: 'qsteps-head pixel' }, headTxt);
   const stage = h('div', { class: 'qsteps-stage' });
   const prev = h('button', { class: 'btn small', type: 'button' }, '← Zurück');
   const pos = h('span', { class: 'qsteps-pos pixel' });
@@ -826,7 +1046,13 @@ function qSteps({ label = 'Frage', total = 0, onShow = null } = {}) {
     i = clamp(k, 0, cards.length - 1);
     cards.forEach((c, j) => { c.hidden = j !== i; });
     const n = Math.max(total, cards.length);
-    head.textContent = `${label} ${i + 1} von ${n}`;
+    headTxt.textContent = `${label} ${i + 1} von ${n}`;
+    // Pixel-Leiste: ein Segment je Frage, gelöste gefüllt (neu gelöste mit Tick), die gezeigte umrandet
+    const solvedN = cards.reduce((a, c) => a + (solvedOf(c) ? 1 : 0), 0);
+    if (n >= 2 && n <= 30) {
+      if (!bar || barN !== n) { if (bar) bar.remove(); bar = pxBar(solvedN, n, { label: 'Gelöst' }); barN = n; head.append(bar); bar.set(solvedN, { tick: false, cur: i }); }
+      else bar.set(solvedN, { tick: before >= 0, cur: i });
+    } else if (bar) { bar.remove(); bar = null; barN = 0; }
     pos.textContent = `${i + 1} / ${n}`;
     prev.disabled = i === 0;
     next.disabled = i >= cards.length - 1;

@@ -57,7 +57,7 @@
       opts: [
         { t: 'Beide denselben Wert, $166{,}7\\,\\text{ns}$ – für den Zug trifft das Licht also gleichzeitig ein.', ok: true, why: 'Im Bahnsteigsystem geht die hintere Uhr vor (beim Blitz $+100\\,\\text{ns}$), die vordere nach ($−100\\,\\text{ns}$). In den $250\\,\\text{ns}$ Bahnsteigzeit zwischen den Treffern läuft die bewegte vordere Uhr $250/1{,}25 = 200\\,\\text{ns}$ weiter und holt genau auf. Beide Beschreibungen passen zusammen.' },
         { t: 'Die hintere $83{,}3\\,\\text{ns}$ und die vordere $333{,}3\\,\\text{ns}$, genau wie die Bahnsteig-Zeitstempel.', why: 'Das sind die **Bahnsteig**-Zeitstempel. Die Zuguhren gehen im Bahnsteigsystem langsamer und sind gegeneinander versetzt.' },
-        { t: 'Die vordere zeigt $250\\,\\text{ns}$ mehr als die hintere, weil das Licht vorne später eintrifft.', why: 'Die vordere Uhr startete im Bahnsteigsystem $200\\,\\text{ns}$ im Rückstand und läuft bis zum Eintreffen genau $200\\,\\text{ns}$ weiter. Beim Eintreffen zeigen beide gleich viel.' }
+        { t: 'Die vordere zeigt $250\\,\\text{ns}$ mehr als die hintere, weil das Licht vorne später eintrifft.', why: 'Die vordere Uhr liegt im Bahnsteigsystem $200\\,\\text{ns}$ hinter der hinteren und läuft in den $250\\,\\text{ns}$ zwischen den beiden Treffern genau $250/1{,}25 = 200\\,\\text{ns}$ weiter. Beim Eintreffen zeigen beide gleich viel.' }
       ],
       hint: 'Vergleiche, was die Zuguhr am jeweiligen Treffpunkt zeigt.' },
     { kind: 'run', need: { view: 'any', beta: 0 },
@@ -88,14 +88,14 @@
     const viewSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Bezugssystem' });
     [['train', 'Zugsystem'], ['platform', 'Bahnsteigsystem']].forEach(([k, l]) => {
       const b = h('button', { class: 'chip', type: 'button', 'aria-pressed': String(view === k), 'data-view': k }, l);
-      b.addEventListener('click', () => { view = k; $$('.chip', viewSeg).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.view === k))); reset(); F.persist(); Sound.play('click'); });
+      b.addEventListener('click', () => { view = k; $$('.chip', viewSeg).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.view === k))); reset(); F.persist(); });
       viewSeg.append(b);
     });
     const vSlider = slider({ id: 'w3-lamp-v', label: 'Zuggeschwindigkeit $v$', min: 0, max: .9, step: .05, value: beta, show: b => `${fmt(b, 2)} c`, oninput: b => { beta = Math.round(b * 100) / 100; reset(); F.persist(); } });
     const fireBtn = h('button', { class: 'btn primary', type: 'button' }, 'Blitz!');
     const resetBtn = h('button', { class: 'btn small', type: 'button' }, 'Zurücksetzen');
     fireBtn.addEventListener('click', fire);
-    resetBtn.addEventListener('click', () => { reset(); Sound.play('click'); });
+    resetBtn.addEventListener('click', reset);
     const controls = h('div', { class: 'sheet stack-s w3-controls' },
       h('h3', {}, 'Steuerung'), viewSeg, vSlider,
       h('div', { class: 'row' }, fireBtn, resetBtn),
@@ -184,6 +184,7 @@
 
       // Zug
       D.trainCv(c, k, toPx(xb), yTrain, toPx(xf) - toPx(xb), hTrain);
+      if (phase === 'run' && view === 'platform') D.motionLinesCv(c, k, toPx(xb), yTrain, hTrain, beta, performance.now());
       // Lampe
       const lx = toPx(xc);
       if (lampImg) { c.save(); c.imageSmoothingEnabled = false; const s = Math.max(2, Math.round(2 * u)); c.drawImage(lampImg, lx - lampImg.width * s / 2, yTrain + 4, lampImg.width * s, lampImg.height * s); c.restore(); }
@@ -198,10 +199,11 @@
         c.beginPath(); c.moveTo(toPx(xe), yBeam); c.lineTo(toPx(pb), yBeam); c.stroke();
         c.beginPath(); c.moveTo(toPx(xe), yBeam); c.lineTo(toPx(pf), yBeam); c.stroke();
         c.fillStyle = k.beam; c.strokeStyle = k.text; c.lineWidth = 1.2;
-        if (T < res.back) { c.beginPath(); c.arc(toPx(pb), yBeam, 5, 0, Math.PI * 2); c.fill(); c.stroke(); }
-        if (T < res.front) { c.beginPath(); c.arc(toPx(pf), yBeam, 5, 0, Math.PI * 2); c.fill(); c.stroke(); }
         if (T < 25) { c.globalAlpha = 1 - T / 25; c.beginPath(); c.arc(toPx(xe), yBeam, 14, 0, Math.PI * 2); c.fill(); }
         c.restore();
+        // Deko: Photonen als leuchtende Pixel mit Schweif (nur auf die berechneten Orte gesetzt)
+        if (T < res.back) D.photonCv(c, k, toPx(pb), yBeam, -1, u);
+        if (T < res.front) D.photonCv(c, k, toPx(pf), yBeam, 1, u);
       }
 
       // Treffer markieren: Ort des Eintreffens (fest im gewählten System) + kurzer Zeitstempel
@@ -237,6 +239,7 @@
     /* ---------- Ablauf ---------- */
     function reset() {
       T = 0; phase = 'idle'; hit = { back: null, front: null };
+      Sound.cancel('w3Ping'); // vorgeplante Pings eines abgebrochenen Blitzes sind falsch
       if (stampEl) { stampEl.remove(); stampEl = null; }
       fireBtn.disabled = false;
       renderHits();
@@ -277,6 +280,7 @@
       stampEl = h('div', { class: 'stamp stay' + (same ? '' : ' no') }, h('span', { class: 'stamp-ink' }, same ? 'GLEICHZEITIG' : 'NICHT GLEICHZEITIG'));
       hitBar.append(stampEl);
       Sound.play('stamp');
+      if (stampEl && D.decoOn() && typeof Particles !== 'undefined') { Particles.at(stampEl, same ? 'stars' : 'spark', 8); if (same) Fx.hitStop(60); }
       renderValues();
       const r = flashResult(view, beta);
       ctx.setHelp({ values: Object.assign(labValues(), { 'letzter Blitz': r.said }) });
@@ -288,12 +292,18 @@
     }
 
     /* ---------- Zeitstempel unter der Bühne ---------- */
+    /* Zeitstempel zählt beim ersten Erscheinen kurz hoch (Deko; der Wert selbst steht im Zustand) */
+    function valueEl(w, tl) {
+      const el = h('span', { html: rich(`${tl} = **${D.ns(hit[w].t)}**`) });
+      if (!hit[w].shown) { hit[w].shown = true; D.countTo($('b, strong', el), hit[w].t); }
+      return el;
+    }
     function renderHits() {
       hitBar.innerHTML = '';
       const tl = view === 'train' ? 't′' : 't';
       const cell = (name, w) => h('div', { class: 'w3-hit' + (hit[w] ? ' on' : '') },
         h('span', { class: 'pixel' }, name),
-        hit[w] ? h('span', { html: rich(`${tl} = **${D.ns(hit[w].t)}**`) }) : h('span', { class: 'muted' }, phase === 'run' ? 'Licht unterwegs …' : 'noch kein Licht'),
+        hit[w] ? valueEl(w, tl) : h('span', { class: 'muted' }, phase === 'run' ? 'Licht unterwegs …' : 'noch kein Licht'),
         hit[w] ? h('small', { class: 'muted' }, `Zuguhr dort: ${D.ns(hit[w].clock)}`) : null);
       hitBar.append(cell('Eintreffen hinten', 'back'), cell('Eintreffen vorne', 'front'));
       if (stampEl) hitBar.append(stampEl);

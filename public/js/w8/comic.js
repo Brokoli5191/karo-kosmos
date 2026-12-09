@@ -47,6 +47,9 @@
     return s;
   }
 
+  /** Bewegungslinien hinter einem schnellen Objekt (reine Deko): drei Striche von x nach links, Länge ∝ Tempo */
+  const speedLines = (x, y, len, gap = 8) => [0, 1, 2].map(k => `<line x1="${x - 4 - k * 5}" y1="${y + (k - 1) * gap}" x2="${x - 4 - k * 5 - len * (k === 1 ? 1 : .65)}" y2="${y + (k - 1) * gap}" class="st-text w8-speed" pathLength="1" style="--d:${400 + k * 90}ms"/>`).join('');
+
   const SCENES = {
     title: () => wrap(`
       <line x1="6" y1="150" x2="314" y2="150" class="st-text"/>
@@ -72,9 +75,11 @@
       <line x1="6" y1="132" x2="314" y2="132" class="st-text"/>
       <rect x="40" y="40" width="150" height="32" rx="6" class="fl-sheet st-text" stroke-width="2.2"/>
       ${[0, 1, 2, 3].map(k => `<rect x="${48 + k * 36}" y="46" width="26" height="12" rx="2" class="fl-water"/>`).join('')}
+      ${speedLines(40, 56, 26)}
       ${arrow(196, 56, 244, 56, 'st-ink thick')}${txt(250, 60, 'v = 30 m/s', 'svm')}
       <rect x="70" y="104" width="54" height="22" rx="8" class="fl-red"/>
       <circle cx="82" cy="128" r="5" class="fl-ink"/><circle cx="112" cy="128" r="5" class="fl-ink"/>
+      ${speedLines(70, 115, 30, 6)}
       ${arrow(130, 112, 190, 112, 'st-red thick')}${txt(196, 116, 'u = 35 m/s', 'svm red')}
       ${txt(14, 22, 'Zug und Auto, beide relativ zum Boden', 'svt')}
       ${txt(14, 160, solved ? 'u′ = u − v = 35 − 30 = 5 m/s' : 'u′ = u − v = ?', 'svm big ink')}`),
@@ -100,6 +105,7 @@
       ${[0, 1, 2, 3].map(k => `<rect x="${52 + k * 50}" y="66" width="38" height="26" rx="3" class="fl-water"/>`).join('')}
       <circle cx="80" cy="140" r="10" class="fl-ink"/><circle cx="220" cy="140" r="10" class="fl-ink"/>
       <g transform="rotate(14 150 132)">${spr('prof', 130, 78, 2, '', ZWO)}</g>
+      ${speedLines(40, 96, 22, 10)}
       ${arrow(270, 70, 300, 70, 'st-ink')}${txt(270, 60, 'Fahrt', 'svt tiny')}
       ${arrow(150, 40, 110, 40, 'st-ink thick')}${txt(60, 34, 'a (Bremsen)', 'svm')}
       ${arrow(152, 112, 196, 112, 'st-red dash')}${txt(172, 106, 'Scheinkraft', 'svt tiny red')}
@@ -276,7 +282,7 @@
           { t: 'Auf einer Kurve, in Wurfrichtung gesehen nach links abgelenkt.', why: 'Bei Drehung gegen den Uhrzeigersinn dreht sich das Ringelspiel unter dem Ball nach links weg – relativ dazu weicht der Ball nach rechts ab.' },
           { t: 'Genau geradeaus durch die Mitte, so wie er ihn absichtlich geworfen hat.', why: 'Gerade ist die Bahn nur von außen. Zweistein dreht sich mit – für ihn krümmt sich die Bahn.' }
         ], hint: 'Das Ringelspiel dreht sich unter dem fliegenden Ball weiter.' } },
-    { s: 'coriolis', cap: 'Im rotierenden System wird jeder **bewegte** Körper seitlich abgelenkt: die **Corioliskraft**, ebenfalls eine Scheinkraft. Dreht sich das System gegen den Uhrzeigersinn (von oben), lenkt sie nach **rechts** ab. Ihr Betrag in der Schulform (für $v ⟂ ω$): $F = 2·m·v·ω$.',
+    { s: 'coriolis', cap: 'Im rotierenden System wird ein **bewegter** Körper seitlich abgelenkt (außer er bewegt sich parallel zur Drehachse): die **Corioliskraft**, ebenfalls eine Scheinkraft. Dreht sich das System gegen den Uhrzeigersinn (von oben), lenkt sie nach **rechts** ab. Ihr Betrag in der Schulform (für $v ⟂ ω$): $F = 2·m·v·ω$.',
       q: { q: 'Ein Ringelspiel dreht sich im Uhrzeigersinn (von oben). Zweistein rollt eine Kugel über den Boden des Ringelspiels. Wohin lenkt die Corioliskraft sie in seinem mitrotierenden System ab, in Bewegungsrichtung gesehen?',
         opts: [
           { t: 'Nach links, es dreht im Uhrzeigersinn.', ok: true, why: 'Genau: umgekehrter Drehsinn, umgekehrte Ablenkung. Gegen den Uhrzeigersinn nach rechts, im Uhrzeigersinn nach links.' },
@@ -322,6 +328,37 @@
     const count = h('div', { class: 'comic-count pixel' });
     root.append(stage, h('div', { class: 'comic-nav' }, prev, count, next), h('p', { class: 'kbd-hint center' }, 'Tippen oder Pfeiltasten.'));
 
+    /* ---- Deko: Strich-für-Strich-Zeichnen, poppende Blasen, Parallaxe (nur Darstellung) ---- */
+    const decoOn = () => Fx.level() !== 'aus';
+    function drawIn(sc) {
+      const els = [...sc.querySelectorAll('line.st-text, line.st-ink, polyline.st-ink, polyline.st-red, path.st-ink, path.st-red, circle.st-ink2, g.st-ink > *, g.st-red > *')]
+        .filter(e => !/\bdash\b/.test(e.getAttribute('class') || '') && !(e.parentNode.getAttribute && /\bdash\b/.test(e.parentNode.getAttribute('class') || '')));
+      els.slice(0, 24).forEach((e, i) => {
+        e.setAttribute('pathLength', '1');
+        e.classList.add('kk-draw');
+        if (!e.style.getPropertyValue('--d')) e.style.setProperty('--d', (i * 60) + 'ms');
+      });
+      sc.querySelectorAll('.w8-speed').forEach(e => e.classList.add('kk-draw'));
+    }
+    function popBubbles(panel) {
+      panel.querySelectorAll('.prof .bubble').forEach((b, i) => { b.classList.add('kk-pop'); b.style.setProperty('--d', (350 + i * 250) + 'ms'); });
+    }
+    function parallax() {
+      const el = h('div', { class: 'w8-par', 'aria-hidden': 'true', html: W8.doodles() });
+      parEls.push(el);
+      return el;
+    }
+    const parEls = [];
+    function parNow() {
+      const sc = stage.querySelector('.scene');
+      const par = parEls[parEls.length - 1];
+      if (!sc || !par) return;
+      if (!decoOn()) { par.style.transform = ''; return; }
+      // Kritzel wandern mit 25 % des Scrollwegs: langsamer als der Vordergrund
+      par.style.transform = `translateY(${Math.round(sc.getBoundingClientRect().top * .25)}px)`;
+    }
+    window.addEventListener('scroll', parNow, { passive: true });
+
     function persist() {
       if (ended) return; // nach dem Abschluss nichts mehr speichern
       Store.data.parts['w8/comic'] = { page: idx, solved: [...solved], mistakes };
@@ -332,7 +369,14 @@
       // Ohne Frage-Karte bekommt Claude den Bildtext (ohne Bildnummer: Claude kennt das Spiel nicht)
       ctx.setHelp({ task: plain(P.cap), answer: '', feedback: '', values: {} });
       stage.innerHTML = '';
-      const scene = h('div', { class: 'scene', html: SCENES[P.s](isSolved) });
+      const scene = h('div', { class: 'scene' });
+      const par = parallax();
+      const setScene = (solvedNow, animate) => {
+        scene.innerHTML = SCENES[P.s](solvedNow);
+        if (animate) drawIn(scene);
+        scene.prepend(par);
+      };
+      setScene(isSolved, true);
       const after = h('div');
       const sayAfter = () => { after.innerHTML = ''; if (P.sayAfter) after.append(W8.say(P.sayAfter.p, P.sayAfter.html)); };
       const panel = h('article', { class: 'panel' + (dir ? (dir > 0 ? ' in-r' : ' in-l') : '') },
@@ -345,7 +389,7 @@
           q: P.q.q, label: P.q.label || 'Vorhersage', opts: P.q.opts, hint: P.q.hint, compact: true, done: isSolved,
           onDone: () => {
             solved.add(here); persist(); updateNav();
-            scene.innerHTML = SCENES[P.s](true); // erst jetzt zeigt die Szene, was passiert
+            Sound.play('w8Reveal', { when: .3 }); setScene(true, false); // erst jetzt zeigt die Szene, was passiert
             sayAfter();
           }
         });
@@ -353,7 +397,9 @@
         if (!isSolved) liveMiss(card, d => { mistakes += d; persist(); });
         panel.append(h('div', { class: 'cq' }, card));
       }
+      popBubbles(panel);
       stage.append(panel);
+      parNow();
       updateNav();
       persist();
     }
@@ -379,7 +425,7 @@
         if (idx === 0) return;
         idx--;
       }
-      Sound.play('click');
+      Sound.play('w8Turn');
       show(d);
       stage.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
     }
@@ -393,7 +439,7 @@
     };
     document.addEventListener('keydown', onKey);
     show(0);
-    return () => document.removeEventListener('keydown', onKey);
+    return () => { document.removeEventListener('keydown', onKey); window.removeEventListener('scroll', parNow); };
   }
   render.data = { PANELS }; // für die Tests (Node, ohne DOM)
   registerMode('w8', 'comic', render);

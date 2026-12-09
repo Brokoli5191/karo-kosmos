@@ -172,17 +172,29 @@
     }
     const claimTask = K => `Paradox-Behauptung (${K.who}): ${plain(K.claim)}`;
     const scene = (card, k) => W4.scene(card, `Fall ${k + 1}: ${CASES[k].title}`, `**Kläger: ${CASES[k].who}.** ${CASES[k].claim}`);
-    function verdictBox(K) {
-      return h('div', { class: 'note court-verdict stack-s' }, h('span', { class: 'pixel ink' }, 'Urteil'), h('div', { html: rich(K.verdict) }),
-        h('div', { class: 'stamp stay', 'aria-hidden': 'true' }, h('span', { class: 'stamp-ink' }, 'ABGEWIESEN')));
+    // Fehlversuche sofort zählen und speichern: Neuladen vor dem Lösen löscht sie nicht
+    const miss = d => { mistakes += d; showTally(); persist(); };
+    const timers = new Set();
+    function verdictBox(K, fresh = false) {
+      const stampEl = h('div', { class: 'stamp stay' + (fresh ? ' w4-drop' : ''), 'aria-hidden': 'true' }, h('span', { class: 'stamp-ink' }, 'ABGEWIESEN'));
+      const box = h('div', { class: 'note court-verdict stack-s' }, h('span', { class: 'pixel ink' }, 'Urteil'), h('div', { html: rich(K.verdict) }), stampEl);
+      if (fresh) {
+        // Hammerschlag: Der Stempel fällt von oben, beim Aufprall Klang, Staub und kleines Wackeln (Fx-Stufen regeln die Stärke)
+        Sound.play('w4Hammer');
+        const id = setTimeout(() => { timers.delete(id); if (!stampEl.isConnected) return; Haptics.buzz(12); Fx.shake(2, 150); Particles.at(stampEl, 'dust', 6); }, 240);
+        timers.add(id);
+      }
+      return box;
     }
     /* Frage 1 je Fall: Welcher Effekt? */
     function effectCard(k, done, next) {
       const K = CASES[k];
       const card = mcq({ q: K.effQ, label: 'Welcher Effekt?', opts: effOpts(K), hint: 'Geht es um eine Dauer, eine Länge oder um „gleichzeitig an verschiedenen Orten“?',
         task: `${claimTask(K)} ${plain(K.effQ)} Zur Wahl stehen: Zeitdilatation, Längenkontraktion, Relativität der Gleichzeitigkeit.`, done,
-        onDone: (f, m) => { mistakes += m; showTally(); next(); } });
-      return askCtx(scene(card, k), { lab: false, about: `${K.title}: ${plain(K.effQ)}` }, false);
+        onDone: () => { next(); } });
+      askCtx(scene(card, k), { lab: false, about: `${K.title}: ${plain(K.effQ)}` }, false);
+      if (!done) liveMiss(card, miss);
+      return card;
     }
     /* Frage 2 je Fall: Welche Annahme ist falsch? Danach das Urteil in der Karte. */
     function assumeCard(k, done, next) {
@@ -190,9 +202,11 @@
       const q = 'Welche Annahme des Klägers ist falsch?';
       const card = mcq({ q, label: 'Welche Annahme ist falsch?', opts: K.assume, hint: K.assumeHint || 'Zwei der drei Aussagen stimmen. Welche schmuggelt etwas Absolutes ein?',
         task: `${claimTask(K)} ${q} (Genau eine der Aussagen ist falsch.)`, done,
-        onDone: (f, m) => { mistakes += m; showTally(); card.add(verdictBox(K)); askCtx(card, { feedback: plain(K.assume.find(o => o.ok).why) + ' Urteil: ' + plain(K.verdict) }); next(); } });
+        onDone: () => { card.add(verdictBox(K, true)); askCtx(card, { feedback: plain(K.assume.find(o => o.ok).why) + ' Urteil: ' + plain(K.verdict) }); next(); } });
       if (done) card.add(verdictBox(K));
-      return askCtx(scene(card, k), { lab: false, about: `${K.title}: ${q}` }, false);
+      askCtx(scene(card, k), { lab: false, about: `${K.title}: ${q}` }, false);
+      if (!done) liveMiss(card, miss);
+      return card;
     }
     function startFlow() {
       box.innerHTML = '';
@@ -225,5 +239,6 @@
     }
     showTally();
     startFlow();
+    return () => { timers.forEach(clearTimeout); timers.clear(); };
   });
 })();

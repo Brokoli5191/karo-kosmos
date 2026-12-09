@@ -41,7 +41,7 @@
       if (playing) { stopPlay(); P.save(); return; }
       if (beta === 0) { toast('Bei v = 0 bewegt sich der Stab nicht.'); return; }
       if (x <= XMIN_ROD + 1e-9) { x = XSTART; slX.set(x); }
-      playing = true; readout.setAttribute('aria-live', 'off'); playBtn.textContent = 'Pause'; STG.redraw();
+      playing = true; readout.setAttribute('aria-live', 'off'); playBtn.textContent = 'Pause'; redrawNow();
     });
     resetBtn.addEventListener('click', () => { stopPlay(); x = XSTART; slX.set(x); Sound.play('click'); changed(); });
     const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Anzeige' });
@@ -68,9 +68,19 @@
       const ox = Math.max(8 + 1.1 * k, (W - (XMAX + 1.1) * k) / 2 + 1.1 * k), oy = H / 2 + 2;
       return { W, H, k, ox, oy, at: (X, y) => [ox + k * X, oy - k * y] };
     }
-    function draw(CV, dt) {
+    const cuMemo = [];
+    let forced = true, lastD = -1e9;
+    const redrawNow = () => { forced = true; STG.redraw(); };
+    function draw(CV, dt, now = 0) {
+      // Deko läuft mit ca. 12 Bildern/s; Eingaben und Abspielen zeichnen sofort
+      if (!forced && !playing && now - lastD < 80) return true;
+      forced = false; lastD = now;
       if (playing) {
+        const x0 = x;
         x = Math.max(XMIN_ROD, x - beta * dt);
+        // Klang aus x abgeleitet: Tick je Lichtsekunde Weg (Takt = 1 Ls / v), Ankunftsklang an der Kamera
+        if (Math.floor(x + 1e-9) < Math.floor(x0 + 1e-9) && x > XMIN_ROD) Sound.play('w6Tick');
+        if (x <= XMIN_ROD && x0 > XMIN_ROD) Sound.play('w6Arrive');
         uiAcc += dt;
         if (uiAcc > .12) { uiAcc = 0; slX.set(x); renderVals(); }
         if (x <= XMIN_ROD) { stopPlay(); slX.set(x); renderVals(); P.save(); }
@@ -135,7 +145,31 @@
           K.label(c, 'v', mx + 34, ay + 4, { font: 'italic 14px "STIX Two Text", serif', color: col.red });
         }
       }
-      return playing;
+      /* Deko-Ebene (liest nur x, beta, Lage der Lichtlinien, verändert nichts): Bewegungslinien ab 0,5 c, Photonen auf den Lichtwegen */
+      const full = Fx.level() === 'voll';
+      const px2 = v => Math.round(v);
+      if (full && measOn && beta >= .5) {
+        c.save(); c.strokeStyle = col.ink; c.lineWidth = 2; c.globalAlpha = .5;
+        const n = Math.round(10 + 30 * (beta - .5) / .45);
+        K.LAMPS.forEach((y, i) => {
+          const [px, py] = at(x, y), off = ((now / 70 + i * 3) % 3) * 2;
+          c.beginPath(); c.moveTo(px2(px + 8 + off), px2(py)); c.lineTo(px2(px + 8 + off + n), px2(py)); c.stroke();
+        });
+        c.restore();
+      }
+      if (full && rays && seenOn) {
+        K.LAMPS.forEach((y, i) => {
+          const [sx, sy] = at(Math.min(S.seenX(x, y, beta), XMAX + 3), y);
+          const f = ((now / 1400) + i * .21) % 1;
+          for (let t = 0; t < 4; t++) {
+            const g = f - t * .018; if (g < 0) continue;
+            c.globalAlpha = t === 0 ? 1 : .55 - t * .12; c.fillStyle = t === 0 ? '#ffffff' : col.see;
+            c.fillRect(px2(sx + (ox - sx) * g) - 2, px2(sy + (oy - sy) * g) - 2, t === 0 ? 4 : 3, t === 0 ? 4 : 3);
+          }
+        });
+        c.globalAlpha = 1;
+      }
+      return playing || (full && ((rays && seenOn) || (measOn && beta >= .5)));
     }
 
     /* ---------- Werte ---------- */
@@ -153,12 +187,13 @@
       ];
       if (P.readOnly || st.i > LAST) rows.push(['Bild der Mitte nähert sich mit', `${fmtFix(S.apparentApproach(beta), 2)} c`]);
       vals.innerHTML = `<h3>Werte</h3><div class="tbl-wrap"><table class="vals"><tbody>${rows.map(([k, v]) => `<tr><td>${rich(k)}</td><td class="v">${rich(v)}</td></tr>`).join('')}</tbody></table></div><p class="muted">${rich('$c = 1$ Ls pro Sekunde. Gesehen = Orte, an denen das jetzt ankommende Licht losgeschickt wurde.')}</p>`;
+      K.countCells(vals, cuMemo);
       readout.innerHTML = rich(`Mitte: gemessen **${fmtFix(x, 2)} Ls**, gesehen **${fmtFix(Xc, 2)} Ls**`);
       ctx.setHelp({ values: { v: fmtFix(beta, 2) + ' c', 'Mitte gemessen': fmtFix(x, 2) + ' Ls', 'Mitte gesehen': fmtFix(Xc, 2) + ' Ls', 'Enden gesehen': fmtFix(Xe, 2) + ' Ls' } });
     }
-    function changed() { renderVals(); STG.redraw(); P.save(); }
+    function changed() { renderVals(); redrawNow(); P.save(); }
 
-    const STG = K.stage(stageEl, .46, K.labH(split, vh => clamp(vh - 420, 220, 360), 360), draw);
+    const STG = K.stage(stageEl, innerWidth < 560 ? .62 : .46, K.labH(split, vh => clamp(vh - 420, 220, 360), 360), draw);
 
     /* ---------- Aufträge ---------- */
     const Q2 = 'Stell $v$ so ein, dass die Stabmitte **doppelt so weit weg erscheint**, wie sie gemessen ist. Dann „Prüfen“.';

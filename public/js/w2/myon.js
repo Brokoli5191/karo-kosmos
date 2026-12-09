@@ -70,7 +70,7 @@
 
     FRAMES.forEach(F => {
       const b = h('button', { class: 'chip', type: 'button', 'aria-pressed': String(frame === F.id), 'data-frame': F.id }, F.name);
-      b.addEventListener('click', () => { frame = F.id; animT = 0; $$('.chip', seg).forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); Sound.play('click'); renderAll(); });
+      b.addEventListener('click', () => { frame = F.id; animT = 0; if (typeof Sound !== 'undefined') Sound.play('page'); $$('.chip', seg).forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); Sound.play('click'); renderAll(); });
       seg.append(b);
     });
 
@@ -83,7 +83,7 @@
     );
 
     /* ---------- Canvas ---------- */
-    const S = makeCanvas(stageWrap, .58, 470);
+    const S = makeCanvas(stageWrap, window.innerWidth < 560 ? 1.2 : .58, 470); // Handy: hoch genug, dass 42 Myonen lesbar sind
     const pal = w2Palette();
     let cols = pal();
 
@@ -98,6 +98,16 @@
       const u = ((i * 37 + 11) % 101) / 101;
       return { x: .08 + ((i * 53) % 89) / 100 * .84, u: Math.max(.01, u) };
     });
+
+    let lastShown = -1, popT = 0, lastPuff = 0;
+    /** Deko: kleines Puff über der globalen Partikel-Ebene (höchstens 12 je Sekunde, nur Lesen aus der Simulation) */
+    function puff(x, y) {
+      const now = performance.now();
+      if (typeof Particles === 'undefined' || now - lastPuff < 80 || !S.cv.isConnected) return;
+      lastPuff = now;
+      const r = S.cv.getBoundingClientRect();
+      Particles.burst(r.left + x, r.top + y, 'spark', 2, { speed: .35 });
+    }
 
     function drawMuon(x, y, alpha, col) {
       const c = S.ctx;
@@ -164,7 +174,10 @@
         const alive = prog <= decayFrac + .02;
         // Jeder Zerfall knackt wie ein Geigerzähler (genau in dem Bild, in dem das Myon verschwindet)
         const dk = 'dead_' + fr;
-        if (!alive && !p[dk] && prog < 1) { p[dk] = true; Sound.play('w2Geiger', { force: true, when: Math.random() * .015, pan: p.x * 1.2 - .6 }); }
+        if (!alive && !p[dk] && prog < 1) {
+          p[dk] = true; Sound.play('w2Geiger', { force: true, when: Math.random() * .015, pan: p.x * 1.2 - .6 });
+          puff(x0 + 20 + p.x * (w - 44), yy); // Deko: Puff an der Zerfallsstelle
+        }
         else if (alive) p[dk] = false;
         if (alive) {
           shown++;
@@ -174,7 +187,9 @@
           c.beginPath(); c.moveTo(x0 + 20 + p.x * (w - 44), Math.max(top, yy - 18)); c.lineTo(x0 + 20 + p.x * (w - 44), yy - 3); c.stroke();
         }
       });
-      c.font = '600 13px "Pixelify Sans", monospace';
+      if (shown !== lastShown) { lastShown = shown; popT = .18; }
+      popT = Math.max(0, popT - .016);
+      c.font = (popT > 0 ? '600 16px' : '600 13px') + ' "Pixelify Sans", monospace'; // Zähler poppt bei jedem Zerfall (Deko)
       c.fillStyle = fr === 'classic' ? cols.pencil : cols.ink;
       c.fillText(`noch sichtbar: ${shown} / ${n}`, x0 + 18, y0 + h - 28);
       c.fillText(`am Boden (erwartet): ${fmt(Math.round(1000 * D.fraction), 0)} / 1000`, x0 + 18, y0 + h - 12);
@@ -206,7 +221,15 @@
       c.fillStyle = cols.text; c.font = '600 13px "Pixelify Sans", monospace';
       c.fillText('Boden', x0 + 18, groundY - 8);
       c.fillStyle = cols.red; c.font = '600 13px "Pixelify Sans", monospace';
-      c.fillText('Atmosphäre: 10 km/γ ≈ 447 m', x0 + 18, y0 + 38);
+      const kc = Math.min(1, animT / .8), Lnow = Math.round(10000 - (10000 - 447) * (1 - Math.pow(1 - kc, 3))); // Deko: Länge zählt auf 447 m herunter
+      c.fillText(kc < 1 ? `Atmosphäre: ${fmt(Lnow, 0)} m` : 'Atmosphäre: 10 km/γ ≈ 447 m', x0 + 18, y0 + 38);
+      // Bewegungslinien unter dem Block, solange er herankommt (Deko)
+      if (prog < 1 && (typeof Fx === 'undefined' || Fx.on())) {
+        c.strokeStyle = cols.water; c.lineWidth = 2; c.globalAlpha = .5;
+        const off = (Math.floor(animT * 12) % 3) * 4;
+        for (let i = 0; i < 7; i++) { const lx = Math.round(x0 + 30 + i * (w - 80) / 6); c.beginPath(); c.moveTo(lx, Math.round(groundY + 8 + off)); c.lineTo(lx, Math.round(groundY + 20 + off + (i % 2) * 6)); c.stroke(); }
+        c.globalAlpha = 1;
+      }
       c.fillStyle = cols.pencil; c.font = '12px "Patrick Hand", cursive';
       c.fillText('Die Atmosphäre fliegt vorbei – verkürzt.', x0 + 18, y0 + h - 26);
       c.fillText('Skizze, nicht maßstäblich.', x0 + 18, y0 + h - 10);

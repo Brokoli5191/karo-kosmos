@@ -8,25 +8,45 @@ Live: https://physik.cowsay.win
 ```
 public/            statische Dateien (werden 1:1 ausgeliefert, kein Build-Schritt)
   index.html       lädt alle Skripte als klassische <script defer>
-  css/             base (Tokens, Papier), ui (Bausteine), screens (Karte, Formelheft), wN.css (eine Datei pro Welt)
+  css/             base (Tokens, Motion-Tokens, Papier), ui (Bausteine), screens (Karte, Formelheft, Titel, Urkunde),
+                   fonts.css (eigene Schriften), wN.css (eine Datei pro Welt)
+  fonts/           Patrick Hand, Pixelify Sans, STIX Two Text als woff2-Teilmengen (OFL, siehe OFL.txt)
   js/core.js       Version + Changelog, Speicher (localStorage), Welten-Registry, Router, Formel-Renderer,
-                   Eingaben lesen (parseQty, toUnit, Einheitentabelle UNITS), Zahlen ausgeben (fmtQty, fmtSig, fmtSci)
+                   Eingaben lesen (parseQty, toUnit, Einheitentabelle UNITS), Zahlen ausgeben (fmtQty, fmtSig, fmtSci),
+                   Ton-Engine (Sound: Klassen ui/fb/fan/phys, Varianten, Tonart-Raster, Ducking), Ticker (ein rAF für alles)
   js/merge.js      Merge-Regeln für den Sync – dieselbe Datei läuft im Browser und im Worker
   js/sync.js       Local-first-Sync mit /api/progress
   js/ui.js         Bausteine: Fragen (mcq, numq, qcard, orderq, gapq, explainq), Frage-Stepper (qSteps, qFlow),
                    Drag & Drop, Regler, Stempel, „Frag Claude“ (askCtx, askTry, askText)
-  js/fx.js         Haptik, Ton-Anbindung an die Bedienung, Effekte (Fx: voll/dezent/aus), reagierende Figuren (Figures)
+  js/sprites.js    Pixel-Sprites (Palette PAL, Sprites.img) und Frame-Animationen (Anim.play)
+  js/sprites/*.js  Sprite-Daten: Figuren, Gegenstände, Orden, Knoten der Weltkarte
+  js/fx.js         Haptik, Ton-Anbindung an die Bedienung, Effekte (Fx: voll/dezent/aus), reagierende Figuren (Figures),
+                   Partikel, Pixel-Mauszeiger
+  js/motion.js     Motion-Tokens in JS (Motion.T, Motion.dur), Übergänge, Schreibmaschine der Sprechblasen
+  js/music.js      Hintergrundmusik: ein synthetisiertes Thema pro Welt, Stimmungen, Signatur, Musik-Box (#musik)
+  js/erfolge.js    Orden
+  js/title.js      Titelbild (einmal pro Sitzung), drei Zettel beim ersten Start (Onboard)
+  js/urkunde.js    Urkunde „Schularbeit-bereit“ nach allen neun Welten
   js/fehlerheft.js Mein Fehlerheft: falsch beantwortete Aufgaben sammeln, Runde „Wiederholen“
   js/screens.js    Weltkarte, Welt-Übersicht, Modus-Rahmen, Formelheft (Fenster am Handy, Spalte ab 1100 px), Fehlerheft, Info
   js/w1/*.js       Welt 1: w1.js meldet Welt, Modi und Formeln an, jede weitere Datei ist ein Modus
   js/w2/*.js       Welt 2: γ, Zeitdilatation, Längenkontraktion; physics.js ist auch in Node testbar
   js/w3/*.js       Welt 3: Relativität der Gleichzeitigkeit; physics.js (Node-testbar), draw.js (gemeinsame Zeichenhilfen)
   js/w4/*.js       Welt 4: Garage, Sternreise, Zwillinge, Rezept für Verknüpfungsaufgaben; physics.js (KKLink) in Node testbar
+  js/w5/ … w9/     Welt 5 Doppler-Effekt, 6 Sehen und Messen, 7 Strahlung und Sterne, 8 Bezugssysteme und Drehung, 9 Weltbilder;
+                   je physics.js (Node-testbar), sprites.js, kit.js bzw. draw.js
   manifest.webmanifest, icons/   PWA (kein Service Worker, damit Updates sofort ankommen)
 src/worker.js      Worker: /api/* (Login, Fortschritt, Reset) mit eigener Prüfung des Access-JWT
 test/              node --test (Merge-Regeln, Sync mit zwei Geräten, Eingaben/Einheiten, UI-Bausteine ohne DOM,
                    JWT-Prüfung, Physik, Aufgaben und Registry der Welten)
 scripts/ui-check.cjs  Browser-Prüfung mit Playwright (Sprechblasen, Konsole, rAF-Schleifen, Konfetti-Bildrate)
+scripts/coverage-check.cjs  Abdeckung: tippt jedes Bedienelement an und meldet fehlenden Klang oder fehlende Rückmeldung
+scripts/layout-check.cjs    alle Seiten in 360×780 und 1440×900, hell und dunkel: Overflow, Formeln, Tippflächen, Konsole
+scripts/perf-check.cjs      Long Tasks und Bildrate bei Musik + Effekten (360×780, CPU ×4)
+scripts/music-check.cjs     rendert jedes Musik-Thema offline: Pegel, Clipping, Wiederholung, Ducking, Musik-Box
+scripts/sprite-check.cjs    Frame-Animationen ohne Browser: Pflicht-Animationen je Figur, Frame-Größen, Paletten
+scripts/sharp-check.cjs     Sprites bei DPR 1–3 (auch 1,5 und 2,625): keine Mischfarben im Inneren
+docs/release-2.0/API.md     Kern-API für Animation, Ton, Musik, Sprites, Fortschritt (Vertrag für neue Welten)
 wrangler.jsonc     Worker + Static Assets, /api/* läuft immer zuerst durch den Worker
 ```
 
@@ -45,7 +65,10 @@ wrangler.jsonc     Worker + Static Assets, /api/* läuft immer zuerst durch den 
 - Labore mit Bühne und Fragen: `labSplit(sim, side)`. Am Laptop steht die Simulation links neben Reglern und Frage und bleibt beim Scrollen stehen, solange sie ganz auf den Schirm passt. Am Handy bleibt alles untereinander. Stehen die Teile am Handy in anderer Reihenfolge (Reiter über der Bühne, Frage zwischen Bühne und Reglern), gibt der dritte Parameter `phone` diese Reihenfolge vor. `makeCanvas` nimmt als Höchsthöhe auch eine Funktion, damit die Bühne nebeneinander niedriger sein kann. Canvas-Modi, die nur bei Änderungen zeichnen, brauchen `state.onResize`. Fragetexte verweisen nicht mit „oben“ oder „unten“ auf die Simulation.
 - Zwischenstand eines Modus in `Store.data.parts['wN/modus']` speichern (Android-Zurück-Geste darf nichts kosten). Den Schlüssel `t` setzt `Store.save()` selbst, ein Modus darf ihn nicht für eigene Daten verwenden. Beim Abschluss `Progress.clearPart(w, m)` aufrufen: Zwischenstand und Erklär-Entwürfe des Modus werden auf allen Geräten leer, eine Wiederholung beginnt frisch. Nach dem Abschluss nichts mehr speichern.
 - Sprachregel: Relativistische Effekte werden **gemessen**, nicht „gesehen“ („sehen“ nur für Doppler und optische Verzerrung). Statt „bewegter Beobachter“: „der Beobachter, relativ zu dem sich X bewegt“. „um den Faktor γ“ bzw. „auf L₀/γ“, nie „um γ“.
-- **Ton, Haptik, Effekte:** Rückmeldungen immer über `stamp(card, ok)` geben. Daran hängen Ton, Vibration, Serie, Effekte, die Reaktion der Figuren und das Fehlerheft. Klänge nur über `Sound.play(name, { pitch, pan, vol, when })` bzw. `Sound.hold`, eigene Klänge einer Welt mit `Sound.register` am Ende von `wN.js`. Ein Klang, der nur Stimmung macht und keine Physik zeigt, wird im Modus so beschriftet. Effekte animieren nur `transform` und `opacity`, dauern höchstens 600 ms und beachten `Fx.level()`.
+- **Ton, Haptik, Effekte:** Rückmeldungen immer über `stamp(card, ok)` geben. Daran hängen Ton, Vibration, Serie, Effekte, die Reaktion der Figuren und das Fehlerheft. Klänge nur über `Sound.play(name, { pitch, pan, vol, when, el })` bzw. `Sound.hold`, eigene Klänge einer Welt mit `Sound.register` am Ende von `wN.js`. Jeder Klang, den die Simulation auslöst, ist Klasse `phys` (exakt, ohne Variation und Tonart-Raster). Ein Klang, der nur Stimmung macht und keine Physik zeigt, wird im Modus so beschriftet. Regler mit eigenem Messklang bekommen `data-tick="off"`. Details: `docs/release-2.0/API.md`.
+- **Bewegung:** Nur `transform` und `opacity`, Dauern aus den Motion-Tokens (`--dur-xs` … `--dur-xl`, höchstens 600 ms), Kurven `--ease-*`. Sprites laufen absichtlich ruckelig (8–12 fps über `steps()`). Animationen hängen am `Ticker`, nie an einer eigenen rAF-Schleife, und melden ihren Stopp in `Fx.stops` an. Alles beachtet `Fx.level()` (voll, dezent, aus) und blockiert nie die Eingabe.
+- **Musik:** Welten rufen `Music` nicht selbst auf. Die Moduskarte darf `music: 'calm' | 'normal' | 'lively'` tragen, Thema, Stimmung, Signatur und Belohnung setzt der Kern.
+- **Grafik und Klang sind synthetisiert:** Pixel-Sprites als Daten in `js/sprites/*.js` bzw. `wN/sprites.js`, Klänge und Musik mit der Web-Audio-API. Keine fremden Bild- oder Audiodateien.
 - **Fehlerheft:** Aufgaben über `mcq`, `numq`, `orderq` oder `gapq` kommen von selbst wieder, auch Zufallsaufgaben mit ihren Werten. Dafür müssen die Aufgabendaten reine Daten sein. Funktionen (z. B. `checks`) fallen beim Wiederholen weg.
 - Version und Changelog in `public/js/core.js` hochzählen.
 - Beispiele aus dem Schulbuch: Liegen keine Fotos der Buchseiten im Projekt, wird ein Standardbeispiel gebaut und im Spiel als „Standardbeispiel“ gekennzeichnet (Welt 4: Garage, Sternreise, Station).
@@ -81,4 +104,30 @@ Browser-Prüfung (Server wie oben, aber auf Port 8765; braucht ein installiertes
 
 ```bash
 node scripts/ui-check.cjs
+```
+
+Weitere Prüfungen mit demselben Server (vor einem Release):
+
+```bash
+node scripts/layout-check.cjs
+```
+
+```bash
+node scripts/coverage-check.cjs
+```
+
+```bash
+node scripts/perf-check.cjs
+```
+
+```bash
+node scripts/sharp-check.cjs
+```
+
+```bash
+node scripts/sprite-check.cjs --strict
+```
+
+```bash
+KK_URL=http://localhost:8765/ node scripts/music-check.cjs
 ```

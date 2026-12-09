@@ -221,19 +221,20 @@
       if (S.station !== 'flaeche') return;
       const G = geom2();
       let sec = '';
-      for (let k = 0; k < 12; k++) sec += `<polygon points="${sectorPts(G, k / 12, (k + 1) / 12)}" class="${k % 2 ? 'w9-fl-sector2' : 'w9-fl-sector'}"/>`;
+      for (let k = 0; k < 12; k++) sec += `<polygon points="${sectorPts(G, k / 12, (k + 1) / 12)}" class="${k % 2 ? 'w9-fl-sector2' : 'w9-fl-sector'} w9-sec"/>`;
       const orbit = []; for (let k = 0; k <= 120; k++) { const q = at(G, k / 120); orbit.push(`${f(q[0])},${f(q[1])}`); }
       svg.innerHTML = `${sec}<polygon points="${orbit.join(' ')}" class="st-ink" fill="none"/>
         <polygon class="w9-fl-live" points=""/>
         <circle cx="${f(G.Fx)}" cy="${G.Fy}" r="8" class="w9-fl-sun st-text" stroke-width="1"/>
         <circle cx="${f(G.Fx + 2 * G.c)}" cy="${G.Fy}" r="2.5" class="fl-pencil"/>
         <line class="w9-fstrahl st-red" x1="${f(G.Fx)}" y1="${G.Fy}" x2="0" y2="0"/>
+        <polyline class="w9-trail" points=""/>
         <circle class="w9-planet w9-fl-earth st-text" r="6" stroke-width="1" cx="0" cy="0"/>
         <text x="${f(170 - G.a - 5)}" y="${G.Fy + 4}" text-anchor="end" class="svt tiny">Perihel</text>
         <text x="${f(170 + G.a + 5)}" y="${G.Fy + 4}" class="svt tiny">Aphel</text>`;
       cap.textContent = 'Jede der 12 Flächen gehört zu 1/12 der Umlaufzeit.';
       svg.setAttribute('aria-label', `Flächensatz mit Exzentrizität ${fmt(G.e, 2)}`);
-      dyn = { live: svg.querySelector('.w9-fl-live'), line: svg.querySelector('.w9-fstrahl'), pl: svg.querySelector('.w9-planet') };
+      dyn = { secs: [...svg.querySelectorAll('.w9-sec')], shown: -1, tr: [], trail: svg.querySelector('.w9-trail'), live: svg.querySelector('.w9-fl-live'), line: svg.querySelector('.w9-fstrahl'), pl: svg.querySelector('.w9-planet') };
       out2.innerHTML = `<div class="tbl-wrap"><table class="vals"><tbody>
         <tr><td>Exzentrizität $e$</td><td class="v">${fmt(G.e, 2)}</td></tr>
         <tr><td>Abstand im Perihel : Aphel</td><td class="v">${fmt(1 - G.e, 2)} : ${fmt(1 + G.e, 2)}</td></tr>
@@ -254,6 +255,13 @@
       dyn.pl.setAttribute('cx', f(x)); dyn.pl.setAttribute('cy', f(y));
       dyn.line.setAttribute('x2', f(x)); dyn.line.setAttribute('y2', f(y));
       dyn.live.setAttribute('points', sectorPts(G, frac - 1 / 12, frac));
+      // Deko (liest nur frac): Sektoren füllen sich der Reihe nach mit dem Umlauf, der Planet zieht einen Schweif
+      const nSec = typeof Fx !== 'undefined' && Fx.level() === 'aus' ? 12 : Math.floor(frac * 12);
+      if (nSec !== dyn.shown) { dyn.shown = nSec; dyn.secs.forEach((s, k) => s.classList.toggle('w9-sec-hide', k >= nSec)); }
+      if (typeof Fx === 'undefined' || Fx.level() !== 'aus') {
+        dyn.tr.push(f(x) + ',' + f(y)); if (dyn.tr.length > 16) dyn.tr.shift();
+        dyn.trail.setAttribute('points', dyn.tr.join(' '));
+      }
       const v = out2.querySelector('.w9-vnow');
       if (v) v.textContent = fmt(o.speed / (2 * Math.PI * G.a), 2);
     }

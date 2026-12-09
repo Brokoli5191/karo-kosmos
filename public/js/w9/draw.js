@@ -252,7 +252,7 @@ const W9Draw = (() => {
     return F;
   }
   /** Fehlversuche als Satz für die Abschluss-Meldung */
-  const missText = (m, none = 'Alles auf Anhieb richtig.') => (m ? `${m} Fehlversuch${m === 1 ? '' : 'e'}.` : none);
+  const missText = (m, none = 'Alles auf Anhieb richtig.') => (m ? (m === 1 ? 'Ein Fehlversuch.' : `${m} Fehlversuche.`) : none);
 
   return { ZW, EIN, PROF, ERA, KEP, TYC, GAL, say, colors, palette, spr, txt, arrow, wrap, arcPath, sunSvg, n, fitCanvas, label, arrowCv, dot, mc, own, taskCard, checkCard, fineSlider, flow, missText, ERATO_DERIV };
 })();

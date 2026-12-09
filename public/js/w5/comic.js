@@ -13,6 +13,8 @@
 
   /* ---------- Bausteine ---------- */
   const road = (y = 96, hgt = 34) => `<rect x="0" y="${y}" width="320" height="${hgt}" class="fl-road"/><line x1="0" y1="${y + hgt / 2}" x2="320" y2="${y + hgt / 2}" class="st-lane"/><line x1="0" y1="${y + hgt}" x2="320" y2="${y + hgt}" class="st-text" stroke-width="2"/>`;
+  /** Speedlines hinter einem schnellen Wagen (reine Deko, Bewegung nur in „voll“, in „aus“ ausgeblendet) */
+  const speed = (x1, x2, ys) => `<g class="w5-speed">${ys.map((y, i) => `<line x1="${x1 + (i % 2) * 6}" y1="${y}" x2="${x2 - ((i + 1) % 2) * 4}" y2="${y}"/>`).join('')}</g>`;
   /** Rettungsauto (26×13 Pixel) */
   const amb = (x, y, s = 3) => spr('w5amb', x, y, s);
   /** Wellenberge einer Quelle, die jetzt bei (xNow, y) ist und sich mit beta·c nach rechts bewegt (c = 1 px pro Zeiteinheit) */
@@ -29,10 +31,19 @@
   const F_UP = KKDop.srcApproach(440, 20), F_DN = KKDop.srcRecede(440, 20);
   const hz = x => fmt(x, 1) + ' Hz';
 
+  /** Hintergrundkritzel: Wellenlinien, Noten, Spiralen (doppelt so breit wie die Bühne, damit sie wandern können) */
+  const DOODLE = (() => {
+    const sine = (x, y, w, a) => { let d = `M${x} ${y}`; for (let i = 1; i <= 12; i++) d += ` L${x + w * i / 12} ${(y + Math.sin(i * Math.PI / 3) * a).toFixed(1)}`; return `<path d="${d}"/>`; };
+    const ring = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/><circle cx="${x}" cy="${y}" r="${r * 1.7}"/>`;
+    const note = (x, y) => `<path d="M${x} ${y} v-14 l7 2 M${x} ${y} m-4 1 a4 3 0 1 0 .1 0"/>`;
+    return `<svg viewBox="0 0 1000 700" preserveAspectRatio="xMinYMin slice" class="w5-doodle-svg">${sine(6, 40, 70, 8)}${ring(110, 30, 7)}${note(190, 60)}${sine(250, 25, 90, 9)}${ring(380, 70, 6)}${note(20, 130)}${ring(60, 200, 8)}${sine(120, 230, 80, 7)}${note(300, 150)}${ring(430, 210, 7)}${sine(360, 260, 90, 9)}${sine(20, 330, 90, 8)}${ring(200, 400, 9)}${note(70, 480)}${sine(160, 560, 110, 8)}${ring(60, 640, 8)}${note(250, 360)}${ring(300, 620, 7)}</svg>`;
+  })();
+
   const SCENES = {
     title: () => wrap(`
       ${road(92, 36)}
       ${waves(64, 78, .45, 13, 340, 'w5-crest faint')}
+      ${speed(0, 12, [88, 96, 104])}
       ${amb(14, 76, 3)}
       ${arrow(98, 140, 140, 140, 'st-red thick')}
       ${txt(150, 44, 'TATÜTATA!', 'svt siren', 'font-size="19" transform="rotate(-6 150 44)"')}
@@ -43,6 +54,7 @@
     sani: ok => wrap(`
       ${road(100, 36)}
       ${waves(106, 70, .3, 15, 330, 'w5-crest faint')}
+      ${speed(2, 36, [76, 88, 100])}
       ${amb(40, 64, 4)}
       ${txt(10, 166, 'Sirene auf dem Dach, Toni vorne im Fahrerhaus', 'svt tiny')}
       ${ok ? `${dbl(106, 132, 52, 'st-acc')}${txt(90, 42, 'Abstand bleibt gleich', 'svt acc halo')}` : ''}
@@ -64,6 +76,7 @@
       return wrap(`
         ${road(96, 34)}
         ${ok ? waves(150, 86, .4, 16, 340) : dots}
+        ${speed(66, 112, [90, 97, 104])}
         ${amb(117, 84, 2)}
         ${arrow(150, 140, 196, 140, 'st-red thick')}
         ${txt(176, 158, 'v', 'svm red halo')}
@@ -323,6 +336,8 @@
     if (Array.isArray(saved.solved)) saved.solved.forEach(i => { if (Number.isInteger(i) && i >= 0 && i < PANELS.length) solved.add(i); });
 
     const stage = h('div', { class: 'comic' });
+    // Parallaxe: Kritzel im Hintergrund wandern beim Blättern langsamer als die Bilder davor
+    let lastIdx = 0;
     const prev = h('button', { class: 'btn', type: 'button', 'aria-label': 'Vorheriges Bild' }, '←');
     const next = h('button', { class: 'btn primary', type: 'button' }, 'Weiter →');
     const count = h('div', { class: 'comic-count pixel' });
@@ -333,7 +348,31 @@
       Store.data.parts['w5/comic'] = { page: idx, solved: [...solved], mistakes };
       Store.save();
     }
-    const sayEl = s => (s ? W5Kit.say(s.w, s.html) : null);
+    const sayEl = s => {
+      if (!s) return null;
+      const box = W5Kit.say(s.w, s.html), b = box.querySelector('.bubble');
+      if (b) { b.classList.add('kk-pop'); b.style.setProperty('--d', '160ms'); b.style.setProperty('--pop-origin', '8% 50%'); }
+      return box;
+    };
+    /* Panel zeichnet sich: erst Umriss (Wellenberge, Pfeile, Kurven), dann die Füllung (Straße, Zettel). Nur Deko:
+       Elemente und Maße der Szene bleiben, es kommen nur Klassen dazu. */
+    const DRAW = 'circle.w5-crest, polyline.st-ink.thick, polyline.st-red, line.st-red:not(.dash), g.st-red > *, g.st-acc > *, line.st-acc';
+    function decorate(el, had) {
+      const svg = el.querySelector('svg');
+      if (!svg) return;
+      if (had) {
+        // nach dem Lösen: nur das Neue (Beschriftungen, Werte) poppt, der Rest bleibt stehen
+        let n = 0;
+        svg.querySelectorAll('text, line, polyline, circle, g.st-acc, g.st-red').forEach(e => {
+          if (had.has(e.outerHTML)) return;
+          e.classList.add('kk-pop'); e.style.setProperty('--d', Math.min(n++, 6) * 60 + 'ms');
+        });
+        return;
+      }
+      let i = 0;
+      svg.querySelectorAll(DRAW).forEach(e => { e.setAttribute('pathLength', '1'); e.classList.add('kk-draw'); e.style.setProperty('--d', Math.min(i++, 20) * 40 + 'ms'); });
+      svg.querySelectorAll('.fl-road, .fl-note').forEach(e => { e.classList.add('kk-fill'); e.style.setProperty('--d', '120ms'); });
+    }
     const postEl = P => (P.post ? h('div', { class: 'note w5-after', html: rich(P.post) }) : null);
 
     function show(dir = 0) {
@@ -342,10 +381,18 @@
       ctx.setHelp({ task: plain(P.cap), answer: '', feedback: '', values: {} });
       stage.innerHTML = '';
       const isSolved = solved.has(idx);
-      const sceneEl = h('div', { class: 'scene', html: SCENES[P.s](isSolved || !P.q) });
+      const sceneEl = h('div', { class: 'w5-scene-body', html: SCENES[P.s](isSolved || !P.q) });
+      // Kritzel liegen hinter der Szene und wandern beim Blättern langsamer (Hintergrund 14 px je Bild)
+      const doodle = h('div', { class: 'w5-doodle', 'aria-hidden': 'true', html: DOODLE });
+      const dsvg = doodle.firstElementChild;
+      dsvg.style.setProperty('--px', (-lastIdx * 14) + 'px');
+      requestAnimationFrame(() => requestAnimationFrame(() => dsvg.style.setProperty('--px', (-idx * 14) + 'px')));
+      lastIdx = idx;
+      const sceneWrap = h('div', { class: 'scene' }, doodle, sceneEl);
+      decorate(sceneEl, null);
       const panel = h('article', { class: 'panel' + (dir ? (dir > 0 ? ' in-r' : ' in-l') : '') },
         h('div', { class: 'cap', html: rich(P.cap) }),
-        sceneEl,
+        sceneWrap,
         sayEl(P.say),
         isSolved ? sayEl(P.sayPost) : null);
       if (P.q) {
@@ -360,9 +407,11 @@
             persist(); updateNav();
             if (k !== idx) return;
             // Jetzt erst: Beschriftungen der Szene, Sprechblase danach und die Erklärung
+            const had = new Set([...sceneEl.querySelectorAll('svg *')].map(e => e.outerHTML));
             sceneEl.innerHTML = SCENES[P.s](true);
+            decorate(sceneEl, had);
             const b = sayEl(P.sayPost);
-            if (b) sceneEl.after(b);
+            if (b) sceneWrap.after(b);
             const p = postEl(P);
             if (p) cq.append(p);
           }

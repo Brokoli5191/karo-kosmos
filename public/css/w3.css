@@ -85,5 +85,30 @@
 /* Werte-Tabellen: Werte dürfen umbrechen (Handy), Beschriftung bekommt den meisten Platz */
 table.vals.w3-vals td.v { white-space: normal; min-width: 4.5em; }
 details.w3-more { padding: 10px 14px; }
-details.w3-more > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--ink); }
+details.w3-more > summary { cursor: var(--cursor-pointer, pointer); min-height: 44px; display: flex; align-items: center; color: var(--ink); }
 details.w3-more[open] > summary { margin-bottom: 6px; }
+
+/* ---------- 2.0: Comic-Panels zeichnen sich, Hintergrundkritzel (Parallaxe), Speedlines ---------- */
+.w3-panel { overflow: hidden; }
+.w3-panel::before { border-color: transparent; }               /* der Rahmen kommt als gezeichneter .w3-frame */
+.w3-panel > :not(.w3-doodles):not(.w3-frame) { position: relative; z-index: 1; }
+.w3-doodles { position: absolute; inset: -40px 0; z-index: 0; opacity: .16; pointer-events: none; will-change: transform; }
+.w3-frame { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; overflow: visible; filter: url(#wobble); }
+.w3-frame rect { fill: none; stroke: var(--text); stroke-width: 3.5; rx: 3px; }
+.w3-frame .kk-draw { width: calc(100% - 4px); height: calc(100% - 4px); }
+.w3-frame .kk-fill { width: calc(100% - 8px); height: calc(100% - 8px); fill: var(--w-wash); stroke: none; }
+.w3-panel .kk-pop { transform-origin: 8% 100%; }
+
+/* Speedlines hinter schnellen Zügen: ziehen nach hinten (nur Stufe voll) */
+.w3-speed { stroke-dasharray: .55 .45; opacity: .8; }
+:root[data-fx="voll"] .w3-speed { animation: w3Speed 520ms steps(5) infinite; }
+@keyframes w3Speed { to { stroke-dashoffset: -1; } }
+
+/* Reihenfolge-Richter: die beiden Ereignisse blitzen nacheinander auf, die Lichtreichweite wächst (Deko) */
+.w3-ev { transform-box: fill-box; transform-origin: center; }
+:root[data-fx="voll"] .w3-ev { animation: w3Ev var(--dur-m) var(--ease-spring) var(--d, 0ms) both; }
+:root[data-fx="dezent"] .w3-ev { animation: fadeIn var(--dur-m) ease-out var(--d, 0ms) both; } /* dezent: nur einblenden */
+@keyframes w3Ev { from { transform: scale(.2); opacity: 0; } }
+.w3-reach { transform-box: fill-box; transform-origin: left center; }
+:root[data-fx="voll"] .w3-reach { animation: w3Reach 700ms steps(14) 450ms both; }
+@keyframes w3Reach { from { transform: scaleX(0); } }

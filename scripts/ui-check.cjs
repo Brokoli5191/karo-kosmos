@@ -24,7 +24,17 @@ const OUT = path.resolve(process.argv[2] || 'ui-check-out');
 fs.mkdirSync(OUT, { recursive: true });
 const fails = [];
 const check = (ok, msg) => { if (!ok) fails.push(msg); console.log((ok ? '  ok   ' : '  FAIL ') + msg); };
-const skipAsk = p => p.evaluate(() => { Store.data.settings.soundAsked = true; Store.save(); const a = document.querySelector('.snd-ask'); if (a) a.remove(); });
+const skipAsk = p => p.evaluate(() => {
+  Object.assign(Store.data.settings, { soundAsked: true, musicAsked: true, onboarded: true }); Store.save();
+  try { sessionStorage.setItem('kk.title', '1'); } catch (e) { /* egal */ }
+  document.querySelectorAll('.snd-ask, .kk-title, .onboard').forEach(a => a.remove());
+});
+/** Hash setzen und warten, bis der Bildschirm (nach dem Übergang) steht */
+const nav = async (p, r, extra = 60) => {
+  await p.evaluate(r => { location.hash = r; }, r);
+  await p.waitForFunction(r => Router.current === r && !document.documentElement.dataset.tr, r, { timeout: 3000 }).catch(() => {});
+  await p.waitForTimeout(extra);
+};
 
 async function bubbles(b) {
   console.log('1 Sprechblasen');
@@ -72,7 +82,7 @@ async function routes(b) {
     const list = await p.evaluate(() => ['karte', 'info', 'formelheft', 'fehlerheft', ...Object.values(WORLDS).flatMap(W => [W.id, ...W.modes.filter(m => m.render).map(m => W.id + '-' + m.id)])]);
     const naked = [];
     for (const r of list) {
-      await p.evaluate(r => { location.hash = r; }, r); await p.waitForTimeout(160);
+      await nav(p, r, 100);
       const bad = await p.$$eval('.prof', ns => ns.filter(n => n.getClientRects().length && !n.querySelector('.bubble-svg')).length);
       if (bad) naked.push(r);
     }
@@ -105,19 +115,26 @@ async function loops(b) {
 
 async function confettiFps(b) {
   console.log('4 Bildrate beim Konfetti, 360×780');
+  // Je Stufe drei Messungen auf frischen Seiten (erstes Konfetti = kalter Pfad), gewertet wird der Median:
+  // Ein einzelnes 600-ms-Fenster kippt sonst schon, wenn nebenher ein anderer Prozess rechnet.
+  const med = a => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
   for (const rate of [1, 4]) {
-    const p = await b.newPage({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 3 });
-    await p.goto(BASE + '#w1'); await p.waitForTimeout(500); await skipAsk(p);
-    const cdp = await p.context().newCDPSession(p);
-    await cdp.send('Emulation.setCPUThrottlingRate', { rate });
-    const r = await p.evaluate(() => new Promise(res => {
-      Fx.confetti();
-      const times = []; let last = performance.now(); const t0 = last;
-      const f = now => { times.push(now - last); last = now; if (now - t0 < 600) requestAnimationFrame(f); else res({ n: times.length, worst: Math.max(...times.slice(1)), fps: times.length / ((now - t0) / 1000) }); };
-      requestAnimationFrame(f);
-    }));
-    check(r.fps >= 50 && r.worst <= 34, `CPU ×${rate}: ${Math.round(r.fps)} fps, längstes Bild ${Math.round(r.worst)} ms`);
-    await p.close();
+    const runs = [];
+    for (let k = 0; k < 3; k++) {
+      const p = await b.newPage({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 3 });
+      await p.goto(BASE + '#w1'); await p.waitForTimeout(500); await skipAsk(p);
+      const cdp = await p.context().newCDPSession(p);
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate });
+      runs.push(await p.evaluate(() => new Promise(res => {
+        Fx.confetti();
+        const times = []; let last = performance.now(); const t0 = last;
+        const f = now => { times.push(now - last); last = now; if (now - t0 < 600) requestAnimationFrame(f); else res({ n: times.length, worst: Math.max(...times.slice(1)), fps: times.length / ((now - t0) / 1000) }); };
+        requestAnimationFrame(f);
+      })));
+      await p.close();
+    }
+    const fps = med(runs.map(r => r.fps)), worst = med(runs.map(r => r.worst));
+    check(fps >= 50 && worst <= 34, `CPU ×${rate}: ${Math.round(fps)} fps, längstes Bild ${Math.round(worst)} ms (Median aus 3; Einzelwerte ${runs.map(r => Math.round(r.worst)).join('/')} ms)`);
   }
 }
 

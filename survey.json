@@ -1,0 +1,566 @@
+[
+ {
+  "r": "w5",
+  "vn": "m",
+  "cs": "light",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-comic",
+  "vn": "m",
+  "cs": "light",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-labor",
+  "vn": "m",
+  "cs": "light",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-herleitung",
+  "vn": "m",
+  "cs": "light",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-licht",
+  "vn": "m",
+  "cs": "light",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-trainer",
+  "vn": "m",
+  "cs": "light",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-spektrum",
+  "vn": "m",
+  "cs": "light",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-gruss",
+  "vn": "m",
+  "cs": "light",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-errors",
+  "vn": "m",
+  "cs": "light",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-boss",
+  "vn": "m",
+  "cs": "light",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-spick",
+  "vn": "m",
+  "cs": "light",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w1-comic",
+  "vn": "m",
+  "cs": "light",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w1-labor",
+  "vn": "m",
+  "cs": "light",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w2-comic",
+  "vn": "m",
+  "cs": "light",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5",
+  "vn": "m",
+  "cs": "dark",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-comic",
+  "vn": "m",
+  "cs": "dark",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-labor",
+  "vn": "m",
+  "cs": "dark",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-herleitung",
+  "vn": "m",
+  "cs": "dark",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-licht",
+  "vn": "m",
+  "cs": "dark",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-trainer",
+  "vn": "m",
+  "cs": "dark",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-spektrum",
+  "vn": "m",
+  "cs": "dark",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-gruss",
+  "vn": "m",
+  "cs": "dark",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-errors",
+  "vn": "m",
+  "cs": "dark",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-boss",
+  "vn": "m",
+  "cs": "dark",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-spick",
+  "vn": "m",
+  "cs": "dark",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5",
+  "vn": "d",
+  "cs": "light",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-comic",
+  "vn": "d",
+  "cs": "light",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-labor",
+  "vn": "d",
+  "cs": "light",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-herleitung",
+  "vn": "d",
+  "cs": "light",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 77,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-licht",
+  "vn": "d",
+  "cs": "light",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-trainer",
+  "vn": "d",
+  "cs": "light",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-spektrum",
+  "vn": "d",
+  "cs": "light",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-gruss",
+  "vn": "d",
+  "cs": "light",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 87,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-errors",
+  "vn": "d",
+  "cs": "light",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-boss",
+  "vn": "d",
+  "cs": "light",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 77,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-spick",
+  "vn": "d",
+  "cs": "light",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 73,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5",
+  "vn": "d",
+  "cs": "dark",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-comic",
+  "vn": "d",
+  "cs": "dark",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-labor",
+  "vn": "d",
+  "cs": "dark",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-herleitung",
+  "vn": "d",
+  "cs": "dark",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 77,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-licht",
+  "vn": "d",
+  "cs": "dark",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-trainer",
+  "vn": "d",
+  "cs": "dark",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-spektrum",
+  "vn": "d",
+  "cs": "dark",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-gruss",
+  "vn": "d",
+  "cs": "dark",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 87,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-errors",
+  "vn": "d",
+  "cs": "dark",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-boss",
+  "vn": "d",
+  "cs": "dark",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 77,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "r": "w5-spick",
+  "vn": "d",
+  "cs": "dark",
+  "over": "",
+  "nsmall": 0,
+  "small": [],
+  "longlines": 73,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ }
+]

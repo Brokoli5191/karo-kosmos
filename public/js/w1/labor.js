@@ -6,6 +6,7 @@
 (() => {
   const LAM = { 550: { nm: 550, name: 'Lampe, grün (1887: λ ≈ 550 nm)', rgb: [150, 232, 40] }, 633: { nm: 633, name: 'HeNe-Laser, rot (heute, λ = 633 nm)', rgb: [255, 60, 40] } };
 
+  const TRAIL = 4; // Photon: Kopf plus 3 verblassende Kopien
   /* ---------- Gemeinsame Zeichnung: Interferometer von oben ---------- */
   function drawApparatus(S, o) {
     const x = S.ctx, W = S.w, H = S.h;
@@ -50,15 +51,20 @@
         let len = 0; const L = [];
         for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); L.push(d); len += d; }
         for (let n = 0; n < 3; n++) {
-          let s = ((o.time * 90 + n * len / 3 + pi * 17) % len);
-          for (let i = 0; i < L.length; i++) {
-            if (s <= L[i]) {
-              const t = s / L[i];
-              const px = lerp(pts[i][0], pts[i + 1][0], t), py = lerp(pts[i][1], pts[i + 1][1], t);
-              x.drawImage(ph, px - 5, py - 5, 10, 10);
-              break;
+          // Kopf = Position der Simulation (time·90), der Schweif sind verblassende Kopien weiter hinten auf dem Weg (reine Deko)
+          for (let tr = TRAIL - 1; tr >= 0; tr--) {
+            let s = (((o.time * 90 + n * len / 3 + pi * 17) - tr * 6) % len + len) % len;
+            for (let i = 0; i < L.length; i++) {
+              if (s <= L[i]) {
+                const t = s / L[i];
+                const px = Math.round(lerp(pts[i][0], pts[i + 1][0], t)), py = Math.round(lerp(pts[i][1], pts[i + 1][1], t));
+                if (tr) x.globalAlpha = .5 / tr;
+                x.drawImage(ph, px - 5, py - 5, 10, 10);
+                x.globalAlpha = 1;
+                break;
+              }
+              s -= L[i];
             }
-            s -= L[i];
           }
         }
       });
@@ -193,6 +199,8 @@
         const stage = h('div', { class: 'ifo-stage' });
         const fr = h('div', { class: 'fringe-wrap' });
         sim.append(stage, fr);
+        Sound.play('w1LampOn', { el: stage });
+        if (typeof Particles !== 'undefined') Particles.at(stage, 'spark', 8);
         const S = makeCanvas(stage, .95, lab.maxH(360, 420));
         const F = makeCanvas(fr, .26, 110);
         let t = 0;
@@ -325,7 +333,7 @@
       const lamChips = h('div', { class: 'seg', role: 'group', 'aria-label': 'Lichtquelle' });
       [550, 633].forEach(l => {
         const b = h('button', { class: 'chip', 'aria-pressed': String(l === lam) }, l === 550 ? 'Lampe 550 nm' : 'Laser 633 nm');
-        b.addEventListener('click', () => { lam = l; $$('.chip', lamChips).forEach(c => c.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); upd(); });
+        b.addEventListener('click', () => { lam = l; lastF = Math.floor(N()); $$('.chip', lamChips).forEach(c => c.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); upd(); });
         lamChips.append(b);
       });
       const sl = slider({ id: 'lab-dx', label: 'Verschiebung $Δx$ von Spiegel 1', min: 0, max: 1650, step: 5, value: 0, show: v => fmt(v, 0) + ' nm', oninput: v => { dx = v; upd(); } });
@@ -344,9 +352,9 @@
       let lastF = Math.floor(N());
       const stop = loop(d => {
         t += d;
-        // Jeder Streifen, der an der Marke vorbeiwandert, ist ein Tick (mitzählbar); große Sprünge höchstens 4 Ticks
+        // Jeder Streifen, der an der Marke vorbeiwandert, ist ein Tick (mitzählbar); auch bei Sprüngen (höchstens 6 im Reglerbereich); ein Quellenwechsel setzt den Zähler nur neu
         const f = Math.floor(N());
-        if (f !== lastF) { const k = Math.min(4, Math.abs(f - lastF)); for (let i = 0; i < k; i++) Sound.play('w1Fringe', { when: i * .07, force: true }); lastF = f; }
+        if (f !== lastF) { const k = Math.abs(f - lastF); for (let i = 0; i < k; i++) Sound.play('w1Fringe', { when: i * .07, force: true }); lastF = f; }
         drawApparatus(S, { beams: true, time: t, mirrorShift: dx / 40, laser: lam === 633, rgb: LAM[lam].rgb.join(',') });
         drawFringes(Fc, N(), LAM[lam].rgb, `${fmt(N(), 2)} Streifen`);
       });
@@ -367,6 +375,7 @@
             askTry(card, `Δx = ${fmt(dx, 0)} nm bei λ = 550 nm`, true, { solved: true, feedback: `Bei Δx = ${fmt(dx, 0)} nm ist genau ein Streifen durchgewandert: Die Wegänderung 2·Δx ist dann genau λ.` });
             fb.append(feedback(true, { title: 'Genau ein Streifen!', body: `Du stehst bei $Δx = ${fmt(dx, 0)}$ nm.` }));
             stamp(card, true);
+            if (typeof Particles !== 'undefined') Particles.at(fr, 'stars', 8);
             toast('Genau ein Streifen! Mit „Weiter“ geht’s zur nächsten Frage.');
             next();
           };
@@ -441,7 +450,7 @@
         return b;
       };
       worldChips.append(mk(true, 'Welt mit Äther (Erwartung 1887)'), mk(false, 'Echte Welt (Messung)'));
-      const sl = slider({ id: 'lab-ang', label: 'Drehwinkel', min: 0, max: 180, step: 1, value: 0, show: v => fmt(v, 0) + '°', oninput: v => { ang = v; upd(); } });
+      const sl = slider({ id: 'lab-ang', label: 'Drehwinkel', min: 0, max: 180, step: 1, value: 0, show: v => fmt(v, 0) + '°', oninput: v => { if (Math.floor(v / 45) !== Math.floor(ang / 45) || v % 45 === 0) Sound.play('w1Notch'); ang = v; upd(); } });
       const quick = h('div', { class: 'row' }, ...[0, 45, 90].map(a => h('button', { class: 'btn small', onclick: () => { ang = a; sl.set(a); upd(); } }, a + '°')));
       const armT = h('button', { class: 'chip', 'aria-pressed': 'false' }, 'Arme ungleich lang (Baufehler)');
       armT.addEventListener('click', () => { unequal = !unequal; armT.setAttribute('aria-pressed', String(unequal)); upd(); });

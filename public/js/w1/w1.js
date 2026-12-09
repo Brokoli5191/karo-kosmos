@@ -8,11 +8,11 @@ registerWorld({
   id: 'w1',
   intro: 'Willkommen in Welt 1! Im 19. Jahrhundert war man sich sicher: Licht ist eine Welle, also braucht es ein Medium, den **Äther**. 1887 wollten Michelson und Morley den „Ätherwind“ messen und fanden: nichts. Genau dieses Nichts hat die Physik umgekrempelt. Tipp: Spiel die Modi der Reihe nach.',
   modes: [
-    { id: 'comic', title: 'Die Jagd nach dem Äther', icon: 'iComic', stars: true,
+    { id: 'comic', title: 'Die Jagd nach dem Äther', icon: 'iComic', stars: true, music: 'calm',
       desc: 'Comic zum Durchtippen: von der Äther-Idee bis zu Einsteins Postulaten, mit Vorhersage-Fragen.' },
-    { id: 'boot', title: 'Boot-Rennen', icon: 'boat', stars: true,
+    { id: 'boot', title: 'Boot-Rennen', icon: 'boat', stars: true, music: 'lively',
       desc: 'Quer gegen längs: Wer ist zuerst zurück? Regler für $c$ und $v$, dazu $γ$ und $γ^2$ live.' },
-    { id: 'labor', title: 'Interferometer-Labor', icon: 'iW1', stars: true,
+    { id: 'labor', title: 'Interferometer-Labor', icon: 'iW1', stars: true, music: 'lively',
       desc: 'Aufbauen, Spiegel verschieben, Apparat drehen: Welt mit Äther gegen echte Messung.' },
     { id: 'puzzle', title: 'Herleitungs-Puzzle', icon: 'iPuzzle', stars: true,
       desc: 'Rechenschritte für $Δt_{quer}$, $Δt_{längs}$ und ihr Verhältnis ordnen, dazu ein Lückentext.' },
@@ -98,5 +98,69 @@ function w1Lab(sim, side, phone, { gap18 = false } = {}) {
 if (typeof Sound !== 'undefined') {
 Sound.register('w1Fringe', K => { K.tone(1760, 0, .02, { type: 'square', v: .35, exact: true }); K.noise(0, .012, { type: 'highpass', f: 5000, v: .4 }); }, { cls: 'phys', vary: false });
 Sound.register('w1Splash', K => { K.noise(0, .32, { type: 'lowpass', f: 1400, f2: 300, v: .8, a: .02 }); K.noise(.06, .2, { f: 2400, f2: 900, q: 2, v: .35 }); }, { cls: 'phys' });
+/* Start des Rennens (Pfiff), Boot kommt nicht zurück (Motor stottert, v ≥ c): Ereignisse der Simulation, daher phys */
+Sound.register('w1Start', K => { K.tone(1318, 0, .09, { type: 'square', v: .3, exact: true }); K.tone(1976, .1, .16, { type: 'square', v: .3, exact: true }); }, { cls: 'phys' });
+Sound.register('w1Stuck', K => { for (let i = 0; i < 4; i++) K.tone(150 - i * 14, i * .11, .09, { type: 'sawtooth', v: .35, exact: true }); K.noise(0, .5, { type: 'lowpass', f: 600, f2: 200, v: .2 }); }, { cls: 'phys' });
+/* Lampe geht an (Bauen geschafft) und Raster-Tick des Drehreglers bei 45°: Rückmeldung, keine Messung */
+Sound.register('w1LampOn', K => { K.tone(K.note(72), 0, .25, { type: 'sine', v: .35, f2: K.note(84), glide: .2 }); K.tone(K.note(84), .12, .24, { type: 'triangle', v: .2 }); }, { cls: 'fb', tonal: true });
+Sound.register('w1Notch', (K, o) => { const f = [880, 988, 784][(o && o.variant) || 0]; K.tone(f, 0, .03, { type: 'square', v: .3 }); K.noise(0, .015, { type: 'highpass', f: 4000, v: .3 }); }, { cls: 'ui', variants: 3 });
+Sound.register('w1Fast', (K, o) => { K.tone(520, 0, .05, { type: 'square', v: .25, f2: 780 }); K.tone(780, .05, .05, { type: 'square', v: .25, f2: 1040 }); }, { cls: 'ui' });
 Sound.register('w1Arrive', K => { K.tone(784, 0, .6, { type: 'sine', v: .5 }); K.tone(784 * 2.76, 0, .25, { type: 'sine', v: .12 }); }, { cls: 'phys', vary: false });
+}
+
+/* Textkorrekturen für schon gespeicherte Fehlerheft-Einträge (API §12) */
+if (typeof Fehlerheft !== 'undefined') Fehlerheft.correct('w1', [
+  ['Kein Körper und kein Signal erreicht oder überschreitet die Geschwindigkeit $c$.', 'Kein Signal ist schneller als $c$, und kein Körper mit Masse erreicht $c$.']
+]);
+
+/* ---------- Ambient und Themen-Feier (Release 2.0, Partikel-Ebene #px-layer) ----------
+   Reine Deko, ganzzahlig gezeichnet (1 Sprite-Pixel = Particles.U), Farben der Welt 1 (Blau, Gelb).
+   w1wave: ein kleiner Lichtwellen-Schimmer, ein Stück Sinuswelle, das langsam treibt und ein- und ausblendet.
+   w1ring: Interferenzringe der Themen-Feier, zwei Quellen, Ringe wachsen nacheinander (gesamt ≈ 1,2 s). */
+if (typeof Particles !== 'undefined' && Particles.define) {
+  const WAVE_LEN = 9; // Pixel je Wellenstück
+  Particles.define('w1wave', {
+    spawn(p) {
+      p.vx = 6 + Math.random() * 10; p.vy = 0; p.life = 6 + Math.random() * 4;
+      p.ph = Math.random() * 6.28; p.amp = Math.random() < .5 ? 1 : 2;
+      p.c = Math.random() < .75 ? '#7d9bf2' : '#ffd43b';
+      p.x = Math.round(p.x); p.y = Math.round(p.y);
+    },
+    step(p, dt) { p.x += p.vx * dt; return p.t < p.life; },
+    draw(ctx, p, k) {
+      const U = Particles.U, a = Math.sin(Math.PI * k) * .4; // ein- und ausblenden
+      if (a <= .02) return;
+      ctx.globalAlpha = a; ctx.fillStyle = p.c;
+      const x0 = Math.round(p.x / U) * U, y0 = Math.round(p.y / U) * U;
+      for (let i = 0; i < WAVE_LEN; i++) ctx.fillRect(x0 + i * U, y0 + Math.round(Math.sin(i * .9 + p.ph + p.t * 2) * p.amp) * U, U, U);
+      ctx.globalAlpha = 1;
+    }
+  });
+  let seq = 0, lastSpawn = 0;
+  const RING_LIFE = .75, RING_R = 100, RING_GAP = .15;
+  Particles.define('w1ring', {
+    spawn(p, o) {
+      const now = typeof performance !== 'undefined' ? performance.now() : 0;
+      if (now - lastSpawn > 50) seq = 0;
+      lastSpawn = now;
+      p.src = seq % 2; p.t = -Math.floor(seq / 2) * RING_GAP; seq++; // Quellen A/B, jede Quelle sendet Ringe nacheinander
+      p.life = RING_LIFE; p.ox = p.x; p.oy = p.y; p.c = p.src ? '#ffd43b' : '#7d9bf2';
+      p.sx = (p.src ? 1 : -1) * 22; // die zwei Quellen sitzen 44 px auseinander
+    },
+    step(p, dt) { return p.t < p.life; },
+    draw(ctx, p, k) {
+      if (p.t < 0) return;
+      const U = Particles.U, r = Math.max(2, k * RING_R), n = Math.max(8, Math.round(2 * Math.PI * r / (U * 2)));
+      ctx.globalAlpha = Math.max(0, 1 - k) * .9; ctx.fillStyle = p.c;
+      for (let i = 0; i < n; i++) {
+        const a = i / n * 6.2832;
+        ctx.fillRect(Math.round((p.ox + p.sx + Math.cos(a) * r) / U) * U, Math.round((p.oy + Math.sin(a) * r) / U) * U, U, U);
+      }
+      ctx.globalAlpha = 1;
+    }
+  });
+  if (Particles.worlds) Particles.worlds.w1 = { type: 'w1wave', rate: 2.5 };
+}
+if (typeof Fx !== 'undefined' && Fx.celebrations) {
+  Fx.celebrations.w1 = (x, y) => { Particles.burst(x, y, 'w1ring', 8); Particles.burst(x, y, 'spark', 5); };
 }
