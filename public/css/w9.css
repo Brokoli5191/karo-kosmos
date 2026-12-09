@@ -333,3 +333,10 @@ html[data-fx="dezent"] .w9-doodles svg, html[data-fx="aus"] .w9-doodles svg { an
 .w9-sec.w9-sec-hide { opacity: 0; }
 .w9-trail { fill: none; stroke: var(--w9-earth, #3f8bcc); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .45; }
 html[data-fx="aus"] .w9-sec { transition: none; }
+
+/* Fehlerjagd: gefundene Zeile pulsiert, die übrigen blenden sanft ab */
+@keyframes w9-line-ok { 0% { transform: scale(1); } 40% { transform: scale(1.025); } 100% { transform: scale(1); } }
+.err-line { transition: opacity var(--dur-s, 160ms) linear; }
+.err-line.ok { animation: w9-line-ok var(--dur-m, 260ms) var(--ease-spring, ease-out); }
+html[data-fx="dezent"] .err-line.ok, html[data-fx="aus"] .err-line.ok { animation: none; }
+html[data-fx="aus"] .err-line { transition: none; }

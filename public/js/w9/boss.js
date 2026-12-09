@@ -176,7 +176,7 @@
         badge.textContent = `${fmt(p, 2)} / ${fmt(points)} P`;
         badge.classList.remove('full', 'part', 'zero');
         badge.classList.add(p >= points ? 'full' : p > 0 ? 'part' : 'zero');
-        if (fresh) { persist(); st.refresh(); }
+        if (fresh) { persist(); st.refresh(); Fx.pulse(badge, 'fx-snap', 240); }
         update();
       };
       st.add(wrap);
