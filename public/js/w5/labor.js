@@ -112,6 +112,7 @@
     let v = Number.isFinite(P0.v) ? clamp(P0.v, 0, VMAX) : 100;
     let vB = Number.isFinite(P0.vB) ? clamp(P0.vB, 5, 60) : 25;
     let d = Number.isFinite(P0.d) ? clamp(P0.d, 0, 60) : 0;
+    const mainHide = { A: false, B: false };
     let hide = [], locked = false, Fl = null, ready = false, curAt = 0;
     // Zustand der Simulation (vor allem anderen, weil die Aufträge ihn beim Anzeigen schon brauchen)
     let tA = 0, crests = [], kNext = 0;
@@ -148,8 +149,20 @@
     const zeroBtn = h('button', { class: 'btn small', type: 'button' }, 'v = 0');
     zeroBtn.addEventListener('click', () => { setV(0); save(); Sound.play('click'); });
     const dragNote = h('p', { class: 'muted', hidden: true }, 'Zieh die Sirene mit dem Finger oder der Maus. Sie kann höchstens 0,9-fache Schallgeschwindigkeit erreichen.');
+    /* Hörprobe (Klang = Messung): Tick je ankommendem Wellenberg (Zeitlupe) oder Dauerton mit genau der gemessenen Frequenz */
+    let hear = 'ticks', earTone = null;
+    const HEARS = [['aus', 'Aus'], ['ticks', 'Ticks'], ['A', 'Ton Ohr A'], ['B', 'Ton Ohr B']];
+    const hearNote = h('p', { class: 'muted' });
+    const hearSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Hörprobe' });
+    const hearBtns = HEARS.map(([k, l]) => {
+      const b = h('button', { class: 'chip', type: 'button', 'aria-pressed': String(hear === k) }, l);
+      b.addEventListener('click', () => { hear = k; hearBtns.forEach((x, j) => x.setAttribute('aria-pressed', String(HEARS[j][0] === k))); Sound.play('click'); syncEar(); });
+      hearSeg.append(b);
+      return b;
+    });
+    const hearBox = h('div', { class: 'stack-s' }, h('span', { class: 'pixel muted', style: { fontSize: '.8rem' } }, 'Hören (Klang = Messung)'), hearSeg, hearNote);
     const ctrlA = h('div', { class: 'sheet w5-ctrl' }, h('h3', {}, 'Steuerung'),
-      h('span', { class: 'pixel muted', style: { fontSize: '.8rem' } }, 'Wer bewegt sich gegenüber der Luft?'), modeSeg, vSlider, h('div', { class: 'row' }, zeroBtn), dragNote,
+      h('span', { class: 'pixel muted', style: { fontSize: '.8rem' } }, 'Wer bewegt sich gegenüber der Luft?'), modeSeg, vSlider, h('div', { class: 'row' }, zeroBtn), dragNote, hearBox,
       h('p', { class: 'muted', html: rich('Sirene: $f = 343$ Hz, in ruhender Luft also $λ = \\frac{c}{f} = 1$ m. Ohr A steht rechts, Ohr B links. Zeitlupe 1 : 100.') }));
 
     /* ================= Teil B: Vorbeifahrt ================= */
@@ -232,11 +245,16 @@
       const dFrozen = holdD && !open;
       dSlider.input.disabled = dFrozen;
       dNote.hidden = !dFrozen;
+      // Der Auftrag bringt seinen eigenen Regler mit: Solange er offen ist, versteckt sich der Hauptregler (nicht zwei gleiche untereinander)
+      const mOpen = S.kind === 'custom' && open;
+      mainHide.A = mOpen && S.slider === 'v'; mainHide.B = mOpen && S.slider !== 'v';
+      vbSlider.style.display = mainHide.B ? 'none' : '';
       if (locked) resetB();
       syncPlayB(); drawPlotB(); renderReadA(); renderReadB();
     }
 
-    const lab = labSplit([tabBar, simA, simB], [ctrlA, ctrlB, Fl.tally, Fl.el]);
+    // Handy: Reiter, Bühne mit Werten, dann die Frage, erst danach die Steuerung (sonst steht die Frage 1000 px unter der Bühne)
+    const lab = labSplit([tabBar, simA, simB], [ctrlA, ctrlB, Fl.tally, Fl.el], [tabBar, simA, simB, Fl.tally, Fl.el, ctrlA, ctrlB]);
     root.append(
       W5Kit.say(W5Kit.WHO.prof, 'Im Labor ist alles **exakt gerechnet**: Jeder Wellenberg startet dort, wo die Sirene gerade ist, und läuft als Kreis mit $c = 343$ m/s durch die **ruhende Luft**. Die Ohren zählen die ankommenden Wellenberge – daraus kommt die gemessene Frequenz.'),
       lab,
@@ -300,8 +318,9 @@
       }
       if (crests.length > 400) crests = crests.filter(c => C * (tA - c.t0) <= R_MAX);
       for (const c of crests) {
-        if (c.aA > tA - dt && c.aA <= tA) flash.A = .25;
-        if (c.aB > tA - dt && c.aB <= tA) flash.B = .25;
+        // Klang = Messung: Der Tick fällt auf den Bildschirmmoment, in dem der Wellenberg das Ohr erreicht (phys, ohne Variation)
+        if (c.aA > tA - dt && c.aA <= tA) { flash.A = .25; if (hear === 'ticks') Sound.play('w5Tick', { ear: 'A', pan: .6 }); }
+        if (c.aB > tA - dt && c.aB <= tA) { flash.B = .25; if (hear === 'ticks') Sound.play('w5Tick', { ear: 'B', pan: -.6 }); }
       }
       flash.A = Math.max(0, flash.A - dtReal); flash.B = Math.max(0, flash.B - dtReal);
     }
@@ -382,31 +401,48 @@
     const onDown = e => {
       if (mode !== 'ziehen') return;
       const p = toWorld(e);
-      srcDrag.active = true; srcDrag.tx = p.x; srcDrag.ty = p.y;
+      srcDrag.active = true; srcDrag.tx = p.x; srcDrag.ty = p.y; Sound.play('w5Grab', { pan: clamp(p.x / 6, -.6, .6) });
       try { SA.cv.setPointerCapture(e.pointerId); } catch (_) { /* egal */ }
       e.preventDefault();
     };
     const onMove = e => { if (mode !== 'ziehen' || !srcDrag.active) return; const p = toWorld(e); srcDrag.tx = p.x; srcDrag.ty = p.y; e.preventDefault(); };
-    const onUp = () => { srcDrag.active = false; };
+    const onUp = () => { if (srcDrag.active) Sound.play('w5Drop', { pan: clamp(srcDrag.x / 6, -.6, .6) }); srcDrag.active = false; };
     SA.cv.addEventListener('pointerdown', onDown);
     SA.cv.addEventListener('pointermove', onMove);
     SA.cv.addEventListener('pointerup', onUp);
     SA.cv.addEventListener('pointercancel', onUp);
 
+    function earHidden(k) { return k === 'A' ? hidden('fA') && mode === 'beob' : hidden('fB') && mode !== 'beob'; }
+    function stopEar() { if (earTone) earTone.stop(); earTone = null; }
+    function syncEar() {
+      const tone = hear === 'A' || hear === 'B';
+      const lockedEar = tone && earHidden(hear);
+      hearNote.textContent = hear === 'ticks' ? 'Ein Tick, sobald ein Wellenberg das Ohr erreicht. Zeitlupe 1 : 100, links Ohr B, rechts Ohr A.'
+        : tone ? (lockedEar ? 'Der gesuchte Wert ist noch verborgen: Hören geht nach dem Rechnen.' : 'Dauerton mit genau der gemessenen Frequenz, nicht verlangsamt. Höher = größeres $f\'$.')
+          : 'Stumm geschaltet.';
+      hearNote.innerHTML = rich(hearNote.textContent);
+      const f = tone && !lockedEar && tab === 0 ? measure(hear === 'A' ? 'aA' : 'aB') : NaN;
+      if (!Number.isFinite(f)) { if (earTone) earTone.set({ a: 0 }); return; }
+      if (!earTone || !earTone.alive) { if (document.hidden) return; stopEar(); earTone = Sound.hold('w5Siren', { f, pan: hear === 'A' ? .5 : -.5 }); }
+      earTone.set({ f, a: .6 });
+    }
     function renderReadA() {
       const fA = measure('aA'), fB = measure('aB'), fa = formulaA(), fb = formulaB();
-      vSlider.hidden = mode === 'ziehen'; zeroBtn.hidden = mode === 'ziehen'; dragNote.hidden = mode !== 'ziehen';
+      vSlider.style.display = mode === 'ziehen' || mainHide.A ? 'none' : ''; zeroBtn.hidden = mode === 'ziehen'; dragNote.hidden = mode !== 'ziehen';
       stageA.classList.toggle('dragging', mode === 'ziehen');
       const vNow = mode === 'ziehen' ? Math.hypot(srcDrag.vx, srcDrag.vy) : v;
       // 'fA' fragt nach dem fahrenden Ohr, 'fB' nach der fahrenden Sirene: nur dort verbergen
       const qA = hidden('fA') && mode === 'beob', qB = hidden('fB') && mode !== 'beob', qL = hidden('lam');
       const later = 'erst rechnen, dann nachmessen';
-      readA.innerHTML =
+      const prevA = [...readA.querySelectorAll('.big-num')].map(e => e.textContent), keepA = performance.now() < (readA._hold || 0);
+      if (!keepA) readA.innerHTML =
         valBox('Ohr A · gemessen', qA ? '?' : fq(fA), qA ? later : mode === 'ziehen' ? 'aus den letzten zwei Wellenbergen' : `Formel: ${fq(fa)} · ${mode === 'quelle' ? 'Quelle kommt' : 'Ohr fährt hin'}`) +
         valBox('Ohr B · gemessen', qB ? '?' : fq(fB), qB ? later : mode === 'ziehen' ? 'aus den letzten zwei Wellenbergen' : `Formel: ${fq(fb)} · ${mode === 'quelle' ? 'Quelle fährt weg' : 'Ohr fährt weg'}`) +
         valBox(mode === 'beob' ? 'Ohren fahren mit' : 'Sirene fährt mit', `${fmt(vNow, 1)} m/s`, `= ${fmt(vNow / C, 3)}·c, c = 343 m/s`, true) +
         valBox('Wellenlänge in der Luft', mode === 'quelle' ? (qL ? '?' : `${fmt(D.lambdaFront(F, v), 2)} / ${fmt(D.lambdaBack(F, v), 2)} m`) : mode === 'beob' ? '1,00 m' : '–',
           mode === 'quelle' ? (qL ? 'erst rechnen' : 'vorne / hinten') : mode === 'beob' ? 'überall gleich, die Sirene ruht' : 'hängt von der Bewegung ab');
+      if (!keepA) W5Kit.reveal(readA, prevA);
+      syncEar();
       if (tab === 0) {
         const values = { 'Wer bewegt sich gegenüber der Luft': MODES.find(m => m[0] === mode)[1], 'Geschwindigkeit v': fmt(vNow, 1) + ' m/s' };
         if (!qA) values['f′ an Ohr A (rechts)'] = fq(fA);
@@ -521,7 +557,7 @@
       tab = i;
       simA.hidden = ctrlA.hidden = i !== 0;
       simB.hidden = ctrlB.hidden = i !== 1;
-      if (i === 1) { drawPlotB(); renderReadB(); } else { playingB = false; syncPlayB(); stopTone(); renderReadA(); }
+      if (i === 1) { stopEar(); drawPlotB(); renderReadB(); } else { playingB = false; syncPlayB(); stopTone(); renderReadA(); }
     }
 
     /* ---------- Schleife ---------- */
@@ -538,7 +574,7 @@
     applyStep();
     syncPlayB(); renderReadA(); renderReadB(); drawPlotB();
     return () => {
-      stopLoop(); SA.dispose(); SB.dispose(); stopTone();
+      stopLoop(); SA.dispose(); SB.dispose(); stopTone(); stopEar();
       SA.cv.removeEventListener('pointerdown', onDown); SA.cv.removeEventListener('pointermove', onMove);
       SA.cv.removeEventListener('pointerup', onUp); SA.cv.removeEventListener('pointercancel', onUp);
     };

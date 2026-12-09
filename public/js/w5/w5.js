@@ -124,3 +124,18 @@ Sound.register('w5Siren', (K, o) => {
   };
 }, { cls: 'phys', vary: false, hold: true });
 }
+
+/* Klänge 2.0 (Physik zum Hören, API §8):
+   Alles, was ein Ereignis einer Simulation auslöst, ist `phys` (exakte Zeit, keine Variation, keine Tonart-Quantisierung):
+   w5Tick = Wellenberg erreicht ein Ohr (Klang = Messung: Takt = Ankunftsrate, Zeitlupe 1 : 100),
+   w5Letter = Brief startet/kommt an, w5Turn = Umkehr des Zwillings.
+   Bedienklänge (Greifen, Loslassen, Verschieben) sind `ui` mit 3 Varianten. */
+if (typeof Sound !== 'undefined') {
+  Sound.register('w5Tick', (K, o) => { K.tone(o.ear === 'B' ? 1250 : 1900, 0, .02, { type: 'square', v: .3, exact: true }); K.noise(0, .01, { type: 'highpass', f: 4200, v: .25 }); }, { cls: 'phys', vary: false });
+  Sound.register('w5Letter', (K, o) => { K.tone(o.arrive ? 1320 : 880, 0, .06, { type: 'triangle', v: .35, exact: true }); K.noise(0, .02, { f: 3000, q: 3, v: .15 }); }, { cls: 'phys', vary: false });
+  Sound.register('w5Turn', K => { K.tone(520, 0, .09, { type: 'triangle', v: .4, exact: true }); K.tone(780, .09, .12, { type: 'triangle', v: .4, exact: true }); }, { cls: 'phys', vary: false });
+  const V = (o, l) => l[(o && o.variant) || 0];
+  Sound.register('w5Grab', (K, o) => { const f = V(o, [330, 370, 300]); K.tone(f, 0, .07, { type: 'triangle', v: .45, f2: f * 1.5, glide: .05 }); }, { cls: 'ui', variants: 3 });
+  Sound.register('w5Drop', (K, o) => { const f = V(o, [440, 400, 490]); K.tone(f, 0, .09, { type: 'triangle', v: .4, f2: f * .6, glide: .07 }); K.noise(0, .02, { type: 'lowpass', f: 700, v: .4 }); }, { cls: 'ui', variants: 3 });
+  Sound.register('w5Shift', (K, o) => { const f = V(o, [520, 560, 480]); K.tone(f, 0, .1, { type: 'sine', v: .35 }); K.tone(f * 1.5, .01, .08, { type: 'triangle', v: .12 }); }, { cls: 'ui', variants: 3 });
+}
