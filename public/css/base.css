@@ -249,7 +249,7 @@ body::before {
   font-family: var(--font-hand);
   font-size: 1.08rem;
   line-height: 1.15;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   border-radius: var(--r-hand);
   box-shadow: 2px 3px 0 var(--shade);
   transition: transform .08s ease-out, background-color .12s;
@@ -444,8 +444,30 @@ img.px { display: inline-block; vertical-align: middle; }
 @media (max-width: 560px) {
   .topbar { flex-wrap: wrap; row-gap: 2px; min-height: 0; padding-top: 6px; padding-bottom: 6px; }
   .topbar > .btn:first-child { margin-right: auto; }
-  .topbar .title { order: 9; flex: 1 0 100%; font-size: 1rem; -webkit-line-clamp: 2; }
-  .topbar .title small { display: inline; margin-left: .5em; white-space: nowrap; }
+  .topbar .title { order: 9; flex: 1 0 100%; font-size: 1rem; -webkit-line-clamp: 3; }
+  /* Untertitel bricht um statt abgeschnitten zu werden (lange Welt-Untertitel) */
+  .topbar .title small { display: inline; margin-left: .5em; white-space: normal; }
   /* Modus mit Frag Claude (6 Teile): Beschriftungen von Zurück und Formelheft weg, damit alle Knöpfe in eine Zeile passen */
   .topbar:has(> :nth-child(6)) .btn .bl { display: none; }
 }
+
+/* ---------- Zustände: Laden (Pixel-Planet), Offline ---------- */
+.boot { min-height: 60vh; display: grid; place-content: center; justify-items: center; gap: 14px; font-family: var(--font-pixel), monospace; color: var(--pencil); }
+/* Planet: 12×12-Pixelkreis per clip-path, Bänder ziehen in 8 Schritten vorbei = er dreht sich */
+.px-planet { --u: 4px; display: inline-block; width: calc(var(--u) * 12); height: calc(var(--u) * 12);
+  clip-path: polygon(33.33% 0, 66.67% 0, 66.67% 8.33%, 83.33% 8.33%, 83.33% 16.67%, 91.67% 16.67%, 91.67% 33.33%, 100% 33.33%, 100% 66.67%, 91.67% 66.67%, 91.67% 83.33%, 83.33% 83.33%, 83.33% 91.67%, 66.67% 91.67%, 66.67% 100%, 33.33% 100%, 33.33% 91.67%, 16.67% 91.67%, 16.67% 83.33%, 8.33% 83.33%, 8.33% 66.67%, 0 66.67%, 0 33.33%, 8.33% 33.33%, 8.33% 16.67%, 16.67% 16.67%, 16.67% 8.33%, 33.33% 8.33%);
+  background: linear-gradient(90deg, var(--ink) 0 25%, color-mix(in srgb, var(--ink) 55%, var(--sheet)) 25% 37.5%, var(--ink) 37.5% 62.5%, color-mix(in srgb, var(--red) 70%, var(--ink)) 62.5% 75%, var(--ink) 75% 100%) 0 0 / 200% 100%;
+  box-shadow: inset calc(var(--u) * -2) calc(var(--u) * -2) 0 rgba(0, 0, 0, .28), inset var(--u) var(--u) 0 rgba(255, 255, 255, .25);
+  animation: pxSpin 1.2s steps(8) infinite; }
+.px-planet.small { --u: 2px; vertical-align: -6px; margin-right: 6px; }
+@keyframes pxSpin { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .px-planet { animation-duration: 4s; } }
+:root[data-fx="aus"] .px-planet { animation: none; }
+.net-off { position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%) rotate(-.6deg); z-index: 80;
+  display: flex; align-items: center; gap: 10px; width: min(30rem, calc(100vw - 32px)); padding: 10px 14px; font-size: .98rem; }
+.net-off[hidden] { display: none; }
+/* Offline-Kritzel: Wolke mit durchgestrichenem Funkbogen (Pixel, 2px) */
+.px-off { flex: none; width: 28px; height: 22px; background:
+  linear-gradient(var(--red), var(--red)) 2px 18px / 24px 3px no-repeat,
+  radial-gradient(circle at 50% 100%, transparent 5px, var(--pencil) 5px 7px, transparent 7px 10px, var(--pencil) 10px 12px, transparent 12px) 0 0 / 28px 22px no-repeat;
+  transform: rotate(-4deg); }

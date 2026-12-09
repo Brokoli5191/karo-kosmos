@@ -129,7 +129,7 @@ function soundBtn() {
     const on = Sound.on;
     b.innerHTML = Sprites.img(on ? 'speaker' : 'speakerOff', 2);
     b.setAttribute('aria-label', on ? 'Ton ausschalten' : 'Ton einschalten');
-    b.title = on ? 'Ton: an' : 'Ton: aus';
+    b.dataset.zettel = on ? 'Ton: an' : 'Ton: aus'; b.removeAttribute('title');
     b.setAttribute('aria-pressed', String(on));
   };
   b.addEventListener('click', () => { Sound.setEnabled(!Sound.on); if (Sound.on) Sound.play('pen', { force: true }); });
@@ -147,7 +147,7 @@ function musicBtn() {
     const on = Music.enabled;
     b.innerHTML = Sprites.img(on ? 'note' : 'noteOff', 2);
     b.setAttribute('aria-label', on ? 'Musik ausschalten' : 'Musik einschalten');
-    b.title = on ? 'Musik: an' : 'Musik: aus';
+    b.dataset.zettel = on ? 'Musik: an' : 'Musik: aus'; b.removeAttribute('title');
     b.setAttribute('aria-pressed', String(on));
   };
   b.addEventListener('click', () => Music.setEnabled(!Music.enabled));
@@ -540,4 +540,40 @@ const Figures = {
     const now = performance.now();
     if (now - gT > 45) { gT = now; Fx.graphite(t); }
   }, true);
+})();
+
+
+/* ---------------- Pixel-Mauszeiger ----------------
+   Nur bei feinem Zeiger (Maus, Trackpad). Pfeil für alles, Bleistift über Antippbarem.
+   Gezeichnet aus der Palette, doppelt so groß wie ein Sprite-Pixel; Hotspot = Spitze.
+   CSS liest --cursor-default / --cursor-pointer (Fallback: Systemzeiger). */
+(() => {
+  if (typeof document === 'undefined' || !window.matchMedia || !window.matchMedia('(pointer: fine)').matches) return;
+  const arrow = [
+    'k.........', 'kk........', 'kwk.......', 'kwwk......', 'kwwwk.....', 'kwwwwk....', 'kwwwwwk...', 'kwwwwwwk..',
+    'kwwwwwwwk.', 'kwwwwwkkkk', 'kwwkwwk...', 'kwk.kwwk..', 'kk..kwwk..', 'k....kwwk.', '.....kwwk.', '......kk..'
+  ];
+  // Bleistift diagonal: Spitze oben links, Graphit, Holz, Lack, Zwinge, Radiergummi
+  const pencil = Array.from({ length: 13 }, (_, y) => Array.from({ length: 13 }, (_, x) => {
+    const d = x - y, s = x + y;
+    if (Math.abs(d) > 2 || s > 22) return '.';
+    if (s <= 1 || Math.abs(d) === 2 || s >= 21) return 'k';
+    if (s <= 3) return 'q';
+    if (s <= 6) return 'S';
+    if (s >= 18) return 'r';
+    if (s >= 16) return 'g';
+    return d > 0 ? 'Y' : 'y';
+  }).join(''));
+  const url = (rows, u = 2) => {
+    const cv = document.createElement('canvas');
+    cv.width = rows[0].length * u; cv.height = rows.length * u;
+    const c = cv.getContext('2d');
+    rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.' && PAL[ch]) { c.fillStyle = PAL[ch]; c.fillRect(x * u, y * u, u, u); } }));
+    try { return cv.toDataURL(); } catch (e) { return ''; }
+  };
+  const a = url(arrow), p = url(pencil);
+  if (!a || !p) return;
+  const st = document.documentElement.style;
+  st.setProperty('--cursor-default', `url(${a}) 1 1, auto`);
+  st.setProperty('--cursor-pointer', `url(${p}) 1 1, pointer`);
 })();

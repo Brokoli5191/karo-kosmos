@@ -91,7 +91,7 @@
 .w9-fl-sector2 { fill: var(--w9-sector); opacity: .55; stroke: var(--red); stroke-width: 1; }
 .w9-fl-live { fill: var(--w9-sun); opacity: .55; stroke: var(--text); stroke-width: 1; }
 .w9-fl-target { fill: var(--w-wash); stroke: var(--w-accent); stroke-width: 2; stroke-dasharray: 4 3; }
-.w9-target { cursor: pointer; }
+.w9-target { cursor: var(--cursor-pointer, pointer); }
 .w9-target:focus { outline: none; }
 .w9-target:focus-visible .w9-fl-target, .w9-target:hover .w9-fl-target { fill: var(--hl); stroke-width: 3; }
 .w9-pen { cursor: grab; }
@@ -213,7 +213,7 @@
   background: var(--sheet);
   border: 2px solid var(--grid);
   border-radius: 8px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
 }
 .w9-row .who { font-family: var(--font-pixel); font-size: .86rem; color: var(--w9-sepia); line-height: 1.15; }
 .w9-row .who small { display: block; font-family: var(--font-hand); color: var(--pencil); font-size: .84rem; }
@@ -241,7 +241,7 @@
   border: 2.5px solid var(--pencil);
   border-radius: 6px 6px 14px 14px;
   box-shadow: 2px 3px 0 var(--shade);
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
 }
 .w9-bin b { font-family: var(--font-pixel); font-size: .8rem; color: var(--w9-sepia); }
 .w9-bin .bc { font-family: var(--font-math); color: var(--pencil); }

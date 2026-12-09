@@ -5,13 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Karo &amp; Kosmos</title>
 <meta name="description" content="Lernspiel für die Physik-Schularbeit: Welt für Welt durch Relativität, Sterne und Kepler.">
-<meta name="theme-color" content="#2236b0">
+<meta name="theme-color" content="#fbfcfa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#182031" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Pixelify+Sans:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<!-- Schriften liegen selbst im Projekt (OFL, siehe fonts/OFL.txt); die drei für den ersten Bildschirm vorladen -->
+<link rel="preload" href="fonts/patrick-hand-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/pixelify-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/stix-two-text-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/ui.css">
 <link rel="stylesheet" href="css/screens.css">
@@ -61,7 +64,8 @@
   </filter>
 </svg>
 
-<div id="app" aria-live="polite"></div>
+<div id="app" aria-live="polite"><div class="boot" role="status"><i class="px-planet" aria-hidden="true"></i><span>Lädt …</span></div></div>
+<div id="net-off" class="note net-off" role="status" hidden><i class="px-off" aria-hidden="true"></i><span><b>Offline.</b> Du kannst weiterspielen, dein Fortschritt bleibt auf diesem Gerät und wird später abgeglichen.</span></div>
 <div id="overlay-root"></div>
 
 <noscript><p style="padding:24px;font-size:18px">Karo &amp; Kosmos braucht JavaScript.</p></noscript>

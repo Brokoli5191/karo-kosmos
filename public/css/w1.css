@@ -35,7 +35,7 @@
   background: var(--paper);
   border: 2.5px dashed var(--pencil);
   border-radius: 12px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
 }
 :where(#app[data-world="w1"]) .slot.filled, :where(#app[data-world="w1"]) .slot.fixed { border-style: solid; border-color: var(--ink); background: var(--sheet); color: var(--ink); cursor: default; }
 :where(#app[data-world="w1"]) .slot.s-l { left: 13%; top: 50%; }
@@ -118,7 +118,7 @@
   background: var(--sheet);
   border-radius: 6px 6px 14px 14px;
   box-shadow: 2px 4px 0 var(--shade);
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
 }
 :where(#app[data-world="w1"]) .bin::before { content: ""; position: absolute; inset: 0; border: 2.5px solid var(--pencil); border-radius: inherit; filter: url(#wobble2); pointer-events: none; }
 :where(#app[data-world="w1"]) .bin-p1::before { border-color: var(--ink); }

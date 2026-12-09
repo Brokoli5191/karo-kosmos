@@ -153,4 +153,23 @@ gespeicherter Einträge dieser Welt (auch Optionen, Warum-Texte, Schritte). ID u
 schaltet Ton und Musik frei (Gesten-Regel) und blendet aus; nichts blockiert länger als dieser eine Tipp. `main.js` ruft es vor der Ton-Frage.
 Weltseite: Kommt man von der Karte, poppt das Weltmotiv auf und der Titel unterstreicht sich (`.wh-card`, `.wh-line`); bei Zurück oder
 Direktaufruf steht alles sofort da. Welten bauen keinen eigenen Kopf.
+Erster Start: `Onboard.show(onDone)` – drei Zettel (Weltkarte, Formelheft, Fehlerheft und Frag Claude), überspringbar, Escape schließt;
+merkt sich `settings.onboarded` (pro Gerät). Reihenfolge in `main.js`: Titel → Zettel → Frage nach Ton und Musik.
+
+## 14. Fortschritt, Schlösser, Urkunde
+- `pxBar(wert, max, { label, from, segs })` → segmentierte Pixel-Leiste (`role=progressbar`); ist `from < wert`, füllen sich die neuen Segmente
+  nacheinander mit `countTick`. `el.set(v, { tick, cur })` stellt nach. `qSteps` zeigt sie automatisch (ein Segment je Frage, gelöste gefüllt),
+  die Weltseite zeigt die Sterne (neue seit dem letzten Besuch füllen sich). Welten bauen keine eigenen Balken.
+- Gesperrte Moduskarte rüttelt beim Antippen (`lock.rattle`, `locked`); ist ein Modus seit dem letzten Besuch frei, schließt sich das Schloss
+  einmal auf (`keyTurn`, `lock.open`, `unlock`). Nichts zu tun in den Welten (`requires` genügt).
+- `Urkunde.show({ fresh })` – „Schularbeit-bereit“ nach allen 9 Welten; erscheint einmal auf der Karte, danach als Zettel „Meine Urkunde“.
+
+## 15. Zustände, Zeiger, Klebezettel, Zeilenlänge
+- Laden: `.px-planet` (reines CSS, auch `.px-planet.small` inline), steht vor dem ersten Bildschirm in `#app`.
+- Offline: Zettel `#net-off` erscheint bei `offline` und verschwindet bei `online`; Fortschritt bleibt lokal und wird später abgeglichen.
+- Zeiger (nur Maus/Trackpad): `cursor: var(--cursor-pointer, pointer)` für Antippbares, `--cursor-default` am `body`. Eigene CSS-Regeln
+  schreiben `cursor: var(--cursor-pointer, pointer)` statt `cursor: pointer`.
+- Klebezettel-Tooltip: `data-zettel="…"` an Knöpfen ohne sichtbare Beschriftung (statt `title`).
+- Kästchen (`input[type=checkbox]`) sind überall gezeichnet; der Haken zieht sich beim Abhaken.
+- Zeilenlänge: Lesetexte haben `max-width: var(--measure)` (28 em ≈ 68 Zeichen in Patrick Hand). Eigene lange Absätze ebenso begrenzen.
 

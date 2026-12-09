@@ -85,7 +85,7 @@
 /* Werte-Tabellen: Werte dürfen umbrechen (Handy), Beschriftung bekommt den meisten Platz */
 table.vals.w3-vals td.v { white-space: normal; min-width: 4.5em; }
 details.w3-more { padding: 10px 14px; }
-details.w3-more > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--ink); }
+details.w3-more > summary { cursor: var(--cursor-pointer, pointer); min-height: 44px; display: flex; align-items: center; color: var(--ink); }
 details.w3-more[open] > summary { margin-bottom: 6px; }
 
 /* ---------- 2.0: Comic-Panels zeichnen sich, Hintergrundkritzel (Parallaxe), Speedlines ---------- */

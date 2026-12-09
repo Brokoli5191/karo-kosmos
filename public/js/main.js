@@ -19,6 +19,12 @@
   });
   Router.render();
   Sync.pull();
+  // Offline-Hinweis (Kritzel-Zettel unten); verschwindet, sobald das Netz wieder da ist
+  const net = document.getElementById('net-off');
+  const netShow = () => { if (net) net.hidden = navigator.onLine !== false; };
+  window.addEventListener('online', netShow);
+  window.addEventListener('offline', netShow);
+  netShow();
   // Titel einmal pro Sitzung, beim allerersten Start drei Zettel, danach die Frage nach Ton und Musik
   if (typeof Title !== 'undefined') Title.show(() => Onboard.show(() => askSoundOnce())); else askSoundOnce();
 })();

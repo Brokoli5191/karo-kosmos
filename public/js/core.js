@@ -1114,6 +1114,12 @@ const Theme = {
     else if (this.hostValue) root.setAttribute('data-theme', this.hostValue);
     else root.removeAttribute('data-theme');
     const d = this.isDark();
+    // Browserleiste in Papierfarbe; eine feste Wahl (Nachtpapier/Tagpapier) gilt für beide System-Varianten
+    const fixed = t === 'light' || t === 'dark' || !!this.hostValue;
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m => {
+      const sysDark = /dark/.test(m.getAttribute('media') || '');
+      m.setAttribute('content', (fixed ? d : sysDark) ? '#182031' : '#fbfcfa');
+    });
     if (this._dark != null && d !== this._dark && typeof Sprites !== 'undefined' && Sprites.retheme) Sprites.retheme();
     this._dark = d;
   },

@@ -17,7 +17,7 @@ function syncStatusEl(withLogout = false) {
       el.append(h('span', {}, 'Offline – wird später synchronisiert'));
       if (withLogout) el.append(h('button', { class: 'btn small', onclick: () => Sync.logout() }, 'Abmelden'));
     }
-    else if (s === 'check') el.append(h('span', { class: 'muted' }, 'Sync wird geprüft …'));
+    else if (s === 'check') el.append(h('span', { class: 'muted' }, h('i', { class: 'px-planet small', 'aria-hidden': 'true' }), 'Sync wird geprüft …'));
     else el.append(h('span', {}, 'Nicht angemeldet'), h('button', { class: 'btn small', onclick: () => Sync.login() }, 'Anmelden'));
   };
   draw();
@@ -125,11 +125,18 @@ Router.add('karte', root => {
   if (!Store.available) root.prepend(h('div', { class: 'note', style: { marginBottom: '14px' } }, 'Hinweis: Dein Browser erlaubt hier kein Speichern. Du kannst trotzdem spielen, der Fortschritt geht aber beim Schließen verloren.'));
 
   const maskId = 'trail-mask-' + Date.now().toString(36);
+  /* Lage relativ zur Seite in ungedrehten Seiten-Pixeln: Beim Umblättern ist die Seite noch skaliert/gedreht,
+     getBoundingClientRect misst dann zu groß (Spur lief durch die Beschriftungen und über den Seitenrand) */
+  const pageGeo = page => {
+    const pr = page.getBoundingClientRect(), W = page.offsetWidth || pr.width, H = page.offsetHeight || pr.height;
+    const kx = pr.width / W || 1, ky = pr.height / H || 1;
+    return { W, H, rel: r => ({ x: (r.left - pr.left) / kx, y: (r.top - pr.top) / ky, w: r.width / kx, h: r.height / ky }) };
+  };
   function drawTrails() {
     for (const page of [pageL, pageR]) {
       const svg = page.querySelector('svg.trail');
-      const pr = page.getBoundingClientRect();
-      const pts = $$('.disc', page).map(d => { const r = d.getBoundingClientRect(); return [r.left - pr.left + r.width / 2, r.top - pr.top + r.height / 2]; });
+      const g = pageGeo(page), pr = { width: g.W, height: g.H };
+      const pts = $$('.disc', page).map(d => { const r = g.rel(d.getBoundingClientRect()); return [r.x + r.w / 2, r.y + r.h / 2]; });
       svg.setAttribute('viewBox', `0 0 ${pr.width} ${pr.height}`);
       svg.setAttribute('width', pr.width); svg.setAttribute('height', pr.height);
       if (pts.length < 2) { svg.innerHTML = ''; continue; }
@@ -141,8 +148,8 @@ Router.add('karte', root => {
       }
       // Beschriftungen aus dem Pfad ausstanzen: Sonst läuft die Punktlinie mitten durch Welt-Nummer und Titel
       const holes = $$('.wlab', page).map(l => {
-        const r = l.getBoundingClientRect();
-        return `<rect x="${r.left - pr.left - 6}" y="${r.top - pr.top - 4}" width="${r.width + 12}" height="${r.height + 8}" rx="8" fill="#000"/>`;
+        const r = g.rel(l.getBoundingClientRect());
+        return `<rect x="${r.x - 6}" y="${r.y - 4}" width="${r.w + 12}" height="${r.h + 8}" rx="8" fill="#000"/>`;
       }).join('');
       const mid = maskId + (page === pageL ? '-l' : '-r'), all = `x="-40" y="-40" width="${pr.width + 80}" height="${pr.height + 80}"`;
       svg.innerHTML = `<defs><mask id="${mid}" maskUnits="userSpaceOnUse" ${all}><rect ${all} fill="#fff"/>${holes}</mask></defs>`
@@ -234,8 +241,8 @@ Router.add('karte', root => {
     const page = from.closest('.page');
     if (!to || to.closest('.page') !== page || !Fx.full()) { setTimeout(stampIt, Fx.on() ? 150 : 0); return; }
     // Teilstück der Spur zwischen den beiden Scheiben, durchgezogen nachgezeichnet
-    const pr = page.getBoundingClientRect();
-    const c = el => { const r = $('.disc', el).getBoundingClientRect(); return [r.left - pr.left + r.width / 2, r.top - pr.top + r.height / 2]; };
+    const g = pageGeo(page);
+    const c = el => { const r = g.rel($('.disc', el).getBoundingClientRect()); return [r.x + r.w / 2, r.y + r.h / 2]; };
     const [x0, y0] = c(from), [x1, y1] = c(to), my = (y0 + y1) / 2;
     const svg = page.querySelector('svg.trail');
     const seg = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -250,8 +257,11 @@ Router.add('karte', root => {
   }
   const onR = () => drawTrails();
   window.addEventListener('resize', onR);
-  document.fonts && document.fonts.ready.then(drawTrails).catch(() => {});
-  return () => { window.removeEventListener('resize', onR); syncNote.off(); if (walking) walking(); };
+  document.fonts && document.fonts.ready.then(() => { if (spread.isConnected) drawTrails(); }).catch(() => {});
+  // Nach dem Umblättern (Bildschirm-Übergang) noch einmal in Ruhe messen
+  const onAnim = e => { if (e.target instanceof Element && e.target.contains(spread)) drawTrails(); };
+  document.addEventListener('animationend', onAnim);
+  return () => { window.removeEventListener('resize', onR); document.removeEventListener('animationend', onAnim); syncNote.off(); if (walking) walking(); };
 });
 
 /** Wo die Spielfigur auf der Karte steht (pro Gerät): zuletzt betretene Welt */
@@ -549,7 +559,7 @@ function formelSections({ first = null, skipEmpty = false } = {}) {
  * Handy: Fenster über der Seite. Beides ohne den Modus zu verlassen.
  */
 function fbookBtn() {
-  const b = h('button', { class: 'btn small fbook-top', type: 'button', 'aria-label': 'Formelheft', title: 'Formelheft', 'aria-pressed': String(FbDock.shown()),
+  const b = h('button', { class: 'btn small fbook-top', type: 'button', 'aria-label': 'Formelheft', 'aria-pressed': String(FbDock.shown()),
     onclick: () => { Sound.play('click'); if (FbDock.wide()) FbDock.toggle(); else openFormelheft(); } },
   Sprites.el('fbook', 2, { alt: '' }), h('span', { class: 'bl' }, 'Formelheft'));
   return b;
