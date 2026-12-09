@@ -261,7 +261,7 @@
     const split = labSplit([view.el, lockNote, controls], [tasksHead, F.tally, F.el, readout, timeline], [view.el, lockNote, controls, readout, timeline, tasksHead, F.tally, F.el]);
     split.classList.add('w7-life');
     root.append(split);
-    root.append(why('**Warum leben massereiche Sterne kürzer?** Ein Stern mit 10-facher Masse hat 10-mal so viel Wasserstoff, strahlt aber tausendmal so hell. Er verbraucht seinen Vorrat darum viel schneller.<br>**Bonus-Faustformel:** $t ≈ 10^{10}\\,\\text{a}·(M/M_☉)^{−2{,}5}$ für die Zeit auf der Hauptreihe. Für sehr massereiche Sterne liefert sie zu kurze Zeiten, die Größenordnung stimmt aber.<br>**Wo liegt die Grenze?** Bis etwa 8 Sonnenmassen: Roter Riese, planetarischer Nebel, Weißer Zwerg. Darüber: Überriese, Supernova, Neutronenstern – bei den massereichsten Sternen ein Schwarzes Loch. Sterne unter etwa 0,08 Sonnenmassen zünden gar kein Wasserstoffbrennen (Braune Zwerge, Bonus).', 'Warum? (Masse und Lebensdauer)'));
+    root.append(why('**Warum leben massereiche Sterne kürzer?** Ein Stern mit 10-facher Masse hat 10-mal so viel Wasserstoff, strahlt aber einige tausend Mal so hell. Er verbraucht seinen Vorrat darum viel schneller.<br>**Bonus-Faustformel:** $t ≈ 10^{10}\\,\\text{a}·(M/M_☉)^{−2{,}5}$ für die Zeit auf der Hauptreihe. Für sehr massereiche Sterne liefert sie zu kurze Zeiten, die Größenordnung stimmt aber.<br>**Wo liegt die Grenze?** Bis etwa 8 Sonnenmassen: Roter Riese, planetarischer Nebel, Weißer Zwerg. Darüber: Überriese, Supernova, Neutronenstern – bei den massereichsten Sternen ein Schwarzes Loch. Sterne unter etwa 0,08 Sonnenmassen zünden gar kein Wasserstoffbrennen (Braune Zwerge, Bonus).', 'Warum? (Masse und Lebensdauer)'));
 
     setupTrack();
     syncLock();

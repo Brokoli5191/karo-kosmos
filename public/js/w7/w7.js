@@ -43,3 +43,89 @@ registerWorld({
 if (typeof Sound !== 'undefined') {
 Sound.register('w7Crackle', K => { for (let i = 0; i < 4; i++) K.noise(Math.random() * .1, .008, { type: 'highpass', f: 2200 + Math.random() * 2500, v: .5 + Math.random() * .5, a: .001 }); }, { cls: 'phys' });
 }
+
+/* ---------------------------------------------------------------------
+   Release 2.0: Ambient „funkelnde Sterne“, Themen-Feier „Sternexplosion“,
+   Klänge für Interaktionen, Fehlerheft-Korrekturen.
+   --------------------------------------------------------------------- */
+
+/* Ambient: kleine Pixelsterne (Pluszeichen), die ohne Bewegung auf- und abblinken. Weltfarben: Gold, Orange, Himmelblau. */
+if (typeof Particles !== 'undefined' && Particles.define) {
+  const GLINT = ['#ffd43b', '#ff9f1a', '#7d9bf2', '#ffd43b'];
+  Particles.define('w7twinkle', {
+    spawn(p) { p.vx = 0; p.vy = 0; p.life = 1.4 + Math.random() * 1.6; p.c = GLINT[Math.floor(Math.random() * GLINT.length)]; p.big = Math.random() < .25; },
+    step(p, dt) { return p.t < p.life; },
+    draw(ctx, p, k) {
+      // Helligkeit: sanft hoch, dann runter (in drei Stufen, ganzzahlig gezeichnet)
+      const a = Math.sin(Math.PI * k);
+      if (a < .15) return;
+      const U = Particles.U, x = Math.round(p.x), y = Math.round(p.y);
+      ctx.fillStyle = p.c;
+      ctx.fillRect(x, y, U, U);
+      if (a > .55) { ctx.fillRect(x - U, y, U, U); ctx.fillRect(x + U, y, U, U); ctx.fillRect(x, y - U, U, U); ctx.fillRect(x, y + U, U, U); }
+      if (p.big && a > .85) { ctx.fillRect(x - 2 * U, y, U, U); ctx.fillRect(x + 2 * U, y, U, U); ctx.fillRect(x, y - 2 * U, U, U); ctx.fillRect(x, y + 2 * U, U, U); }
+    }
+  });
+  /* Sternexplosion: Funken in Ringen nach außen mit kurzem Schweif (ganzzahlig) */
+  const NOVA = ['#ffffff', '#ffd43b', '#ff9f1a', '#ff5a2a', '#7d9bf2'];
+  Particles.define('w7nova', {
+    spawn(p, o) {
+      const a = o && o.dir != null ? o.dir : Math.random() * Math.PI * 2, v = (o && o.speed || 1) * (110 + Math.random() * 170);
+      p.vx = Math.cos(a) * v; p.vy = Math.sin(a) * v; p.life = .6 + Math.random() * .5;
+      p.c = NOVA[Math.floor(Math.random() * NOVA.length)]; p.ax = Math.cos(a); p.ay = Math.sin(a);
+    },
+    step(p, dt) { const k = Math.max(0, 1 - 2.6 * dt); p.vx *= k; p.vy *= k; p.x += p.vx * dt; p.y += p.vy * dt; return p.t < p.life; },
+    draw(ctx, p, k) {
+      const U = Particles.U, x = Math.round(p.x), y = Math.round(p.y);
+      ctx.fillStyle = p.c;
+      ctx.fillRect(x, y, U, U);
+      if (k < .6) { ctx.fillRect(Math.round(p.x - p.ax * 2 * U), Math.round(p.y - p.ay * 2 * U), U, U); }
+      if (k < .3) { ctx.fillRect(Math.round(p.x - p.ax * 4 * U), Math.round(p.y - p.ay * 4 * U), U, U); }
+    }
+  });
+  /* Blitz in der Mitte: wächst als Kreuz und verglüht in 0,25 s */
+  Particles.define('w7flash', {
+    spawn(p) { p.vx = 0; p.vy = 0; p.life = .26; },
+    step(p) { return p.t < p.life; },
+    draw(ctx, p, k) {
+      const U = Particles.U, r = Math.round((1 + k * 7)) * U, x = Math.round(p.x), y = Math.round(p.y);
+      ctx.fillStyle = k < .5 ? '#ffffff' : '#ffd43b';
+      ctx.fillRect(x - r, y, 2 * r + U, U); ctx.fillRect(x, y - r, U, 2 * r + U);
+      ctx.fillRect(x - U, y - U, 3 * U, 3 * U);
+    }
+  });
+  Particles.worlds.w7 = { type: 'w7twinkle', rate: 5 };
+}
+if (typeof Fx !== 'undefined' && Fx.celebrations) {
+  Fx.celebrations.w7 = (x, y) => {
+    if (typeof Particles === 'undefined' || !Fx.on()) return;
+    Particles.burst(x, y, 'w7flash', 1);
+    Particles.burst(x, y, 'w7nova', Fx.full() ? 44 : 22);
+    if (Fx.full()) setTimeout(() => Particles.burst(x, y, 'stars', 10), 140);
+    if (typeof Sound !== 'undefined') Sound.play('w7Nova');
+  };
+}
+
+if (typeof Sound !== 'undefined') {
+  /* HRD-Markierung setzen: kurzer Tick, Tonhöhe frei (pitch = Zeile im Diagramm), tonal */
+  Sound.register('w7Mark', (K, o) => { const m = [79, 83, 86][(o && o.variant) || 0]; K.tone(K.note(m), 0, .08, { type: 'triangle', v: .35 }); K.noise(0, .012, { type: 'highpass', f: 4500, v: .3 }); }, { cls: 'ui', tonal: true, variants: 3 });
+  /* Phasenwechsel im Sternleben: zwei aufsteigende Töne */
+  Sound.register('w7Phase', K => { K.tone(K.note(72), 0, .16, { type: 'sine', v: .4 }); K.tone(K.note(79), .09, .26, { type: 'sine', v: .4 }); K.tone(K.note(79) * 2, .09, .12, { type: 'sine', v: .1 }); }, { cls: 'fb', tonal: true });
+  /* Sternexplosion (Feier, Supernova): Knall, Rauschen nach außen, hoher Schimmer */
+  Sound.register('w7Nova', K => { K.tone(120, 0, .28, { type: 'sine', v: .8, f2: 45 }); K.noise(0, .5, { f: 600, f2: 5200, q: .7, v: .5, a: .01 }); K.tone(K.note(91), .08, .3, { type: 'sine', v: .22 }); K.tone(K.note(98), .14, .3, { type: 'sine', v: .18 }); }, { cls: 'fan', vary: false, tonal: true });
+  /* Weißer Zwerg / Schwarzes Loch (Ende der Zeitreise) */
+  Sound.register('w7Fade', K => { K.tone(K.note(67), 0, .36, { type: 'sine', v: .35, f2: K.note(55) }); }, { cls: 'fb', tonal: true });
+  Sound.register('w7Dark', K => { K.tone(90, 0, .32, { type: 'sine', v: .55, f2: 50 }); K.noise(0, .3, { type: 'lowpass', f: 500, f2: 80, v: .4, a: .05 }); }, { cls: 'fb' });
+  /* Aha beim Auflösen im Comic */
+  Sound.register('w7Aha', K => { K.tone(K.note(84), 0, .14, { type: 'sine', v: .35 }); K.tone(K.note(91), .08, .3, { type: 'sine', v: .4 }); }, { cls: 'fb', tonal: true });
+}
+
+/* Fehlerheft: Textkorrekturen von Release 2.0 (Aufgabentexte, die schon gespeichert sein können) */
+if (typeof Fehlerheft !== 'undefined' && Fehlerheft.correct) {
+  Fehlerheft.correct('w7', [
+    ['Bei höherer Temperatur kommen alle sichtbaren Farben kräftig an ⇒ die Mischung wirkt weiß.', 'Bei höherer Temperatur kommen auch Gelb, Grün und ein wenig Blau dazu, und das Glühen wird sehr hell ⇒ es wirkt fast weiß.'],
+    ['Einen Äther gibt es nicht – das zeigt der Michelson-Morley-Versuch.', 'Einen Ätherwind gibt es nicht – das zeigt der Michelson-Morley-Versuch.'],
+    ['strahlt aber tausendmal so hell', 'strahlt aber einige tausend Mal so hell'],
+    ['aber tausendfache Leuchtkraft.', 'aber er strahlt einige tausend Mal so hell.']
+  ]);
+}

@@ -32,7 +32,7 @@
   const IN_GROUP = { ms: 'liegt auf der Hauptreihe', giant: 'gehört zu den Riesen', super: 'gehört zu den Überriesen', wd: 'gehört zu den Weißen Zwergen' };
   /* Ablenker, die für den jeweiligen Typ sicher falsch sind */
   const POOL = {
-    msSun: ['giant', 'wd', 'super', 'redDwarf'], msMassive: ['msSun', 'giant', 'wd', 'redDwarf'], redDwarf: ['msSun', 'msMassive', 'wd', 'giant'],
+    msSun: ['giant', 'wd', 'super', 'redDwarf'], msMassive: ['msSun', 'giant', 'wd', 'redDwarf'], redDwarf: ['msMassive', 'wd', 'giant', 'super'],
     giant: ['msSun', 'msMassive', 'super', 'wd'], super: ['msSun', 'wd', 'redDwarf', 'giant'], wd: ['msSun', 'giant', 'super', 'msMassive']
   };
   const r2 = x => +x.toPrecision(2);
@@ -72,7 +72,7 @@
       unit: 'K', answer: c.Tans, checks: tChecks(c.Tans, lam, 'nm'),
       hint: 'Wien: $T = \\frac{2{,}9·10^{−3}\\,\\text{m·K}}{λ_{max}}$, $λ_{max}$ vorher in Meter umrechnen.',
       solution: solT(lam, c.Tans, `${fmt(c.nm, 0)}\\,\\text{nm}`),
-      explain: `$T ≈ ${fmt(Math.round(c.Tans), 0)}\\,\\text{K}$ – Spektralklasse ${S.specClass(c.Tans)}.`
+      explain: `$T ≈ ${fmt(Math.round(c.Tans), 0)}\\,\\text{K}$ – das ist der Temperaturbereich der Spektralklasse ${S.specClass(c.Tans)}.`
     };
     const Tt = W7.fmtK(r2(c.Tans));
     const q2 = {

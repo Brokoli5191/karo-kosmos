@@ -28,7 +28,7 @@
       '**Waagrecht:** Temperatur, nach **rechts abnehmend** – oben die Spektralklassen O B A F G K M.',
       '**Senkrecht:** Leuchtkraft $L$ in Sonnen-Leuchtkräften $L_☉$, logarithmisch (von etwa $10^{−4}$ bis $10^6$).',
       '**Hauptreihe:** Band von links oben (heiß, hell) nach rechts unten (kühl, lichtschwach) – Wasserstoffbrennen, die längste Phase.',
-      '**Riesen** und **Überriesen** oben rechts: kühl, aber hell. **Weiße Zwerge** unten links: heiß, aber lichtschwach.',
+      '**Riesen** rechts über der Hauptreihe: kühl, aber hell. **Überriesen** ganz oben, kühl wie Beteigeuze oder heiß wie Rigel. **Weiße Zwerge** unten links: heiß, aber lichtschwach.',
       '**Gleich heiß, aber heller ⇒ größer.** (Bonus: $L ∼ R^2·T^4$, also gleich heiß und 100-mal so hell ⇒ 10-facher Radius.)'] },
     { h: 'Sternleben', b: [
       'Gaswolke → Protostern → **Hauptreihe** (Wasserstoff verschmilzt zu Helium).',

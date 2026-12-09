@@ -41,7 +41,7 @@
       ok: ['Stimmt: Schon ein Hauptreihenstern mit 10 Sonnenmassen ist tausende Male heller als die Sonne.', null, 'Stimmt: Sie verbrennen ihren Wasserstoff extrem sparsam; ihre Lebensdauer liegt weit über 100 Mrd. Jahren.'],
       reason: { q: 'Warum ist die Aussage „Ein Stern mit 10 Sonnenmassen hat mehr Brennstoff und lebt deshalb länger als die Sonne“ falsch?',
         opts: [
-          { t: 'Er hat mehr Brennstoff, verbraucht ihn aber viel schneller.', ok: true, why: 'Genau: 10-mal so viel Wasserstoff, aber tausendfache Leuchtkraft. Er lebt nur einige 10 Mio. Jahre, die Sonne rund 10 Mrd. Jahre.' },
+          { t: 'Er hat mehr Brennstoff, verbraucht ihn aber viel schneller.', ok: true, why: 'Genau: 10-mal so viel Wasserstoff, aber er strahlt einige tausend Mal so hell. Er lebt nur einige 10 Mio. Jahre, die Sonne rund 10 Mrd. Jahre.' },
           { t: 'Er hat sogar weniger Brennstoff als die Sonne, weil er heißer ist.', why: 'Er hat mehr Wasserstoff – sonst wäre er nicht so massereich. Er verbraucht ihn nur viel schneller.' },
           { t: 'Er lebt gleich lang – die Masse ändert nur seine Farbe.', why: 'Die Masse bestimmt die Lebensdauer: Massereiche Sterne leben viel kürzer.' }
         ], hint: 'Vergleich Vorrat und Verbrauch.' } },
