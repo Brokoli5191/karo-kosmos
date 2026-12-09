@@ -93,3 +93,13 @@ test('Welt 4 meldet Ambient, Themen-Feier und Fehlerheft-Korrekturen an', () => 
   defs.w4cake.spawn(p, {});
   assert.ok(p.life <= 1.2);
 });
+
+test('P1-1: Alle Modi zählen Fehlversuche sofort (liveMiss) und nicht erst beim Lösen', () => {
+  for (const f of ['comic', 'errors', 'garage', 'gericht', 'raumschiff', 'rezept', 'zwillinge', 'boss']) {
+    const src = read(`../public/js/w4/${f}.js`);
+    assert.match(src, /liveMiss\(/, f);
+    // kein Zählen der Fehler im onDone der Standardkarten mehr
+    assert.doesNotMatch(src, /onDone: \((?:first|f), m\) =>/, f);
+    assert.doesNotMatch(src, /mistakes \+= m\b/, f);
+  }
+});

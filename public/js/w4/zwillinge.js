@@ -260,13 +260,15 @@
       Store.save();
     }
     const showTally = () => W4.tally(tally, mistakes);
+    // eigene Karten zählen ihre Fehlversuche selbst (sofort), Standardkarten über liveMiss
+    const qcardOwn = o => { const c = qcard(o); c._ownMiss = true; return c; };
     const wrap = card => askCtx(card, { lab: false }, false);
     const after = m => { mistakes += m; showTally(); };
     const TRIP8 = SETUP + ' Hier: L = 8 Lj, v = 0,8 c (γ = 5/3), also 20 Jahre Erdzeit und 12 Jahre Bordzeit.';
 
     /** Regler-Auftrag mit Prüfknopf */
     function sliderCard({ q, label, task, test, okMsg, badMsg, hint }, done, next) {
-      const card = qcard({ q, label, ctx: { task, lab: false } });
+      const card = qcardOwn({ q, label, ctx: { task, lab: false } });
       const chk = h('button', { class: 'btn primary', type: 'button' }, 'Einstellung prüfen');
       const fb = h('div', { class: 'stack-s' });
       card.add(h('div', { class: 'row' }, chk), fb);
@@ -300,19 +302,19 @@
         task: SETUP + ' Hier: L = 8 Lj, v = 0,8 c (γ = 5/3). Wie viele Jahre ist Zweistein beim Wiedersehen jünger als Einstein?',
         checks: [{ test: v => Math.abs(v - 12) < .1, msg: '12 Jahre zählt Zweisteins Borduhr für die ganze Reise. Gefragt ist der Unterschied zu Einstein.' }, { test: v => Math.abs(v - 20) < .1, msg: '20 Jahre vergehen auf der Erde. Gefragt ist der Unterschied.' }, { test: v => Math.abs(v - 40 / 3) < .1, msg: 'Das wäre $20·(γ − 1)$. Richtig: $20·(1 − 1/γ)$.' }, { test: v => Math.abs(v - 32) < .1 || Math.abs(v - 40) < .1, msg: 'Das ist ein Alter beim Wiedersehen. Gefragt ist der Unterschied der beiden Alter.' }],
         hint: 'Lies beide Altersanzeigen beim Wiedersehen ab: Einstein 40, Zweistein …', solution: '$t_{Erde}·(1 − \\frac{1}{γ}) = 20·(1 − \\frac{3}{5}) = 8$ Jahre (40 gegen 32).',
-        explain: 'Einstein ist 40, Zweistein 32. Das ist ein messbares Ergebnis, darin stimmen alle Systeme überein.', done, onDone: (f, m) => { after(m); next(); } })),
+        explain: 'Einstein ist 40, Zweistein 32. Das ist ein messbares Ergebnis, darin stimmen alle Systeme überein.', done, onDone: () => next() })),
       (done, next) => wrap(numq({ q: 'Die rote Marke auf Einsteins Leiste zeigt, welcher Moment auf der Erde für Zweistein gerade „jetzt“ ist. Um wie viele Jahre springt sie bei der Umkehr?', label: 'Der Sprung', unit: 'Jahre', answer: 12.8, tol: .13,
         task: TRIP8 + ' Für Zweistein geht die Erduhr auf Hin- und Rückflug langsam: In 6 Jahren Bordzeit vergehen laut ihm auf der Erde je 6/γ = 3,6 Jahre. Vor der Umkehr ist für ihn „jetzt auf der Erde“ 3,6 Jahre nach dem Start, gleich danach 16,4 Jahre. Um wie viele Jahre springt „jetzt auf der Erde“ für Zweistein bei der Umkehr?',
         checks: [{ test: v => Math.abs(v - 6.4) < .07, msg: 'Das ist nur die halbe Wahrheit: Bei der Umkehr kippt die Gleichzeitigkeit von der einen auf die andere Seite. Lies die Marke vor (3,6 J) und nach der Umkehr (16,4 J) ab.' }, { test: v => Math.abs(v - 16.4) < .1, msg: '16,4 J ist der Stand **nach** dem Sprung. Gefragt ist die Differenz zu vorher (3,6 J).' }, { test: v => Math.abs(v - 8) < .1, msg: '8 J ist der Altersunterschied, nicht der Sprung.' }, { test: v => Math.abs(v - 3.6) < .05, msg: '3,6 J ist der Stand **vor** dem Sprung. Gefragt ist, um wie viel er springt.' }],
         hint: 'Lies die rote Marke vor der Umkehr (3,6 J) und gleich danach ab.', solution: '$Δt_{Sprung} = 16,4\\,\\text{J} − 3,6\\,\\text{J} = 12,8$ J. Bilanz: $3,6 + 12,8 + 3,6 = 20$ ✓.',
-        explain: 'Vorher ist für Zweistein „jetzt auf der Erde“ 3,6 J, danach 16,4 J. Bilanz: $3,6 + 12,8 + 3,6 = 20$ J ✓ – genau Einsteins 20 Jahre. **Bonus-Formel:** $\\frac{2·v·L}{c^2} = 2·0,8·8 = 12,8$ J.', done, onDone: (f, m) => { after(m); next(); } })),
+        explain: 'Vorher ist für Zweistein „jetzt auf der Erde“ 3,6 J, danach 16,4 J. Bilanz: $3,6 + 12,8 + 3,6 = 20$ J ✓ – genau Einsteins 20 Jahre. **Bonus-Formel:** $\\frac{2·v·L}{c^2} = 2·0,8·8 = 12,8$ J.', done, onDone: () => next() })),
       (done, next) => wrap(mcq({ q: 'In dieser Animation dauert die Umkehr 0 Sekunden. Was würde sich am Altersunterschied ändern, wenn die Umkehr ein paar Tage dauert?', label: 'Und die Beschleunigung?',
         task: TRIP8 + ' Die Umkehr ist hier sofort (ohne Dauer) gerechnet. Was würde sich am Altersunterschied von 8 Jahren ändern, wenn das Bremsen und Wenden ein paar Tage dauert?',
         opts: [
           { t: 'Praktisch nichts: Der Unterschied entsteht in den Flugphasen.', ok: true, why: 'Genau. Uhren hängen nur von $v$ ab (Myonen im Speicherring: riesige Beschleunigung, Lebensdauer genau um den Faktor $γ$ länger). Die 8 Jahre sammeln sich in den langen Flugphasen mit $0,8\\,c$. Die Umkehr zeigt nur, dass Zweistein das Inertialsystem wechselt.' },
           { t: 'Viel: Erst die Beschleunigung bei der Umkehr macht Zweisteins Uhr langsam.', why: 'Das ist die klassische Fehlvorstellung. Beschleunigung bremst keine Uhr – sie zeigt nur an, wer das Inertialsystem wechselt.' },
           { t: 'Zweistein wäre älter, weil er länger beschleunigt wird.', why: 'Die Beschleunigung ändert den Gang einer Uhr nicht. Ein paar Tage Umkehr fallen gegen 20 Jahre Reise kaum ins Gewicht.' }
-        ], hint: 'Denk an die Myonen im Speicherring: Was bestimmt, wie schnell eine Uhr geht?', done, onDone: (f, m) => { after(m); next(); } })),
+        ], hint: 'Denk an die Myonen im Speicherring: Was bestimmt, wie schnell eine Uhr geht?', done, onDone: () => next() })),
       (done, next) => sliderCard({
         q: 'Stell $v$ so ein, dass Zweistein während der Reise **nur halb so viel** altert wie Einstein. (Entfernung fest: 8 Lj)', label: 'Regler: halb so alt',
         task: SETUP + ' Hier: L = 8 Lj, v ist mit einem Regler einstellbar. Aufgabe: v so einstellen, dass Zweisteins Bordzeit für die ganze Reise genau halb so groß ist wie die Erdzeit.',
@@ -345,7 +347,12 @@
     valBox.after(bonusBox);
 
     F = qFlow({
-      label: 'Frage', total: Q.length, solved: solvedN, at, make: (i, done, next) => Q[i](done, next),
+      label: 'Frage', total: Q.length, solved: solvedN, at, make: (i, done, next) => {
+        const el = Q[i](done, next);
+        // Fehlversuche sofort zählen und speichern: Neuladen vor dem Lösen löscht sie nicht
+        if (!done && !el._ownMiss) liveMiss(el, d => { mistakes += d; showTally(); persist(); });
+        return el;
+      },
       save: o => { solvedN = o.n; at = o.at; persist(); applyLock(); renderAll(false); },
       onAll: (last, fresh) => {
         if (fresh) {

@@ -192,9 +192,12 @@
       const I = ITEMS[k];
       const card = mcq({ q: I.reason.q, label: 'Begründung', opts: I.reason.opts, hint: I.reason.hint, done,
         task: `${intro(I)} Diese Zeile ist falsch: „${plain(I.lines[I.wrong])}“. ${plain(I.reason.q)}`,
-        onDone: (first, m) => { mistakes += m; showTally(); next(); } });
+        onDone: () => { next(); } });
       W4.scene(card, `${I.title}: die falsche Zeile`, I.lines[I.wrong]);
-      return askCtx(card, { lab: false }, false);
+      askCtx(card, { lab: false }, false);
+      // Fehlversuche sofort zählen und speichern: Neuladen vor dem Lösen löscht sie nicht
+      if (!done) liveMiss(card, d => { mistakes += d; showTally(); persist(); });
+      return card;
     }
 
     // Die Liste der Klassiker verrät die Fehler: erst nach der letzten Frage (und beim Nachlesen)

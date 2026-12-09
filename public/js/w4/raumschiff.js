@@ -190,12 +190,13 @@
       Store.save();
     }
     const showTally = () => W4.tally(tally, mistakes);
+    // eigene Karten zählen ihre Fehlversuche selbst (sofort), Standardkarten über liveMiss
+    const qcardOwn = o => { const c = qcard(o); c._ownMiss = true; return c; };
     const wrap = card => askCtx(card, { lab: false }, false);
-    const after = m => { mistakes += m; showTally(); };
 
     /** Tabelle für beide Systeme: eine Karte, Felder einzeln geprüft, richtige bleiben stehen */
     function tableCard(done, next) {
-      const card = qcard({ q: 'Trag für **beide** Systeme ein, was dort gilt (alle Werte bei der Ankunft am Stern). Tipp: Was eine Uhr **bei** einem Ereignis anzeigt, ist in jedem System gleich.', label: 'Tabelle: Erde und Besatzung',
+      const card = qcardOwn({ q: 'Trag für **beide** Systeme ein, was dort gilt (alle Werte bei der Ankunft am Stern). Tipp: Was eine Uhr **bei** einem Ereignis anzeigt, ist in jedem System gleich.', label: 'Tabelle: Erde und Besatzung',
         ctx: { task: SETUP + ' Tabelle ausfüllen, jeweils im Erdsystem und im Schiffssystem (Besatzung): Strecke Erde–Stern (Lj), Flugdauer in diesem System (Jahre), Anzeige der Borduhr bei der Ankunft, Anzeige der Sternuhr bei der Ankunft, Anzeige der Erduhr „jetzt“ bei der Ankunft (Jahre).', lab: false } });
       const fb = h('div', { class: 'stack-s' });
       const inputs = [];
@@ -278,7 +279,7 @@
           { t: '6 Jahre: Für die Besatzung ist die Strecke auf 4,8 Lj kontrahiert.', ok: true, why: 'Genau. Die Erde sagt: Die Borduhr ist bewegt und geht langsam (Zeitdilatation). Die Besatzung sagt: Die Strecke Erde–Stern ist bewegt und kürzer (Längenkontraktion). Beides ergibt 6 Jahre.' },
           { t: '6 Jahre: Für die Besatzung gehen die eigenen Uhren an Bord langsam.', why: 'Für die Besatzung selbst geht ihre Borduhr nicht langsam – im Schiffssystem ruht sie. (Im Erdsystem dagegen ist sie die bewegte Uhr und geht langsam.) Die Besatzung erklärt die 6 Jahre mit der kürzeren Strecke.' },
           { t: '10 Jahre: 8 Lj bei 0,8 c, die Strecke ist ja für alle gleich lang.', why: '10 Jahre dauert der Flug im Erdsystem. Für die Besatzung ist die Strecke kontrahiert, und ihre Borduhr zeigt 6 Jahre.' }
-        ], hint: 'Im Schiffssystem ruht die Borduhr. Was bewegt sich dort?', done, onDone: (f, m) => { after(m); next(); } })),
+        ], hint: 'Im Schiffssystem ruht die Borduhr. Was bewegt sich dort?', done, onDone: () => next() })),
       (done, next) => tableCard(done, next),
       (done, next) => wrap(mcq({ q: 'Laut Besatzung zeigt die Erduhr bei der Ankunft „jetzt“ erst **3,6 J**, die Sternuhr direkt neben dem Schiff aber **10 J**. Dabei sind Erd- und Sternuhr synchronisiert. Ist das ein Widerspruch?', label: 'Rezept, Schritt 6',
         task: SETUP + ' Laut Besatzung zeigt die Erduhr bei der Ankunft „jetzt“ 3,6 Jahre, die Sternuhr direkt neben dem Schiff 10 Jahre, obwohl Erd- und Sternuhr synchronisiert sind. Ist das ein Widerspruch?',
@@ -286,23 +287,28 @@
           { t: 'Nein: Synchron sind die beiden Uhren nur im Erdsystem.', ok: true, why: 'Genau – Relativität der Gleichzeitigkeit (Welt 3). Was im Erdsystem gleichzeitig ist (beide Uhren zeigen beim Start 0), ist im Schiffssystem nicht gleichzeitig. Für die Besatzung geht die Sternuhr vor.' },
           { t: 'Ja: Die Besatzung hat sich verrechnet, auf der Erde sind es 10 J.', why: 'Die Besatzung rechnet in ihrem System richtig: Die Erduhr ist für sie bewegt und geht langsam, „jetzt auf der Erde“ ist für sie 3,6 J.' },
           { t: 'Ja: Die Sternuhr ist kaputt und geht deshalb vor.', why: 'Die Sternuhr geht korrekt. Sie ist nur aus Sicht des Schiffs nicht mit der Erduhr synchron.' }
-        ], hint: 'Scheinbarer Widerspruch ⇒ nach der Gleichzeitigkeit suchen.', done, onDone: (f, m) => { after(m); next(); } })),
+        ], hint: 'Scheinbarer Widerspruch ⇒ nach der Gleichzeitigkeit suchen.', done, onDone: () => next() })),
       (done, next) => wrap(numq({ q: 'Um wie viele Jahre geht die Sternuhr laut Besatzung der Erduhr vor? (Bei der Ankunft: Sternuhr 10 J, Erduhr „jetzt“ 3,6 J)', label: 'Vorlauf der hinteren Uhr', unit: 'Jahre', answer: 6.4, tol: .1,
         task: SETUP + ' Laut Besatzung zeigt bei der Ankunft die Sternuhr 10 Jahre und die Erduhr „jetzt“ 3,6 Jahre. Um wie viele Jahre geht die Sternuhr laut Besatzung der Erduhr vor?',
         checks: [{ test: v => Math.abs(v - 12.8) < .1, msg: 'Doppelt so viel gibt es nur bei einer **Umkehr** (Zwillinge). Hier fliegt das Schiff nur hin: Sternuhr minus Erduhr.' }, { test: v => Math.abs(v - 3.84) < .06, msg: 'Nicht mit der kontrahierten Strecke rechnen. Am einfachsten: Sternuhr minus Erduhr „jetzt“.' }, { test: v => Math.abs(v - 10) < .1, msg: '10 J zeigt die Sternuhr selbst. Gefragt ist ihr Vorsprung gegenüber der Erduhr.' }, { test: v => Math.abs(v - 3.6) < .06, msg: '3,6 J zeigt die Erduhr „jetzt“. Gefragt ist der Unterschied zur Sternuhr.' }],
         hint: 'Sternuhr minus Erduhr „jetzt“.', solution: '$\\text{Sternuhr} − \\text{Erduhr} = 10\\,\\text{J} − 3,6\\,\\text{J} = 6,4$ J.',
-        explain: 'Das ist der Vorlauf der hinteren Uhr (Welt 3): Für die Besatzung bewegen sich Erde und Stern, die Sternuhr ist dabei die hintere Uhr. **Bonus-Formel:** $\\frac{v·L_0}{c^2} = 0,8·8 = 6,4$ J ✓', done, onDone: (f, m) => { after(m); next(); } })),
+        explain: 'Das ist der Vorlauf der hinteren Uhr (Welt 3): Für die Besatzung bewegen sich Erde und Stern, die Sternuhr ist dabei die hintere Uhr. **Bonus-Formel:** $\\frac{v·L_0}{c^2} = 0,8·8 = 6,4$ J ✓', done, onDone: () => next() })),
       (done, next) => wrap(mcq({ q: 'Also: „Wie spät ist es auf der Erde, wenn ich am Stern ankomme?“', label: 'Antwort',
         task: SETUP + ' Bei der Ankunft am Stern zeigt die Sternuhr 10 Jahre. Im Erdsystem zeigt die Erduhr in diesem Moment 10 Jahre, laut Besatzung zeigt die Erduhr „jetzt“ 3,6 Jahre. Was ist die Antwort auf „Wie spät ist es auf der Erde, wenn ich ankomme?“',
         opts: [
           { t: 'Das hängt vom System ab: Erdsystem 10 J, Schiffssystem 3,6 J.', ok: true, why: 'Genau. „Jetzt auf der Erde“ verknüpft zwei weit entfernte Orte – das ist eine Gleichzeitigkeitsaussage und darum relativ. Gleich für alle ist der Messwert der Uhr direkt neben dem Schiff: Die Sternuhr zeigt 10 J.' },
           { t: 'Eindeutig 10 J, denn das Erdsystem ist das einzig richtige.', why: 'Im Erdsystem ist es 10 J. Im Schiffssystem ist „jetzt auf der Erde“ aber 3,6 J. Kein Inertialsystem ist ausgezeichnet.' },
           { t: 'Eindeutig 3,6 J, denn die Besatzung misst es ja selbst.', why: 'Die Besatzung ist am Stern, nicht auf der Erde. Ihre 3,6 J gelten in ihrem System, nicht absolut.' }
-        ], hint: '„Jetzt dort“ ist eine Aussage über Gleichzeitigkeit.', done, onDone: (f, m) => { after(m); next(); } }))
+        ], hint: '„Jetzt dort“ ist eine Aussage über Gleichzeitigkeit.', done, onDone: () => next() }))
     ];
 
     const F = qFlow({
-      label: 'Frage', total: Q.length, solved: solvedN, at, make: (i, done, next) => Q[i](done, next),
+      label: 'Frage', total: Q.length, solved: solvedN, at, make: (i, done, next) => {
+        const el = Q[i](done, next);
+        // Fehlversuche sofort zählen und speichern: Neuladen vor dem Lösen löscht sie nicht
+        if (!done && !el._ownMiss) liveMiss(el, d => { mistakes += d; showTally(); persist(); });
+        return el;
+      },
       save: o => { solvedN = o.n; at = o.at; persist(); },
       onAll: (last, fresh) => {
         if (fresh) {

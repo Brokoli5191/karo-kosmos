@@ -367,8 +367,7 @@
         const card = mcq({
           q: P.q.q, label: P.q.label || 'Vorhersage', opts: P.q.opts, hint: P.q.hint, compact: true,
           task: askCap(P.q.ctx || P.q.q), done: solved.has(idx),
-          onDone: (first, m) => {
-            if (!P.bonus) mistakes += m; // Bonus zählt nicht für die Sterne
+          onDone: () => {
             solved.add(idx);
             sceneEl.innerHTML = SCENES[P.s](true);
             if (sayLater) { sayLater = false; const b = sayEl(P.say); if (b) sceneEl.after(b); }
@@ -376,6 +375,8 @@
           }
         });
         askCtx(card, { lab: false });
+        // Fehlversuche sofort zählen und speichern (Bonus zählt nicht für die Sterne): Neuladen vor dem Lösen löscht sie nicht
+        if (!solved.has(idx) && !P.bonus) liveMiss(card, d => { mistakes += d; persist(); });
         panel.append(h('div', { class: 'cq' }, P.bonus ? h('p', { class: 'muted' }, 'Freiwillig: Diese Frage blockiert nichts und zählt nicht für die Sterne.') : null, card));
       }
       stage.append(panel);
