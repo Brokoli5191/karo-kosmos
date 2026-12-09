@@ -32,12 +32,15 @@ registerWorld({
       desc: 'Kugel-Belege, Eratosthenes, Weltbilder, Kepler 1–3, Zahlen und Fallen auf einem Zettel.' }
   ],
   formulas: [
-    { id: 'w9-kepler3', unlock: 'kepler', title: '3. Kepler’sches Gesetz',
+    { id: 'w9-kepler3', unlock: 'kepler', title: '3. Kepler’sches Gesetz', memoGroup: 'kepler3',
       tex: '\\frac{T_1^2}{T_2^2} = \\frac{a_1^3}{a_2^3}',
       note: '$T$ = Umlaufzeit, $a$ = große Halbachse der Ellipse. Gilt nur für Körper um **denselben Zentralkörper** (alle Planeten um die Sonne, alle Jupitermonde um Jupiter). Mit $a$ in AE und $T$ in Jahren ist für die Planeten $T^2/a^3 ≈ 1$. Dazu: **1.** Die Bahnen sind Ellipsen, die Sonne steht in **einem** Brennpunkt. **2.** Der Fahrstrahl überstreicht in gleichen Zeiten gleiche Flächen, in Sonnennähe ist der Planet also schneller.' },
-    { id: 'w9-erato', unlock: 'eratos', title: 'Erdumfang nach Eratosthenes (optional)',
+    { id: 'w9-erato', unlock: 'eratos', title: 'Erdumfang nach Eratosthenes (optional)', memo: 'Erdumfang nach Eratosthenes',
       tex: 'U = \\frac{360°}{α}·s',
-      note: '$α$ = Schattenwinkel zur selben Mittagszeit (= Mittelpunktswinkel), $s$ = Entfernung der beiden Orte in Nord-Süd-Richtung. Eratosthenes: $α = 7{,}2° = \\frac{360°}{50}$, $s = 5000$ Stadien ⇒ $U = 250\\,000$ Stadien ≈ 40 000 km (je nach Stadionlänge etwa 39 000 bis 46 000 km).' }
+      note: '$α$ = Schattenwinkel zur selben Mittagszeit (= Mittelpunktswinkel), $s$ = Entfernung der beiden Orte in Nord-Süd-Richtung. Eratosthenes: $α = 7{,}2° = \\frac{360°}{50}$, $s = 5000$ Stadien ⇒ $U = 250\\,000$ Stadien ≈ 40 000 km (je nach Stadionlänge etwa 39 000 bis 46 000 km).' },
+    { id: 'w9-flaeche', unlock: 'kepler', title: 'Flächensatz in Perihel und Aphel (optional)', memo: 'Flächensatz in Perihel und Aphel',
+      tex: 'r_P·v_P = r_A·v_A',
+      note: '$r$ = Abstand zur Sonne, $v$ = Bahngeschwindigkeit, P = Perihel (sonnennächster Punkt), A = Aphel (sonnenfernster Punkt). Aus dem 2. Kepler’schen Gesetz: Im Perihel und im Aphel steht die Geschwindigkeit senkrecht auf dem Fahrstrahl, das in der kurzen Zeit $Δt$ überstrichene Dreieck hat die Fläche $\\frac{1}{2}·r·v·Δt$. Gleiche Flächen ⇒ $r_P·v_P = r_A·v_A$. Erde: Anfang Jänner $147{,}1$ Mio. km und 30,3 km/s, Anfang Juli $152{,}1$ Mio. km und 29,3 km/s.' }
   ]
 });
 

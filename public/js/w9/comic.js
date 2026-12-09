@@ -551,4 +551,9 @@
     show(0);
     return () => document.removeEventListener('keydown', onKey);
   });
+
+  /* Wiederholung (Welt 10): Alle Vorhersage-Fragen sind ohne Bild verständlich. Dieselben Objekte, Quellmodus m. */
+  const POOL = PANELS.filter(p => p.q).map(p => p.q);
+  POOL.forEach(q => { q.m = 'comic'; });
+  if (typeof registerReview === 'function') registerReview('w9', { mcq: POOL });
 })();

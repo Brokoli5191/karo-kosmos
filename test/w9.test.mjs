@@ -155,7 +155,7 @@ test('Welt-9-Registry: 10 Modi deklariert und gerendert, Formeln, Icons, Spick n
   }
   assert.ok(SPR.iW9, 'Welt-Icon fehlt');
   assert.equal(w.modes.find(m => m.id === 'spick').requires, 'boss');
-  assert.equal(w.formulas.map(f => f.id).join(','), 'w9-kepler3,w9-erato');
+  assert.equal(w.formulas.map(f => f.id).join(','), 'w9-kepler3,w9-erato,w9-flaeche');
   for (const f of w.formulas) {
     assert.ok(f.title && f.tex && f.note, `Formel ${f.id} unvollständig`);
     assert.ok(w.modes.some(m => m.id === f.unlock), `Formel ${f.id}: Modus ${f.unlock} fehlt`);
@@ -163,6 +163,11 @@ test('Welt-9-Registry: 10 Modi deklariert und gerendert, Formeln, Icons, Spick n
   assert.equal(w.formulas[0].tex, '\\frac{T_1^2}{T_2^2} = \\frac{a_1^3}{a_2^3}');
   assert.equal(w.formulas[1].tex, 'U = \\frac{360°}{α}·s');
   assert.ok(/\(optional\)/.test(w.formulas[1].title), 'Eratosthenes-Formel muss „(optional)“ heißen');
+  // Flächensatz in Perihel und Aphel: nicht in der Mitschrift, darum wie Eratosthenes „(optional)“
+  assert.equal(w.formulas[2].tex, 'r_P·v_P = r_A·v_A');
+  assert.ok(/\(optional\)/.test(w.formulas[2].title), 'Flächensatz-Formel muss „(optional)“ heißen');
+  near(29.3 * 152.1 / 147.1, 30.3, .01);
+  assert.ok(/147\{,\}1\$ Mio\. km und 30,3 km\/s/.test(w.formulas[2].note) && /152\{,\}1\$ Mio\. km und 29,3 km\/s/.test(w.formulas[2].note), 'Erdwerte im Flächensatz');
 });
 
 /* Alle Multiple-Choice-Fragen der Welt */

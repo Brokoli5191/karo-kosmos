@@ -303,11 +303,13 @@
     return null;
   }
 
+  /** Eine Aufgabe des Rechen-Trainers zum Typ (Kepler 3 oder Eratosthenes); auch die Generatoren der Wiederholung (Welt 10) */
+  const trainerTask = (rng, t) => (KEPLER_TYPES.includes(t) ? keplerTask(rng, t) : eratoTask(rng, t));
   /** Ein Durchgang des Rechen-Trainers: 4 Kepler- und 3 Eratosthenes-Aufgaben in fester Reihenfolge */
   function trainerSet(rng) {
     const k = [pick(rng, ['kT', 'ka']), 'kRef', pick(rng, ['moonT', 'moonA']), 'sat'];
     const e = ['eU', pick(rng, ['eAlpha', 'eS']), pick(rng, ['eStadien', 'eMars'])];
-    return [k[0], e[0], k[1], e[1], k[2], e[2], k[3]].map(t => (KEPLER_TYPES.includes(t) ? keplerTask(rng, t) : eratoTask(rng, t)));
+    return [k[0], e[0], k[1], e[1], k[2], e[2], k[3]].map(t => trainerTask(rng, t));
   }
 
   root.KKKepler = {
@@ -318,6 +320,6 @@
     EARTH, MARS, synodic, sky, epicycle, lamRate, isRetro, retroWindow, wrap180,
     polarisAltitude, hiddenDrop, CITIES, PAIRS, polarisTask,
     mulberry32, pick, between, roundTo, rel,
-    KEPLER_TYPES, ERATO_TYPES, keplerTask, eratoTask, trainerSet
+    KEPLER_TYPES, ERATO_TYPES, keplerTask, eratoTask, trainerTask, trainerSet
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

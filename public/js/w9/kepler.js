@@ -397,4 +397,10 @@
     refresh();
     return () => { if (stopAnim) stopAnim(); persist(); };
   });
+
+  /* Wiederholung (Welt 10): Auswahl- und Rechenaufträge sind ohne Labor verständlich (dieselben Objekte).
+     Nicht im Pool: Ellipse zeichnen, Sonne in der Zeichnung setzen, Exzentrizität einstellen (Bedienung des Labors). */
+  const POOL = TASKS.filter(T => T.kind === 'mc' || T.kind === 'num');
+  POOL.forEach(T => { T.m = 'kepler'; });
+  if (typeof registerReview === 'function') registerReview('w9', { mcq: POOL.filter(T => T.kind === 'mc'), num: POOL.filter(T => T.kind === 'num') });
 })();

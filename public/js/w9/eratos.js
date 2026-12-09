@@ -36,14 +36,14 @@
         { t: 'Die beiden Winkel sind Scheitelwinkel am Stab von Alexandria.', why: 'Scheitelwinkel liegen am selben Schnittpunkt einander gegenüber. Diese beiden Winkel liegen an verschiedenen Punkten: in Alexandria und am Erdmittelpunkt. Gleich groß sind sie als Wechselwinkel an den parallelen Sonnenstrahlen.' },
         { t: 'Syene liegt genau am Äquator, und dort sind alle diese Winkel gleich.', why: 'Syene liegt bei etwa 24° nördlicher Breite, nahe dem nördlichen Wendekreis. Wichtig ist nur, dass die Sonne dort mittags im Zenit steht.' }
       ], hint: 'Zeichne die beiden Sonnenstrahlen als parallele Geraden und den Stab von Alexandria als Gerade, die beide schneidet.' },
-    { kind: 'num', q: 'Eratosthenes maß $α = 7{,}2°$ und schätzte die Entfernung Syene–Alexandria auf $s = 5000$ Stadien. Wie groß ist der Erdumfang $U$ in Stadien?',
+    { kind: 'num', m: 'eratos', q: 'Eratosthenes maß $α = 7{,}2°$ und schätzte die Entfernung Syene–Alexandria auf $s = 5000$ Stadien. Wie groß ist der Erdumfang $U$ in Stadien?',
       unit: 'Stadien', answer: 250000,
       checks: [
         { test: v => Math.abs(v - 36000) < 400, msg: 'Das ist $7{,}2·5000$. Der Winkel ist ein Bruchteil des Vollkreises: $U = \\frac{360°}{α}·s$.' },
         { test: v => Math.abs(v - 100) < 2, msg: 'Das ist $\\frac{7{,}2}{360}·5000$, also umgedreht. Der Umfang muss viel größer sein als die 5000 Stadien.' },
         { test: v => Math.abs(v - 1.8e6) < 2e4, msg: 'Das ist $360·5000$. Du musst noch durch $α = 7{,}2$ teilen.' }
       ], hint: 'Der Bogen $s$ ist derselbe Bruchteil des Umfangs wie $α$ vom Vollkreis.', solution: '$U = \\frac{360°}{7{,}2°}·5000\\,\\text{Stadien} = 50·5000\\,\\text{Stadien} = 250\\,000\\,\\text{Stadien}$' },
-    { kind: 'num', q: 'Ein Stadion war vermutlich etwa 160 m lang. Wie groß ist Eratosthenes’ Erdumfang von 250 000 Stadien in Kilometern?',
+    { kind: 'num', m: 'eratos', q: 'Ein Stadion war vermutlich etwa 160 m lang. Wie groß ist Eratosthenes’ Erdumfang von 250 000 Stadien in Kilometern?',
       unit: 'km', answer: 40000,
       checks: [
         { test: v => Math.abs(v - 1562.5) < 20, msg: 'Du hast durch 160 geteilt. Ein Stadion ist 160 m lang, also mal 160 m.' },
@@ -57,17 +57,19 @@
         { t: 'Genau 40 000 km, egal wie lang ein Stadion war', why: 'Das Ergebnis in km hängt direkt von der Stadionlänge ab: längeres Stadion, größerer Umfang.' },
         { t: 'Etwa 3900 km bis 4600 km', why: 'Hier ist eine Zehnerpotenz verloren gegangen: $250\\,000·157{,}5\\,\\text{m} ≈ 39\\,400\\,\\text{km}$.' }
       ], hint: 'Rechne beide Grenzen aus: $250\\,000·157{,}5\\,\\text{m}$ und $250\\,000·185\\,\\text{m}$.' },
-    { kind: 'mc', q: 'Welche Annahme steckt in Eratosthenes’ Rechnung?',
+    { kind: 'mc', m: 'eratos', q: 'Welche Annahme steckt in Eratosthenes’ Rechnung?',
       task: 'Eratosthenes berechnete den Erdumfang aus dem Schattenwinkel in Alexandria (7,2°, während die Sonne in Syene im Zenit stand) und der Entfernung Syene–Alexandria. Welche Annahme steckt in seiner Rechnung?',
       opts: [
         { t: 'Die Sonne ist so weit weg, dass ihre Strahlen an beiden Orten parallel einfallen.', ok: true, why: 'Genau. Nur dann sind Schattenwinkel und Mittelpunktswinkel gleich. Dazu kommt: Die beiden Orte liegen ungefähr nord-südlich, auf demselben Längengrad.' },
         { t: 'Die Sonne ist nah, ihre Strahlen fächern zu den Orten auseinander.', why: 'Dann wären Schattenwinkel und Mittelpunktswinkel verschieden, und die Rechnung ginge nicht. Die Sonne ist rund 150 Millionen km weit weg.' },
         { t: 'Alexandria liegt genau östlich von Syene, auf demselben Breitengrad.', why: 'Für die Rechnung müssen die Orte nord-südlich liegen. Alexandria liegt ungefähr nördlich von Syene (nur etwa 3 Längengrade weiter westlich).' }
       ], hint: 'Wann sind Wechselwinkel gleich groß?' },
-    { kind: 'order', q: 'Bring die Herleitung des Erdumfangs nach Eratosthenes in die richtige Reihenfolge. Die ersten drei Schritte sind unabhängige Zutaten, ihre Reihenfolge untereinander ist egal.',
-      task: 'Herleitung des Erdumfangs nach Eratosthenes: Bring die Schritte in die richtige Reihenfolge. Die ersten drei Schritte sind unabhängige Voraussetzungen, ihre Reihenfolge untereinander ist egal.' },
-    { kind: 'gap', q: 'Fasse die Methode des Eratosthenes zusammen. In jede Lücke passt genau eine Möglichkeit.',
-      task: 'Lückentext zur Methode, mit der Eratosthenes den Erdumfang bestimmte.' }
+    { kind: 'order', m: 'eratos', q: 'Bring die Herleitung des Erdumfangs nach Eratosthenes in die richtige Reihenfolge. Die ersten drei Schritte sind unabhängige Zutaten, ihre Reihenfolge untereinander ist egal.',
+      task: 'Herleitung des Erdumfangs nach Eratosthenes: Bring die Schritte in die richtige Reihenfolge. Die ersten drei Schritte sind unabhängige Voraussetzungen, ihre Reihenfolge untereinander ist egal.',
+      label: 'Herleitung', steps: DERIV, free: [[0, 1, 2]],
+      okText: 'Erst die drei Zutaten (Zenit in Syene, parallele Strahlen, Winkel in Alexandria), dann die Wechselwinkel, das Verhältnis und das Umformen.' },
+    { kind: 'gap', m: 'eratos', q: 'Fasse die Methode des Eratosthenes zusammen. In jede Lücke passt genau eine Möglichkeit.',
+      task: 'Lückentext zur Methode, mit der Eratosthenes den Erdumfang bestimmte.', label: 'Lückentext', text: GAPS.text, gaps: GAPS.gaps }
   ];
 
   /* Zufallsaufgabe: Umfang, Winkel oder Strecke (vorwärts und rückwärts) */
@@ -99,6 +101,8 @@
       hint: 'Der Winkel ist derselbe Bruchteil des Vollkreises wie die Strecke vom Umfang: $\\frac{α}{360°} = \\frac{s}{U}$.'
     });
   }
+  /** Rechenauftrag (fest oder zufällig) als Optionen für numq: gemeinsam für den Modus und die Wiederholung (Welt 10) */
+  const numOpts = T => ({ q: T.q, label: T.random ? 'Neue Zahlen' : 'Rechnen', unit: T.unit, answer: T.answer, rel: .02, checks: T.checks, hint: T.hint, solution: T.solution, task: T.task });
 
   /* Zeichnung: Erdausschnitt (maßstäblich) + Zoom auf Alexandria */
   function scene(alpha) {
@@ -160,7 +164,7 @@
     `, '0 0 340 222', `Erdausschnitt mit Syene und Alexandria: Schattenwinkel ${fmt(alpha, 1)} Grad`);
   }
 
-  (globalThis.W9Q = globalThis.W9Q || {}).eratos = { TASKS, GAPS, DERIV, randTask };
+  (globalThis.W9Q = globalThis.W9Q || {}).eratos = { TASKS, GAPS, DERIV, randTask, numOpts };
 
   registerMode('w9', 'eratos', (root, ctx) => {
     root.classList.add('w9-root');
@@ -229,15 +233,11 @@
         });
       }
       if (T.kind === 'mc') return W9Draw.own(W9Draw.mc({ q: T.q, label: 'Auftrag', opts: T.opts, hint: T.hint, task: T.task, done, onDone }));
-      if (T.kind === 'num') {
-        return W9Draw.own(numq({ q: T.q, label: T.random ? 'Neue Zahlen' : 'Rechnen', unit: T.unit, answer: T.answer, rel: .02, checks: T.checks, hint: T.hint, solution: T.solution,
-          task: T.task, done, doneValue: T.unit === '°' ? fmt(T.answer, 2) : fmt(T.answer, 0), onDone }));
-      }
+      if (T.kind === 'num') return W9Draw.own(numq(Object.assign(numOpts(T), { done, doneValue: T.unit === '°' ? fmt(T.answer, 2) : fmt(T.answer, 0), onDone })));
       if (T.kind === 'order') {
-        return W9Draw.own(orderq({ q: T.q, label: 'Herleitung', steps: DERIV, free: [[0, 1, 2]], task: T.task, done, onSolved: onDone,
-          okText: 'Erst die drei Zutaten (Zenit in Syene, parallele Strahlen, Winkel in Alexandria), dann die Wechselwinkel, das Verhältnis und das Umformen.' }));
+        return W9Draw.own(orderq({ q: T.q, label: T.label, steps: T.steps, free: T.free, task: T.task, done, onSolved: onDone, okText: T.okText }));
       }
-      return W9Draw.own(gapq({ q: T.q, label: 'Lückentext', text: GAPS.text, gaps: GAPS.gaps, task: T.task, done, onSolved: onDone }));
+      return W9Draw.own(gapq({ q: T.q, label: T.label, text: T.text, gaps: T.gaps, task: T.task, done, onSolved: onDone }));
     }
 
     F = W9Draw.flow({
@@ -257,5 +257,16 @@
     upd();
     showGeo();
     return () => { clearTimeout(saveT); if (F) F.persist(); };
+  });
+
+  /* Wiederholung (Welt 10): Aufträge mit m (dieselben Objekte), dazu die Zufallsaufgabe als Generator (randTask + numOpts wie im Modus).
+     Nicht im Pool: Winkel einstellen (Regler), die Wechselwinkel in der Zeichnung, der Stadion-Bereich (verweist auf den Regler).
+     Die Herleitung ist eine Ordnungsaufgabe ohne derivation (Teil C der Generalprobe kommt nur aus Welt 1 und 2). */
+  const POOL = TASKS.filter(T => T.m);
+  if (typeof registerReview === 'function') registerReview('w9', {
+    mcq: POOL.filter(T => T.kind === 'mc'),
+    num: POOL.filter(T => T.kind === 'num').concat({ m: 'eratos', key: 'zufall', gen: () => numOpts(randTask(Math.random)) }),
+    order: POOL.filter(T => T.kind === 'order'),
+    gap: POOL.filter(T => T.kind === 'gap')
   });
 })();

@@ -264,4 +264,10 @@
     root.append(paper, status, h('div', { class: 'row', style: { justifyContent: 'center' } }, toOpen), submit, result);
     update();
   });
+
+  /* Wiederholung (Welt 10): Aufgaben der Schularbeit aus Welt 9 (dieselben Objekte, Quellmodus = ihr Feld mode).
+     Die Wiederholung aus Welt 1 und 2 (world ≠ 'w9') melden diese Welten selbst. Die Herleitung steht schon im
+     Eratosthenes-Experiment im Pool (dieselben Schritte; hier zählen Punkte), Teil C der Generalprobe kommt aus Welt 1 und 2. */
+  const own = list => list.filter(t => t.world === 'w9');
+  if (typeof registerReview === 'function') registerReview('w9', { mcq: own(MC), num: own(CALC), explain: own(EXPLAIN) });
 })();

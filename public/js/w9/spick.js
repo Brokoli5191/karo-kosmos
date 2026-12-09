@@ -54,7 +54,8 @@
       '„Die Venusphasen beweisen, dass sich die Erde bewegt“ ✗ → sie widerlegen Ptolemäus, aber nicht Tycho ✓'] },
     { h: 'Formelheft', b: [
       '3. Kepler’sches Gesetz: $$\\frac{T_1^2}{T_2^2} = \\frac{a_1^3}{a_2^3}$$',
-      'Erdumfang nach Eratosthenes (optional): $$U = \\frac{360°}{α}·s$$'] }
+      'Erdumfang nach Eratosthenes (optional): $$U = \\frac{360°}{α}·s$$',
+      'Flächensatz in Perihel und Aphel (optional): $$r_P·v_P = r_A·v_A$$'] }
   ];
   (globalThis.W9Q = globalThis.W9Q || {}).spick = NOTES;
 
@@ -71,4 +72,9 @@
         h('button', { class: 'btn', type: 'button', onclick: () => Router.go('formelheft') }, 'Zum Formelheft'),
         h('button', { class: 'btn ghost', type: 'button', onclick: () => Router.back('w9') }, 'Zurück zu Welt 9')));
   });
+
+  /* Wiederholung (Welt 10): Aussage aus dem Spickzettel, die die Fehlerjagd nicht eigenständig hergibt (aus dem Text oben gebaut):
+     Satz 1 ist die Aussage, Satz 2 die Begründung. Geübt wird das im Kepler-Labor. */
+  const zk = NOTES.find(n => n.h === 'Kepler’sche Gesetze').b.find(b => b.startsWith('Kepler 3 gilt nur')).split(/(?<=\.) /);
+  if (typeof registerReview === 'function') registerReview('w9', { statements: [{ m: 'kepler', t: zk[0], ok: true, why: zk[1] }] });
 })();

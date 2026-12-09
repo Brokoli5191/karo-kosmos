@@ -222,4 +222,25 @@
       W9Draw.say(W9Draw.GAL, 'In jeder Karte ist **genau eine** Zeile falsch. Tipp sie an, dann begründe, warum sie falsch ist. Manche dieser Fehler stehen in Büchern und im Internet: Fall nicht darauf herein!'),
       F.tally, F.el, memo);
   });
+
+  /* ---------- Wiederholung (Welt 10): Aussagen für „Stimmt's?“, gebaut aus den Karten (keine Kopie der Texte) ----------
+     Falsche Zeile → ok: false, Begründung = richtige Antwort der Begründungsfrage. Richtige Zeile → ok: true mit ihrer Bestätigung.
+     Zeilen, die nur mit der Karte verständlich sind, stehen hier mit dem Kartentitel bzw. der Zeile davor (origin: 'abgeleitet')
+     oder gar nicht („Also …“, „Dabei …“, „Damit …“). Die Begründungsfragen verweisen auf „die Aussage“ der Karte: nicht im Pool. */
+  const card = title => ITEMS.find(I => I.title === title);
+  const no = (title, join = null) => {
+    const I = card(title), bad = I.lines.find(L => L.bad), fix = I.reason.opts.find(o => o.ok).t;
+    return join ? { m: 'errors', t: join(I, bad), ok: false, why: fix, origin: 'abgeleitet' } : { m: 'errors', t: bad.t, ok: false, why: fix };
+  };
+  const yes = (title, k) => { const L = card(title).lines[k]; return { m: 'errors', t: L.t, ok: true, why: L.why }; };
+  const withTitle = (I, bad) => `${I.title}: ${bad.t}`;
+  const withFirst = (I, bad) => `${I.lines[0].t} ${bad.t}`;
+  const STATEMENTS = [
+    no('Die Erde im Mittelalter'), no('Kopernikus'), no('Die Mars-Schleife'), no('Sommer und Winter'),
+    no('Erstes Kepler’sches Gesetz', withTitle), no('Zweites Kepler’sches Gesetz', withTitle), no('Jupiters Umlaufzeit', withFirst),
+    no('Galilei und die Venus', withFirst),
+    yes('Die Erde im Mittelalter', 0), yes('Erstes Kepler’sches Gesetz', 0), yes('Kepler 3 und der Mond', 0), yes('Die Mars-Schleife', 0),
+    yes('Die fehlende Parallaxe', 0), yes('Sommer und Winter', 0), yes('Zweites Kepler’sches Gesetz', 0)
+  ];
+  if (typeof registerReview === 'function') registerReview('w9', { statements: STATEMENTS });
 })();

@@ -32,7 +32,7 @@
         { t: 'Auf verschiedenen Seiten der Sonne, möglichst weit voneinander weg.', why: 'Dann ist Mars am weitesten weg und läuft am Himmel ganz normal nach Osten. Rückläufig wird er nur rund um die Opposition.' },
         { t: 'Mars steht gerade ganz außen auf seiner Bahn, am weitesten von der Sonne.', why: 'Im Modell sind die Bahnen Kreise, der Abstand zur Sonne bleibt immer gleich. Es kommt auf die Stellung von Erde und Mars zueinander an.' }
       ], hint: 'Achte auf die Stellung von Erde und Mars zur Sonne, während Mars am Himmel rückläufig ist.' },
-    { kind: 'mc', q: 'Läuft Mars während seiner Schleife wirklich rückwärts um die Sonne?',
+    { kind: 'mc', m: 'planetarium', q: 'Läuft Mars während seiner Schleife wirklich rückwärts um die Sonne?',
       task: `${MODEL} Von der Erde aus gesehen beschreibt Mars vor den Sternen eine Schleife und wandert dabei einige Wochen lang nach Westen. Läuft Mars dabei wirklich rückwärts um die Sonne?`,
       opts: [
         { t: 'Nein: Nur die Blickrichtung von der Erde aus schwenkt etwas zurück.', ok: true, why: 'Genau. Um die Sonne läuft Mars die ganze Zeit im selben Drehsinn. Nur die Blickrichtung von der Erde aus schwenkt zurück, weil die schnellere Erde ihn überholt: wie ein langsameres Auto, das beim Überholen vor den fernen Bergen scheinbar zurückfällt.' },
@@ -55,7 +55,7 @@
         { t: 'Das geozentrische Modell ist widerlegt, weil es die Schleife nicht zeigt.', why: 'Es zeigt sie sehr wohl: Mit Deferent und Epizykel ergibt sich genau dieselbe Richtung und damit dieselbe Schleife.' },
         { t: 'Das heliozentrische Modell ist bewiesen, weil es die Schleife zeigt.', why: 'Beide Modelle zeigen dieselbe Schleife. Ein Beweis braucht eine Beobachtung, die nur eines der beiden Modelle erklärt.' }
       ], hint: 'Wenn zwei Modelle immer dieselbe Richtung liefern: Kann die Richtung zwischen ihnen entscheiden?' },
-    { kind: 'mc', q: 'Wenn die Mars-Schleife zu beiden Weltbildern passt: Was sprach am Ende für die Sonne in der Mitte?',
+    { kind: 'mc', m: 'planetarium', q: 'Wenn die Mars-Schleife zu beiden Weltbildern passt: Was sprach am Ende für die Sonne in der Mitte?',
       task: 'Die Schleifenbewegung des Mars lässt sich mit der Erde in der Mitte (Deferent und Epizykel) genauso beschreiben wie mit der Sonne in der Mitte. Was sprach am Ende für das heliozentrische Weltbild?',
       opts: [
         { t: 'Einfachheit und neue Belege: Venusphasen, Keplers Gesetze, später die Parallaxe.', ok: true, why: 'Genau. Die Schleifen ergeben sich ganz von selbst aus der Erdbewegung. Galileis Venusphasen (1610) widerlegten das ptolemäische Modell, Keplers Ellipsen sagten die Planetenorte viel genauer voraus, und 1838 wurde endlich die Fixsternparallaxe gemessen.' },
@@ -286,4 +286,9 @@
     ui(); draw(); showWhy();
     return () => { stop(); C.dispose(); persist(); };
   });
+
+  /* Wiederholung (Welt 10): nur Aufträge, die ohne Planetarium verständlich sind (die mit m, dieselben Objekte).
+     Nicht im Pool: Rückläufigkeit erwischen und Tage im Protokoll ablesen (Bedienung), die beiden Bilder vergleichen
+     (verweist auf die Bühne), die Stellung bei der Opposition (ein „Warum“ verweist auf die Kreisbahnen des Modells). */
+  if (typeof registerReview === 'function') registerReview('w9', { mcq: TASKS.filter(T => T.m) });
 })();

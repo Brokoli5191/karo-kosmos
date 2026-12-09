@@ -62,7 +62,10 @@
     };
   }
 
-  (globalThis.W9Q = globalThis.W9Q || {}).rechnen = { WHY, present, question };
+  /** Generatoren für die Wiederholung (Welt 10): einer je Aufgabentyp, dieselben Funktionen wie der Modus (trainerTask + question) */
+  const GEN = [...K.KEPLER_TYPES, ...K.ERATO_TYPES].map(type => ({ m: 'rechnen', key: type, gen: () => question(K.trainerTask(Math.random, type)) }));
+
+  (globalThis.W9Q = globalThis.W9Q || {}).rechnen = { WHY, present, question, GEN };
 
   registerMode('w9', 'rechnen', (root, ctx) => {
     root.classList.add('w9-root');
@@ -88,4 +91,7 @@
       why('**Hochzahlen mit dem Taschenrechner:** $a^{3/2}$ tippst du als a ^ 1,5 oder als $\\sqrt{a^3}$. $T^{2/3}$ ist die dritte Wurzel aus $T^2$, also (T²) ^ (1/3).<br>**Falle:** Die Konstante $T^2/a^3 = 1\\,\\text{a}^2/\\text{AE}^3$ gilt nur für Körper um die Sonne. Für Monde und Satelliten vergleichst du mit einem anderen Körper um **denselben** Zentralkörper.', 'Rechentipps')].filter(Boolean));
     ctx.setHelp({ task: 'Rechnen mit dem 3. Kepler’schen Gesetz (T₁²/T₂² = a₁³/a₂³, nur für Körper um denselben Zentralkörper) und mit der Methode des Eratosthenes (U = (360°/α)·s).', values: {} });
   });
+
+  /* Wiederholung (Welt 10): ein Generator je Aufgabentyp (GEN, siehe oben) */
+  if (typeof registerReview === 'function') registerReview('w9', { num: GEN });
 })();

@@ -183,7 +183,11 @@
     return steps;
   }
 
-  (globalThis.W9Q = globalThis.W9Q || {}).beweise = { CLUES, polarisNum, plan, Q };
+  /* Fragen zu den Indizien und Rechnungen als Optionen für mcq/numq: gemeinsam für den Modus und die Wiederholung (Welt 10) */
+  const CLUE_Q = CLUES.map(c => ({ m: 'beweise', q: `**Indiz:** ${c.text} ${Q}`, label: 'Indiz', opts: c.opts, hint: c.hint }));
+  const polarisQ = n => ({ q: n.q, label: 'Rechnen', unit: n.unit, answer: n.answer, rel: 0.02, checks: n.checks, hint: n.hint, solution: n.solution });
+
+  (globalThis.W9Q = globalThis.W9Q || {}).beweise = { CLUES, CLUE_Q, polarisNum, polarisQ, plan, Q };
 
   registerMode('w9', 'beweise', (root, ctx) => {
     root.classList.add('w9-root');
@@ -222,13 +226,13 @@
         // Die Zeichnung zeigt schon, was die richtige Antwort sagt: erst nach der Antwort einblenden
         let card = null;
         const showScene = () => { const sc = sceneEl(c); if (sc) card.add(sc); };
-        card = mcq({ q: `**Indiz:** ${c.text} ${Q}`, label: 'Indiz', opts: c.opts, hint: c.hint, done, onDone: () => { showScene(); onDone(); } });
+        const M = CLUE_Q[CLUES.indexOf(c)];
+        card = mcq({ q: M.q, label: M.label, opts: M.opts, hint: M.hint, done, onDone: () => { showScene(); onDone(); } });
         if (done) showScene();
         return W9Draw.own(card);
       }
       const n = s.n;
-      return W9Draw.own(numq({ q: n.q, label: 'Rechnen', unit: n.unit, answer: n.answer, rel: 0.02, checks: n.checks, hint: n.hint, solution: n.solution,
-        done, doneValue: fmt(n.answer, n.unit === 'km' ? 0 : 1), onDone }));
+      return W9Draw.own(numq(Object.assign(polarisQ(n), { done, doneValue: fmt(n.answer, n.unit === 'km' ? 0 : 1), onDone })));
     }
     F = W9Draw.flow({
       ctx, mode: 'beweise', total: steps.length, label: 'Frage', make, stars: [1, 4],
@@ -243,5 +247,15 @@
       why('**Ein Beleg für die Krümmung** ist eine Beobachtung, die auf einer flachen Erde anders aussehen müsste. Frag dich bei jedem Indiz: Was würde man auf einer flachen Scheibe sehen?<br>**Kein Beleg** ist eine Beobachtung, die bei jeder Erdform gleich wäre oder nur etwas über einen anderen Körper sagt.<br>**Bonus:** Weitere Belege der Neuzeit sind Weltumsegelungen (Magellan und Elcano, 1519–1522), Zeitzonen und Fotos aus dem All.', 'Was ist ein Beleg?'));
     ctx.setHelp({ task: 'Indizien für die Kugelgestalt der Erde prüfen: Welche Beobachtung zeigt, dass die Erdoberfläche gekrümmt ist, welche nicht, und warum? Dazu Rechnungen mit der Höhe des Polarsterns (1° Breite entspricht etwa 111 km).', values: {} });
     drawFolder();
+  });
+
+  /* Wiederholung (Welt 10): alle Indizien (ohne Zeichnung verständlich) und die beiden Polarstern-Rechnungen als Generatoren
+     (polarisNum + polarisQ wie im Modus, Sternhöhe nach Norden oder Süden wie in plan). */
+  if (typeof registerReview === 'function') registerReview('w9', {
+    mcq: CLUE_Q,
+    num: [
+      { m: 'beweise', key: 'polarstern-hoehe', gen: () => polarisQ(polarisNum(Math.random, Math.random() < .5 ? 'south' : 'north')) },
+      { m: 'beweise', key: 'polarstern-abstand', gen: () => polarisQ(polarisNum(Math.random, 'dist')) }
+    ]
   });
 })();
