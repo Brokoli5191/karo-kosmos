@@ -49,3 +49,21 @@ test('w8-07 Uhr: nie „24 h“ als Rest', () => {
 test('Fehlerheft-Korrekturen für w8 angemeldet', () => {
   assert.match(src('js/w8/w8.js'), /Fehlerheft\.correct\('w8'/);
 });
+
+test('Alle Klänge, die Welt 8 abspielt, sind registriert; Physik-Ereignisse sind phys', () => {
+  const files = fs.readdirSync(new URL('../public/js/w8/', import.meta.url)).map(f => src('js/w8/' + f)).join('\n');
+  const reg = new Map([...files.matchAll(/Sound\.register\('(\w+)'[\s\S]*?\{ cls: '(\w+)'/g)].map(m => [m[1], m[2]]));
+  const used = new Set([...files.matchAll(/Sound\.(?:play|hold)\('(w8\w+)'/g)].map(m => m[1]));
+  for (const n of used) assert.ok(reg.has(n), n + ' nicht registriert');
+  for (const n of ['w8Creak', 'w8Roll', 'w8Wind', 'w8Out', 'w8Arrive', 'w8Hour', 'w8Bell']) assert.equal(reg.get(n), 'phys', n);
+});
+test('Ambient und Feier angemeldet', () => {
+  const s = src('js/w8/w8.js');
+  assert.match(s, /Particles\.worlds\.w8 = \{ type: 'w8leaf'/);
+  assert.match(s, /Fx\.celebrations\.w8 = /);
+});
+test('Foucault: Stundentick und Glocke folgen dem Bild (Stunde = Strich, Glocke bei 360°)', () => {
+  const T = K.foucaultPeriodH(90);
+  assert.ok(Math.abs(T - 23.93) < .02);
+  assert.ok(Math.abs(Math.abs(K.foucaultRate(90)) * T - 360) < 1e-6);
+});

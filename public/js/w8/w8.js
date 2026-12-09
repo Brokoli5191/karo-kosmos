@@ -10,7 +10,7 @@ registerWorld({
   modes: [
     { id: 'comic', title: 'Comic: Ballwerfen', icon: 'iComic', stars: true,
       desc: 'Zweistein fährt im Prater Ringelspiel und wirft einen Ball. Fliegt der Ball um die Kurve? Von Galilei bis zum Tief und zum Foucault-Pendel.' },
-    { id: 'drehscheibe', title: 'Drehscheiben-Labor', icon: 'w8disc', stars: true,
+    { id: 'drehscheibe', title: 'Drehscheiben-Labor', icon: 'w8disc', stars: true, music: 'lively',
       desc: 'Kugel loslassen, aus der Mitte rollen, zum Partner werfen – von außen oder mitrotierend. Die Bahn wird gezeichnet, $v = ω·r$ live.' },
     { id: 'kreis', title: 'Kreis-Puzzle', icon: 'iPuzzle', stars: true,
       desc: 'Herleitung zum Ordnen: von $T$ über $ω$ zu $v = ω·r$ und $F = m·ω^2·r$, dazu ein Lückentext.' },
@@ -18,7 +18,7 @@ registerWorld({
       desc: 'Kraftpfeile setzen – einmal von außen (Inertialsystem), einmal mitrotierend. Welche Kraft ist echt, welche Schein?' },
     { id: 'is', title: 'IS-Detektiv', icon: 'detective', stars: true,
       desc: 'Zug, Lift, Bus, Raumschiff, Labor: Ist das ein Inertialsystem? Mit Galilei-Rechnung und Scheinkräften.' },
-    { id: 'wetter', title: 'Coriolis-Wetterkarte', icon: 'w8low', stars: true,
+    { id: 'wetter', title: 'Coriolis-Wetterkarte', icon: 'w8low', stars: true, music: 'lively',
       desc: 'Luft strömt ins Tief und wird abgelenkt: Drehsinn auf Nord- und Südhalbkugel, Äquator, Badewannen-Mythos und das Foucault-Pendel.' },
     { id: 'rechnen', title: 'Rechen-Trainer', icon: 'w8calc', stars: true,
       desc: 'Erst die passende Formel wählen, dann rechnen: $ω$, $v$, Galilei, Zentripetal- und Corioliskraft – mit Einheiten und Zufallszahlen.' },
@@ -191,4 +191,9 @@ if (typeof Fehlerheft !== 'undefined' && Fehlerheft.correct) {
     ['≈ 503\\,\\text{N}', '≈ 504\\,\\text{N}'],
     ['unter dem Pendel weg: $≈ 24', 'unter dem Pendel weg: $T = T_{Erde} ≈ 24']
   ]);
+}
+
+/* Sprüche beim Antippen (Foucault und Einstein-Ergänzung); inhaltlich korrekt, kurz */
+if (typeof Figures !== 'undefined' && Figures.lines) {
+  Figures.lines.w8foucault = ['Mein Pendel hält seine Ebene, der Boden dreht sich weg.', 'Am Pol dauert eine Drehung einen Sterntag.', 'Paris, 1851: Die Erde dreht sich wirklich!', 'Am Äquator dreht sich gar nichts. Probier es aus!'];
 }

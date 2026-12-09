@@ -244,7 +244,7 @@
       }, 0);
       body.append(
         h('p', { class: 'muted', html: rich('Draufsicht auf eine Wetterkarte, 2500 km breit. Die Ringe sind **Isobaren** (Linien gleichen Luftdrucks, in hPa). Die Luftpakete starten in Ruhe.') }),
-        labSplit([stage, legend], [controls, tally, F.el]),
+        labSplit([stage, legend], [controls, tally, F.el], [stage, controls, legend, tally, F.el]),
         why('**Warum dreht sich ein Tief?** Luft strömt vom hohen zum tiefen Druck, also zum Tief hin. Die Erde dreht sich unter der strömenden Luft weg: Auf der Nordhalbkugel wird die Luft nach **rechts** abgelenkt, auf der Südhalbkugel nach **links**. Die nach rechts abbiegende Luft kreist gegen den Uhrzeigersinn ins Tief. Beim Hoch strömt die Luft hinaus – der Drehsinn ist umgekehrt.<br>**Äquator:** Der waagrechte Anteil der Corioliskraft ist (Bonus) $2·m·v·ω·\\sin φ$ – bei $φ = 0°$ null.<br>**Badewanne:** $a = 2·v·ω ≈ 10^{−5}\\,\\text{m/s}^2$ – viel zu schwach. Den Drehsinn bestimmen Restströmungen und die Form der Wanne.', 'Warum? (Wetterkarte)'));
 
       const S = makeCanvas(stage, 1, stageH);

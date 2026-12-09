@@ -215,7 +215,7 @@
     root.append(
       h('p', { class: 'muted', html: rich('Eine reibungsfrei gleitende Kugel (wie ein Puck auf dem Luftkissen) auf einer Drehscheibe mit $R = 1\\,\\text{m}$, Drehung gegen den Uhrzeigersinn. **Winkelgeschwindigkeit** $ω = \\frac{2π}{T}$: der Drehwinkel pro Sekunde ($T$ = Dauer einer Umdrehung). Ein Punkt im Abstand $r$ von der Achse hat die **Bahngeschwindigkeit** $v = ω·r$.') }),
       // Laptop: Bühne links (bleibt stehen), Steuerung und Aufträge rechts; Handy: untereinander
-      labSplit([stageWrap, legend], [controls, F.tally, F.el, valBox]),
+      labSplit([stageWrap, legend], [controls, F.tally, F.el, valBox], [stageWrap, controls, legend, F.tally, F.el, valBox]),
       why('**Von außen (Inertialsystem):** Nach dem Loslassen wirkt waagrecht keine Kraft. Die Kugel fliegt geradeaus mit der Geschwindigkeit, die sie im Moment des Loslassens hatte: $v = ω·r$, tangential. Nicht radial nach außen!<br>**Mitrotierend:** Dieselbe Bewegung, aus dem drehenden System betrachtet. Die Kugel driftet nach außen und bleibt hinter der Drehung zurück. Erklärt wird das mit zwei **Scheinkräften**: Zentrifugalkraft $m·ω^2·r$ (nach außen) und Corioliskraft $2·m·v·ω$ (bei Drehung gegen den Uhrzeigersinn nach rechts).<br>Die Tintenspur auf der Scheibe **ist** die Bahn im mitrotierenden System.', 'Warum? (Drehscheibe)'),
       why('**Wurf zum Partner:** Die Kugel bekommt beim Wurf zur Wurfgeschwindigkeit $u$ noch die Bahngeschwindigkeit $ω·R$ des Werfers dazu (Galilei: Geschwindigkeiten addieren sich). Von außen fliegt sie darum schräg, aber gerade. Mitrotierend sieht man eine nach rechts gekrümmte Bahn – Coriolis.', 'Warum? (Wurf)'));
 

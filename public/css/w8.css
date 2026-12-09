@@ -69,3 +69,9 @@
 :root[data-fx="aus"] .w8-par { display: none; }
 .w8-speed { stroke-width: 2; stroke-linecap: round; opacity: .75; }
 :root[data-fx="aus"] .w8-speed { display: none; }
+
+/* Kräfte-Kasten am Handy: zwei Spalten statt sechs Zeilen */
+@media (max-width: 560px) {
+  .w8-palette { display: grid; grid-template-columns: 1fr 1fr; }
+  .chip.w8-force { min-width: 0; }
+}

@@ -32,7 +32,7 @@
         { t: 'Mit $(ω·r)^2 = ω^2·r^2$: $F = \\frac{m·ω^2·r^2}{r}$. **| kürzen durch r**', deps: [2], need: 'Quadrieren kannst du erst, wenn $(ω·r)^2$ eingesetzt dasteht.' },
         { t: 'Ergebnis: $F = m·ω^2·r$.', deps: [3], need: 'Das Ergebnis folgt erst nach dem Kürzen durch $r$.' }
       ] },
-    { key: 'b', bonus: true, tab: 'Bonus: a = v²/r', title: 'Bonus: Warum $F = \\frac{m·v^2}{r}$?',
+    { key: 'b', bonus: true, tab: 'Bonus', title: 'Bonus: Warum $F = \\frac{m·v^2}{r}$?',
       q: 'Bonus (freiwillig): Warum ist die Beschleunigung bei der Kreisbewegung $a = \\frac{v^2}{r}$ und zeigt zur Mitte? Bring die Schritte in eine Reihenfolge, in der jeder Schritt nur verwendet, was vorher schon dasteht.',
       task: 'Gleichförmige Kreisbewegung (Betrag v, Radius r, Winkelgeschwindigkeit ω). Herleitung, dass die Beschleunigung a = v²/r ist und zur Mitte zeigt: Bringe die Schritte in eine Reihenfolge, in der jeder Schritt nur verwendet, was vorher schon dasteht.',
       ok: 'Der Geschwindigkeitspfeil dreht sich – das braucht $a = \\frac{v^2}{r}$ zur Mitte.',
