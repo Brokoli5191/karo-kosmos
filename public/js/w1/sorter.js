@@ -152,4 +152,12 @@
     updTally();
     if (!resume) persist();
   });
+
+  /*
+   * Wiederholung (Welt 10, „Stimmt's?“): jede Karte als Aussage, Texte wörtlich aus den Karten.
+   * Postulat 1 und 2 stimmen (Begründung: ex), „klassisch, aber falsch“ stimmt nicht (Begründung: die Korrektur no).
+   */
+  const STATEMENTS = CARDS.map(C => ({ m: 'sorter', t: C.t, ok: C.cat !== 'f', why: C.cat === 'f' ? C.no : C.ex }));
+  (globalThis.W1Q = globalThis.W1Q || {}).sorter = { CARDS, STATEMENTS }; // für die Tests
+  if (typeof registerReview === 'function') registerReview('w1', { statements: STATEMENTS });
 })();

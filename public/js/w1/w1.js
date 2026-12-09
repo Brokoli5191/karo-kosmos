@@ -24,13 +24,15 @@ registerWorld({
       lockedText: 'Wird freigeschaltet, sobald du den Boss (Schularbeit) geschafft hast.',
       desc: 'Die ganze Welt auf einem Zettel.' }
   ],
+  /* Formel-Memory (Welt 10): Bedeutung = Titel. memo: false für Texte ohne Formel und für mehrere Formeln in einer,
+     memoGroup für dieselbe Physik in anderen Welten (höchstens eine Formel je Gruppe pro Runde). */
   formulas: [
-    { id: 'w1-add', unlock: 'comic', title: 'Klassische Geschwindigkeitsaddition',
+    { id: 'w1-add', unlock: 'comic', title: 'Klassische Geschwindigkeitsaddition', memoGroup: 'galilei',
       tex: "u' = u − v",
       note: 'Galt im Äther-Bild auch für Licht. Für Licht ist sie **falsch** (Postulat 2).' },
-    { id: 'w1-nums', unlock: 'comic', title: 'Wichtige Zahlen',
+    { id: 'w1-nums', unlock: 'comic', title: 'Wichtige Zahlen', memo: false,
       text: '$c ≈ 3·10^8\\,\\text{m/s}$<br>$v_{Erde} ≈ 30\\,\\text{km/s} = 3·10^4\\,\\text{m/s}$<br>$v/c ≈ 10^{−4}$, also $v^2/c^2 ≈ 10^{−8}$' },
-    { id: 'w1-gamma', unlock: 'boot', title: 'Gamma-Faktor',
+    { id: 'w1-gamma', unlock: 'boot', title: 'Gamma-Faktor', memoGroup: 'gamma',
       tex: 'γ = \\frac{1}{\\sqrt{1 − v^2/c^2}}',
       note: 'Immer $γ ≥ 1$. Bei $v = 0$ ist $γ = 1$, für $v → c$ wächst $γ$ über alle Grenzen.' },
     { id: 'w1-vl', unlock: 'boot', title: 'Eff. Geschwindigkeit längs',
@@ -39,12 +41,12 @@ registerWorld({
     { id: 'w1-vq', unlock: 'boot', title: 'Eff. Geschwindigkeit quer',
       tex: '\\sqrt{c^2 − v^2}',
       note: 'Pythagoras: $c^2 = v^2 + c_{eff}^2$, weil das Boot schräg gegen die Strömung hält.' },
-    { id: 'w1-hd', unlock: 'labor', title: 'Interferenz: hell und dunkel',
+    { id: 'w1-hd', unlock: 'labor', title: 'Interferenz: hell und dunkel', memo: false,
       tex: 'Δs = k·λ \\;\\;\\text{(hell)}\\\\Δs = (k + ½)·λ \\;\\;\\text{(dunkel)}',
       note: '$Δs$ = Gangunterschied, $k$ = 0, 1, 2, …' },
-    { id: 'w1-l2', unlock: 'labor', title: 'Spiegel verschieben',
+    { id: 'w1-l2', unlock: 'labor', title: 'Spiegel verschieben', memo: false,
       text: 'Spiegel um $λ/2$ verschieben ⇒ Weg ändert sich um $λ$ ⇒ genau **ein Streifen** wandert durch.' },
-    { id: 'w1-ds', unlock: 'labor', title: 'Erwarteter Unterschied (Äther)',
+    { id: 'w1-ds', unlock: 'labor', title: 'Erwarteter Unterschied (Äther)', memo: false,
       tex: 'Δt ≈ \\frac{d}{c}·\\frac{v^2}{c^2} \\;\\;\\;\\; Δs ≈ d·\\frac{v^2}{c^2}',
       note: 'Pro Stellung des Apparats. 1887: $Δs ≈ 110\\,\\text{nm}$.' },
     { id: 'w1-N', unlock: 'labor', title: 'Erwartete Streifenverschiebung',
@@ -59,11 +61,11 @@ registerWorld({
     { id: 'w1-ratio', unlock: 'puzzle', title: 'Verhältnis quer : längs',
       tex: '\\frac{Δt_{quer}}{Δt_{längs}} = \\sqrt{1 − v^2/c^2} < 1',
       note: 'Quer ist schneller zurück.' },
-    { id: 'w1-p1', unlock: 'sorter', title: 'Postulat 1: Relativitätsprinzip',
+    { id: 'w1-p1', unlock: 'sorter', title: 'Postulat 1: Relativitätsprinzip', memo: false,
       text: 'Die Naturgesetze sind in allen Inertialsystemen gleich. Kein Experiment kann eine „absolute“ Geschwindigkeit messen.' },
-    { id: 'w1-p2', unlock: 'sorter', title: 'Postulat 2: Konstanz von c',
+    { id: 'w1-p2', unlock: 'sorter', title: 'Postulat 2: Konstanz von c', memo: false,
       text: 'Die Lichtgeschwindigkeit im Vakuum $c ≈ 3·10^8\\,\\text{m/s}$ ist in allen Inertialsystemen gleich, unabhängig von der Bewegung von Quelle und Beobachter.' },
-    { id: 'w1-lf', unlock: 'boss', title: 'Vorschau Welt 2: Längenkontraktion',
+    { id: 'w1-lf', unlock: 'boss', title: 'Vorschau Welt 2: Längenkontraktion', memo: 'Längenkontraktion', memoGroup: 'laengenkontraktion',
       tex: 'L = \\frac{L_0}{γ}',
       note: 'Lorentz und FitzGerald nahmen das ad hoc für den Arm in Bewegungsrichtung an, um den Äther zu retten. Einstein liefert in Welt 2 die echte Begründung.' }
   ]
@@ -92,6 +94,17 @@ function w1Lab(sim, side, phone, { gap18 = false } = {}) {
    */
   el.maxH = (side, single) => ({ valueOf: () => (getComputedStyle(el.firstElementChild).display === 'grid' ? side : single) });
   return el;
+}
+
+/**
+ * Optionen für die Bausteine (mcq, numq, orderq) aus einer Aufgabe, die Modus und Wiederholung (Welt 10) gemeinsam
+ * benutzen: flache Kopie mit den Zusätzen des Modus, ohne die Felder, die nur der Pool kennt (m, derivation).
+ * So bleibt die Bauanleitung im Fehlerheft dieselbe wie vor dem Herausziehen der Aufgaben.
+ */
+function w1Opts(item, more = {}) {
+  const o = Object.assign({}, item, more);
+  delete o.m; delete o.derivation;
+  return o;
 }
 
 /* Klänge (Physik zum Hören): Streifen-Tick, Plätschern beim Start, Glocke bei der Ankunft */

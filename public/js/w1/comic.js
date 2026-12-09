@@ -222,7 +222,9 @@
     `)
   };
 
-  /* ---------- Panels ---------- */
+  /* ---------- Panels ----------
+     Vorhersage-Fragen mit m (Quellmodus) gehen auch in die Wiederholung (Welt 10). Die übrigen bauen auf Bild und
+     Bildtext auf („daraus“, „dann“, „nach dieser Rechnung“, „beide Boote“, „tatsächlich“) und bleiben im Comic. */
   const PANELS = [
     { s: 'title', cap: 'Ende des 19. Jahrhunderts. Eine Frage beschäftigt die Physik:',
       say: 'Worin schwingt eigentlich Licht? Komm mit auf die **Jagd nach dem Äther**!' },
@@ -291,7 +293,7 @@
       list: ['**1. Relativitätsprinzip:** Die Naturgesetze sind in allen Inertialsystemen gleich. Kein Experiment kann eine „absolute“ Geschwindigkeit messen.',
         '**2. Konstanz der Lichtgeschwindigkeit:** $c$ im Vakuum ($≈ 3·10^8$ m/s) ist in allen Inertialsystemen gleich, unabhängig von der Bewegung von Quelle und Beobachter.'] },
     { s: 'rocket', cap: 'Teste Postulat 2!',
-      q: { q: 'Ein Raumschiff fliegt mit $0{,}5\\,c$ auf dich zu und schaltet seinen Scheinwerfer ein. Mit welcher Geschwindigkeit misst du das Licht, das bei dir ankommt?',
+      q: { m: 'comic', q: 'Ein Raumschiff fliegt mit $0{,}5\\,c$ auf dich zu und schaltet seinen Scheinwerfer ein. Mit welcher Geschwindigkeit misst du das Licht, das bei dir ankommt?',
         opts: [
           { t: '$1{,}5\\,c$', why: 'Das wäre klassische Addition ($c + v$). Genau die gilt für Licht **nicht**: Postulat 2.' },
           { t: '$c$', ok: true, why: 'Richtig: Licht ist im Vakuum immer mit $c$ unterwegs, egal wie schnell sich die Quelle bewegt.' },
@@ -412,4 +414,7 @@
     show(0);
     return () => { document.removeEventListener('keydown', onKey); timers.forEach(clearTimeout); };
   });
+
+  /* Wiederholung (Welt 10): dieselben Frage-Objekte wie im Comic */
+  if (typeof registerReview === 'function') registerReview('w1', { mcq: PANELS.filter(P => P.q && P.q.m).map(P => P.q) });
 })();

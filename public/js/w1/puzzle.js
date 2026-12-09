@@ -63,6 +63,16 @@
     ratio: 'Wie verhalten sich die beiden Zeiten zueinander? Bring die Rechenschritte für $Δt_{quer} : Δt_{längs}$ in die richtige Reihenfolge.'
   };
 
+  /*
+   * Aufgaben als Daten: Modus und Wiederholung (Welt 10) benutzen dieselben Objekte.
+   * DERIV: die drei Herleitungen (Optionen für orderq), derivation: true = Teil C der Generalprobe.
+   * GAPS: die Sätze des Lückentexts (Optionen für gapq). m = Quellmodus; beides kennt nur der Pool.
+   */
+  const DERIV = ORDERS.map(O => ({ m: 'puzzle', derivation: true, q: ORDER_Q[O.key], steps: O.steps, task: ORDER_TASK[O.key],
+    okText: O.key === 'ratio' ? 'Quer braucht nur das $\\sqrt{1 − v^2/c^2}$-Fache der Zeit für längs; längs dauert um den Faktor $γ$ länger als quer.' : 'Jeder Schritt folgt aus dem vorherigen.' }));
+  const GAP_Q = 'Ergänze die Lücke im Satz.';
+  const GAPS = GAP_SENTENCES.map(S => ({ m: 'puzzle', q: GAP_Q, text: S.text, gaps: S.gaps, task: GAP_SCENE }));
+
   registerMode('w1', 'puzzle', (root, ctx) => {
     const KEY = 'w1/puzzle';
     const ALL = ['quer', 'laengs', 'ratio', 'gaps'];
@@ -99,9 +109,10 @@
     const goTab = i => h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { tabBar.select(i); show(i); } }, i < ORDERS.length ? 'Weiter: ' + ORDERS[i].label : 'Weiter: Lückentext'));
 
     function orderPuzzle(O, tabIdx) {
+      const D = DERIV[tabIdx];
       const card = orderq({
-        q: ORDER_Q[O.key], steps: O.steps, task: ORDER_TASK[O.key], done: isDone(O.key),
-        okText: O.key === 'ratio' ? 'Quer braucht nur das $\\sqrt{1 − v^2/c^2}$-Fache der Zeit für längs; längs dauert um den Faktor $γ$ länger als quer.' : 'Jeder Schritt folgt aus dem vorherigen.',
+        q: D.q, steps: D.steps, task: D.task, done: isDone(O.key),
+        okText: D.okText,
         onMiss: () => { mistakes++; save(); },
         onSolved: () => { card.add(goTab(tabIdx + 1)); markDone(O.key, tabIdx); }
       });
@@ -116,7 +127,7 @@
         label: 'Satz', total: GAP_SENTENCES.length,
         solved: isDone('gaps') ? GAP_SENTENCES.length : s.gn, at: s.gat,
         save: ({ n, at }) => setP({ gn: n, gat: at }),
-        make: (i, done, next) => gapq({ q: 'Ergänze die Lücke im Satz.', label: '', text: GAP_SENTENCES[i].text, gaps: GAP_SENTENCES[i].gaps, task: GAP_SCENE, done,
+        make: (i, done, next) => gapq({ q: GAPS[i].q, label: '', text: GAPS[i].text, gaps: GAPS[i].gaps, task: GAPS[i].task, done,
           onMiss: (m, add) => { mistakes += add; save(); }, onSolved: () => next() }),
         onAll: (last, fresh) => {
           last.add(h('div', { class: 'note', html: rich('**Alles richtig!** Damit hast du die ganze Boot-Analogie in Worten und Formeln beisammen.') }));
@@ -130,5 +141,7 @@
   });
 
   // Für die Schularbeit (Teil C) und die Tests
-  (globalThis.W1Q = globalThis.W1Q || {}).puzzle = { ORDERS, ORDER_Q, ORDER_TASK, GAP_SENTENCES, GAP_SCENE };
+  (globalThis.W1Q = globalThis.W1Q || {}).puzzle = { ORDERS, ORDER_Q, ORDER_TASK, GAP_SENTENCES, GAP_SCENE, DERIV, GAPS };
+  /* Wiederholung (Welt 10): alle drei Herleitungen und alle Sätze des Lückentexts */
+  if (typeof registerReview === 'function') registerReview('w1', { order: DERIV, gap: GAPS });
 })();

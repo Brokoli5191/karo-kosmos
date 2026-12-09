@@ -133,6 +133,42 @@
   const T_TURN = 'Michelson-Morley-Experiment: Das Interferometer mit seinen zwei senkrechten Armen wurde während der Messung um 90° gedreht, und man verglich das Interferenzmuster vor und nach der Drehung. Warum haben Michelson und Morley den Apparat überhaupt gedreht?';
   const T_POS = 'Michelson-Morley-Experiment: Mit Äther erwartet man in einer Stellung des Apparats (also noch ohne Drehen) zwischen den beiden Armen einen Gangunterschied Δs ≈ d·v²/c². Berechne Δs für d = 11 m und v/c = 10⁻⁴ in nm.';
 
+  /*
+   * Aufgaben, die auch ohne Labor verständlich sind: Modus und Wiederholung (Welt 10) benutzen dieselben Objekte.
+   * m = Quellmodus (nur für den Pool, w1Opts lässt es beim Bauen weg). Die übrigen Aufträge bleiben im Labor:
+   * Regler-Aufträge, Fragen mit „musstest du“, „mit dem Regler“, „die echte Messung“ oder einem Tipp zum Schalter.
+   */
+  const Q_SPLIT = { m: 'labor', q: 'Wozu dient der **Strahlteiler**, der unter 45° in der Mitte steht?', task: T_SPLIT,
+    opts: [
+      { t: 'Er lässt etwa die Hälfte des Lichts durch und spiegelt die andere Hälfte ab: zwei Teilstrahlen.', ok: true, why: 'Genau: ein **halbdurchlässiger Spiegel** unter 45°. Auf dem Rückweg führt er die beiden Teilstrahlen wieder zusammen.' },
+      { t: 'Er verstärkt das Licht in beide Richtungen, damit die Streifen am Schirm heller und deutlicher werden.', why: 'Ein Strahlteiler verstärkt nichts. Er ist ein halbdurchlässiger Spiegel: Er teilt das Licht nur auf zwei Wege auf.' },
+      { t: 'Er filtert eine Farbe heraus, damit nur Licht mit einer einzigen Wellenlänge in die Arme läuft.', why: 'Das wäre ein Farbfilter. Der Strahlteiler teilt das Licht nur auf zwei Wege auf, die Farbe bleibt gleich.' }
+    ],
+    hint: 'Ohne zwei Teilstrahlen gäbe es nichts, was sich überlagern könnte.' };
+  const Q_BRIGHT = { m: 'labor', q: 'Am Schirm überlagern sich die beiden Teilstrahlen. Ihr **Gangunterschied** (Unterschied der Lichtwege) sei $Δs$, die Wellenlänge $λ$ und $k = 0, 1, 2, …$ Wann ist eine Stelle am Schirm **hell**?', task: T_BRIGHT,
+    opts: [
+      { t: 'Wenn der Gangunterschied ein ganzzahliges Vielfaches von $λ$ ist: $Δs = k·λ$.', ok: true, why: 'Richtig: Dann trifft Wellenberg auf Wellenberg, die Wellen verstärken sich. Bei $Δs = (k + ½)·λ$ trifft Berg auf Tal: dunkel.' },
+      { t: 'Wenn der Gangunterschied ein halbzahliges Vielfaches ist: $Δs = (k + ½)·λ$.', why: 'Dann trifft Wellenberg auf Wellental: Die Wellen löschen sich aus, die Stelle ist **dunkel**.' },
+      { t: 'Wenn beide Arme gleich viel Licht bekommen, egal wie lang sie sind.', why: 'Die Lichtmenge in den Armen allein entscheidet nicht. Entscheidend ist, wie die Wellen zueinander stehen, also der **Gangunterschied**.' }
+    ],
+    hint: 'Hell heißt: Wellenberg trifft auf Wellenberg.' };
+  const Q_LASER = { m: 'labor', q: 'Ein Helium-Neon-Laser hat $λ = 633$ nm. Um wie viele **nm** musst du einen Spiegel verschieben, damit **10 Streifen** an der Marke vorbeiwandern?', task: T_LASER, unit: 'nm', answer: 3165, tol: Math.max(6, 3165 * .02),
+    hint: 'Pro Streifen $λ/2$.',
+    checks: [
+      { test: v => Math.abs(v - 6330) < 10, msg: '6330 nm ist $10·λ$. Pro Streifen braucht es aber nur $λ/2$, weil der Weg doppelt zählt.' },
+      { test: v => Math.abs(v - 316.5) < 2, msg: '316,5 nm reicht nur für **einen** Streifen. Gefragt sind 10.' },
+      { test: v => Math.abs(v - 1582.5) < 3, msg: 'Das wäre $10·λ/4$. Ein Streifen braucht $λ/2$.' }
+    ],
+    solution: '$Δx = 10·\\frac{λ}{2} = 10·316{,}5\\,\\text{nm} = 3165\\,\\text{nm} ≈ 3{,}2\\,\\text{µm}$',
+    explain: '$Δx = 10·\\frac{λ}{2} = 3165$ nm ≈ 3,2 µm. Eine winzige Bewegung, aber 10 deutlich zählbare Streifen.' };
+  const Q_DARK = { m: 'labor', q: 'An einer Stelle des Schirms haben die beiden Teilstrahlen den Gangunterschied $Δs = 1{,}5\\,λ$. Ist die Stelle hell oder dunkel?', task: T_DARK, mix: false,
+    opts: [
+      { t: '**hell** – Berg trifft auf Berg', why: 'Hell wäre es bei $Δs = k·λ$ (0, 1, 2, …). $1{,}5\\,λ$ ist aber ein „halbes“ Vielfaches.' },
+      { t: '**dunkel** – Berg trifft auf Tal', ok: true, why: '$1{,}5\\,λ = (1 + ½)·λ$: Berg trifft Tal, also **dunkel**.' },
+      { t: '**halb hell** – genau dazwischen', why: 'Bei genau $(k + ½)·λ$ löschen sich gleich starke Wellen vollständig aus.' }
+    ],
+    hint: 'Vergleiche mit $Δs = (k + ½)·λ$.' };
+
   registerMode('w1', 'labor', (root, ctx) => {
     /*
      * Zwischenstand: mem spiegelt parts['w1/labor'] und bleibt nach dem Abschluss für diesen Besuch stehen
@@ -295,24 +331,10 @@
         return card;
       }
       function splitCard(solvedBefore, next) {
-        return live(askCtx(mcq({ q: 'Wozu dient der **Strahlteiler**, der unter 45° in der Mitte steht?', task: T_SPLIT, done: solvedBefore,
-          opts: [
-            { t: 'Er lässt etwa die Hälfte des Lichts durch und spiegelt die andere Hälfte ab: zwei Teilstrahlen.', ok: true, why: 'Genau: ein **halbdurchlässiger Spiegel** unter 45°. Auf dem Rückweg führt er die beiden Teilstrahlen wieder zusammen.' },
-            { t: 'Er verstärkt das Licht in beide Richtungen, damit die Streifen am Schirm heller und deutlicher werden.', why: 'Ein Strahlteiler verstärkt nichts. Er ist ein halbdurchlässiger Spiegel: Er teilt das Licht nur auf zwei Wege auf.' },
-            { t: 'Er filtert eine Farbe heraus, damit nur Licht mit einer einzigen Wellenlänge in die Arme läuft.', why: 'Das wäre ein Farbfilter. Der Strahlteiler teilt das Licht nur auf zwei Wege auf, die Farbe bleibt gleich.' }
-          ],
-          hint: 'Ohne zwei Teilstrahlen gäbe es nichts, was sich überlagern könnte.',
-          onDone: () => next() }), { lab: false }, false), solvedBefore);
+        return live(askCtx(mcq(w1Opts(Q_SPLIT, { done: solvedBefore, onDone: () => next() })), { lab: false }, false), solvedBefore);
       }
       function brightCard(solvedBefore, next) {
-        return live(askCtx(mcq({ q: 'Am Schirm überlagern sich die beiden Teilstrahlen. Ihr **Gangunterschied** (Unterschied der Lichtwege) sei $Δs$, die Wellenlänge $λ$ und $k = 0, 1, 2, …$ Wann ist eine Stelle am Schirm **hell**?', task: T_BRIGHT, done: solvedBefore,
-          opts: [
-            { t: 'Wenn der Gangunterschied ein ganzzahliges Vielfaches von $λ$ ist: $Δs = k·λ$.', ok: true, why: 'Richtig: Dann trifft Wellenberg auf Wellenberg, die Wellen verstärken sich. Bei $Δs = (k + ½)·λ$ trifft Berg auf Tal: dunkel.' },
-            { t: 'Wenn der Gangunterschied ein halbzahliges Vielfaches ist: $Δs = (k + ½)·λ$.', why: 'Dann trifft Wellenberg auf Wellental: Die Wellen löschen sich aus, die Stelle ist **dunkel**.' },
-            { t: 'Wenn beide Arme gleich viel Licht bekommen, egal wie lang sie sind.', why: 'Die Lichtmenge in den Armen allein entscheidet nicht. Entscheidend ist, wie die Wellen zueinander stehen, also der **Gangunterschied**.' }
-          ],
-          hint: 'Hell heißt: Wellenberg trifft auf Wellenberg.',
-          onDone: () => next() }), { lab: false }, false), solvedBefore);
+        return live(askCtx(mcq(w1Opts(Q_BRIGHT, { done: solvedBefore, onDone: () => next() })), { lab: false }, false), solvedBefore);
       }
       const F = flow('a', 3, (i, done, next) => [placeCard, splitCard, brightCard][i](done, next), (last, fresh) => {
         last.add(nextBtn('Weiter zu b) Spiegel', 1));
@@ -394,26 +416,10 @@
           onDone: () => next() }), { lab: false }, false), solvedBefore);
       }
       function laser(solvedBefore, next) {
-        return live(askCtx(numq({ q: 'Ein Helium-Neon-Laser hat $λ = 633$ nm. Um wie viele **nm** musst du einen Spiegel verschieben, damit **10 Streifen** an der Marke vorbeiwandern?', task: T_LASER, unit: 'nm', answer: 3165, tol: Math.max(6, 3165 * .02), done: solvedBefore,
-          hint: 'Pro Streifen $λ/2$.',
-          checks: [
-            { test: v => Math.abs(v - 6330) < 10, msg: '6330 nm ist $10·λ$. Pro Streifen braucht es aber nur $λ/2$, weil der Weg doppelt zählt.' },
-            { test: v => Math.abs(v - 316.5) < 2, msg: '316,5 nm reicht nur für **einen** Streifen. Gefragt sind 10.' },
-            { test: v => Math.abs(v - 1582.5) < 3, msg: 'Das wäre $10·λ/4$. Ein Streifen braucht $λ/2$.' }
-          ],
-          solution: '$Δx = 10·\\frac{λ}{2} = 10·316{,}5\\,\\text{nm} = 3165\\,\\text{nm} ≈ 3{,}2\\,\\text{µm}$',
-          explain: '$Δx = 10·\\frac{λ}{2} = 3165$ nm ≈ 3,2 µm. Eine winzige Bewegung, aber 10 deutlich zählbare Streifen.',
-          onDone: () => next() }), { lab: false }, false), solvedBefore);
+        return live(askCtx(numq(w1Opts(Q_LASER, { done: solvedBefore, onDone: () => next() })), { lab: false }, false), solvedBefore);
       }
       function dark(solvedBefore, next) {
-        return live(askCtx(mcq({ q: 'An einer Stelle des Schirms haben die beiden Teilstrahlen den Gangunterschied $Δs = 1{,}5\\,λ$. Ist die Stelle hell oder dunkel?', task: T_DARK, done: solvedBefore, mix: false,
-          opts: [
-            { t: '**hell** – Berg trifft auf Berg', why: 'Hell wäre es bei $Δs = k·λ$ (0, 1, 2, …). $1{,}5\\,λ$ ist aber ein „halbes“ Vielfaches.' },
-            { t: '**dunkel** – Berg trifft auf Tal', ok: true, why: '$1{,}5\\,λ = (1 + ½)·λ$: Berg trifft Tal, also **dunkel**.' },
-            { t: '**halb hell** – genau dazwischen', why: 'Bei genau $(k + ½)·λ$ löschen sich gleich starke Wellen vollständig aus.' }
-          ],
-          hint: 'Vergleiche mit $Δs = (k + ½)·λ$.',
-          onDone: () => next() }), { lab: false }, false), solvedBefore);
+        return live(askCtx(mcq(w1Opts(Q_DARK, { done: solvedBefore, onDone: () => next() })), { lab: false }, false), solvedBefore);
       }
       const F = flow('b', 4, (i, done, next) => [slide, rule, laser, dark][i](done, next), (last, fresh) => {
         last.add(nextBtn('Weiter zu c) Drehen', 2));
@@ -558,4 +564,8 @@
     show(tab0);
     return () => clear();
   });
+
+  (globalThis.W1Q = globalThis.W1Q || {}).labor = { Q_SPLIT, Q_BRIGHT, Q_LASER, Q_DARK }; // für die Tests
+  /* Wiederholung (Welt 10): dieselben Objekte wie im Labor */
+  if (typeof registerReview === 'function') registerReview('w1', { mcq: [Q_SPLIT, Q_BRIGHT, Q_DARK], num: [Q_LASER] });
 })();

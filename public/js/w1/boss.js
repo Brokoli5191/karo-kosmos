@@ -119,10 +119,15 @@
   const DER = W1Q.puzzle.ORDERS.find(o => o.key === 'laengs').steps;
   const DER_TASK = 'Herleitung der Laufzeit längs in der Boot-Analogie zum Michelson-Morley-Experiment: Ein Fluss strömt mit v, ein Boot fährt mit c relativ zum Wasser (v < c) die Strecke d flussabwärts (mit der Strömung) und wieder zurück (gegen die Strömung). Bringe die 6 Schritte der Herleitung von Δt_längs = (2d/c)·γ² mit γ = 1/√(1 − v²/c²) in die richtige Reihenfolge.';
   const derPts = m => (m === 0 ? 6 : m === 1 ? 4 : m === 2 ? 2 : 1);
+  /* Teil C als Aufgabe (Optionen für orderq): Schularbeit und Wiederholung (Welt 10, Teil C der Generalprobe) */
+  const DER_Q = { m: 'puzzle', derivation: true,
+    q: 'Boot-Analogie: Ein Boot fährt mit $c$ relativ zum Wasser die Strecke $d$ flussabwärts (Strömung $v$) und wieder zurück. Bring die **6 Schritte** der Herleitung der Laufzeit $Δt_{längs}$ (hin und zurück) in die richtige Reihenfolge.',
+    steps: DER, task: DER_TASK, okTitle: 'Herleitung vollständig!',
+    needDefault: 'Jeder Schritt darf nur verwenden, was vorher schon dasteht. Fang mit den beiden Geschwindigkeiten an und hör mit $γ^2$ auf.' };
 
   const GRADES = [[87.5, 'Sehr gut (1)'], [75, 'Gut (2)'], [62.5, 'Befriedigend (3)'], [50, 'Genügend (4)'], [0, 'Nicht genügend (5)']];
   const TOTAL = MC.length * 1 + CALC.length * 2 + 6 + EXPLAIN.length * 3; // 34
-  (globalThis.W1Q = globalThis.W1Q || {}).boss = { MC, CALC, DER, DER_TASK, EXPLAIN, GRADES, TOTAL, derPts };
+  (globalThis.W1Q = globalThis.W1Q || {}).boss = { MC, CALC, DER, DER_TASK, DER_Q, EXPLAIN, GRADES, TOTAL, derPts };
 
   registerMode('w1', 'boss', (root, ctx) => {
     const W = WORLDS.w1;
@@ -207,14 +212,12 @@
     });
     {
       let t;
-      const card = orderq({
-        q: 'Boot-Analogie: Ein Boot fährt mit $c$ relativ zum Wasser die Strecke $d$ flussabwärts (Strömung $v$) und wieder zurück. Bring die **6 Schritte** der Herleitung der Laufzeit $Δt_{längs}$ (hin und zurück) in die richtige Reihenfolge.',
-        steps: DER, task: DER_TASK, done: was('d0'),
-        okTitle: 'Herleitung vollständig!', okText: () => `Richtig geordnet. ${derPts(missOf('d0'))} von 6 Punkten.`,
-        needDefault: 'Jeder Schritt darf nur verwenden, was vorher schon dasteht. Fang mit den beiden Geschwindigkeiten an und hör mit $γ^2$ auf.',
+      const card = orderq(w1Opts(DER_Q, {
+        done: was('d0'),
+        okText: () => `Richtig geordnet. ${derPts(missOf('d0'))} von 6 Punkten.`,
         onMiss: () => addMiss('d0')(1),
         onSolved: () => t.setPts(derPts(missOf('d0')))
-      });
+      }));
       askCtx(card, { lab: false }, false);
       t = task('d0', 6, 'Teil C · Herleitung', card, 'puzzle');
     }
@@ -262,4 +265,10 @@
     root.append(paper, status, h('div', { class: 'row', style: { justifyContent: 'center' } }, toOpen), submit, result);
     update();
   });
+
+  /*
+   * Wiederholung (Welt 10): Teil A–D sind eigenständig formuliert und gehen ganz in den Pool. Quellmodus ist das
+   * schon vorhandene Feld mode (Teil C: das Herleitungs-Puzzle). Dieselben Objekte wie in der Schularbeit.
+   */
+  if (typeof registerReview === 'function') registerReview('w1', { mcq: MC, num: CALC, order: [DER_Q], explain: EXPLAIN });
 })();

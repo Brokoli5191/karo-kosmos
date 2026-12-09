@@ -63,9 +63,9 @@
       },
       hint: 'Längs zurück: $c − v = 0{,}5$ m/s. Das dauert 200 s für 100 m.',
       after: 'Quer: $Δt_{quer} = \\frac{2d}{c}·γ ≈ 40·2{,}29 ≈ 91{,}8$ s. Längs: $Δt_{längs} = \\frac{2d}{c}·γ^2 ≈ 40·5{,}26 ≈ 210{,}5$ s.',
-      follow: {
+      follow: { m: 'boot',
         q: 'Um welchen Faktor braucht das Längs-Boot bei $v = 0{,}9\\,c$ länger als das Quer-Boot? (Hier ist $γ = \\frac{1}{\\sqrt{1 − v^2/c^2}} ≈ 2{,}29$.)',
-        ctx: 'Boot-Analogie: Zwei Boote fahren mit c = 5 m/s relativ zum Wasser je d = 100 m hin und zurück, Strömung v = 4,5 m/s = 0,9c. Quer: Δt_quer = (2d/c)·γ ≈ 91,8 s. Längs: Δt_längs = (2d/c)·γ² ≈ 210,5 s. Dabei ist γ = 1/√(1 − v²/c²) ≈ 2,29. Um welchen Faktor braucht das Längs-Boot länger als das Quer-Boot?',
+        task: 'Boot-Analogie: Zwei Boote fahren mit c = 5 m/s relativ zum Wasser je d = 100 m hin und zurück, Strömung v = 4,5 m/s = 0,9c. Quer: Δt_quer = (2d/c)·γ ≈ 91,8 s. Längs: Δt_längs = (2d/c)·γ² ≈ 210,5 s. Dabei ist γ = 1/√(1 − v²/c²) ≈ 2,29. Um welchen Faktor braucht das Längs-Boot länger als das Quer-Boot?',
         opts: [
           { t: 'um den Faktor $γ$', ok: true, why: '$\\frac{Δt_{längs}}{Δt_{quer}} = \\frac{(2d/c)·γ^2}{(2d/c)·γ} = γ ≈ 2{,}29$.' },
           { t: 'um den Faktor $γ^2$', why: '$γ^2$ steckt in $Δt_{längs}$ selbst. Beim **Verhältnis** kürzt sich ein $γ$ mit dem $γ$ von $Δt_{quer}$ weg.' },
@@ -239,7 +239,7 @@
     }
     function followCard(k, solvedBefore) {
       const F = MISSIONS[k].follow;
-      const card = mcq({ q: F.q, label: `Mission ${k + 1}: Zusatzfrage`, opts: F.opts, hint: F.hint, task: F.ctx, done: solvedBefore,
+      const card = mcq({ q: F.q, label: `Mission ${k + 1}: Zusatzfrage`, opts: F.opts, hint: F.hint, task: F.task, done: solvedBefore,
         onDone: () => { solvedN++; persist(); nextStep(); } });
       // Fehlversuche sofort zählen und speichern (Neuladen vor dem Lösen löscht sie nicht)
       if (!solvedBefore) liveMiss(card, d => { mistakes += d; persist(); });
@@ -498,4 +498,10 @@
     setupMode();
     return () => { stopLoop(); S.dispose(); };
   });
+
+  /*
+   * Wiederholung (Welt 10): nur die Zusatzfrage (Multiple Choice, eigenständig, dasselbe Objekt wie im Modus).
+   * Die Vorhersagen der Missionen sind keine Multiple-Choice-Karten und setzen die zwei Boote auf der Bühne voraus.
+   */
+  if (typeof registerReview === 'function') registerReview('w1', { mcq: MISSIONS.filter(M => M.follow).map(M => M.follow) });
 })();
