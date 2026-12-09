@@ -71,6 +71,8 @@
 
   /* Für „Frag Claude“: was jede Aufgabe voraussetzt (ohne Spielangaben) */
   const G_SCENE = 'Gamma-Faktor der speziellen Relativitätstheorie: γ = 1/√(1 − v²/c²), v ist die Geschwindigkeit, c die Lichtgeschwindigkeit. Umkehrung: v = c·√(1 − 1/γ²).';
+  // Modus und Wiederholung (Welt 10) teilen sich die Aufgaben: Quellmodus und Text für „Frag Claude“ hängen an jeder Aufgabe
+  for (const T of TASKS) { T.m = 'gamma'; T.task = G_SCENE + ' ' + T.q; }
 
   registerMode('w2', 'gamma', (root, ctx) => {
     const saved = Store.data.parts['w2/gamma'] || {};
@@ -177,8 +179,8 @@
         const T = TASKS[i];
         const onDone = () => next();
         const card = T.type === 'mc'
-          ? mcq({ q: T.q, opts: T.opts, hint: T.hint, task: G_SCENE + ' ' + T.q, done, onDone })
-          : numq({ q: T.q, unit: T.unit, answer: T.answer, tol: T.tol, checks: T.checks, hint: T.hint, solution: T.solution, task: G_SCENE + ' ' + T.q, done, onDone });
+          ? mcq({ q: T.q, opts: T.opts, hint: T.hint, task: T.task, done, onDone })
+          : numq({ q: T.q, unit: T.unit, answer: T.answer, tol: T.tol, checks: T.checks, hint: T.hint, solution: T.solution, task: T.task, done, onDone });
         askCtx(card, { lab: false }, false);
         if (!done) liveMiss(card, miss);
         return card;
@@ -248,5 +250,13 @@
     }
 
     show();
+  });
+
+  /* Wiederholung (Welt 10): dieselben Aufgaben-Objekte. Ohne die Frage 0,9 c → 0,99 c: Ihr Tipp verweist auf die Wertetabelle des Modus. */
+  const NOT_ALONE = new Set([TASKS[5]]);
+  (globalThis.W2Q = globalThis.W2Q || {}).gamma = { TASKS }; // für die Tests
+  if (typeof registerReview === 'function') registerReview('w2', {
+    mcq: TASKS.filter(T => T.type === 'mc' && !NOT_ALONE.has(T)),
+    num: TASKS.filter(T => T.type === 'num')
   });
 })();

@@ -8,7 +8,7 @@
    ===================================================================== */
 (() => {
   const ORDERS = [
-    { key: 'td', label: 'Zeitdilatation', title: 'Zeitdilatation: $Δt\'\' = Δt\'·γ$',
+    { key: 'td', tab: 'Zeitdilatation', title: 'Zeitdilatation: $Δt\'\' = Δt\'·γ$',
       free: [[0, 1]], // RS1 und RS2 aufschreiben: Reihenfolge egal
       steps: [
         { t: 'In RS1 ruht die Lichtuhr. Ein Tick dauert $Δt\' = \\frac{d}{c}$, also $d = c·Δt\'$. Beide Ticks passieren an derselben Stelle: Das ist die **Eigenzeit**.', need: '' },
@@ -19,14 +19,14 @@
         { t: 'Nach dem Teilen: $Δt\'^2 = Δt\'\'^2·(1 − v^2/c^2)$. Jetzt **| √** (positive Wurzel).', need: 'Die Wurzel ziehst du erst, wenn $Δt\'^2$ allein steht.' },
         { t: '$Δt\' = Δt\'\'·\\sqrt{1 − v^2/c^2}$ ⇒ $Δt\'\' = Δt\'·\\frac{1}{\\sqrt{1 − v^2/c^2}} = Δt\'·γ$. Die bewegte Uhr tickt langsamer.', need: 'Das Endergebnis folgt erst nach dem Wurzelziehen und Umstellen.' }
       ] },
-    { key: 'lc', label: 'Längenkontraktion', title: 'Längenkontraktion: $L = \\frac{L_0}{γ}$',
+    { key: 'lc', tab: 'Längenkontraktion', title: 'Längenkontraktion: $L = \\frac{L_0}{γ}$',
       steps: [
         { t: 'Ein Zug mit **Eigenlänge** $L_0$ fährt mit $v$ an der Beobachterin B am Bahnsteig vorbei.', need: '' },
         { t: 'Im Zugsystem saust B mit $v$ am Zug entlang und braucht $Δt = \\frac{L_0}{v}$. Diese Zeit messen **zwei Uhren** im Zug (vorne und hinten) – also keine Eigenzeit.', need: 'Erst die Zeit im Zugsystem aufschreiben. Wichtig: B wird von zwei verschiedenen Uhren beobachtet.' },
         { t: 'B erlebt Zuganfang und Zugende am **selben Ort**. Ihre Uhr misst darum die Eigenzeit: $Δt_0 = \\frac{Δt}{γ}$.', need: 'Jetzt kommt die Zeitdilatation ins Spiel: Die bewegte B-Uhr misst die Eigenzeit.' },
         { t: 'Für B ist der Zug $L = v·Δt_0 = v·\\frac{L_0/v}{γ} = \\frac{L_0}{γ}$ lang.', need: 'Setz $Δt_0$ in $L = v·Δt_0$ ein – dann steht die Längenkontraktion da.' }
       ] },
-    { key: 'lf', label: 'Bonus: Lorentz-FitzGerald', title: 'Bonus: Lorentz-FitzGerald im Äther-Bild',
+    { key: 'lf', tab: 'Bonus: Lorentz-FitzGerald', title: 'Bonus: Lorentz-FitzGerald im Äther-Bild',
       steps: [
         { t: 'Lorentz und FitzGerald nehmen **ad hoc** an: Der Arm in Bewegungsrichtung ist auf $\\frac{d}{γ}$ verkürzt.', need: '' },
         { t: 'Laufzeit längs: $Δt_{längs} = \\frac{d/γ}{c + v} + \\frac{d/γ}{c − v}$.', need: 'Erst die verkürzte Länge einsetzen, dann hin und zurück rechnen.' },
@@ -70,6 +70,10 @@
     lc: 'In dieser Herleitung folgt die Verkürzung aus der Zeitdilatation. Grundsätzlich sind beide gleichwertige Folgen der Postulate.',
     lf: 'Im Äther-Bild würde die Kontraktion das Nullresultat erklären. Sie bleibt aber ad hoc.'
   };
+  // Modus und Wiederholung (Welt 10) teilen sich die Aufgaben: Frage, Text für „Frag Claude“ und Quellmodus hängen an jeder Aufgabe
+  // derivation: Herleitung für Teil C der Generalprobe (nicht der freiwillige Bonus)
+  for (const O of ORDERS) { O.m = 'derive'; O.q = ORDER_Q[O.key]; O.task = ORDER_TASK[O.key]; if (O.key !== 'lf') O.derivation = true; }
+  for (const G of GAP_SENTENCES) { G.m = 'derive'; G.q = 'Ergänze die Lücke im Satz.'; G.task = GAP_SCENE; }
   const CHECK_Q = () => h('p', { class: 'muted', html: rich('Kontrollfrage: **Relativ zu wem bewegt sich die Uhr? Der misst die längere Zeit.**') });
 
   registerMode('w2', 'derive', (root, ctx) => {
@@ -94,7 +98,7 @@
       }
     }
     const tab0 = clamp(Math.floor(+st().tab || 0), 0, ORDERS.length);
-    const tabBar = tabs([...ORDERS.map(o => ({ label: o.label, done: isDone(o.key) })), { label: 'Lückentext', done: isDone('gaps') }], i => show(i), tab0);
+    const tabBar = tabs([...ORDERS.map(o => ({ label: o.tab, done: isDone(o.key) })), { label: 'Lückentext', done: isDone('gaps') }], i => show(i), tab0);
     const body = h('div', { class: 'stack' });
     root.append(tabBar, body); // Häkchen nur für Teile, die in diesem Durchgang gelöst sind
 
@@ -108,11 +112,11 @@
     // Nach der Längenkontraktion geht es zum Lückentext; der Bonus ist ein freiwilliger Abstecher
     const goTab = i => ORDERS[i] && ORDERS[i].key === 'lf'
       ? h('div', { class: 'row' }, tabBtn(ORDERS.length, 'Weiter: Lückentext', 'btn primary'), tabBtn(i, 'Bonus: Lorentz-FitzGerald (freiwillig)', 'btn ghost'))
-      : h('div', { class: 'row' }, tabBtn(i, i < ORDERS.length ? 'Weiter: ' + ORDERS[i].label : 'Weiter: Lückentext'));
+      : h('div', { class: 'row' }, tabBtn(i, i < ORDERS.length ? 'Weiter: ' + ORDERS[i].tab : 'Weiter: Lückentext'));
 
     function orderPuzzle(O, tabIdx) {
       const card = orderq({
-        q: ORDER_Q[O.key], steps: O.steps, free: O.free || [], task: ORDER_TASK[O.key], done: isDone(O.key), okText: OK_TEXT[O.key],
+        q: O.q, steps: O.steps, free: O.free || [], task: O.task, done: isDone(O.key), okText: OK_TEXT[O.key],
         onMiss: () => { if (O.key !== 'lf') { mistakes++; save(); } }, // Bonus-Fehler kosten keine Sterne
         onSolved: () => { card.add(goTab(tabIdx + 1)); markDone(O.key, tabIdx); }
       });
@@ -130,7 +134,7 @@
         label: 'Satz', total: GAP_SENTENCES.length,
         solved: isDone('gaps') ? GAP_SENTENCES.length : s.gn, at: s.gat,
         save: ({ n, at }) => setP({ gn: n, gat: at }),
-        make: (i, done, next) => gapq({ q: 'Ergänze die Lücke im Satz.', text: GAP_SENTENCES[i].text, gaps: GAP_SENTENCES[i].gaps, task: GAP_SCENE, done,
+        make: (i, done, next) => gapq({ q: GAP_SENTENCES[i].q, text: GAP_SENTENCES[i].text, gaps: GAP_SENTENCES[i].gaps, task: GAP_SENTENCES[i].task, done,
           onMiss: (m, add) => { mistakes += add; save(); }, onSolved: () => next() }),
         onAll: (last, fresh) => {
           last.add(h('div', { class: 'note', html: rich('**Alles richtig!** Damit hast du die ganze Herleitung in Worten und Formeln beisammen.') }));
@@ -141,5 +145,15 @@
     }
 
     show(tab0);
+  });
+
+  /* Wiederholung (Welt 10): dieselben Objekte. Herleitungen (derivation) für Teil C; der Bonus Lorentz-FitzGerald bleibt
+     freiwillig und im Modus. Lückentext: nur Sätze, die allein stehen; die Sätze 2 bis 4 setzen die Herleitung des
+     Satzes davor fort („Nach dem Einsetzen …“, „Nach dem Wurzelziehen …“). */
+  const GAPS_ALONE = new Set([GAP_SENTENCES[0], GAP_SENTENCES[4], GAP_SENTENCES[5]]);
+  (globalThis.W2Q = globalThis.W2Q || {}).derive = { ORDERS, GAP_SENTENCES }; // für die Tests
+  if (typeof registerReview === 'function') registerReview('w2', {
+    order: ORDERS.filter(O => O.derivation),
+    gap: GAP_SENTENCES.filter(G => GAPS_ALONE.has(G))
   });
 })();

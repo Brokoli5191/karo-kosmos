@@ -252,7 +252,7 @@
         hint: 'Lies Postulat 2 nochmal: unabhängig von der Bewegung der Quelle.' } },
     { s: 'clock', cap: 'Die **Lichtuhr**: Ein Photon läuft zwischen zwei Spiegeln im Abstand $d$ hin und her. Jedes Auftreffen auf einen Spiegel ist ein **Tick**. 1 Tick = einmal die Strecke $d$.',
       q: { q: 'Die Uhr ruht. Wie lange dauert **ein** Tick? (Diese Zeit heißt $Δt\'$.)',
-        ctx: 'Lichtuhr: Ein Photon läuft zwischen zwei Spiegeln im Abstand d hin und her. Jedes Auftreffen auf einen Spiegel ist ein Tick, ein Tick ist also einmal die Strecke d. Die Uhr ruht. Wie lange dauert ein Tick (diese Zeit heißt Δt′)?',
+        task: 'Lichtuhr: Ein Photon läuft zwischen zwei Spiegeln im Abstand d hin und her. Jedes Auftreffen auf einen Spiegel ist ein Tick, ein Tick ist also einmal die Strecke d. Die Uhr ruht. Wie lange dauert ein Tick (diese Zeit heißt Δt′)?',
         opts: [
           { t: '$Δt\' = \\frac{d}{c}$', ok: true, why: 'Ein Weg $d$ mit Geschwindigkeit $c$: $Δt = \\frac{\\text{Weg}}{\\text{Geschwindigkeit}} = \\frac{d}{c}$.' },
           { t: '$Δt\' = \\frac{2d}{c}$', why: 'Das wäre ein **ganzer** Hin-und-Rück-Weg. Ein Tick ist nur einmal $d$.' },
@@ -262,7 +262,7 @@
     { s: 'rs1', cap: 'Wie in der Mitschrift: **RS1** und **RS2** sind zwei Raumschiffe, jedes ist ein eigenes Bezugssystem. Zweistein reist **mit** der Uhr in **RS1**. In seinem System (dem **Ruhesystem** der Uhr) ruht die Uhr, zwei aufeinanderfolgende Ticks passieren am **selben Ort**. Diese Zeit heißt **Eigenzeit** $Δt\' = \\frac{d}{c}$.',
       say: { who: 'Einstein', sprite: 'einstein', html: 'Wenn du die Uhr fliegen siehst, misst du etwas anderes.' },
       q: { q: 'Warum ist $Δt\' = \\frac{d}{c}$ die Eigenzeit?',
-        ctx: 'Lichtuhr mit Spiegelabstand d (ein Tick: Das Photon läuft einmal von einem Spiegel zum anderen). Zweistein reist mit der Uhr in seinem Raumschiff RS1. In seinem System ruht die Uhr, ein Tick dauert Δt′ = d/c. Warum ist Δt′ die Eigenzeit?',
+        task: 'Lichtuhr mit Spiegelabstand d (ein Tick: Das Photon läuft einmal von einem Spiegel zum anderen). Zweistein reist mit der Uhr in seinem Raumschiff RS1. In seinem System ruht die Uhr, ein Tick dauert Δt′ = d/c. Warum ist Δt′ die Eigenzeit?',
         opts: [
           { t: 'Weil beide Ticks am selben Ort in Zweisteins System passieren.', ok: true, why: 'Eigenzeit misst die Uhr in ihrem eigenen Ruhesystem. Beide Ereignisse (Tick 1, Tick 2) haben denselben Ort.' },
           { t: 'Weil die Uhr aus Licht besteht und Licht immer mit $c$ läuft.', why: 'Das ist zwar richtig, aber nicht der Grund. Entscheidend ist: Die Uhr ruht im eigenen System, beide Ticks am selben Ort.' },
@@ -272,7 +272,7 @@
     { s: 'rs2', cap: 'Einstein sitzt in **RS2**. Für ihn fliegt die Uhr **vorbei**. Während $Δt\'\'$ legt die Uhr die Strecke $s = v·Δt\'\'$ zurück. Das Photon muss schräg laufen: $e = c·Δt\'\'$.',
       say: { who: 'Zweistein', sprite: 'prof', over: { h: '#ffd43b', H: '#dfa000' }, html: 'Aber das Photon muss doch in der Uhr bleiben!' },
       q: { q: 'Warum ist der Photonenweg $e$ länger als $d$?',
-        ctx: 'Lichtuhr mit Spiegelabstand d in Zweisteins Raumschiff RS1. Einstein sitzt in RS2, für ihn fliegt die Uhr mit v vorbei. Während eines Ticks (Dauer Δt″, gemessen in RS2) bewegt sich die Uhr um s = v·Δt″ weiter, das Photon läuft schräg die Strecke e = c·Δt″. Warum ist der Photonenweg e länger als d?',
+        task: 'Lichtuhr mit Spiegelabstand d in Zweisteins Raumschiff RS1. Einstein sitzt in RS2, für ihn fliegt die Uhr mit v vorbei. Während eines Ticks (Dauer Δt″, gemessen in RS2) bewegt sich die Uhr um s = v·Δt″ weiter, das Photon läuft schräg die Strecke e = c·Δt″. Warum ist der Photonenweg e länger als d?',
         opts: [
           { t: 'Weil die Uhr sich seitlich weiterbewegt, während das Photon unterwegs ist.', ok: true, why: 'Das Photon muss dem oberen Spiegel „nachlaufen“. Es fliegt schräg, also weiter als $d$.' },
           { t: 'Weil sich die Lichtgeschwindigkeit und die Geschwindigkeit der Uhr addieren.', why: 'Nein: $c$ ist konstant. Der **Weg** wird länger, nicht die Geschwindigkeit.' },
@@ -281,7 +281,7 @@
         hint: 'Der obere Spiegel ist inzwischen ein Stück weitergezogen.' } },
     { s: 'pyth', cap: 'Ein rechtwinkliges Dreieck: Die schräge Photonenstrecke $e$ liegt dem rechten Winkel gegenüber. Die beiden anderen Seiten sind der Spiegelabstand $d$ und die Strecke $s$, um die sich die Uhr weiterbewegt.',
       q: { q: 'Welche Gleichung folgt daraus mit Pythagoras?',
-        ctx: 'Eine Lichtuhr fliegt an einem Beobachter vorbei: Das Photon läuft schräg die Strecke e, während sich die Uhr um s weiterbewegt; d ist der Spiegelabstand (senkrecht zur Bewegung). e, s und d bilden ein rechtwinkliges Dreieck, e liegt dem rechten Winkel gegenüber. Welche Gleichung folgt daraus mit Pythagoras?',
+        task: 'Eine Lichtuhr fliegt an einem Beobachter vorbei: Das Photon läuft schräg die Strecke e, während sich die Uhr um s weiterbewegt; d ist der Spiegelabstand (senkrecht zur Bewegung). e, s und d bilden ein rechtwinkliges Dreieck, e liegt dem rechten Winkel gegenüber. Welche Gleichung folgt daraus mit Pythagoras?',
         opts: [
           { t: '$d^2 = e^2 − s^2$', ok: true, why: 'Pythagoras: $s^2 + d^2 = e^2$, umgestellt $d^2 = e^2 − s^2$. **Achtung:** In der Mitschrift steht einmal $d = e^2 − s^2$ – dort fehlt das Quadrat bei $d$.' },
           { t: '$d = e^2 − s^2$', why: 'Hier fehlt das Quadrat bei $d$. Längen quadrieren sich im Pythagoras – die Einheiten müssen stimmen.' },
@@ -290,7 +290,7 @@
         hint: 'Die längste Seite liegt gegenüber dem rechten Winkel.' } },
     { s: 'algebra', cap: 'Einsetzen von $d = c·Δt\'$, $e = c·Δt\'\'$ und $s = v·Δt\'\'$: $(c·Δt\')^2 = (c·Δt\'\')^2 − (v·Δt\'\')^2$. Rechts $Δt\'\'^2$ herausheben: $c^2·Δt\'^2 = Δt\'\'^2·(c^2 − v^2)$. Jetzt beide Seiten durch $c^2$ teilen.',
       q: { q: 'Was steht nach dem Teilen durch $c^2$ rechts in der Klammer, also in $Δt\'^2 = Δt\'\'^2·(\\,…\\,)$?',
-        ctx: 'Herleitung der Zeitdilatation mit der Lichtuhr: c²·Δt′² = Δt″²·(c² − v²). Beide Seiten werden durch c² geteilt. Was steht danach rechts in der Klammer, also in Δt′² = Δt″²·( … )?',
+        task: 'Herleitung der Zeitdilatation mit der Lichtuhr: c²·Δt′² = Δt″²·(c² − v²). Beide Seiten werden durch c² geteilt. Was steht danach rechts in der Klammer, also in Δt′² = Δt″²·( … )?',
         opts: [
           { t: '$1 − \\frac{v^2}{c^2}$', ok: true, why: '$c^2·Δt\'\'^2 − v^2·Δt\'\'^2 = Δt\'\'^2·(c^2 − v^2)$. Durch $c^2$ geteilt: $1 − v^2/c^2$.' },
           { t: '$c^2 − v^2$', why: 'Das steht vor dem Teilen durch $c^2$ in der Klammer. Danach muss jeder Summand durch $c^2$.' },
@@ -300,7 +300,7 @@
         hint: 'Zähler und Nenner beide durch $c^2$ teilen.' } },
     { s: 'result', cap: 'Wurzel ziehen und umstellen: $Δt\' = Δt\'\'·\\sqrt{1 − v^2/c^2}$ ⇒ $Δt\'\' = Δt\'·\\frac{1}{\\sqrt{1 − v^2/c^2}} = Δt\'·γ$, mit $γ ≥ 1$.',
       q: { q: 'Für einen Tick misst Zweistein (er fliegt mit der Uhr) die Zeit $Δt\'$, Einstein (an ihm fliegt die Uhr vorbei) die Zeit $Δt\'\' = Δt\'·γ$. Wer misst die längere Zeit?',
-        ctx: 'Lichtuhr: Zweistein fliegt mit der Uhr mit, für ihn ruht sie. An Einstein fliegt die Uhr mit v vorbei. Für einen Tick misst Zweistein Δt′ = d/c, Einstein misst Δt″ = Δt′·γ mit γ = 1/√(1 − v²/c²). Wer misst die längere Zeit für einen Tick?',
+        task: 'Lichtuhr: Zweistein fliegt mit der Uhr mit, für ihn ruht sie. An Einstein fliegt die Uhr mit v vorbei. Für einen Tick misst Zweistein Δt′ = d/c, Einstein misst Δt″ = Δt′·γ mit γ = 1/√(1 − v²/c²). Wer misst die längere Zeit für einen Tick?',
         opts: [
           { t: 'Einstein, an dem die Uhr vorbeifliegt.', ok: true, why: 'Kontrollfrage: **Relativ zu wem bewegt sich die Uhr? Der misst die längere Zeit.** Das ist Einstein (RS2). Für ihn tickt die Uhr langsamer.' },
           { t: 'Zweistein, der mit der Uhr fliegt.', why: 'Zweistein ruht relativ zur Uhr. Er misst die **Eigenzeit** $Δt\'$ – die kürzere Zeit.' },
@@ -310,7 +310,7 @@
     { s: 'bridge', cap: 'Zwei Schreibweisen für dasselbe: Mitschrift **$Δt\'\' = Δt\'·γ$**, Formelheft **$Δt = γ·Δt_0$**. Die Brücke: $Δt_0 = Δt\'$.',
       say: { who: 'Einstein', sprite: 'einstein', html: 'Für wen sich die Uhr bewegt, der misst die längere Zeit.' },
       q: { q: 'Welche Zeit ist die **Eigenzeit** $Δt_0$?',
-        ctx: 'Zeitdilatation: Δt = γ·Δt0 (in der Mitschrift Δt″ = Δt′·γ, also Δt0 = Δt′). Welche Zeit ist die Eigenzeit Δt0?',
+        task: 'Zeitdilatation: Δt = γ·Δt0 (in der Mitschrift Δt″ = Δt′·γ, also Δt0 = Δt′). Welche Zeit ist die Eigenzeit Δt0?',
         opts: [
           { t: 'Die Zeit, die die Uhr selbst misst – in ihrem Ruhesystem.', ok: true, why: 'Richtig. Beide Ticks passieren bei der Uhr, also am selben Ort. Das ist die Eigenzeit, und sie ist immer die **kleinste** gemessene Zeit.' },
           { t: 'Die Zeit, die der Beobachter misst, relativ zu dem sich die Uhr bewegt.', why: 'Für ihn bewegt sich die Uhr, er misst die **längere** Zeit $Δt = γ·Δt_0$.' },
@@ -319,7 +319,7 @@
         hint: 'Eigenzeit = Zeit der Uhr in ihrem eigenen Ruhesystem.' } },
     { s: 'limits', cap: '$γ = \\frac{1}{\\sqrt{1 − v^2/c^2}}$ ist dimensionslos und immer $γ ≥ 1$. Bei $v = 0$ ist $γ = 1$, bei $v = 0{,}8\\,c$ ist $γ = \\frac{5}{3}$.',
       q: { q: 'Eine Uhr fliegt an dir vorbei, und ihre Geschwindigkeit $v$ kommt immer näher an $c$. Was misst du für diese Uhr?',
-        ctx: 'Zeitdilatation Δt = γ·Δt0 mit γ = 1/√(1 − v²/c²). Eine Uhr fliegt an einem Beobachter vorbei, ihre Geschwindigkeit v kommt immer näher an c (v → c). Was misst der Beobachter für diese Uhr?',
+        task: 'Zeitdilatation Δt = γ·Δt0 mit γ = 1/√(1 − v²/c²). Eine Uhr fliegt an einem Beobachter vorbei, ihre Geschwindigkeit v kommt immer näher an c (v → c). Was misst der Beobachter für diese Uhr?',
         opts: [
           { t: 'Sie tickt fast nicht mehr: $γ → ∞$.', ok: true, why: '$1 − v^2/c^2 → 0$, also $γ → ∞$ und $Δt = γ·Δt_0 → ∞$: Ein Tick dauert für dich fast unendlich lange.' },
           { t: '$γ → 0$: Die Uhr tickt immer schneller.', why: '$γ$ wächst, nicht schrumpft. Unter der Wurzel steht etwas Kleines, der Kehrwert wird groß.' },
@@ -328,7 +328,7 @@
         hint: 'Schau auf den Nenner: Was passiert mit $\\sqrt{1 − v^2/c^2}$?' } },
     { s: 'everyclock', cap: 'Das gilt für **jede** Uhr: Herzschlag, Myonen-Zerfall, Atomuhr – nicht nur für die Lichtuhr.',
       q: { q: 'Warum muss die Zeitdilatation für alle Uhrtypen gelten?',
-        ctx: 'Die Zeitdilatation Δt = γ·Δt0 wurde mit einer Lichtuhr hergeleitet. Sie gilt aber für jede Uhr (Herzschlag, Myonen-Zerfall, Atomuhr). Warum muss die Zeitdilatation für alle Uhrtypen gelten?',
+        task: 'Die Zeitdilatation Δt = γ·Δt0 wurde mit einer Lichtuhr hergeleitet. Sie gilt aber für jede Uhr (Herzschlag, Myonen-Zerfall, Atomuhr). Warum muss die Zeitdilatation für alle Uhrtypen gelten?',
         opts: [
           { t: 'Sonst könnte man mit zwei verschiedenen Uhren eine absolute Bewegung nachweisen.', ok: true, why: 'Wenn eine Uhr langsamer ginge und eine andere nicht, wäre das ein Experiment, das ein „absolut ruhendes“ System verrät. Postulat 1 verbietet das.' },
           { t: 'Weil alle Uhren im Inneren letztlich mit Licht funktionieren, auch Herz und Atomuhr.', why: 'Eine mechanische Uhr oder ein Herz funktioniert nicht mit Licht. Der Effekt muss trotzdem für alle gelten.' },
@@ -337,7 +337,7 @@
         hint: 'Wenn zwei Uhrentypen unterschiedlich altern würden, könnte man die eigene Bewegung messen.' } },
     { s: 'symmetry', cap: 'Verwirrend: Zweistein misst Einsteins Uhr als langsamer – und Einstein misst Zweisteins Uhr als langsamer. Beide fliegen gleichförmig, keiner dreht um.',
       q: { q: 'Wer hat recht?',
-        ctx: 'Einstein und Zweistein fliegen gleichförmig (ohne Beschleunigung) aneinander vorbei, keiner dreht um. Zweistein misst Einsteins Uhr als langsamer, Einstein misst Zweisteins Uhr als langsamer. Wer hat recht?',
+        task: 'Einstein und Zweistein fliegen gleichförmig (ohne Beschleunigung) aneinander vorbei, keiner dreht um. Zweistein misst Einsteins Uhr als langsamer, Einstein misst Zweisteins Uhr als langsamer. Wer hat recht?',
         opts: [
           { t: 'Beide: In jedem Inertialsystem geht die Uhr des anderen langsamer.', ok: true, why: 'Die Situation ist symmetrisch. Solange beide gleichförmig fliegen, misst jeder die andere Uhr als langsamer. Das ist kein Widerspruch – sie vergleichen nur unterschiedliche Ereignisse. Aufgelöst wird das in Welt 3 (Gleichzeitigkeit) und Welt 4 (Zwillinge).' },
           { t: 'Nur Einstein, weil in Wirklichkeit Zweistein fliegt und Einstein ruht.', why: '„In Wirklichkeit ruhen“ gibt es nicht: Für Zweistein fliegt Einstein genauso schnell. Kein Inertialsystem ist ausgezeichnet.' },
@@ -347,7 +347,7 @@
     { s: 'length', cap: 'Bewegte Objekte sind außerdem verkürzt: $L = \\frac{L_0}{γ}$. Dabei ist $L_0$ die **Eigenlänge**, also die Länge im Ruhesystem des Objekts.',
       say: { who: 'Zweistein', sprite: 'prof', over: { h: '#ffd43b', H: '#dfa000' }, html: 'Mein Zug ist doch nicht kürzer!' },
       q: { q: 'Ein Zug fährt an dir vorbei. In welcher Richtung misst du ihn verkürzt?',
-        ctx: 'Längenkontraktion L = L0/γ (L0: Eigenlänge im Ruhesystem des Objekts). Ein Zug fährt an einem Beobachter vorbei. In welcher Richtung misst der Beobachter den Zug verkürzt?',
+        task: 'Längenkontraktion L = L0/γ (L0: Eigenlänge im Ruhesystem des Objekts). Ein Zug fährt an einem Beobachter vorbei. In welcher Richtung misst der Beobachter den Zug verkürzt?',
         opts: [
           { t: 'Nur in Bewegungsrichtung, also nur seine Länge.', ok: true, why: 'Die Längenkontraktion wirkt nur längs. Quer zur Bewegung bleiben Höhe und Breite gleich.' },
           { t: 'In Bewegungsrichtung und quer dazu, also auch Höhe und Breite.', why: 'Quer passiert nichts. Wäre auch quer verkürzt, könnte man daran ablesen, wer sich „wirklich“ bewegt. Das verbietet Postulat 1. Eine bewegte Kugel ist deshalb gemessen ein abgeplattetes Ellipsoid. (Gesehen wirkt sie trotzdem rund, das kommt in Welt 6.)' },
@@ -422,7 +422,7 @@
         // Gelöste Fragen bleiben als gelöste Karte stehen (auch nach dem Neuladen), mit eigenem Kontext
         const card = mcq({
           q: P.q.q, label: 'Vorhersage', opts: P.q.opts, hint: P.q.hint, compact: true,
-          task: P.q.ctx || P.q.q, done: solved.has(idx),
+          task: P.q.task || P.q.q, done: solved.has(idx),
           onDone: () => { solved.add(idx); persist(); updateNav(); }
         });
         askCtx(card, { lab: false });
@@ -475,4 +475,11 @@
     show(0);
     return () => { document.removeEventListener('keydown', onKey); clearTimeout(sayTimer); clearTimeout(popTimer); };
   });
+
+  /* Wiederholung (Welt 10): die Vorhersage-Fragen, die ohne Bild und Bildtext verständlich sind (dieselben Objekte
+     wie im Comic). Die übrigen beziehen sich auf die Bildunterschrift davor („Die Uhr ruht“, „daraus“, „Wer hat recht?“). */
+  const ALONE = ['constc', 'result', 'bridge', 'limits', 'everyclock', 'length'];
+  for (const P of PANELS) if (P.q) P.q.m = 'comic';
+  (globalThis.W2Q = globalThis.W2Q || {}).comic = { PANELS }; // für die Tests
+  if (typeof registerReview === 'function') registerReview('w2', { mcq: PANELS.filter(P => P.q && ALONE.includes(P.s)).map(P => P.q) });
 })();

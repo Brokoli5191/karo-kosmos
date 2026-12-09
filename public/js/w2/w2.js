@@ -32,16 +32,17 @@ registerWorld({
       desc: 'Die ganze Welt auf einem Zettel: Formeln, Herleitung, Grenzfälle, Myonen.' }
   ],
   formulas: [
-    { id: 'w2-gamma', unlock: 'gamma', title: 'Gamma-Faktor',
+    // memoGroup: dieselbe Physik steht auch in anderen Welten im Formelheft (Formel-Memory der Welt 10 nimmt höchstens eine je Runde)
+    { id: 'w2-gamma', unlock: 'gamma', title: 'Gamma-Faktor', memoGroup: 'gamma',
       tex: 'γ = \\frac{1}{\\sqrt{1 − v^2/c^2}}',
       note: 'Dimensionslos, immer $γ ≥ 1$. Bei $v = 0$ ist $γ = 1$; für $v → c$ wächst $γ$ über alle Grenzen. Für $γ = 2$ ist $v ≈ 0{,}866\\,c$.' },
     { id: 'w2-v', unlock: 'gamma', title: 'Geschwindigkeit aus γ',
       tex: 'v = c·\\sqrt{1 − 1/γ^2}',
       note: 'Die Umkehrung von $γ(v)$. Beispiel: $γ = 2$ ⇒ $v = c·\\sqrt{1 − 1/4} ≈ 0{,}866\\,c$.' },
-    { id: 'w2-td', unlock: 'lightclock', title: 'Zeitdilatation',
+    { id: 'w2-td', unlock: 'lightclock', title: 'Zeitdilatation', memoGroup: 'zeitdilatation',
       tex: 'Δt = γ·Δt_0',
       note: 'Mitschrift: $Δt\'\' = Δt\'·γ$. Dabei ist $Δt_0 = Δt\'$ die **Eigenzeit**: die Zeit der Uhr in ihrem eigenen Ruhesystem, beide Ticks am selben Ort. Sie ist immer die kleinste gemessene Zeit.' },
-    { id: 'w2-lc', unlock: 'derive', title: 'Längenkontraktion',
+    { id: 'w2-lc', unlock: 'derive', title: 'Längenkontraktion', memoGroup: 'laengenkontraktion',
       tex: 'L = \\frac{L_0}{γ}',
       note: '$L_0$ = Eigenlänge (im Ruhesystem des Objekts gemessen) = immer die größte Länge. Nur in Bewegungsrichtung; quer zur Bewegung bleibt alles gleich.' }
   ]

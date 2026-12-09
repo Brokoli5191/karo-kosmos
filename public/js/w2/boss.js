@@ -247,4 +247,17 @@
     root.append(paper, status, h('div', { class: 'row', style: { justifyContent: 'center' } }, toOpen), submit, result);
     update();
   });
+
+  /* Wiederholung (Welt 10): dieselben Aufgaben-Objekte wie in der Schularbeit, Quellmodus steht schon in mode.
+     Nicht dabei: die Wiederholung aus Welt 1 (world: 'w1', meldet Welt 1 selbst), Teil C (dieselbe Herleitung
+     meldet der Herleitungs-Modus) und Aufgaben, die ein Modus dieser Welt inhaltsgleich stellt. */
+  const TWIN = new Set([
+    MC[5],   // Zug verkürzt: Comic, letztes Bild (gleiche Frage, fast gleiche Antworten)
+    MC[6],   // γ für v → c: Comic, Grenzfall-Bild
+    CALC[1], // γ bei 0,6 c: γ-Werkstatt
+    CALC[5]  // v/c aus γ = 2: γ-Werkstatt
+  ]);
+  const own = x => x.world === 'w2' && !TWIN.has(x);
+  (globalThis.W2Q = globalThis.W2Q || {}).boss = { MC, CALC, EXPLAIN }; // für die Tests
+  if (typeof registerReview === 'function') registerReview('w2', { mcq: MC.filter(own), num: CALC.filter(own), explain: EXPLAIN.filter(own) });
 })();

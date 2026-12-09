@@ -151,6 +151,8 @@
       };
     }
   ];
+  /** Text für „Frag Claude“: der Fall und die Frage dazu (ohne Spielangaben) */
+  const taskOf = (C, Q) => plain(C.text) + ' ' + plain(Q.q);
 
   registerMode('w2', 'eigenzeit', (root, ctx) => {
     const TOTAL = SCENARIOS.length * 2; // je Fall: wer misst was, dann rechnen
@@ -183,7 +185,7 @@
     function card(j, done, next) {
       const k = Math.floor(j / 2), C = scenario(k), calc = j % 2 === 1;
       const Q = calc ? C.calc : C.who;
-      const task = plain(C.text) + ' ' + plain(Q.q);
+      const task = taskOf(C, Q);
       const onDone = () => next();
       const el = calc
         ? numq({ q: Q.q, label: 'Jetzt rechnen', unit: Q.unit, answer: Q.answer, tol: Q.tol, checks: Q.checks, hint: Q.hint, solution: Q.solution, task, done, onDone })
@@ -231,5 +233,15 @@
     showTally();
     if (!hasSaved && ctx.done()) doneScreen(); else startFlow();
     return () => { /* nichts aufzuräumen */ };
+  });
+
+  /* Wiederholung (Welt 10): jede Rechnung als Generator. Er zieht wie der Modus einen Fall aus SCENARIOS, bei jedem
+     Aufruf mit neuen Zahlen. Die Fallbeschreibung steht vor der Frage, weil die Karte allein steht (im Modus steht sie
+     als Kasten über der Frage). Die Wer-misst-was-Fragen bleiben im Modus: Sie gibt es nur zusammen mit dem gezogenen Fall. */
+  const POOL_KEYS = ['station', 'myon', 'zug', 'flugzeug', 'raumschiffe', 'bahnsteig'];
+  const calcOf = C => Object.assign({}, C.calc, { q: C.text + ' ' + C.calc.q, task: taskOf(C, C.calc) });
+  (globalThis.W2Q = globalThis.W2Q || {}).eigenzeit = { SCENARIOS, POOL_KEYS }; // für die Tests
+  if (typeof registerReview === 'function') registerReview('w2', {
+    num: SCENARIOS.map((S, k) => ({ m: 'eigenzeit', key: POOL_KEYS[k], gen: () => calcOf(S(mulberry32(Math.floor(Math.random() * 1e9)))) }))
   });
 })();

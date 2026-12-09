@@ -51,6 +51,8 @@
 
   /* Für „Frag Claude“: die Situation zu allen Fragen (ohne Spielangaben) */
   const MYON_SCENE = 'Myonen entstehen in etwa 10 km Höhe und fliegen mit v = 0,999c (γ ≈ 22,4) senkrecht zum Erdboden. Ihre mittlere Lebensdauer in ihrem eigenen Ruhesystem ist τ0 = 2,2 µs. Klassisch kämen sie damit im Mittel nur v·τ0 ≈ 659 m weit, trotzdem werden am Boden viele Myonen gemessen.';
+  // Modus und Wiederholung (Welt 10) teilen sich die Fragen: Quellmodus und Text für „Frag Claude“ hängen an jeder Frage
+  for (const Q of QUESTIONS) { Q.m = 'myon'; Q.task = MYON_SCENE + ' ' + Q.q; }
 
   registerMode('w2', 'myon', (root, ctx) => {
     let frame = 'earth', mistakes = 0, animT = 0, finished = false;
@@ -287,7 +289,7 @@
     const F = qFlow({
       label: 'Frage', total: QUESTIONS.length, solved: solvedN, at,
       make: (i, done, next) => {
-        const card = askCtx(mcq({ q: QUESTIONS[i].q, opts: QUESTIONS[i].opts, hint: QUESTIONS[i].hint, task: MYON_SCENE + ' ' + QUESTIONS[i].q, done,
+        const card = askCtx(mcq({ q: QUESTIONS[i].q, opts: QUESTIONS[i].opts, hint: QUESTIONS[i].hint, task: QUESTIONS[i].task, done,
           onDone: () => next() }), { lab: false }, false);
         if (!done) liveMiss(card, miss);
         return card;
@@ -318,4 +320,9 @@
     renderAll();
     return () => { stopLoop(); S.dispose(); };
   });
+
+  /* Wiederholung (Welt 10): dieselben Frage-Objekte. Ohne die zweite Frage: „dasselbe Ergebnis“ bezieht sich auf die Frage davor. */
+  const NOT_ALONE = new Set([QUESTIONS[1]]);
+  (globalThis.W2Q = globalThis.W2Q || {}).myon = { QUESTIONS }; // für die Tests
+  if (typeof registerReview === 'function') registerReview('w2', { mcq: QUESTIONS.filter(Q => !NOT_ALONE.has(Q)) });
 })();

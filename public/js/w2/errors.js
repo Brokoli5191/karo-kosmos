@@ -256,4 +256,21 @@
     );
     showTally();
   });
+
+  /* Wiederholung (Welt 10), alles aus denselben Objekten:
+     mcq: die Begründungsfragen, die ihre Aussage selbst nennen (sonst „Warum ist diese Zeile falsch?“ ohne die Zeile).
+     statements: Zeilen, die man ohne die Szene der Karte beurteilen kann. Die falsche Zeile wird „stimmt nicht“,
+     Begründung ist die richtige Antwort ihrer Begründungsfrage; eine richtige Zeile wird „stimmt“ mit ihrem LINE_OK.
+     Nicht dabei: Lichtuhr-Zeilen mit Δt′, Δt″, d, e, s (Karten 1–3, Bezeichnungen nur aus der Szene), Zeilen mit Bezug
+     („Dann …“, „dieselbe Formel“) und Zeilen, deren Begründung nur die Aussage wiederholt. */
+  for (const I of ITEMS) I.reason.m = 'errors';
+  const REASON_ALONE = [3, 5, 6, 7].map(k => ITEMS[k].reason);
+  const say = ([k, i]) => {
+    const I = ITEMS[k], ok = i !== I.wrong;
+    return { m: 'errors', t: I.lines[i], ok, why: ok ? LINE_OK[k][i] : I.reason.opts.find(o => o.ok).t };
+  };
+  // [Karte, Zeile]
+  const STATEMENTS = [[3, 0], [3, 1], [4, 1], [4, 2], [5, 0], [5, 2], [6, 0], [6, 2], [7, 0], [7, 1], [7, 2], [8, 0], [8, 2], [9, 0], [9, 1], [9, 2]].map(say);
+  globalThis.W2Q.errors.STATEMENTS = STATEMENTS; // für die Tests
+  if (typeof registerReview === 'function') registerReview('w2', { mcq: REASON_ALONE, statements: STATEMENTS });
 })();
