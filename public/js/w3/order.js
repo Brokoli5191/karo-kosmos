@@ -28,14 +28,14 @@
     const rel = Math.abs(reach - cs.dx) < 1e-6 ? '= Δx' : reach > cs.dx ? '> Δx' : '< Δx';
     return D.wrap(`
       <line x1="16" y1="96" x2="308" y2="96" class="st-text"/>
-      ${D.flashSvg(X(0), 86, 10)}
-      ${D.flashSvg(X(cs.dx), 86, 10)}
+      <g class="w3-ev" style="--d:0ms">${D.flashSvg(X(0), 86, 10)}</g>
+      <g class="w3-ev" style="--d:${Math.round(Math.min(900, 200 + cs.dtUs * 120))}ms">${D.flashSvg(X(cs.dx), 86, 10)}</g>
       ${D.txt(X(0), 62, 'A', 'svt big ink', 'text-anchor="middle"')}
       ${D.txt(X(cs.dx), 62, 'B', 'svt big ink', 'text-anchor="middle"')}
       <g class="st-ink"><line x1="${X(0)}" y1="114" x2="${X(cs.dx)}" y2="114"/><line x1="${X(0)}" y1="108" x2="${X(0)}" y2="120"/><line x1="${X(cs.dx)}" y1="108" x2="${X(cs.dx)}" y2="120"/></g>
       ${D.txt((X(0) + X(cs.dx)) / 2, 134, `Δx = ${fmt(cs.dx, 0)} m`, 'svm', 'text-anchor="middle"')}
       ${D.txt(16, 22, `Bahnsteigsystem: B passiert ${fmtUs(cs.dtUs)} µs nach A`, 'svt')}
-      ${reveal ? `<rect x="${X(0)}" y="140" width="${X(Math.min(reach, maxM)) - X(0)}" height="9" class="fl-beam"/>
+      ${reveal ? `<rect x="${X(0)}" y="140" width="${X(Math.min(reach, maxM)) - X(0)}" height="9" class="fl-beam w3-reach"/>
         ${D.txt(X(0), 166, `Licht schafft in Δt: c·Δt = ${fmt(reach, 0)} m ${rel}`, `svt tiny${rel === '< Δx' ? ' red' : ' ink'}`)}` : ''}
     `, '0 0 320 176');
   }

@@ -12,7 +12,7 @@
   const SCENES = {
     title: () => wrap(`
       ${trackSvg(132)}
-      ${trainSvg(70, 88, 180, 40)}
+      ${trainSvg(70, 88, 180, 40, { speed: true })}
       ${spr('prof', 150, 89, 1, '', ZW_OVER)}
       ${boltSvg(58, 36, 1.5)}
       ${boltSvg(240, 36, 1.5)}
@@ -68,7 +68,7 @@
     `),
     lampPlatform: () => wrap(`
       ${trackSvg(124)}
-      ${trainSvg(46, 70, 200, 50, { win: false })}
+      ${trainSvg(46, 70, 200, 50, { win: false, speed: true })}
       <line x1="146" y1="58" x2="146" y2="140" class="st-red dash thin"/>
       ${flashSvg(146, 72, 9)}
       ${arrow(140, 100, 96, 100, 'st-beam thick')}
@@ -93,7 +93,7 @@
     `),
     notRuntime: () => wrap(`
       ${trackSvg(120)}
-      ${trainSvg(70, 70, 160, 46, { win: false })}
+      ${trainSvg(70, 70, 160, 46, { win: false, speed: true })}
       ${spr('lamp', 140, 74, 2)}
       ${clockSvg(64, 36, '83,3 ns', { red: true, w: 70 })}
       ${clockSvg(240, 36, '333,3 ns', { red: true, w: 74 })}
@@ -136,7 +136,7 @@
     `),
     zweistein: () => wrap(`
       ${trackSvg(124)}
-      ${trainSvg(70, 70, 180, 50)}
+      ${trainSvg(70, 70, 180, 50, { speed: true })}
       ${spr('prof', 150, 76, 1, '', ZW_OVER)}
       ${arrow(244, 92, 176, 92, 'st-beam thick')}
       ${arrow(76, 100, 104, 100, 'st-beam')}
@@ -330,6 +330,22 @@
   ];
   (globalThis.W3Q = globalThis.W3Q || {}).comic = PANELS;
 
+  /* Hintergrundkritzel (je Bild anders): Blitze, Uhren, Gleis. Liegen hinter dem Inhalt. */
+  const DOODLE = [
+    (x, y, s) => `<polyline points="${x},${y} ${x + 6 * s},${y + 10 * s} ${x + 1 * s},${y + 10 * s} ${x + 8 * s},${y + 22 * s}" class="st-ink2"/>`,
+    (x, y, s) => `<circle cx="${x}" cy="${y}" r="${9 * s}" class="st-ink2"/><polyline points="${x},${y - 6 * s} ${x},${y} ${x + 5 * s},${y + 2 * s}" class="st-ink2"/>`,
+    (x, y, s) => `<line x1="${x}" y1="${y}" x2="${x + 30 * s}" y2="${y}" class="st-ink2"/>${[0, 1, 2, 3, 4].map(i => `<line x1="${x + i * 7 * s}" y1="${y + 2}" x2="${x + i * 7 * s + 3 * s}" y2="${y + 6 * s}" class="st-ink2"/>`).join('')}`,
+    (x, y, s) => `<path d="M${x} ${y} l${5 * s} ${-5 * s} l${5 * s} ${5 * s} l${5 * s} ${-5 * s}" class="st-ink2"/>`
+  ];
+  function doodles(i) {
+    let out = '';
+    for (let n = 0; n < 9; n++) {
+      const a = (i * 7 + n * 13) % 100, b = (i * 11 + n * 29) % 100;
+      out += `<svg x="${a}%" y="${b}%" width="48" height="40" overflow="visible">${DOODLE[(i + n) % DOODLE.length](6, 6, 1.1)}</svg>`;
+    }
+    return `<svg width="100%" height="100%" aria-hidden="true">${out}</svg>`;
+  }
+
   registerMode('w3', 'comic', (root, ctx) => {
     let idx = 0, mistakes = 0, ended = false; // nach dem Abschluss nichts mehr speichern: beim nächsten Mal geht es vorne los
     const solved = new Set();
@@ -354,14 +370,32 @@
     }
     function sayEl(say) {
       if (!say) return null;
-      return profSays(say.html, { scale: 2, who: say.who, sprite: say.sprite, over: say.over });
+      const box = profSays(say.html, { scale: 2, who: say.who, sprite: say.sprite, over: say.over });
+      box.classList.add('kk-pop'); box.style.setProperty('--d', '420ms'); // Blase poppt nach dem Zeichnen des Rahmens, dann tippt sie
+      return box;
     }
+    /* Rahmen zeichnet sich Strich für Strich (Umriss, dann leichte Füllung); der eigene Rand des Panels ist solange unsichtbar */
+    function drawFrame(panel) {
+      // Größe über CSS (w3.css): wächst die Karte (gelöste Frage), wächst der Rahmen mit
+      panel.insertAdjacentHTML('afterbegin', '<svg class="w3-frame" width="100%" height="100%" aria-hidden="true"><rect class="kk-fill" x="4" y="4" style="--d:60ms"/><rect class="kk-draw" pathLength="1" x="2" y="2"/></svg>');
+    }
+    /* Parallaxe: Hintergrundkritzel wandern beim Scrollen langsamer als der Vordergrund (nur Deko, Stufe aus: starr) */
+    const doodleLayers = () => $$('.w3-doodles', stage);
+    function parallax() {
+      if (typeof Fx !== 'undefined' && !Fx.full()) return;
+      for (const el of doodleLayers()) {
+        const r = el.parentNode.getBoundingClientRect();
+        el.style.transform = `translate3d(0, ${Math.round(-r.top * .3)}px, 0)`;
+      }
+    }
+    window.addEventListener('scroll', parallax, { passive: true });
     function show(dir = 0) {
       const P = PANELS[idx];
       // Ohne Frage-Karte bekommt Claude nur den Bildtext (keine Bildnummer: Claude kennt das Spiel nicht)
       ctx.setHelp({ task: plain(P.cap), answer: '', feedback: '', values: {} });
       stage.innerHTML = '';
-      const panel = h('article', { class: 'panel' + (dir ? (dir > 0 ? ' in-r' : ' in-l') : '') },
+      const panel = h('article', { class: 'panel w3-panel' + (dir ? (dir > 0 ? ' in-r' : ' in-l') : '') },
+        h('div', { class: 'w3-doodles', 'aria-hidden': 'true', html: doodles(idx) }),
         h('div', { class: 'cap', html: rich(P.cap) }),
         h('div', { class: 'scene', html: SCENES[P.s]() }),
         sayEl(P.say));
@@ -377,6 +411,8 @@
         panel.append(h('div', { class: 'cq' }, card));
       }
       stage.append(panel);
+      drawFrame(panel);
+      Sound.play('pop', { when: .42, vol: .5 });
       updateNav();
       persist();
     }
@@ -402,7 +438,6 @@
         if (idx === 0) return;
         idx--;
       }
-      Sound.play('click');
       show(d);
       stage.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
     }
@@ -416,6 +451,6 @@
     };
     document.addEventListener('keydown', onKey);
     show(0);
-    return () => document.removeEventListener('keydown', onKey);
+    return () => { document.removeEventListener('keydown', onKey); window.removeEventListener('scroll', parallax); };
   });
 })();

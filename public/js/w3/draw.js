@@ -58,9 +58,12 @@ const W3Draw = (() => {
   };
   const wrap = (inner, vb = '0 0 320 180') => `<svg viewBox="${vb}" class="scene-svg" role="img" aria-hidden="true">${inner}</svg>`;
 
+  /** Speedlines hinter einem schnellen Zug (Fahrt nach rechts): drei Striche, die per CSS (w3-speed) nach hinten ziehen */
+  const speedSvg = (x, y, hgt) => [.22, .5, .78].map((f, i) => `<line x1="${x - 8 - i * 6}" y1="${y + hgt * f}" x2="${x - 30 - i * 8}" y2="${y + hgt * f}" class="st-ink2 w3-speed" style="--i:${i}" pathLength="1"/>`).join('');
   /** Zug von der Seite: Wagen mit Fenstern und Rädern */
-  function trainSvg(x, y, w, hgt = 40, { win = true, ghost = false, cls = '' } = {}) {
-    let out = `<g class="${cls}"${ghost ? ' opacity=".3"' : ''}><rect x="${x}" y="${y}" width="${w}" height="${hgt}" rx="6" class="fl-sheet st-text" stroke-width="2.4"/>`;
+  function trainSvg(x, y, w, hgt = 40, { win = true, ghost = false, cls = '', speed = false } = {}) {
+    let out = speed ? speedSvg(x, y, hgt) : '';
+    out += `<g class="${cls}"${ghost ? ' opacity=".3"' : ''}><rect x="${x}" y="${y}" width="${w}" height="${hgt}" rx="6" class="fl-sheet st-text" stroke-width="2.4"/>`;
     if (win && !ghost) {
       const n = Math.max(1, Math.round(w / 34));
       const gap = 6, ww = (w - 12 - gap * (n - 1)) / n;
@@ -102,6 +105,42 @@ const W3Draw = (() => {
       paper: cssVar('--paper'), grid: cssVar('--grid'), ok: cssVar('--ok'), beam: cssVar('--beam'), water: cssVar('--water'),
       note: cssVar('--note'), inkWash: cssVar('--ink-wash'), redWash: cssVar('--red-wash')
     };
+  }
+  /* ---------------- Deko auf dem Canvas (liest nur Positionen, verändert nie Simulationswerte) ---------------- */
+  const decoOn = () => typeof Fx !== 'undefined' && Fx.on();
+  /** Photon: leuchtendes Pixel mit Schweif. (x, y) = Kopf, dir = +1 nach rechts, −1 nach links, u = Bühnenmaßstab */
+  function photonCv(c, k, x, y, dir, u = 1) {
+    const s = Math.max(3, Math.round(3 * u)), n = decoOn() ? (Fx.full() ? 7 : 3) : 0;
+    c.save();
+    for (let i = n; i >= 1; i--) {
+      const w = Math.max(2, s - (i > 4 ? 1 : 0));
+      c.globalAlpha = .8 - i * .1; c.fillStyle = k.beam;
+      c.fillRect(Math.round(x - dir * i * s * 1.8 - w / 2), Math.round(y - w / 2), w, w);
+    }
+    c.globalAlpha = .35; c.fillStyle = k.beam; c.fillRect(Math.round(x - s * 2), Math.round(y - s * 2), s * 4, s * 4);
+    c.globalAlpha = 1; c.fillStyle = k.text; c.fillRect(Math.round(x - s - 1), Math.round(y - s - 1), s * 2 + 2, s * 2 + 2);
+    c.fillStyle = k.beam; c.fillRect(Math.round(x - s), Math.round(y - s), s * 2, s * 2);
+    c.fillStyle = '#fff'; c.fillRect(Math.round(x - s / 2), Math.round(y - s / 2), s, s);
+    c.restore();
+  }
+  /** Bewegungslinien hinter einem relativistisch schnellen Zug (Bahnsteigsystem, nur beim Fahren) */
+  function motionLinesCv(c, k, xBack, y, hgt, beta, now) {
+    if (!decoOn() || beta < .3) return;
+    const n = Fx.full() ? 4 : 2, len = 14 + beta * 40;
+    c.save(); c.strokeStyle = k.pencil; c.lineWidth = 2; c.lineCap = 'butt';
+    for (let i = 0; i < n; i++) {
+      const yy = Math.round(y + hgt * (.2 + .6 * i / Math.max(1, n - 1))), ph = ((now / 700 + i * .37) % 1);
+      const x1 = Math.round(xBack - 6 - ph * 18), x0 = Math.round(x1 - len * (1 - ph * .5));
+      c.globalAlpha = .55 * (1 - ph);
+      c.beginPath(); c.moveTo(x0, yy); c.lineTo(x1, yy); c.stroke();
+    }
+    c.restore();
+  }
+  /** Zahl zählt kurz hoch (Deko am Anzeigeelement; der Endwert steht sofort im Datenmodell, nicht im Zeitverlauf) */
+  function countTo(el, to, fmtFn = ns, ms = 380) {
+    if (!el) return;
+    if (!decoOn() || !Number.isFinite(to)) { el.textContent = fmtFn(to); return; }
+    Fx.countUp(el, 0, to, { ms, fmt: fmtFn, tick: false });
   }
   function rr(c, x, y, w, hh, r) {
     c.beginPath();
@@ -243,7 +282,7 @@ const W3Draw = (() => {
       onAll: (last, isFresh) => {
         if (F.readOnly && !isFresh) {
           last.add(h('div', { class: 'note stack-s' }, h('div', { html: rich('**Alles gelöst.** Du kannst jede Frage mit „Zurück“ nochmal ansehen und dazu Claude fragen.') }),
-            h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', onclick: () => { Sound.play('click'); Store.data.parts[key] = { n: 0, at: 0, mistakes: 0 }; Store.save(); Router.render(); } }, 'Nochmal von vorne'))));
+            h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', onclick: () => { Store.data.parts[key] = { n: 0, at: 0, mistakes: 0 }; Store.save(); Router.render(); } }, 'Nochmal von vorne'))));
           return;
         }
         const fin = h('button', { class: 'btn primary', type: 'button' }, 'Fertig');
@@ -264,5 +303,5 @@ const W3Draw = (() => {
     return F;
   }
 
-  return { scene, own, liveMiss, taskCard, flow, palette, NUM, NUM_S, ZW, EIN, ZW_OVER, ns, signed, spr, txt, arrow, wrap, trainSvg, trackSvg, boltSvg, flashSvg, clockSvg, stampSvg, colors, rr, trainCv, clockCv, label, splat, arrowCv, platformCv };
+  return { scene, own, liveMiss, taskCard, flow, palette, NUM, NUM_S, ZW, EIN, ZW_OVER, ns, signed, spr, txt, arrow, wrap, trainSvg, trackSvg, boltSvg, flashSvg, clockSvg, stampSvg, colors, rr, trainCv, clockCv, label, splat, arrowCv, platformCv, photonCv, motionLinesCv, countTo, decoOn, speedSvg };
 })();
