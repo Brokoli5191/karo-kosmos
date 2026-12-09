@@ -7,11 +7,18 @@
 
 const APP = {
   name: 'Karo & Kosmos',
-  version: '2.1.0',
+  version: '2.2.0',
   date: '09.12.2026'
 };
 
 const CHANGELOG = [
+  {
+    v: '2.2.0', date: '09.12.2026', items: [
+      '**Zusammenfassung:** Welt 10 hat jetzt einen Spickzettel über alles. Oben stehen die 12 Sätze, die sitzen müssen, darunter für jede Welt die Kernpunkte. Aufklappen kannst du „Warum?“ mit typischen Erklär-Fragen, „Wie kommt die Formel zustande?“ und „Fallen“. Am Ende steht eine Tabelle, wie man jede Formel umstellt. Du erreichst den Zettel aus Welt 10 und über den Knopf „Zusammenfassung“ auf der Weltkarte.',
+      '**Karteikarten:** „Als Karteikarten üben“ zeigt alle Warum-Fragen als Karten. Vorne steht die Frage, „Umdrehen“ zeigt die Antwort, dann wählst du „gewusst“ oder „nicht gewusst“. Was du nicht gewusst hast, kommt in der nächsten Runde zuerst. Der Stand bleibt auf deinem Gerät.',
+      '**Zum Ausdrucken:** Der Zettel druckt sich auf höchstens vier A4-Seiten, schwarzweiß und mit allen Klappen offen. Zu jeder Warum-Frage gibt es „Frag Claude“.'
+    ]
+  },
   {
     v: '2.1.0', date: '09.12.2026', items: [
       '**Welt 10 „Generalprobe“:** Der letzte Gipfel auf der Weltkarte. Hier kommt kein neuer Stoff, nur Wiederholung aus den Welten 1 bis 9. Alle Fragen stammen aus den Welten selbst, mit ihren Lösungswegen. Prof Gamma ist hier Prüfer.',

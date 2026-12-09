@@ -1,0 +1,246 @@
+/* =====================================================================
+   Welt 10 · Zusammenfassung (Modus „zettel“)
+   Spickzettel auf feinem Karopapier, Textmarker für Schlüsselwörter, Klappen wie die Warum-Klappe,
+   Karteikarten mit Umdrehen, Druckansicht A4 (schwarzweiß, alle Klappen offen, höchstens 4 Seiten).
+   Bewegung: nur transform/opacity, Dauern aus den Motion-Tokens, Stufen über :root[data-fx].
+   ===================================================================== */
+.zt { font-size: 17px; line-height: 1.34; }
+.zt-view, .zt-deck { display: flex; flex-direction: column; gap: 16px; }
+.zt-tools { gap: 8px 10px; }
+.zt-tools-end { justify-content: center; margin-top: 6px; }
+.zt-note { font-size: .9rem; }
+
+/* ---------- Papier: feines Karo, roter Rand ---------- */
+.zt-paper {
+  position: relative;
+  min-width: 0;
+  padding: 14px 12px 14px 24px;
+  background-color: var(--sheet);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 14px 14px;
+  background-position: -1px -1px;
+  border-radius: 3px;
+  box-shadow: 0 1px 0 var(--grid), 3px 5px 0 var(--shade);
+}
+.zt-paper::before {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: 12px;
+  width: 2px;
+  background: var(--margin-line);
+  opacity: .8;
+  pointer-events: none;
+}
+.zt h2 { font-size: 1.2rem; color: var(--ink); margin: 0 0 8px; }
+.zt ul, .zt ol { margin: 0; }
+
+/* Textmarker: über Zeilenumbrüche hinweg sauber, leicht schräg angesetzt */
+.zt mark {
+  background: linear-gradient(100deg, transparent .1em, var(--hl) .2em, var(--hl) calc(100% - .15em), transparent calc(100% - .05em));
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding: 0 .18em;
+  border-radius: 3px;
+}
+.zt .m-long { max-width: 100%; }
+
+/* Bonus und Standardbeispiel: sichtbar markiert, nie Pflicht */
+.zt-bonus, .zt-std {
+  display: inline-block;
+  padding: 0 5px;
+  font-family: var(--font-pixel);
+  font-size: .66rem;
+  line-height: 1.5;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  vertical-align: .12em;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.zt-bonus { color: var(--ink); border: 1.5px dashed currentColor; background: var(--ink-wash); }
+.zt-std { color: var(--red); border: 1.5px solid currentColor; transform: rotate(-2deg); }
+
+/* ---------- Die 12 Sätze ---------- */
+.zt-s { list-style: none; padding: 0; counter-reset: zs; display: grid; grid-template-columns: 1fr; gap: 6px 22px; }
+.zt-s > li { counter-increment: zs; position: relative; padding-left: 1.65em; min-width: 0; }
+.zt-s > li::before {
+  content: counter(zs);
+  position: absolute; left: 0; top: .2em;
+  min-width: 1.25em;
+  font-family: var(--font-pixel); font-size: .78em; line-height: 1.3;
+  text-align: center; color: var(--red);
+  border: 1.5px solid currentColor; border-radius: 50% 45% 50% 40%;
+}
+@media (min-width: 700px) { .zt-s { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- Welt-Karten ---------- */
+.zt-worlds { display: grid; grid-template-columns: 1fr; gap: 16px 20px; align-items: start; }
+@media (min-width: 720px) { .zt-worlds { grid-template-columns: 1fr 1fr; } }
+.zt-wh { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.zt-wh .zt-ico { flex: none; line-height: 0; }
+.zt-wh h3 { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; font-size: 1.02rem; line-height: 1.15; }
+.zt-wn { font-size: .72rem; color: var(--red); letter-spacing: .06em; text-transform: uppercase; }
+.zt-wt { color: var(--text); overflow-wrap: break-word; hyphens: manual; -webkit-hyphens: manual; }
+.zt-go { flex: none; padding-inline: 10px; font-size: .95rem; }
+.zt-kern { padding-left: 1.05em; display: flex; flex-direction: column; gap: 5px; }
+.zt-kern > li::marker, .zt-hl li::marker { color: var(--ink); }
+.zt-sub { padding-left: 1.15em; margin-top: 2px !important; display: flex; flex-direction: column; gap: 1px; }
+.zt li { min-width: 0; }
+
+.zt-rezept { margin: 4px 0 10px; padding: 6px 10px 8px; background: var(--ink-wash); border-left: 4px solid var(--ink); border-radius: 0 6px 6px 0; }
+.zt-rezept h4, .zt-hl h4 { margin: 0 0 2px; font-family: var(--font-pixel); font-size: .76rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink); }
+.zt-rezept ol { padding-left: 1.4em; }
+
+/* ---------- Klappen (Warum-Klappe) ---------- */
+.zt-ks { display: flex; flex-direction: column; margin-top: 8px; padding-top: 2px; border-top: 1.5px dashed var(--grid); }
+.zt-k { gap: 0; }
+.zt .why-btn { font-size: 1rem; padding: 4px 10px 4px 2px; }
+.zt .why-btn .q { width: 22px; height: 22px; font-size: .82rem; }
+.zt .why-body { margin: 0 0 8px; padding: 8px 12px 10px; font-size: .95em; }
+.zt .why-body > * + * { margin-top: 6px; }
+/* Aufklappen wie Papier, dezent: oben angeschlagen, ohne Überschwingen */
+:root[data-fx="voll"] .zt .why-body { animation: ztFold var(--dur-m) var(--ease-paper) both; transform-origin: 50% 0; }
+@keyframes ztFold { from { opacity: .2; transform: perspective(800px) rotateX(-70deg); } to { opacity: 1; transform: none; } }
+
+.zt-qa { padding: 4px 0 0; }
+.zt-qa + .zt-qa { border-top: 1.5px dashed var(--note-2); padding-top: 8px; }
+.zt-q { color: var(--ink); }
+.zt-a { margin-top: 2px !important; }
+ul.zt-a { padding-left: 1.1em; display: flex; flex-direction: column; gap: 2px; }
+.zt-qa .q-foot { margin-top: 0; }
+.zt-hl ol, .zt-hl ul { padding-left: 1.4em; display: flex; flex-direction: column; gap: 3px; }
+.zt-hl + .zt-hl { margin-top: 10px; }
+.zt-intro { color: var(--pencil); }
+.zt-fallen { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.zt-fallen > li { position: relative; padding-left: 1.3em; }
+.zt-fallen > li::before { content: "✗"; position: absolute; left: .1em; top: 0; color: var(--red); font-weight: 700; }
+
+/* ---------- Formeln umstellen ---------- */
+.zt-tab { width: 100%; border-collapse: collapse; }
+.zt-tab th { padding: 4px 8px; text-align: left; font-family: var(--font-pixel); font-size: .74rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--red); border-bottom: 2px solid var(--ink); }
+.zt-tab td { padding: 6px 8px; vertical-align: middle; border-bottom: 1.5px dashed var(--grid); min-width: 0; }
+.zt-tab td:first-child { color: var(--ink); }
+.zt-af { display: block; }
+@media (max-width: 620px) {
+  .zt-tab, .zt-tab tbody, .zt-tab tr, .zt-tab td { display: block; width: 100%; }
+  .zt-tab thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .zt-tab tr { padding: 8px 0; border-bottom: 1.5px dashed var(--grid); }
+  .zt-tab td { position: relative; padding: 2px 0 2px 5.2em; border: 0; }
+  .zt-tab td::before {
+    content: attr(data-l);
+    position: absolute; left: 0; top: .45em;
+    font-family: var(--font-pixel); font-size: .64rem; letter-spacing: .04em; text-transform: uppercase; color: var(--red);
+  }
+}
+
+/* ---------- Karteikarten ---------- */
+.zt-deck-h { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; }
+.zt-deck-h h2 { margin: 0; }
+.zt-deck-prog { gap: 6px 12px; }
+.zt-deck-info { font-size: .95rem; }
+.zt-fc {
+  position: relative;
+  display: flex; flex-direction: column; gap: 12px;
+  min-height: 250px;
+  padding: 14px 16px 12px;
+  background-color: var(--sheet);
+  background-image: linear-gradient(transparent 39px, var(--margin-line) 39px, var(--margin-line) 41px, transparent 41px),
+    repeating-linear-gradient(transparent 0 27px, var(--grid) 27px 28px);
+  background-position: 0 0, 0 41px;
+  border-radius: 4px;
+  box-shadow: 0 1px 0 var(--grid), 3px 5px 0 var(--shade);
+  transform-origin: 50% 50%;
+}
+.zt-fc-meta { display: flex; align-items: center; gap: 8px; min-height: 26px; font-family: var(--font-pixel); font-size: .74rem; letter-spacing: .05em; text-transform: uppercase; color: var(--red); }
+.zt-fc-meta .zt-ico { line-height: 0; }
+.zt-fc-q { font-size: 1.3rem; line-height: 1.3; color: var(--ink); }
+.zt-fc.back .zt-fc-q { font-size: 1.02rem; color: var(--pencil); }
+.zt-fc-a { font-size: 1.12rem; }
+ul.zt-fc-a { padding-left: 1.1em; display: flex; flex-direction: column; gap: 4px; }
+.zt-fc-act, .zt-rate { gap: 10px; margin-top: auto; }
+.zt-rate .btn { flex: 1 1 130px; }
+.zt-yes { --bc: var(--ok); }
+.zt-no { --bc: var(--red); }
+.zt-sum h3 { color: var(--ink); }
+.zt-miss { padding-left: 1.1em; display: flex; flex-direction: column; gap: 4px; }
+
+/* Umdrehen: erst bis zur Kante drehen, dann die Rückseite herein (je --dur-s) */
+:root[data-fx="voll"] .zt-fc.zt-flip-out { animation: ztFlipOut var(--dur-s) var(--ease-in) both; }
+:root[data-fx="voll"] .zt-fc.zt-flip-in { animation: ztFlipIn var(--dur-s) var(--ease-out) both; }
+@keyframes ztFlipOut { from { transform: none; } to { transform: perspective(900px) rotateY(88deg); } }
+@keyframes ztFlipIn { from { transform: perspective(900px) rotateY(-88deg); } to { transform: none; } }
+:root[data-fx="voll"] .zt-in { animation: ztIn var(--dur-m) var(--ease-out) both; }
+@keyframes ztIn { from { opacity: 0; transform: translateX(14px) rotate(.5deg); } to { opacity: 1; transform: none; } }
+:root[data-fx="dezent"] .zt-fc.zt-fade, :root[data-fx="dezent"] .zt-in { animation: fadeIn var(--dur-s) ease-out both; }
+:root[data-fx="aus"] .zt-fc, :root[data-fx="aus"] .zt-in, :root[data-fx="aus"] .zt .why-body { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .zt-fc, .zt-in, .zt .why-body { animation: none !important; }
+}
+
+/* ---------- Druckansicht: A4, schwarzweiß, alle Klappen offen ---------- */
+@page zettel { size: A4; margin: 9mm 9mm 10mm; }
+@media print {
+  html:root:has(.zt) {
+    --text: #000; --ink: #000; --ink-2: #000; --pencil: #333; --red: #000; --ok: #000;
+    --sheet: #fff; --paper: #fff; --grid: #999; --margin-line: #999; --note: #fff; --note-2: #bbb;
+    --hl: transparent; --ink-wash: transparent; --shade: transparent;
+    color-scheme: light;
+  }
+  html:root:has(.zt) body { background: none !important; padding: 0 !important; margin: 0 !important; color: #000; }
+  html:root:has(.zt) :is(.topbar, #px-layer, .tr-layer, #fx-layer, #overlay-root, .toast, .fb-dock, #net-off, .boss-vs) { display: none !important; }
+  html:root:has(.zt) #app { max-width: none !important; padding: 0 !important; margin: 0 !important; overflow: visible !important; }
+  html:root:has(.zt) .screen-in { animation: none !important; transform: none !important; }
+  .zt {
+    page: zettel;
+    font-size: 8.6pt;
+    line-height: 1.2;
+    color: #000;
+  }
+  .zt :is(.prof, .zt-tools, .zt-note, .zt-deck, .zt-go, .q-foot) { display: none !important; }
+  .zt .zt-view[hidden] { display: flex !important; }
+  .zt-view { gap: 2.5mm; }
+  .zt * { animation: none !important; transition: none !important; }
+  .zt-paper { background: none !important; box-shadow: none !important; padding: 0 !important; border-radius: 0; }
+  .zt-paper::before { display: none; }
+  .zt h2 { font-size: 10.5pt; margin: 0 0 1.2mm; padding-bottom: .6mm; border-bottom: 1.2pt solid #000; break-after: avoid; }
+  .zt .m, .zt .fx { color: #000; }
+  /* Textmarker → fett, grau unterstrichen */
+  .zt mark { background: none !important; padding: 0; border-radius: 0; font-weight: 700; text-decoration: underline 1.6pt #9a9a9a; text-underline-offset: .12em; text-decoration-skip-ink: none; }
+  .zt-bonus, .zt-std { font-size: 5.6pt; padding: 0 2pt; background: none; transform: none; border-width: .8pt; vertical-align: .1em; }
+
+  .zt-s { grid-template-columns: 1fr 1fr; gap: .6mm 5mm; }
+  .zt-s > li { padding-left: 1.5em; }
+  .zt-s > li::before { font-size: 6.4pt; top: .1em; }
+
+  .zt-worlds { display: block; columns: 2; column-gap: 5mm; column-rule: .5pt solid #bbb; }
+  .zt-w { break-inside: auto; margin: 0 0 2.4mm; padding-bottom: 1.6mm !important; border-bottom: .8pt solid #000 !important; }
+  .zt-wh { margin: 0 0 .6mm; gap: 1.6mm; break-after: avoid; break-inside: avoid; }
+  .zt-wh .zt-ico img { width: 16px; height: 16px; }
+  .zt-wh h3 { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 1.4mm; font-size: 9.2pt; }
+  .zt-wn { font-size: 6.4pt; }
+  .zt-wt { color: #000; }
+  .zt-kern { gap: .3mm; padding-left: 1em; }
+  .zt-sub { gap: 0; }
+  .zt li, .zt-qa, .zt-hl, .zt-rezept, .zt-tab tr { break-inside: avoid; }
+  .zt-rezept { margin: .6mm 0 1mm; padding: .6mm 2mm; border-left: 1.4pt solid #000; border-radius: 0; }
+  .zt-rezept h4, .zt-hl h4 { font-size: 6.6pt; margin: 0; }
+  .zt-ks { margin-top: 1mm; padding-top: .4mm; border-top: .6pt dashed #888; }
+  /* Klappen: Knopf wird zur Zwischenüberschrift, Inhalt immer offen */
+  .zt .why-btn { min-height: 0 !important; padding: .5mm 0 0 !important; font-family: var(--font-pixel); font-size: 6.6pt; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #000; break-after: avoid; }
+  .zt .why-btn .q { display: none; }
+  .zt .why-body, .zt .why-body[hidden] { display: block !important; margin: 0 0 .6mm; padding: 0; background: none; box-shadow: none; font-size: 1em; }
+  .zt .why-body > * + * { margin-top: .4mm; }
+  .zt-qa { padding: 0; }
+  .zt-qa + .zt-qa { border: 0; padding-top: .3mm; }
+  .zt-q { font-style: italic; color: #000; }
+  .zt-hl + .zt-hl { margin-top: .6mm; }
+  .zt-hl ol, .zt-hl ul, ul.zt-a, .zt-fallen { gap: 0; }
+
+  .zt-umst { break-before: auto; }
+  .zt-tab { font-size: 8.4pt; }
+  .zt-tab th { font-size: 6.6pt; padding: .4mm 1.6mm; border-bottom: 1pt solid #000; }
+  .zt-tab td { padding: .7mm 1.6mm; border-bottom: .5pt solid #aaa; }
+  .zt .fr > .n, .zt .sq > .ra { border-color: #000; }
+}

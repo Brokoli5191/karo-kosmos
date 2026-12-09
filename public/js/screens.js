@@ -59,7 +59,9 @@ Router.add('karte', root => {
     // Schnellstart: „heute nur 5 Minuten“ = direkt eine Blitzrunde aus Welt 10
     isWorldPlayable('w10') && WORLDS.w10.modes.some(m => m.id === 'blitz' && m.render) ? h('div', { class: 'row map-quick' },
       h('button', { class: 'btn primary', type: 'button', onclick: () => { Sound.play('book'); Router.go('w10-blitz'); } },
-        frag(Sprites.img('w10Blitz', 2, { alt: '' })), 'Schnell wiederholen')) : null
+        frag(Sprites.img('w10Blitz', 2, { alt: '' })), 'Schnell wiederholen'),
+      WORLDS.w10.modes.some(m => m.id === 'zettel' && m.render) ? h('button', { class: 'btn', type: 'button', onclick: () => { Sound.play('book'); Router.go('w10-zettel'); } },
+        frag(Sprites.img('w10Zettel', 2, { alt: '' })), 'Zusammenfassung') : null) : null
   );
 
   const curWorld = (WORLD_INDEX.find(wi => isWorldPlayable(wi.id) && !worldComplete(wi.id)) || {}).id;

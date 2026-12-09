@@ -38,7 +38,8 @@ public/            statische Dateien (werden 1:1 ausgeliefert, kein Build-Schrit
   js/review.js     Aufgaben-Pools für die Wiederholung: registerReview(wid, pool), Prüfung (KKReview.check), Rundenwahl
                    (pickRound, pickMemo), Gewichte aus Fehlerheft, Sternen und Pause (Review)
   js/w10/*.js      Welt 10 „Generalprobe“: nur Wiederholung aus den Pools der Welten 1–9 (Blitzrunde, Formel-Memory,
-                   Stimmt’s?, Rechen-Mix, Generalprobe mit Schwachstellen-Karte, Alle Spickzettel)
+                   Stimmt’s?, Rechen-Mix, Generalprobe mit Schwachstellen-Karte, Alle Spickzettel, Zusammenfassung mit
+                   Karteikarten und Druckansicht; Inhalt in zettel-data.js)
   manifest.webmanifest, icons/   PWA (kein Service Worker, damit Updates sofort ankommen)
 src/worker.js      Worker: /api/* (Login, Fortschritt, Reset) mit eigener Prüfung des Access-JWT
 test/              node --test (Merge-Regeln, Sync mit zwei Geräten, Eingaben/Einheiten, UI-Bausteine ohne DOM,

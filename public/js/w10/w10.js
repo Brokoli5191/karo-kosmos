@@ -25,7 +25,9 @@ registerWorld({
     { id: 'boss', title: 'Generalprobe', icon: 'iBoss', stars: true, mins: 20, vs: 'GENERALPROBE', doneTitle: 'Generalprobe geschafft!',
       desc: 'Kompakte Schularbeit über alle Welten: 8 Multiple Choice, 3 Rechnungen, 1 Herleitung, 2 Erklär-Fragen. Danach deine Schwachstellen-Karte.' },
     { id: 'spick', title: 'Alle Spickzettel', icon: 'w10Spick', stars: false,
-      desc: 'Die Spickzettel von Welt 1 bis 9 auf einen Blick, mit Link zu jedem Zettel.' }
+      desc: 'Die Spickzettel von Welt 1 bis 9 auf einen Blick, mit Link zu jedem Zettel.' },
+    { id: 'zettel', title: 'Zusammenfassung', icon: 'w10Zettel', stars: false, music: 'calm',
+      desc: 'Alles auf einem Zettel: die 12 Sätze, Kernpunkte je Welt, Warum-Fragen, Herleitungen, Fallen. Als Karteikarten üben oder drucken.' }
   ],
   formulas: []
 });
