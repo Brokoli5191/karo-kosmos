@@ -340,6 +340,20 @@ const W6Kit = (() => {
   const mistakesOf = st => (Array.isArray(st.rec) ? st.rec.reduce((a, r) => a + ((r && r.m) || 0), 0) : 0) + (st.cur || 0);
 
   /** Kleine Hinweis-Zeile in einer eigenen Karte */
+  /**
+   * Zahlen in einer frisch gebauten Werte-Tabelle zählen kurz vom letzten Wert zum neuen (reine Anzeige, Endwert = Text der Tabelle).
+   * memo merkt je Zelle den letzten Wert; Zellen ohne reine Zahl (mit Formel) bleiben unberührt.
+   */
+  const countCells = (root, memo, ms = 240) => {
+    root.querySelectorAll('td.v').forEach((td, i) => {
+      const m = /^([-−]?\d+(?:,\d+)?)([^\d]*)$/.exec(td.textContent.trim());
+      if (!m) { memo[i] = null; return; }
+      const to = parseFloat(m[1].replace(',', '.').replace('−', '-')), dec = (m[1].split(',')[1] || '').length, suf = m[2];
+      const from = memo[i]; memo[i] = to;
+      if (from == null || from === to || Fx.level() !== 'voll') return;
+      Fx.countUp(td, from, to, { ms, tick: false, fmt: v => fmtFix(v, dec) + suf });
+    });
+  };
   const hintLine = html => h('p', { class: 'muted', html: rich(html) });
 
   /**
@@ -371,5 +385,5 @@ const W6Kit = (() => {
     return card;
   }
 
-  return { S, ZW, ZW_OVER, EIN, GAMMA, HALF, LAMPS, NUM, n2, ls, spr, txt, arrow, wrap, path, camSvg, rodSvg, stagesSvg, raceSvg, raceTable, colors, label, sprite, stage, labH, fine, part, withTries, doneCard, series, mistakesOf, hintLine, DERIV_SCHEIN, kbdSort };
+  return { S, ZW, ZW_OVER, EIN, GAMMA, HALF, LAMPS, NUM, n2, ls, spr, txt, arrow, wrap, path, camSvg, rodSvg, stagesSvg, raceSvg, raceTable, colors, label, sprite, stage, labH, fine, part, withTries, doneCard, series, mistakesOf, hintLine, countCells, DERIV_SCHEIN, kbdSort };
 })();

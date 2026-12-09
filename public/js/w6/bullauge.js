@@ -86,6 +86,7 @@
       K.label(c, t, x, y, { font, color, align });
     }
     /* Deko (nur Darstellung, Werte und Orte bleiben exakt): Sterne flackern, beim Umschalten blendet der Himmel kurz auf, ab 0,8 c kurze Streifen */
+    const cuMemo = [];
     let fade = 1, lastDraw = -1e9;
     const blend = () => { fade = Fx.level() === 'aus' ? 1 : 0; STG.redraw(); };
     function draw(CV, dt = 0, now = 0) {
@@ -150,6 +151,7 @@
       ];
       if (colorsOpen()) rows.push(['Dopplerfaktor direkt voraus', fmtFix(Df, 2)], ['Dopplerfaktor für Stern S ($= γ$)', fmtFix(g, 2)], ['Dopplerfaktor direkt hinten', fmtFix(1 / Df, 2)]);
       vals.innerHTML = `<h3>Werte <span class="w6-bonus">Bonus</span></h3><div class="tbl-wrap"><table class="vals"><tbody>${rows.map(([k, v]) => `<tr><td>${rich(k)}</td><td class="v">${v}</td></tr>`).join('')}</tbody></table></div><p class="muted">${rich('Positionen exakt aus $\\cos θ\' = \\frac{\\cos θ + v/c}{1 + v/c·\\cos θ}$.' + (colorsOpen() ? ' Farbe und Helligkeit sind nur angedeutet.' : ''))}</p>`;
+      K.countCells(vals, cuMemo);
       readout.innerHTML = rich(`Stern S erscheint unter **${fmtFix(tS, 1)}°** zur Flugrichtung.`);
       ctx.setHelp({ values: { v: fmtFix(beta, 2) + ' c', Blick: back ? 'nach hinten' : 'nach vorne', 'Scheinwinkel θ′ von Stern S (θ = 90°) zur Flugrichtung': fmtFix(tS, 1) + '°' } });
     }
