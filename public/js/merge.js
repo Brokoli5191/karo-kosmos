@@ -117,12 +117,34 @@
     return empty(linked ? Math.max(cur, epochOf(knownEpoch) + 1) : cur);
   }
 
-  /** Gleicher synchronisierter Inhalt? (Schlüsselreihenfolge egal, updatedAt egal) */
+  /** Gleicher synchronisierter Stand? (Schlüsselreihenfolge egal, updatedAt egal, Zeitstempel t zählen mit) */
   function same(a, b) {
     const x = clean(a), y = clean(b);
     delete x.updatedAt; delete y.updatedAt;
     return key(x) === key(y);
   }
 
-  root.KKMerge = { merge, clean, empty, same, resetState };
+  /**
+   * Gleicher Inhalt im Sinne von „lohnt ein Schreiben“? Wie same(), aber ein reiner Sprung des
+   * Zeitstempels t bei gleichem Inhalt (Zwischenstand, Entwurf, Fehlerheft-Eintrag) zählt nicht.
+   * Der Worker schreibt nur bei Ungleichheit (KV-Schreiblimit), der Client lädt nur dann nach.
+   */
+  function sameContent(a, b) {
+    const strip = p => {
+      const x = clean(p);
+      delete x.updatedAt;
+      for (const g of ['parts', 'fehler']) {
+        const o = {};
+        for (const k of Object.keys(x[g])) { const v = x[g][k]; if (isObj(v)) { const c = Object.assign({}, v); delete c.t; o[k] = c; } else o[k] = v; }
+        x[g] = o;
+      }
+      const d = {};
+      for (const k of Object.keys(x.drafts)) d[k] = draft(x.drafts[k]).v;
+      x.drafts = d;
+      return x;
+    };
+    return key(strip(a)) === key(strip(b));
+  }
+
+  root.KKMerge = { merge, clean, empty, same, sameContent, resetState };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

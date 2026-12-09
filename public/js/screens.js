@@ -3,6 +3,15 @@
    Bildschirme: Weltkarte, Welt-Übersicht, Modus-Rahmen, Formelheft, Info
    ===================================================================== */
 
+/** „Sync pausiert bis 01:00“ in lokaler Zeit, „morgen“ wenn das Ende nicht mehr heute ist */
+function syncPausedText(until, now = Date.now()) {
+  if (!until) return 'Sync pausiert';
+  const d = new Date(until), today = new Date(now);
+  const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  const tomorrow = d.toDateString() !== today.toDateString();
+  return `Sync pausiert bis ${tomorrow ? 'morgen ' : ''}${hm}`;
+}
+
 /* Status-Zettel für den Sync */
 function syncStatusEl(withLogout = false) {
   const el = h('div', { class: 'note sync-note', role: 'status' });
@@ -15,6 +24,11 @@ function syncStatusEl(withLogout = false) {
     }
     else if (s === 'offline') {
       el.append(h('span', {}, 'Offline – wird später synchronisiert'));
+      if (withLogout) el.append(h('button', { class: 'btn small', onclick: () => Sync.logout() }, 'Abmelden'));
+    }
+    else if (s === 'paused') {
+      // Server-Schreiblimit erreicht: Fortschritt bleibt auf dem Gerät, danach wird einmal hochgeladen
+      el.append(h('span', {}, syncPausedText(Sync.pausedUntil)));
       if (withLogout) el.append(h('button', { class: 'btn small', onclick: () => Sync.logout() }, 'Abmelden'));
     }
     else if (s === 'check') el.append(h('span', { class: 'muted' }, h('i', { class: 'px-planet small', 'aria-hidden': 'true' }), 'Sync wird geprüft …'));

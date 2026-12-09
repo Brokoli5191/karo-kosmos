@@ -7,7 +7,7 @@
    ===================================================================== */
 import '../public/js/merge.js';
 
-const { merge, clean, same, empty } = globalThis.KKMerge;
+const { merge, clean, sameContent, empty } = globalThis.KKMerge;
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 let jwks = { keys: [], at: 0 };
@@ -100,6 +100,28 @@ async function verifyAccess(req, env) {
   return String(payload.email).toLowerCase();
 }
 
+/** Nächstes 00:00 UTC (dann setzt Cloudflare die KV-Tageslimits zurück) */
+function nextUtcMidnight(now = Date.now()) {
+  const d = new Date(now);
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1);
+}
+
+/**
+ * KV.put schlägt fehl: 503 mit retryAt statt nacktem 500. Free-Plan: 1000 Writes pro Tag, danach scheitert
+ * jedes put bis 00:00 UTC. Den Fehlertext dafür dokumentiert Cloudflare nicht, deshalb gilt jeder Fehler als
+ * Tageslimit. Ausnahme ist der dokumentierte 429 (mehr als ein Write pro Sekunde auf denselben Schlüssel):
+ * der ist nach einer Minute vorbei.
+ */
+function kvFailed(e, now = Date.now()) {
+  const busy = /\b429\b|too many requests/i.test(String((e && e.message) || e));
+  const at = busy ? now + 60e3 : nextUtcMidnight(now);
+  return json({ error: busy ? 'kv-busy' : 'kv-limit', retryAt: new Date(at).toISOString() }, 503,
+    { 'retry-after': String(Math.max(1, Math.ceil((at - now) / 1000))) });
+}
+async function put(env, key, value) {
+  try { await env.PROGRESS.put(key, value); return null; } catch (e) { return kvFailed(e); }
+}
+
 async function load(env, key) {
   const raw = await env.PROGRESS.get(key);
   if (!raw) return empty(0);
@@ -131,7 +153,8 @@ export default {
       try { body = JSON.parse(raw.text); } catch (e) { return json({ error: 'bad-json' }, 400); }
       const stored = await load(env, key);
       const merged = merge(stored, body);
-      if (!same(stored, merged)) await env.PROGRESS.put(key, JSON.stringify(merged)); // nur echte Änderungen schreiben
+      // Nur bei geändertem Inhalt schreiben: ein reiner Sprung von updatedAt oder t ist keine Änderung (KV-Schreiblimit)
+      if (!sameContent(stored, merged)) { const fail = await put(env, key, JSON.stringify(merged)); if (fail) return fail; }
       return json({ email, progress: merged });
     }
 
@@ -139,7 +162,8 @@ export default {
     // dieser Endpunkt bleibt für ältere Clients.
     if (p === '/api/reset' && m === 'POST') {
       const fresh = empty((await load(env, key)).epoch + 1);
-      await env.PROGRESS.put(key, JSON.stringify(fresh));
+      const fail = await put(env, key, JSON.stringify(fresh));
+      if (fail) return fail;
       return json({ email, progress: fresh });
     }
 

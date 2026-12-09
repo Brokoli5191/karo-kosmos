@@ -78,7 +78,12 @@ wrangler.jsonc     Worker + Static Assets, /api/* läuft immer zuerst durch den 
 - Spielen geht ohne Login. `localStorage` bleibt der Arbeitsspeicher.
 - Login nur für den Sync: Cloudflare Access (One-time PIN) schützt ausschließlich `physik.cowsay.win/api`.
 - Der Worker prüft das JWT aus `Cf-Access-Jwt-Assertion` selbst (RS256 gegen JWKS, iss, aud, exp). Schlüssel in KV ist die E-Mail.
-- Merge statt Überschreiben (siehe `public/js/merge.js`), Schreiben nur bei echten Änderungen, gebündelt nach ca. 3 s.
+- Merge statt Überschreiben (siehe `public/js/merge.js`). Der Worker schreibt nur bei geändertem Inhalt; ein reiner Sprung von `updatedAt` oder `t` zählt nicht (`KKMerge.sameContent`).
+- Upload-Regeln (KV Free-Plan: 1000 Writes pro Tag für das ganze Konto, siehe `test/sync-upload.test.mjs`):
+  - Wichtiges geht gebündelt nach 10 s Ruhe hoch, spätestens 60 s nach dem ersten Anlass: `modes` (Abschluss, Sterne, damit auch Freischaltungen), `erfolge`, `epoch` (Reset) und Fehlerheft-Änderungen auf den Bildschirmen `fehlerheft` und `wiederholen`.
+  - Alles andere (`parts`, `drafts`, Fehlerheft-Einträge aus Modi) löst keinen eigenen Upload aus. Es fährt mit beim nächsten Upload, beim Verlassen eines Modus, bei `visibilitychange: hidden` und `pagehide` (keepalive), sonst spätestens 5 min nach der ersten offenen Änderung.
+  - Eine simulierte Lernstunde (200 Antworten, 30 Entwürfe, 5 Modi) braucht 17 PUTs; vor 2.0.1 waren es 217.
+- Scheitert `KV.put`, antwortet der Worker mit 503 `{ error: 'kv-limit', retryAt }` (nächstes 00:00 UTC, dazu `Retry-After`). Nur der dokumentierte 429 bei mehr als einem Write pro Sekunde auf denselben Schlüssel gibt `kv-busy` mit einer Minute. Der Client zeigt dann „Sync pausiert bis …“, hebt alles lokal auf (`Store.data.sync.pausedUntil` überlebt einen Neustart) und lädt erst nach `retryAt` wieder hoch.
 - `modes` (echter Fortschritt) sind monoton: done per ODER, Sterne und last per Maximum. `parts` (Zwischenstände) sind Last-Write-Wins pro Schlüssel über den Zeitstempel `t`, den `Store.save()` setzt.
 - `fehler` (Fehlerheft) ist Last-Write-Wins pro Eintrag über `t`. Gestrichene Einträge bleiben als Grabstein `{ t, x: 1 }`, damit das Streichen auch auf den anderen Geräten ankommt.
 - Reset über den Zähler `epoch` statt über Uhrzeiten: Ein Reset mit Konto (auch offline) setzt `epoch = bekannte Server-Epoch + 1`. Höhere Epoch gewinnt komplett, Gleichstand wird gemergt, die Epoch sinkt nie.

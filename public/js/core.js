@@ -7,11 +7,17 @@
 
 const APP = {
   name: 'Karo & Kosmos',
-  version: '2.0.0',
+  version: '2.0.1',
   date: '09.12.2026'
 };
 
 const CHANGELOG = [
+  {
+    v: '2.0.1', date: '09.12.2026', items: [
+      '**Sync spart:** Dein Fortschritt geht jetzt gesammelt zum Server statt nach jeder Antwort. Geschaffte Modi, Sterne, Orden, ein Zurücksetzen und was du im Fehlerheft erledigst, kommen nach etwa 10 Sekunden an. Zwischenstände, Entwürfe und Reglerwerte reisen mit, wenn du einen Modus verlässt, die Seite schließt oder das Handy weglegst, sonst spätestens nach 5 Minuten. Auf deinem Gerät wird weiterhin alles sofort gespeichert.',
+      '**Sync pausiert:** Ist das Tageslimit des Servers erreicht, steht auf der Weltkarte „Sync pausiert bis …“ mit der Uhrzeit, ab der es weitergeht. Dein Fortschritt bleibt auf dem Gerät und wird danach in einem Rutsch hochgeladen. Bisher stand in dem Fall fälschlich „Offline“ da.'
+    ]
+  },
   {
     v: '2.0.0', date: '09.12.2026', items: [
       '**Hintergrundmusik:** Jede Welt hat ihr eigenes Musikthema, live im Browser erzeugt. Beim Lesen wird sie ruhiger, im Labor lebendiger, in der Schularbeit blendet sie aus (Prüfungsruhe, abschaltbar). Betrittst du eine Welt, spielt ihr kurzes Erkennungsmotiv. In der Musik-Box hörst du alle Themen an. Ein- und ausschalten kannst du sie oben mit dem Notenknopf, die Lautstärke stellst du unter „Einstellungen“ ein.',
