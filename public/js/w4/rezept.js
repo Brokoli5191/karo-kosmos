@@ -38,7 +38,7 @@
       const T = KKLink.trip({ L0: L, beta: b });
       const g = T.gamma, lead = T.tEarth - T.earthNowShip;
       return {
-        key: 'trip', title: 'Sternreise', std: false,
+        key: 'trip', title: 'Sternreise', std: true,
         text: `Ein Raumschiff fliegt mit $v = ${f2(b)}\\,c$ von der Erde zu einem Stern. Erde und Stern ruhen zueinander; im Erdsystem ist die Strecke Erde–Stern $s = L_0 = ${L}$ Lj lang. Am Stern steht eine Uhr (Sternuhr). Erd- und Sternuhr ruhen im Erdsystem, sind dort synchronisiert und zeigen beim Start 0, die Borduhr auch. Gesucht: die Reisezeit für die Besatzung mit Gegenprobe, und was die Besatzung über die Erd- und die Sternuhr sagt. Rechne in Lichtjahren und Jahren, dann ist $c = 1$ Lj pro Jahr.`,
         items: [
           { step: 0, type: 'mc', q: 'Welche zwei Systeme brauchst du, und was ruht in welchem?',

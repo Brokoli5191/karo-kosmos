@@ -104,7 +104,7 @@
         if (greet && T > prevT) {
           const spd = tw.tEarth / 12; // Erdjahre pro echter Sekunde
           for (const [arr, pan, pitch] of [[gr.toEinstein, -.6, 1], [gr.toZweistein, .6, 1.335]]) {
-            for (const g of arr) if (g.recvEarthTime > prevT && g.recvEarthTime <= T) Sound.play('w4Greet', { pan, pitch, force: true, when: Math.max(0, (g.recvEarthTime - prevT) / spd - dt) });
+            for (const g of arr) if (g.recvEarthTime > prevT + 1e-9 && g.recvEarthTime <= T + 1e-9) Sound.play('w4Greet', { pan, pitch, force: true, when: Math.max(0, (g.recvEarthTime - prevT) / spd - dt) });
           }
         }
         prevT = T;
