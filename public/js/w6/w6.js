@@ -58,3 +58,79 @@ if (typeof Fehlerheft !== 'undefined' && Fehlerheft.correct) {
      'ist genau der Kehrwert $\\frac{1}{k}$ des Dopplerfaktors $k$ (Welt 5). Bei $0{,}8\\,c$ ist $k = 3$, wie bei den 3 Geburtstagsgrüßen pro Jahr im Anflug (Welt 4).']
   ]);
 }
+
+/* ---------------- Atmosphäre: Linsenreflexe (Ambient) und Kamerablitz (Themen-Feier) ----------------
+   Reine Deko auf der Partikel-Ebene, ganzzahlig gezeichnet, Farben der Welt (Violett = gesehen, Blau = gemessen). */
+if (typeof Particles !== 'undefined' && Particles.define) {
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const LENS = ['#c3a8ff', '#7d9bf2', '#ffffff'];
+  /** Ring aus 2×2-Pixeln (ganzzahlig) um (cx, cy) mit Radius R in CSS-Pixeln */
+  const ring = (ctx, cx, cy, R, step = 2) => {
+    const n = Math.max(8, Math.round(R * 1.1));
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2;
+      ctx.fillRect(Math.round((cx + Math.cos(a) * R) / step) * step, Math.round((cy + Math.sin(a) * R) / step) * step, step, step);
+    }
+  };
+  Particles.define('w6lens', {
+    spawn(p) {
+      p.vx = rnd(6, 16); p.vy = rnd(-5, 5); p.life = rnd(5, 8);
+      p.R = 3 * Math.floor(rnd(2, 6)); p.col = LENS[Math.floor(Math.random() * LENS.length)]; p.twin = Math.random() < .4;
+    },
+    step(p, dt) { p.x += p.vx * dt; p.y += p.vy * dt; return true; },
+    draw(ctx, p, k) {
+      ctx.save();
+      ctx.globalAlpha = Math.sin(Math.PI * k) * .3;
+      ctx.fillStyle = p.col;
+      ring(ctx, p.x, p.y, p.R);
+      if (p.twin) ring(ctx, p.x - p.vx * 1.4, p.y - p.vy * 1.4, Math.max(4, p.R * .5));   // kleiner Zwilling wie ein Linsenreflex
+      ctx.restore();
+    }
+  });
+  /* Feier: weißer Blitz (kurz, halbtransparent), Polaroid mit fünf Lichtpunkten. Die Punkte erscheinen nacheinander. */
+  Particles.define('w6flash', {
+    spawn(p) { p.life = .22; },
+    step() { return true; },
+    draw(ctx, p, k) {
+      ctx.save(); ctx.globalAlpha = (1 - k) * (1 - k) * .5; ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, innerWidth, innerHeight); ctx.restore();
+    }
+  });
+  Particles.define('w6photo', {
+    spawn(p) { p.life = 1.15; p.y0 = p.y; },
+    step(p, dt) { return true; },
+    draw(ctx, p, k) {
+      const x = Math.round(p.x / 2) * 2 - 30, y = Math.round((p.y0 - 8 * Math.min(1, k * 4) + (k > .8 ? (k - .8) * 60 : 0)) / 2) * 2 - 36;
+      ctx.save();
+      ctx.globalAlpha = k > .8 ? Math.max(0, 1 - (k - .8) * 5) : 1;
+      ctx.fillStyle = '#1a1c33'; ctx.fillRect(x - 2, y - 2, 64, 76);            // Rand
+      ctx.fillStyle = '#fffdf4'; ctx.fillRect(x, y, 60, 72);                      // Papier
+      ctx.fillStyle = '#0b1024'; ctx.fillRect(x + 4, y + 4, 52, 48);              // Bildfläche
+      const shown = Math.min(5, Math.floor(Math.max(0, k - .12) / .09));          // „entwickelt sich“
+      for (let i = 0; i < shown; i++) { ctx.fillStyle = i % 2 ? '#7d9bf2' : '#c3a8ff'; ctx.fillRect(x + 10 + i * 10, y + 24 + Math.round(Math.pow(i - 2, 2) * 2) * 2 - 4, 6, 6); }
+      ctx.restore();
+    }
+  });
+  if (Particles.worlds) Particles.worlds.w6 = { type: 'w6lens', rate: 2 };
+}
+if (typeof Fx !== 'undefined' && Fx.celebrations) {
+  Fx.celebrations.w6 = (x, y) => {
+    Particles.burst(x, y, 'w6flash', 1);
+    Particles.burst(x, y, 'w6photo', 1);
+    Particles.burst(x, y, 'spark', 10, { speed: .8 });
+  };
+}
+
+/* Klänge 2.0. Alles, was ein Ereignis der Simulation auslöst, ist phys (API §8): Zeitpunkt aus dem Zustand, keine Variation.
+   w6Tick  = eine Lichtsekunde zurückgelegt (Takt = Abstand 1 Ls / v, Klang = Messung der Zeit)
+   w6Arrive = Ankunft (Stab an der Kamera, Lichtblitz kommt an)
+   w6Snap  = Lichtkreis geht durch die Kamera (Einrasten)
+   w6Whoosh = Himmel wechselt (Bullauge), w6Soft = leises Umschalten: reine Bedienung, ui mit Varianten */
+if (typeof Sound !== 'undefined') {
+  const V = (o, list) => list[(o && o.variant) || 0] != null ? list[(o && o.variant) || 0] : list[0];
+  Sound.register('w6Tick', K => { K.tone(1320, 0, .035, { type: 'square', v: .16 }); K.noise(0, .012, { type: 'highpass', f: 4000, v: .4 }); }, { cls: 'phys', vary: false });
+  Sound.register('w6Arrive', K => { K.tone(660, 0, .45, { type: 'sine', v: .45 }); K.tone(990, 0, .3, { type: 'sine', v: .14 }); K.noise(0, .015, { type: 'highpass', f: 3000, v: .5 }); }, { cls: 'phys', vary: false });
+  Sound.register('w6Snap', K => { K.tone(1760, 0, .04, { type: 'triangle', v: .3 }); }, { cls: 'phys', vary: false });
+  Sound.register('w6Whoosh', (K, o) => { const [a, b] = V(o, [[900, 3200], [800, 2800], [1000, 3600]]); K.noise(0, .1, { f: a, f2: b, q: .8, v: .7, a: .02 }); }, { cls: 'ui', variants: 3 });
+  Sound.register('w6Soft', (K, o) => { const [a, b] = V(o, [[2200, 3100], [2500, 3400], [2000, 2900]]); K.tone(a, 0, .03, { type: 'triangle', v: .22 }); K.tone(b, .035, .03, { type: 'triangle', v: .16 }); }, { cls: 'ui', variants: 3 });
+}

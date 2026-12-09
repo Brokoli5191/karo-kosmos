@@ -70,7 +70,11 @@
     }
     function draw(CV, dt) {
       if (playing) {
+        const x0 = x;
         x = Math.max(XMIN_ROD, x - beta * dt);
+        // Klang aus x abgeleitet: Tick je Lichtsekunde Weg (Takt = 1 Ls / v), Ankunftsklang an der Kamera
+        if (Math.floor(x + 1e-9) < Math.floor(x0 + 1e-9) && x > XMIN_ROD) Sound.play('w6Tick');
+        if (x <= XMIN_ROD && x0 > XMIN_ROD) Sound.play('w6Arrive');
         uiAcc += dt;
         if (uiAcc > .12) { uiAcc = 0; slX.set(x); renderVals(); }
         if (x <= XMIN_ROD) { stopPlay(); slX.set(x); renderVals(); P.save(); }

@@ -70,11 +70,11 @@
     const dirSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Blickrichtung' });
     [[false, 'Blick nach vorne'], [true, 'Blick nach hinten']].forEach(([k, l]) => {
       const c = h('button', { class: 'chip', type: 'button', 'aria-pressed': String(back === k) }, l);
-      c.addEventListener('click', () => { back = k; $$('.chip', dirSeg).forEach(x => x.setAttribute('aria-pressed', 'false')); c.setAttribute('aria-pressed', 'true'); Sound.play('click'); changed(); });
+      c.addEventListener('click', () => { back = k; $$('.chip', dirSeg).forEach(x => x.setAttribute('aria-pressed', 'false')); c.setAttribute('aria-pressed', 'true'); Sound.play('w6Whoosh'); blend(); changed(); });
       dirSeg.append(c);
     });
     const colBtn = h('button', { class: 'chip', type: 'button', 'aria-pressed': String(colors), hidden: !colorsOpen() }, 'Doppler-Farben');
-    colBtn.addEventListener('click', () => { colors = !colors; colBtn.setAttribute('aria-pressed', String(colors)); Sound.play('click'); changed(); });
+    colBtn.addEventListener('click', () => { colors = !colors; colBtn.setAttribute('aria-pressed', String(colors)); Sound.play('w6Soft'); blend(); changed(); });
     const controls = h('div', { class: 'w6-controls sheet' }, h('h3', {}, 'Regler'), slV, fineV, h('div', { class: 'row' }, dirSeg, colBtn), readout);
 
     /** Beschriftung im Sternenhimmel mit dunklem Feld dahinter, damit Sterne sie nicht zerstückeln */
@@ -85,7 +85,15 @@
       c.restore();
       K.label(c, t, x, y, { font, color, align });
     }
-    function draw(CV) {
+    /* Deko (nur Darstellung, Werte und Orte bleiben exakt): Sterne flackern, beim Umschalten blendet der Himmel kurz auf, ab 0,8 c kurze Streifen */
+    let fade = 1, lastDraw = -1e9;
+    const blend = () => { fade = Fx.level() === 'aus' ? 1 : 0; STG.redraw(); };
+    function draw(CV, dt = 0, now = 0) {
+      const full = Fx.level() === 'voll';
+      if (fade < 1) fade = Math.min(1, fade + dt / .25);
+      const animate = full || fade < 1;
+      if (animate && full && fade >= 1 && now - lastDraw < 90) return true;   // Flackern mit ca. 11 Bildern/s genügt
+      lastDraw = now;
       const c = CV.ctx, W = CV.w, H = CV.h;
       const R = Math.min(W, H) / 2 - 3, cx = W / 2, cy = H / 2;
       c.clearRect(0, 0, W, H);
@@ -103,7 +111,13 @@
         const x = cx + (back ? -1 : 1) * r * Math.cos(s.ph), y = cy - r * Math.sin(s.ph);
         const D = colors ? S.dopplerStar(s.ct, beta) : 1;
         const size = (.7 + 1.5 * s.m) * clamp(Math.pow(D, .5), .45, 2.2);
-        c.globalAlpha = clamp(.35 + .45 * s.m + .25 * Math.log2(D), .18, 1);
+        const tw = full ? 1 + .18 * Math.sin(now / 260 + s.ph * 9) : 1;
+        c.globalAlpha = clamp((.35 + .45 * s.m + .25 * Math.log2(D)) * tw, .18, 1) * fade;
+        if (full && beta > .8 && size > 1.2) {   // Streifen: kurze Linie vom Stern nach außen, nur Deko
+          const L = (beta - .8) * 60 * s.m, a = Math.atan2(y - cy, (x - cx) * (back ? 1 : 1));
+          c.strokeStyle = colors ? starColor(D) : '#fff6e2'; c.lineWidth = 1;
+          c.beginPath(); c.moveTo(Math.round(x), Math.round(y)); c.lineTo(Math.round(x + Math.cos(a) * L), Math.round(y + Math.sin(a) * L)); c.stroke();
+        }
         c.fillStyle = colors ? starColor(D) : '#fff6e2';
         c.beginPath(); c.arc(x, y, size, 0, Math.PI * 2); c.fill();
       }
@@ -123,6 +137,7 @@
       c.beginPath(); c.moveTo(cx - 7, cy); c.lineTo(cx + 7, cy); c.moveTo(cx, cy - 7); c.lineTo(cx, cy + 7); c.stroke();
       c.restore();
       skyLabel(c, back ? 'hinten' : 'Flugrichtung', cx, cy + 22, '12px "Patrick Hand", cursive', 'rgba(230,235,255,.9)', 'center');
+      return animate;
     }
 
     function renderVals() {

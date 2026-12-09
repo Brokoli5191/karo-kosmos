@@ -51,7 +51,13 @@
         const RR = getR(), end = Math.max(RR.a2, RR.a1) + .6;
         now = 0; play.textContent = 'Stopp';
         stop = loop(dtt => {
+          const was = now;
           now = Math.min(end, now + dtt * end / 7);
+          // Klänge nur aus dem Zeitstrahl abgeleitet: Boje-Passage = Tick, Ankunft des Blitzes = Ankunftsklang (Pan nach Zeitpunkt)
+          const RR = getR(), sh = getShow(), cross = t => t > was && t <= now;
+          if (sh.dt && (cross(RR.t1) || cross(RR.t2))) Sound.play('w6Tick');
+          if (sh.a1 && cross(RR.a1)) Sound.play('w6Arrive', { pan: -.4 });
+          if (sh.a2 && cross(RR.a2)) Sound.play('w6Arrive', { pan: .4, pitch: 1.122 });
           fig.innerHTML = K.raceSvg(getR(), getShow(), now);
           if (now >= end) { halt(); render(); }
         });
