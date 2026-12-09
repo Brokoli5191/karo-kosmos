@@ -174,9 +174,17 @@
     const scene = (card, k) => W4.scene(card, `Fall ${k + 1}: ${CASES[k].title}`, `**Kläger: ${CASES[k].who}.** ${CASES[k].claim}`);
     // Fehlversuche sofort zählen und speichern: Neuladen vor dem Lösen löscht sie nicht
     const miss = d => { mistakes += d; showTally(); persist(); };
-    function verdictBox(K) {
-      return h('div', { class: 'note court-verdict stack-s' }, h('span', { class: 'pixel ink' }, 'Urteil'), h('div', { html: rich(K.verdict) }),
-        h('div', { class: 'stamp stay', 'aria-hidden': 'true' }, h('span', { class: 'stamp-ink' }, 'ABGEWIESEN')));
+    const timers = new Set();
+    function verdictBox(K, fresh = false) {
+      const stampEl = h('div', { class: 'stamp stay' + (fresh ? ' w4-drop' : ''), 'aria-hidden': 'true' }, h('span', { class: 'stamp-ink' }, 'ABGEWIESEN'));
+      const box = h('div', { class: 'note court-verdict stack-s' }, h('span', { class: 'pixel ink' }, 'Urteil'), h('div', { html: rich(K.verdict) }), stampEl);
+      if (fresh) {
+        // Hammerschlag: Der Stempel fällt von oben, beim Aufprall Klang, Staub und kleines Wackeln (Fx-Stufen regeln die Stärke)
+        Sound.play('w4Hammer');
+        const id = setTimeout(() => { timers.delete(id); if (!stampEl.isConnected) return; Haptics.buzz(12); Fx.shake(2, 150); Particles.at(stampEl, 'dust', 6); }, 240);
+        timers.add(id);
+      }
+      return box;
     }
     /* Frage 1 je Fall: Welcher Effekt? */
     function effectCard(k, done, next) {
@@ -194,7 +202,7 @@
       const q = 'Welche Annahme des Klägers ist falsch?';
       const card = mcq({ q, label: 'Welche Annahme ist falsch?', opts: K.assume, hint: K.assumeHint || 'Zwei der drei Aussagen stimmen. Welche schmuggelt etwas Absolutes ein?',
         task: `${claimTask(K)} ${q} (Genau eine der Aussagen ist falsch.)`, done,
-        onDone: () => { card.add(verdictBox(K)); askCtx(card, { feedback: plain(K.assume.find(o => o.ok).why) + ' Urteil: ' + plain(K.verdict) }); next(); } });
+        onDone: () => { card.add(verdictBox(K, true)); askCtx(card, { feedback: plain(K.assume.find(o => o.ok).why) + ' Urteil: ' + plain(K.verdict) }); next(); } });
       if (done) card.add(verdictBox(K));
       askCtx(scene(card, k), { lab: false, about: `${K.title}: ${q}` }, false);
       if (!done) liveMiss(card, miss);
@@ -231,5 +239,6 @@
     }
     showTally();
     startFlow();
+    return () => { timers.forEach(clearTimeout); timers.clear(); };
   });
 })();

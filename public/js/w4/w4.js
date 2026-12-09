@@ -91,15 +91,15 @@ const W4 = {
 
 registerWorld({
   id: 'w4',
-  intro: 'Jetzt kommt alles zusammen: Zeitdilatation, Längenkontraktion und die Relativität der Gleichzeitigkeit. Drei Klassiker – **Garage**, **Raumschiff**, **Zwillinge**. Einstein bleibt auf der Erde, Zweistein reist. Für jede Aufgabe gilt dasselbe **Rezept**: Systeme festlegen, Eigenzeit und Eigenlänge finden, $γ$ berechnen, in **einem** System rechnen, im anderen gegenprüfen. Und wenn etwas widersprüchlich aussieht: **Such nach der Gleichzeitigkeit.**',
+  intro: 'Jetzt kommt alles zusammen: Zeitdilatation, Längenkontraktion und Gleichzeitigkeit an drei Klassikern, **Garage**, **Raumschiff** und **Zwillinge**. Für jede Aufgabe gilt dasselbe **Rezept**: Systeme festlegen, $γ$ berechnen, in **einem** System rechnen, im anderen gegenprüfen. Sieht etwas widersprüchlich aus: **Such nach der Gleichzeitigkeit.**',
   modes: [
-    { id: 'comic', title: 'Comic: Zweistein reist, Einstein wartet', icon: 'iComic', stars: true,
+    { id: 'comic', title: 'Comic: Zweistein reist', icon: 'iComic', stars: true,
       desc: 'Abschied, Reise, Umkehr, Wiedersehen – mit Vorhersage-Fragen. Wer ist am Ende jünger, und warum ist das kein Widerspruch?' },
-    { id: 'rezept', title: 'Rezept-Trainer', icon: 'recipe', stars: true,
+    { id: 'rezept', title: 'Rezept-Trainer', icon: 'recipe', stars: true, music: 'calm',
       desc: 'Vier Verknüpfungsaufgaben mit Zufallszahlen, Schritt für Schritt nach dem Rezept. Jeder Schritt wird einzeln geprüft.' },
-    { id: 'garage', title: 'Garagen-Paradoxon', icon: 'garage', stars: true,
+    { id: 'garage', title: 'Garagen-Paradoxon', icon: 'garage', stars: true, music: 'lively',
       desc: '5-m-Auto, 4-m-Garage, $0,8\\,c$. Animation mit Umschalter Garagen- / Autosystem, Tor-Uhren, E1 und E2 – und $v_{min}$ finden.' },
-    { id: 'raumschiff', title: 'Raumschiff-Reise', icon: 'rocket', stars: true,
+    { id: 'raumschiff', title: 'Raumschiff-Reise', icon: 'rocket', stars: true, music: 'lively',
       desc: 'Sternreise über 8 Lichtjahre: beide Sichten nebeneinander, Tabelle ausfüllen und die Frage „Wie spät ist es auf der Erde, wenn ich ankomme?“' },
     { id: 'zwillinge', title: 'Zwillings-Reise', icon: 'twins', stars: true,
       desc: 'Zeitleiste mit beiden Altersanzeigen, Umkehr mit Gleichzeitigkeitssprung, Regler für Entfernung und $v$. Bonus: Geburtstagsgrüße zählen.' },
@@ -107,7 +107,7 @@ registerWorld({
       desc: 'Paradox-Behauptungen vor Gericht. Du bist Richter: Welcher Effekt löst sie auf, und welche Annahme war falsch?' },
     { id: 'errors', title: 'Fehlerjagd', icon: 'error', stars: true,
       desc: '„Ist ja symmetrisch“, „die Beschleunigung bremst die Uhr“, „nur eine optische Täuschung“ – finde die Fehler und begründe.' },
-    { id: 'boss', title: 'Boss: Generalprobe Relativität', icon: 'iBoss', stars: true,
+    { id: 'boss', title: 'Boss: Generalprobe', icon: 'iBoss', stars: true,
       desc: 'Schularbeit zu Garage, Sternreise und Zwillingen: Multiple Choice, Rechnen, eine Verknüpfungsaufgabe nach Rezept und Erklärungen – dazu Wiederholung aus Welt 1 bis 3.' },
     { id: 'spick', title: 'Spickzettel', icon: 'iSpick', stars: false, requires: 'boss',
       lockedText: 'Wird freigeschaltet, sobald du den Boss (Generalprobe) abgegeben hast.',
@@ -134,6 +134,8 @@ Sound.register('w4Greet', K => { K.tone(1567.98, 0, .3, { type: 'sine', v: .45 }
 Sound.register('w4Turn', K => { K.tone(330, 0, .2, { type: 'triangle', v: .35, f2: 175 }); for (let i = 0; i < 3; i++) K.noise(.07 + i * .06, .015, { type: 'highpass', f: 3600 + i * 500, v: .22 }); }, { cls: 'phys', vary: false });
 Sound.register('w4Arrive', K => { K.noise(0, .12, { type: 'lowpass', f: 1400, f2: 300, v: .25 }); K.tone(880, .06, .22, { type: 'sine', v: .3 }); K.tone(1320, .14, .26, { type: 'sine', v: .24 }); }, { cls: 'phys', vary: false });
 Sound.register('w4Reunion', K => { [523.25, 659.25, 783.99].forEach((f, i) => K.tone(f, i * .09, .22, { type: 'triangle', v: .3 })); K.tone(1567.98, .28, .35, { type: 'sine', v: .22 }); }, { cls: 'phys', vary: false });
+// Hammerschlag im Paradox-Gericht (Urteil): Holzklopf, tonlos, 3 Varianten
+Sound.register('w4Hammer', (K, o) => { const v = (o && o.variant) || 0; K.noise(0, .05, { type: 'lowpass', f: 1500 - v * 150, v: .9 }); K.tone(150 - v * 12, 0, .12, { type: 'square', v: .35, f2: 90 }); K.tone(900, .005, .04, { type: 'triangle', v: .2 }); K.noise(.12, .14, { type: 'highpass', f: 3000, f2: 1500, v: .12 }); }, { cls: 'fb', variants: 3 });
 // Kerze der Themen-Feier: Dreiklang-Töne in der Tonart der Musik (Feier, keine Simulation)
 Sound.register('w4Candle', K => { K.tone(K.note(84), 0, .2, { type: 'triangle', v: .3 }); K.noise(0, .05, { type: 'highpass', f: 4200, v: .18 }); }, { cls: 'fb', tonal: true });
 }

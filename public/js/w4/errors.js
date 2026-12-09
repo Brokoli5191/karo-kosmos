@@ -171,7 +171,10 @@
             next();
           } else {
             mistakes++; showTally(); persist();
-            b.classList.add('bad'); b.disabled = true;
+            b.classList.add('bad', 'w4-ring-on'); b.disabled = true;
+            // roter Kringel um die falsch gewählte Zeile (zeichnet sich) und ein Rauchwölkchen
+            b.insertAdjacentHTML('beforeend', '<svg class="w4-ring" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="50" cy="15" rx="48" ry="13" pathLength="1" class="kk-draw" vector-effect="non-scaling-stroke"/></svg>');
+            Particles.at(b, 'smoke', 4);
             stamp(card, false);
             askTry(card, I.lines[i], false, { feedback: `Diese Zeile stimmt. ${I.ok[i]} Tipp: ${I.hint}` });
             fb.append(feedback(false, { title: 'Diese Zeile stimmt.', reason: I.ok[i], hint: I.hint }));

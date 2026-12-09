@@ -228,3 +228,12 @@ table.fill td.k { font-size: 1rem; line-height: 1.2; }
 :root[data-fx="aus"] .age-card.w4-pulse, :root[data-fx="aus"] .w4-cake.w4-pop { animation: none; }
 :root[data-fx="dezent"] .age-card.w4-pulse, :root[data-fx="dezent"] .w4-cake.w4-pop { animation-duration: .15s; }
 .w4-phase { flex: 1 1 12em; min-width: 0; }
+
+/* ---------- Release 2.0: Gericht (Stempel fällt) und Fehlerjagd (Kringel) ---------- */
+.court-verdict .stamp.w4-drop { animation: w4Drop .3s cubic-bezier(.5, 0, 1, .6) both; }
+@keyframes w4Drop { 0% { opacity: 0; transform: translateY(-46px) scale(1.8) rotate(-10deg); } 70% { opacity: 1; transform: translateY(0) scale(1.05) rotate(-4deg); } 100% { opacity: 1; transform: translateY(0) scale(1) rotate(-4deg); } }
+:root[data-fx="dezent"] .court-verdict .stamp.w4-drop { animation: fadeIn var(--dur-s) ease-out both; }
+:root[data-fx="aus"] .court-verdict .stamp.w4-drop { animation: none; }
+.err-line .w4-ring { position: absolute; inset: -4px -6px; width: calc(100% + 12px); height: calc(100% + 8px); pointer-events: none; overflow: visible; }
+.err-line .w4-ring ellipse { fill: none; stroke: var(--red); stroke-width: 2.6; stroke-linecap: round; }
+.court-claim .who { font-size: .9rem; }
