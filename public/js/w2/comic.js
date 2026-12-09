@@ -14,10 +14,21 @@
     const p1 = [x2 - L * Math.cos(a - .45), y2 - L * Math.sin(a - .45)], p2 = [x2 - L * Math.cos(a + .45), y2 - L * Math.sin(a + .45)];
     return `<g class="${cls}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><polyline points="${p1} ${x2},${y2} ${p2}"/></g>`;
   };
-  const wrap = inner => `<svg viewBox="0 0 320 180" class="scene-svg" role="img" aria-hidden="true">${inner}</svg>`;
+  /* Hintergrundkritzel (Zahnräder, Uhren): eigene Ebene, bewegt sich langsamer als der Vordergrund (Parallaxe) */
+  const doodles = k => {
+    const gear = (x, y, r) => `<g transform="translate(${x} ${y})"><circle r="${r}" stroke-width="${Math.round(r / 3)}" stroke-dasharray="${(r * .5).toFixed(1)} ${(r * .5).toFixed(1)}" fill="none"/><circle r="${r * .6}" fill="none" stroke-width="1.4"/></g>`;
+    const clock = (x, y, r) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="none" stroke-width="1.6"/><path d="M0 0V${-r * .6}M0 0L${r * .45} ${r * .2}" stroke-width="1.6" fill="none"/></g>`;
+    const set = [[gear, 292, 22, 14, 4, 26, 11], [clock, 300, 150, 12, 20, 150, 10], [clock, 22, 26, 11, 296, 160, 12], [gear, 24, 156, 13, 290, 28, 12]][k % 4];
+    return `<g class="w2-bg" aria-hidden="true">${set[0](set[1], set[2], set[3])}${(k % 2 ? gear : clock)(set[4] + 8, set[5], set[6])}</g>`;
+  };
+  let sceneNo = 0;
+  const wrap = inner => `<svg viewBox="0 0 320 180" class="scene-svg" role="img" aria-hidden="true">${doodles(sceneNo++)}<g class="w2-fg">${inner}</g>` +
+    `<rect x="1.5" y="1.5" width="317" height="177" rx="3" pathLength="1" class="kk-draw st-ink w2-frame" fill="none"/></svg>`;
+  /* Speedlines hinter einem schnellen Objekt (reine Deko, fließen nach links) */
+  const speed = (x, y, n = 3, len = 26) => `<g class="w2-speed st-ink2 thin">${Array.from({ length: n }, (_, i) => `<line x1="${x}" y1="${y + i * 9}" x2="${x - len + i * 5}" y2="${y + i * 9}" style="--i:${i}"/>`).join('')}</g>`;
 
   /* Lichtuhr: Spiegel oben/unten, Photon dazwischen */
-  const lightClock = (x, y, w, hgt, { phase = .35, tilt = 0, beams = false } = {}) => {
+  const lightClock = (x, y, w, hgt, { phase = .35, tilt = 0, beams = false, animate = false } = {}) => {
     const cx = x + w / 2;
     const py = y + hgt * (1 - phase);
     let out = `<g transform="rotate(${tilt} ${cx} ${y + hgt / 2})">
@@ -27,7 +38,12 @@
     if (beams) {
       out += `<line x1="${cx}" y1="${y}" x2="${cx}" y2="${y + hgt}" class="st-beam dash thin"/>`;
     }
-    out += `<circle cx="${cx}" cy="${py}" r="4.5" class="fl-beam st-text" stroke-width="1.4"/>`;
+    if (animate) {
+      // Deko: Photon läuft zwischen den Spiegeln hin und her, drei verblassende Kopien als Schweif
+      const a = (y + hgt - 6) - py, b = (y + 6) - py;
+      for (let i = 3; i >= 1; i--) out += `<circle cx="${cx}" cy="${py}" r="${4.5 - i * .8}" class="fl-beam w2-photon" style="--a:${a}px;--b:${b}px;--i:${i};opacity:${(.5 - i * .1).toFixed(2)}"/>`;
+      out += `<circle cx="${cx}" cy="${py}" r="4.5" class="fl-beam st-text w2-photon" style="--a:${a}px;--b:${b}px;--i:0" stroke-width="1.4"/>`;
+    } else out += `<circle cx="${cx}" cy="${py}" r="4.5" class="fl-beam st-text" stroke-width="1.4"/>`;
     out += `</g>`;
     return out;
   };
@@ -38,7 +54,7 @@
         <path d="M20 130 q30 -18 60 0 t60 0 t60 0" class="st-ink2 dash" fill="none"/>
         ${arrow(22, 150, 120, 150, 'st-red thick')}
       </g>
-      <g transform="rotate(8 205 82)">${spr('rocket', 176, 40, 4)}</g>
+      ${speed(176, 52, 3, 30)}<g transform="rotate(8 205 82)">${spr('rocket', 176, 40, 4)}</g>
       ${lightClock(238, 46, 34, 58, { phase: .6, tilt: -8, beams: true })}
       ${spr('einstein', 12, 72, 4)}
       ${spr('prof', 82, 92, 3, '', { h: '#ffd43b', H: '#dfa000' })}
@@ -59,7 +75,7 @@
       ${txt(20, 170, 'Nicht c + v, nicht c − v. Postulat 2.', 'svt tiny red')}
     `),
     clock: () => wrap(`
-      ${lightClock(112, 18, 96, 132, { phase: .52, beams: true })}
+      ${lightClock(112, 18, 96, 132, { phase: .52, beams: true, animate: true })}
       <line x1="222" y1="18" x2="222" y2="150" class="st-red"/>
       <line x1="226" y1="24" x2="226" y2="144" class="st-red thin"/>
       ${txt(232, 88, 'd', 'svm big red')}
@@ -70,7 +86,7 @@
       ${arrow(160, 172, 160, 120, 'st-beam')}
     `),
     rs1: () => wrap(`
-      ${lightClock(26, 26, 76, 116, { phase: .45, beams: true })}
+      ${lightClock(26, 26, 76, 116, { phase: .45, beams: true, animate: true })}
       ${txt(12, 162, 'Zweisteins System: Uhr ruht', 'svt')}
       <circle cx="222" cy="80" r="34" class="fl-sheet st-ink" fill="none" stroke-width="3"/>
       <line x1="222" y1="80" x2="222" y2="56" class="st-ink thick"/>
@@ -90,7 +106,7 @@
       </g>
       <line x1="105" y1="132" x2="249" y2="132" class="st-red thick"/>
       ${txt(168, 150, 's = v·Δt″', 'svm red')}
-      <line x1="134" y1="36" x2="278" y2="84" class="st-beam thick"/>
+      <line x1="134" y1="36" x2="278" y2="84" pathLength="1" class="st-beam thick kk-draw" style="--d:300ms"/>
       <line x1="134" y1="36" x2="134" y2="132" class="st-ink dash thin"/>
       ${txt(106, 96, 'd', 'svm')}
       ${txt(214, 70, 'e = c·Δt″', 'svm')}
@@ -100,9 +116,9 @@
     `),
     pyth: () => wrap(`
       <polygon points="46,146 258,146 46,38" class="fl-water" opacity=".28"/>
-      <line x1="46" y1="146" x2="258" y2="146" class="st-red thick"/>
-      <line x1="46" y1="146" x2="46" y2="38" class="st-ink thick"/>
-      <line x1="46" y1="38" x2="258" y2="146" class="st-beam thick"/>
+      <line x1="46" y1="146" x2="258" y2="146" pathLength="1" class="st-red thick kk-draw" style="--d:300ms"/>
+      <line x1="46" y1="146" x2="46" y2="38" pathLength="1" class="st-ink thick kk-draw" style="--d:700ms"/>
+      <line x1="46" y1="38" x2="258" y2="146" pathLength="1" class="st-beam thick kk-draw" style="--d:1100ms"/>
       <rect x="46" y="132" width="14" height="14" class="st-text" fill="none"/>
       ${txt(146, 168, 's = v·Δt″', 'svm red')}
       ${txt(18, 96, 'd', 'svm big')}
@@ -156,7 +172,7 @@
       <line x1="40" y1="144" x2="40" y2="22" class="st-text"/>
       <line x1="240" y1="22" x2="240" y2="144" class="st-red dash thin"/>
       <line x1="${X(.6)}" y1="141" x2="${X(.6)}" y2="148" class="st-text"/>
-      <polyline points="${pts.join(' ')}" fill="none" class="st-red thick"/>
+      <polyline points="${pts.join(' ')}" pathLength="1" fill="none" class="st-red thick kk-draw" style="--d:300ms"/>
       ${txt(20, 20, 'γ', 'svm big')}
       ${txt(266, 160, 'v/c', 'svt')}
       ${txt(36, 160, '0', 'svt')}
@@ -205,6 +221,7 @@
     `),
     length: () => wrap(`
       <line x1="10" y1="126" x2="310" y2="126" class="st-text thick"/>
+      ${speed(26, 80, 4, 20)}
       <g filter="url(#wobble2)">
         <rect x="26" y="76" width="236" height="38" rx="6" class="fl-sheet st-ink" fill="none" stroke-width="2.6"/>
         <rect x="34" y="86" width="52" height="18" rx="2" class="fl-water"/>
@@ -364,10 +381,31 @@
       Store.save();
     }
 
+    /* Sprechblase: erst zeichnet sich das Bild, dann poppt die Blase auf und tippt; die Figur reagiert (Zweistein stampft, Einstein nickt) */
+    let sayTimer = 0, popTimer = 0, lastWho = null;
     function sayEl(say) {
+      clearTimeout(sayTimer); clearTimeout(popTimer);
       if (!say) return null;
-      if (typeof say === 'string') return profSays(say, { scale: 2 });
-      return profSays(say.html, { scale: 2, who: say.who, sprite: say.sprite, over: say.over });
+      const html = typeof say === 'string' ? say : say.html;
+      const box = profSays(html, { scale: 2, who: say.who, sprite: say.sprite, over: say.over, type: false });
+      const bubble = box.querySelector('.bubble'), fig = box.querySelector('img');
+      const delay = typeof Motion !== 'undefined' ? Motion.dur('l') : 0;
+      if (!delay) return box; // Stufe „aus“: sofort, ohne Pop und Tippen
+      bubble.classList.add('kk-pop');
+      bubble.style.setProperty('--d', delay + 'ms');
+      popTimer = setTimeout(() => { if (typeof Typewriter !== 'undefined' && bubble.isConnected) Typewriter.run(bubble, { fig }); }, delay);
+      return box;
+    }
+    function speakerReact(say) {
+      if (!say || !say.who || say.who === lastWho) { lastWho = say && say.who; return; }
+      lastWho = say.who;
+      sayTimer = setTimeout(() => {
+        const fig = stage.querySelector('.prof img');
+        if (!fig) return;
+        const zw = say.who === 'Zweistein';
+        if (typeof Anim !== 'undefined' && fig) Anim.play(fig, zw ? 'prof.jump' : 'einstein.ponder');
+        if (typeof Sound !== 'undefined') Sound.play(zw ? 'w2SpeakZ' : 'w2SpeakE', { pan: zw ? -.3 : .3 });
+      }, typeof Motion !== 'undefined' ? Motion.dur('l') : 0);
     }
 
     function show(dir = 0) {
@@ -393,6 +431,7 @@
         panel.append(h('div', { class: 'cq' }, card));
       }
       stage.append(panel);
+      speakerReact(P.say);
       updateNav();
       persist();
     }
@@ -434,6 +473,6 @@
     document.addEventListener('keydown', onKey);
 
     show(0);
-    return () => document.removeEventListener('keydown', onKey);
+    return () => { document.removeEventListener('keydown', onKey); clearTimeout(sayTimer); clearTimeout(popTimer); };
   });
 })();

@@ -6,12 +6,14 @@
    Ca. 20 % Wiederholung aus Welt 1. Eine Aufgabe pro Screen, freies Blättern.
    ===================================================================== */
 (() => {
+  /* w4-02: der Ablenker nannte ein Lichtsignal unmöglich; Fehlerheft-Kopien mitkorrigieren */
+  if (typeof Fehlerheft !== 'undefined') Fehlerheft.correct('w2', [['Nichts kann schneller als das Licht sein: Kein Körper und kein Signal erreicht oder überschreitet die Geschwindigkeit $c$.', 'Nichts kann schneller als das Licht sein: Kein Signal ist schneller als $c$, und kein Körper mit Masse erreicht $c$.']]);
   const MC = [
     { world: 'w1', mode: 'comic', q: 'Wie lautet das **2. Postulat** der speziellen Relativitätstheorie?',
       opts: [
         { t: 'Die Lichtgeschwindigkeit $c$ im Vakuum ist in allen Inertialsystemen gleich, unabhängig von Quelle und Beobachter.', ok: true, why: 'Genau: die Konstanz von $c$.' },
         { t: 'Die Naturgesetze sind in allen Inertialsystemen gleich, kein Inertialsystem ist vor einem anderen ausgezeichnet.', why: 'Das ist **Postulat 1**, das Relativitätsprinzip.' },
-        { t: 'Nichts kann schneller als das Licht sein: Kein Körper und kein Signal erreicht oder überschreitet die Geschwindigkeit $c$.', why: 'Das folgt erst aus der Theorie, ist aber kein Postulat.' }
+        { t: 'Nichts kann schneller als das Licht sein: Kein Signal ist schneller als $c$, und kein Körper mit Masse erreicht $c$.', why: 'Das folgt erst aus der Theorie, ist aber kein Postulat.' }
       ], hint: 'Postulat 2 handelt von $c$.' },
     { world: 'w1', mode: 'labor', q: 'Mit Äther erwarteten Michelson und Morley 1887 beim Drehen ihres Interferometers eine Verschiebung um etwa 0,4 Streifen. Was haben sie gemessen?',
       opts: [

@@ -34,6 +34,7 @@
   const LC_SCENE = LC_BASE + ' Aufgabe:';
   const LC_FREE = LC_BASE + ' Zwei gleiche Lichtuhren: Uhr A ruht in Raumschiff RS2, Uhr B in Raumschiff RS1, die beiden Raumschiffe fliegen mit v aneinander vorbei. In RS2 gemessen tickt Uhr B langsamer, in RS1 gemessen tickt Uhr A langsamer.';
 
+  const decoOn = () => typeof Fx === 'undefined' || Fx.on(); // Deko aus bei Stufe „aus“
   registerMode('w2', 'lightclock', (root, ctx) => {
     let beta = .3, view = 'rs2', mode = 0, mistakes = 0, T = 0, solvedN = 0; // 0,3 c löst keine Mission
     const sv = Store.data.parts['w2/lightclock'] || {};
@@ -66,7 +67,13 @@
     });
     const svSlider = slider({ id: 'lc-v', label: 'Geschwindigkeit $v$', min: 0, max: .999, step: .001, value: beta, show: b => `${fmt(b, 3)} c · γ = ${fmt(KKRel.gammaBeta(b), 3)}`, oninput: b => { beta = b; resetTime(); updateAll(); } });
     svSlider.input.addEventListener('change', () => persist()); // Reglerstand beim Loslassen merken
-    const setBeta = b => { beta = b; svSlider.set(b); resetTime(); updateAll(); persist(); Sound.play('click'); };
+    const showB = b => `${fmt(b, 3)} c · γ = ${fmt(KKRel.gammaBeta(b), 3)}`;
+    // Deko: Anzeige zählt kurz hoch (die Simulation nimmt sofort den neuen Wert)
+    const setBeta = b => {
+      const from = beta; beta = b; svSlider.set(b); resetTime(); updateAll(); persist(); Sound.play('click');
+      const out = svSlider.querySelector('.val');
+      if (out && typeof Fx !== 'undefined' && Fx.countUp) Fx.countUp(out, from, b, { ms: 200, fmt: showB, tick: false });
+    };
     // Feinknöpfe: Am Handy ist ein Pixel des Reglers schon etwa 0,003 c
     const fine = d => h('button', { class: 'btn small', type: 'button', 'aria-label': `v um 0,001 c ${d > 0 ? 'erhöhen' : 'verringern'}`, onclick: () => setBeta(clamp(Math.round((beta + d) * 1000) / 1000, 0, .999)) }, d > 0 ? '+0,001 c' : '−0,001 c');
     const resetBtn = h('button', { class: 'btn small ghost', type: 'button' }, 'Auf 0 zurücksetzen');
@@ -88,7 +95,7 @@
     const gammaNow = () => KKRel.gammaBeta(beta);
     const tMove = () => gammaNow() * T0;
     const movingClock = () => view === 'rs2' ? 'B' : 'A';
-    const resetTime = () => { T = 0; };
+    const resetTime = () => { T = 0; Sound.cancel('w2Tick'); }; // vorausgeplante Ticks der alten Zeitachse verstummen
     const tickRate = moving => moving ? 1 / (gammaNow() * T0) : 1 / T0;
 
     function panelRect(W, H) {
@@ -97,7 +104,7 @@
       return [{ x: pad, y: 8, w, h: H - 16 }, { x: pad + w + gap, y: 8, w, h: H - 16 }];
     }
 
-    function drawClockPanel(x0, y0, w, h, name, moving, phase, tickCount, sign) {
+    function drawClockPanel(x0, y0, w, h, name, moving, phase, tickCount, sign, flash = 0) {
       const x = S.ctx;
       x.fillStyle = cols.sheet;
       roundRect(x, x0, y0, w, h, 7); x.fill();
@@ -109,7 +116,7 @@
       x.fillStyle = cols.pencil;
       x.fillText(moving ? 'bewegt' : 'ruht', x0 + 9, y0 + 33);
 
-      const bw = Math.min(w - 34, 118);
+      const bw = Math.min(w - 34, 118, Math.round(w * .52)); // schmale Bühne: Platz für s und e
       const bh = Math.min(h * .48, 160);
       const by = y0 + 48;
       const baseX = x0 + (w - bw) / 2;
@@ -147,6 +154,25 @@
       // Photon
       const px = moving ? startX + bw / 2 + sPx * phase : cx;
       const py = by + bh * (1 - phase);
+      // Deko: Schweif aus vier verblassenden Kopien früherer Phasen (nur Lesen aus phase, nie Schreiben)
+      x.fillStyle = cols.beam;
+      for (let k = 4; k >= 1; k--) {
+        const ph = phase - k * .035;
+        if (ph < 0 || !decoOn()) continue;
+        x.globalAlpha = .5 - k * .1;
+        x.beginPath(); x.arc(Math.round(moving ? startX + bw / 2 + sPx * ph : cx), Math.round(by + bh * (1 - ph)), 5 - k * .7, 0, Math.PI * 2); x.fill();
+      }
+      x.globalAlpha = 1;
+      // Bewegungslinien hinter der bewegten Uhr ab β > 0,8 (Deko, springen im Takt)
+      if (moving && beta > .8 && decoOn()) {
+        const nL = 2 + Math.round((beta - .8) * 20), off = (Math.floor(Date.now() / 90) % 3) * 4;
+        x.strokeStyle = cols.red; x.lineWidth = 2; x.globalAlpha = .45;
+        for (let i = 0; i < nL; i++) {
+          const ly = Math.round(by + 6 + (bh - 12) * (i + .5) / nL), len = 12 + (i % 3) * 8, lx = startX + sPx - 6 - off - (i % 2) * 6;
+          x.beginPath(); x.moveTo(Math.round(lx), ly); x.lineTo(Math.round(lx - len), ly); x.stroke();
+        }
+        x.globalAlpha = 1;
+      }
       x.fillStyle = cols.beam;
       x.beginPath(); x.arc(px, py, 5, 0, Math.PI * 2); x.fill();
       x.strokeStyle = cols.text; x.lineWidth = 1.4; x.stroke();
@@ -154,16 +180,16 @@
       // Beschriftung d/s/e
       x.font = 'italic 15px "STIX Two Text", serif';
       x.fillStyle = cols.ink;
-      x.fillText('d', startX + sPx + bw + 5, by + bh / 2 + 5);
+      x.fillText('d', Math.min(startX + sPx + bw + 5, x0 + w - 14), by + bh / 2 + 5);
       if (moving && sPx > 18) {
         x.strokeStyle = cols.red; x.fillStyle = cols.red; x.lineWidth = 1.8;
         x.beginPath(); x.moveTo(startX, by + bh + 13); x.lineTo(startX + sPx, by + bh + 13); x.stroke();
         x.beginPath(); x.moveTo(startX + sPx, by + bh + 13); x.lineTo(startX + sPx - 7, by + bh + 9); x.lineTo(startX + sPx - 7, by + bh + 17); x.closePath(); x.fill();
         x.font = 'italic 14px "STIX Two Text", serif';
-        x.fillText('s = v·Δt″', startX + Math.max(2, sPx / 2 - 26), by + bh + 29);
+        x.fillText('s = v·Δt″', Math.max(x0 + 4, Math.min(startX + sPx / 2 - 26, x0 + w - 62)), by + bh + 29);
         x.font = 'italic 13px "STIX Two Text", serif';
         x.fillStyle = cols.ink;
-        x.fillText('e = c·Δt″', startX + sPx * .55 + 6, by + bh * .45);
+        x.fillText('e = c·Δt″', Math.max(x0 + 4, Math.min(startX + sPx * .55 + 6, x0 + w - 60)), by + bh * .45);
       }
       // Bewegungspfeile
       if (moving) {
@@ -176,7 +202,7 @@
       }
 
       // Tick-Zähler
-      x.font = '600 14px "Pixelify Sans", monospace';
+      x.font = (flash > 0 ? '600 18px' : '600 14px') + ' "Pixelify Sans", monospace'; // Pop beim Tick (Deko)
       x.fillStyle = moving ? cols.red : cols.ink;
       x.fillText('Ticks: ' + tickCount, x0 + 9, y0 + h - 9);
     }
@@ -189,7 +215,7 @@
     }
 
     let lastTickA = 0, lastTickB = 0, flashA = 0, flashB = 0, uiAcc = 1;
-    /* Jeder Tick ist hörbar: ruhende Uhr links, bewegte rechts im Stereobild. Die Ticks werden 0,1 s im Voraus
+    /* Jeder Tick ist hörbar: jede Uhr auf ihrer Bildschirmseite im Stereobild (A links, B rechts). Die Ticks werden 0,1 s im Voraus
        exakt auf ihren Zeitpunkt gelegt (Simulationszeit / 20 ns pro s), die bewegte Uhr tickt also genau um γ langsamer. */
     const sched = { A: 0, B: 0 }; let lastT = 0;
     function tickSounds() {
@@ -200,7 +226,7 @@
         if (sched[c] * per < T - 2 * per) sched[c] = Math.floor(T / per); // Regler bewegt: neu ansetzen
         for (let n = sched[c] + 1; n * per <= T + 2; n++) { // 2 ns Vorlauf = 0,1 s
           sched[c] = n;
-          Sound.play('w2Tick', { when: Math.max(0, (n * per - T) / 20), pan: moving ? .7 : -.7, pitch: moving ? .84 : 1, force: true });
+          Sound.play('w2Tick', { when: Math.max(0, (n * per - T) / 20), pan: c === 'A' ? -.7 : .7, pitch: moving ? .84 : 1, force: true });
         }
       }
     }
@@ -225,8 +251,8 @@
       const moving = movingClock();
       const phaseA = (T / (rateOf('A') * T0)) % 1;
       const phaseB = (T / (rateOf('B') * T0)) % 1;
-      drawClockPanel(L.x, L.y, L.w, L.h, 'Uhr A · RS2', moving === 'A', phaseA, tickA, moving === 'A' ? -1 : 1);
-      drawClockPanel(R.x, R.y, R.w, R.h, 'Uhr B · RS1', moving === 'B', phaseB, tickB, moving === 'B' ? 1 : -1);
+      drawClockPanel(L.x, L.y, L.w, L.h, 'Uhr A · RS2', moving === 'A', phaseA, tickA, moving === 'A' ? -1 : 1, flashA);
+      drawClockPanel(R.x, R.y, R.w, R.h, 'Uhr B · RS1', moving === 'B', phaseB, tickB, moving === 'B' ? 1 : -1, flashB);
 
       // Ticken markieren
       const mark = (P, on, col) => {

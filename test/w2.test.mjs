@@ -233,3 +233,93 @@ test('Fehlerjagd: Claude bekommt keine Foto-Nummern, die Mitschrift-Zeilen bleib
     }
   });
 });
+
+test('w4-02: Ablenker in der Schularbeit behauptet nicht mehr, ein Lichtsignal sei unmöglich', () => {
+  const b = src('boss.js');
+  assert.match(b, /Kein Signal ist schneller als \$c\$, und kein Körper mit Masse erreicht \$c\$\./);
+  // alter Wortlaut nur noch als Quelle der Fehlerheft-Korrektur
+  assert.equal(b.split('erreicht oder überschreitet die Geschwindigkeit').length - 1, 1);
+  assert.match(b, /Fehlerheft\.correct\('w2'/);
+});
+
+/* Welt-Datei in einer Stub-Umgebung laden: Ambient und Feier müssen sich anmelden */
+function loadW2(level = 'voll') {
+  const defs = {}, bursts = [], plays = [];
+  const ctx = vm.createContext({
+    registerWorld() {}, cssVar: n => '#123456', Math, console, Promise, innerHeight: 800, innerWidth: 400,
+    window: {}, document: { documentElement: { getAttribute: () => '' } },
+    Particles: { define: (t, d) => { defs[t] = d; }, burst: (x, y, t, n, o) => { bursts.push({ x, y, t, n, o }); }, worlds: {} },
+    Fx: { celebrations: {} }, Sound: { register() {}, play: (n, o) => plays.push([n, o]) }
+  });
+  vm.runInContext(fs.readFileSync(new URL('../public/js/w2/w2.js', import.meta.url), 'utf8'), ctx);
+  return { ctx, defs, bursts, plays };
+}
+const fakeCtx = () => { const ops = []; return { ops, set globalAlpha(v) { ops.push(['a', v]); }, set fillStyle(v) {}, fillRect: (...a) => ops.push(a) }; };
+
+test('Ambient: Zahnräder als eigener Partikeltyp, ganzzahlig, dezent', () => {
+  const { ctx, defs } = loadW2();
+  const w = vm.runInContext('Particles.worlds.w2', ctx);
+  assert.equal(w.type, 'w2gear');
+  assert.ok(w.rate > 0 && w.rate <= 2, 'Rate dezent');
+  const d = defs.w2gear, p = { x: 100.4, y: 0, t: 3.3, life: 10 };
+  d.spawn(p);
+  assert.ok(Number.isInteger(p.y) && p.y > 0);
+  const c = fakeCtx(); d.draw(c, p, .5);
+  assert.ok(c.ops.some(o => o.length === 4), 'zeichnet Pixel');
+  for (const o of c.ops.filter(o => o.length === 4)) assert.ok(o.every(Number.isInteger), 'ganzzahlig ' + o);
+  assert.ok(c.ops.filter(o => o[0] === 'a')[0][1] <= .25, 'Alpha dezent');
+  assert.equal(d.step(p, .05), true);
+});
+
+test('Themen-Feier: tickende Uhren, kurz, nur Partikel und Klang', () => {
+  const { ctx, defs, bursts, plays } = loadW2();
+  vm.runInContext('Fx.celebrations.w2(100, 200)', ctx);
+  const clocks = bursts.filter(b => b.t === 'w2clock');
+  assert.equal(clocks.length, 5);
+  const d = defs.w2clock, p = { x: 100, y: 200, t: 0, life: 1 };
+  d.spawn(p, clocks[4].o);
+  assert.ok(p.life <= 1.2, 'höchstens ≈ 1,2 s');
+  assert.ok(p.t >= -.5, 'Verzögerung kurz');
+  assert.ok(Math.max(...clocks.map(b => b.o.delay)) + p.life <= 1.4);
+  assert.ok(plays.every(([n]) => n === 'w2Tick'));
+  // Zeiger springt: zwei Zeitpunkte zeichnen unterschiedliche Pixel
+  const q = { x: 100, y: 200, t: .01, life: 1, ph: 0 }, q2 = { ...q, t: .2 };
+  const a = fakeCtx(), b = fakeCtx(); d.draw(a, q, .1); d.draw(b, q2, .2);
+  assert.notDeepEqual(a.ops.filter(o => o.length === 4), b.ops.filter(o => o.length === 4));
+});
+
+test('Comic: Panels zeichnen sich, Blasen poppen und tippen, Parallaxe, Photon mit Schweif', () => {
+  const c = src('comic.js'), css = fs.readFileSync(new URL('../public/css/w2.css', import.meta.url), 'utf8');
+  assert.match(c, /w2-frame/); assert.match(c, /kk-draw/);
+  assert.match(c, /kk-pop/); assert.match(c, /Typewriter\.run\(bubble/);
+  assert.match(c, /w2-bg/); assert.match(c, /w2-speed/);
+  assert.match(c, /w2-photon/);
+  assert.match(css, /\.panel\.in-r \.w2-bg/);
+  // Hintergrund langsamer als Vordergrund
+  const bg = +css.match(/\.panel\.in-r \.w2-bg \{ --px: (\d+)px/)[1], fg = +css.match(/\.panel\.in-r \.w2-fg \{ --px: (\d+)px/)[1];
+  assert.ok(bg < fg);
+  // Stufen
+  assert.match(css, /data-fx="aus"\][^{]*\.w2-photon/);
+  assert.match(c, /clearTimeout\(popTimer\)/);
+});
+
+test('Simulationen: Deko liest nur, Zeitpunkte und Raten bleiben die der Physik', () => {
+  const lc = src('lightclock.js'); // Tick-Takt: bewegte Uhr tickt um γ langsamer (Periode = rateOf · Eigenzeit)
+  assert.match(lc, /const per = rateOf\(c\) \* T0/);                  // Tickzeit = rateOf · Eigenzeit
+  assert.match(lc, /when: Math\.max\(0, \(n \* per - T\) \/ 20\)/);   // Einsatz exakt auf der Simulationszeit
+  // Deko-Zusätze verändern T/phase nie: keine Zuweisung an T, phase oder sPx in den Deko-Blöcken
+  const trail = lc.slice(lc.indexOf('// Deko: Schweif'), lc.indexOf('x.beginPath(); x.arc(px, py, 5'));
+  assert.doesNotMatch(trail, /\b(T|phase|sPx|beta)\s*[-+]?=[^=]/);
+  assert.match(src('myon.js'), /puff\(/);
+  assert.match(src('train.js'), /Bewegungslinien hinter dem fahrenden Zug/);
+  assert.match(src('errors.js'), /w2-pen/);
+  assert.match(src('gamma.js'), /w2-marker/);
+});
+
+test('Klänge der Welt: Tick und Geiger bleiben phys ohne Variation, Comic-Klänge tonal mit 3 Varianten', () => {
+  const w = src('w2.js');
+  assert.match(w, /Sound\.register\('w2Tick'[\s\S]*cls: 'phys', vary: false/);
+  assert.match(w, /Sound\.register\('w2Geiger'[\s\S]*cls: 'phys', vary: false/);
+  assert.match(w, /w2SpeakZ[\s\S]*tonal: true, variants: 3/);
+  assert.match(w, /w2SpeakE[\s\S]*tonal: true, variants: 3/);
+});
