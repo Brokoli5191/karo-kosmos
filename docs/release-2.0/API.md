@@ -70,6 +70,7 @@ Regel: Deko verfälscht nie Simulationswerte (eigene Ebene, nur Lesen aus dem Si
 ### 6a. CSS-Bausteine (ui.css)
 - `.kk-draw` auf SVG-Strichen mit `pathLength="1"`: Linie zeichnet sich (`--d` = Verzögerung). `.kk-fill`: Füllung folgt dem Umriss. `.kk-pop`: Blase/Zettel poppt mit Feder auf (`--pop-origin`, Standard `15% 100%` = Zipfel unten links). Stufen sind eingebaut (dezent: nur Einblenden, aus: sofort).
 - Regler federn automatisch: jeder `input[type=range]` bekommt beim Anfassen `--th: 1.2` (Griff wächst) und federt beim Loslassen zurück. Nichts zu tun; eigene Griff-Transforms nicht überschreiben.
+- Regler ticken beim Ziehen (20 Rasterstufen). Ein Regler, dessen Simulation selbst einen Messklang spielt, setzt `input.dataset.tick = 'off'` (z. B. Lichtuhr), damit sich die Ticks nicht überlagern.
 
 ## 7. Sprechblasen (Schreibmaschine)
 `profSays(html, { scale, who, sprite, over, side, type = true, onNext })` – tippt mit 50 Zeichen/s (dezent 100, „aus“ oder Einstellung „Text sofort“: sofort).
@@ -86,6 +87,8 @@ Regel für Klänge in Simulationen: Die Klasse beschreibt das Timing, nicht den 
 (Ankunft eines Lichtsignals, Uhrtick, Pixel entsteht, Temperaturschwelle), ist `phys` – auch ein reiner Stimmungsklang, weil Drossel, Variation und
 Quantisierung ihn gegen das Bild verschieben würden. Ob ein Klang misst (Takt = Periode, Tonhöhe = Frequenz) oder nur begleitet, steht als
 Beschriftung im Modus („Klang = Messung“ / „Klang = Stimmung“), nicht in der Klasse. Lautstärke regelt `vol` beim Abspielen.
+Rauschen in einem `phys`-Klang ist keine Variation im Sinne der Regel (Tonhöhe und Zeitpunkt bleiben fest).
+`Sound.hold(name, o)`: Dauerklang; endet beim Bildschirmwechsel und Stummschalten, pausiert bei App-Wechsel mit dem Kontext und läuft danach weiter (nicht neu anmelden).
 
 ## 9. Musik
 `Music.start() · Music.setEnabled(on) · Music.setVolume(v) · Music.theme(id) · Music.mood('calm'|'normal'|'lively'|'exam') · Music.reward()`
@@ -102,6 +105,9 @@ Moduskarte darf `music: 'calm' | 'normal' | 'lively'` tragen (sonst: comic/spick
 Welt neu geschafft = Fanfare + `Fx.celebrate(wN)` + Musik-Belohnung. Schularbeit: Trommelwirbel, Punkte zählen hoch, Note als Pixel-Stempel.
 Dafür muss die Boss-Meldung das Format `… X von N Punkten (Note (n)) …` behalten (alle Welten tun das). Meldung und Knöpfe sind sofort da.
 Welten bauen keinen eigenen Abschluss-Dialog und kein eigenes Konfetti.
+Oben steht ein Banner je Ausgang (`Modus geschafft!`, `Welt geschafft!`, `Schularbeit geschafft!`, bei Note 5 `Abgegeben`), darunter Fehlversuche und
+beste Serie (aus `kk-mode-done`; nur wenn eins davon ≠ 0, nicht bei der Schularbeit). Neue Formeln: Karo hält die Rolle hoch, nach 1,5 s fliegt sie
+ins Formelheft oben rechts (`.fbook-top` pulsiert).
 Die Themen-Feier (`Fx.celebrations.wN`) zündet der Kern bei **jedem** Abschluss mit Sternen (wenn der letzte Stern landet) und bei Welt geschafft;
 Schularbeit: Note 1–2 Themen-Feier, Note 1 zusätzlich `Fx.fireworks()`, Note 5 Aufmunterung (Prof winkt) und Knopf „Nochmal!“.
 Die Schularbeit bekommt oben automatisch das Versus-Intro (Prof gegen Spielfigur, `.boss-vs`); die Welt baut keins.
@@ -116,18 +122,22 @@ Icons: `SPR['e_' + id]`, 16×16, Gruppe `orden`. Noch nicht erreichte Erfolge ze
 |---|---|---|
 | `ersterModus` | Erster Schritt | ersten Modus abgeschlossen |
 | `ersteWelt` | Weltenbummler | erste Welt vollständig (alle Modi mit Sternen + Boss) |
+| `weltSterne` | Volle Welt | alle Sterne einer Welt |
 | `alleWelten` | Kosmos-Kenner | alle 9 Welten vollständig |
 | `serie10` | Lauf | 10 richtige Antworten in Folge |
 | `serie25` | Unaufhaltsam | 25 richtige Antworten in Folge |
 | `fehlerfrei` | Sauber gearbeitet | einen Modus ohne Fehler abgeschlossen |
+| `lichtgeschwindigkeit` | Lichtgeschwindigkeit | Labor/Übung < 2 min, ohne Fehler, 3 Sterne |
 | `sehrGut` | Sehr gut | eine Schularbeit (Boss) mit Note 1 |
 | `auszeichnung` | Mit ausgezeichnetem Erfolg | alle 9 Schularbeiten mit Note 1 |
 | `zweiterAnlauf` | Zweiter Anlauf | eine Schularbeit bestanden, die vorher „Nicht genügend“ war |
 | `aufgeraeumt` | Aufgeräumt | 5 Einträge im Fehlerheft erledigt |
+| `heftSauber` | Heft sauber | Fehlerheft ganz geleert |
 | `sternsammler` | Sternsammler | die Hälfte aller Sterne |
 | `sternenhimmel` | Sternenhimmel | alle Sterne |
 | `leseratte` | Leseratte | alle Comics fertig gelesen |
 | `spickzettel` | Spickzettel-Sammlung | alle Spickzettel freigeschaltet |
+| `formelsammler` | Formelsammler | jede Formel geübt (ihr Modus geschafft) |
 | `kitzlig` | Kitzlig | Prof. Gamma 10-mal angetippt |
 | `nachtschicht` | Nachtschicht | nach 22 Uhr einen Modus abgeschlossen |
 | `ohrwurm` | Ohrwurm | 10 Minuten mit Musik gespielt |
@@ -137,3 +147,10 @@ Das Heft speichert Kopien der Aufgaben. Wer einen Aufgabentext korrigiert, melde
 `Fehlerheft.correct('wN', [['alter Wortlaut', 'neuer Wortlaut'], …])` – wirkt beim Anzeigen und Wiederholen auf alle Textfelder
 gespeicherter Einträge dieser Welt (auch Optionen, Warum-Texte, Schritte). ID und Speicher bleiben unverändert. Zahlen-Antworten
 (`answer`) werden nicht umgeschrieben; ändert sich eine, meldet die Welt das dem Lead.
+
+## 13. Titel und Welt-Titelkarte
+`Title.show(onDone)` – Titelbild einmal pro Sitzung (`sessionStorage 'kk.title'`), danach `onDone` sofort. Jeder Tipp oder jede Taste startet,
+schaltet Ton und Musik frei (Gesten-Regel) und blendet aus; nichts blockiert länger als dieser eine Tipp. `main.js` ruft es vor der Ton-Frage.
+Weltseite: Kommt man von der Karte, poppt das Weltmotiv auf und der Titel unterstreicht sich (`.wh-card`, `.wh-line`); bei Zurück oder
+Direktaufruf steht alles sofort da. Welten bauen keinen eigenen Kopf.
+

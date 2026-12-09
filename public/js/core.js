@@ -882,7 +882,7 @@ const Sound = (() => {
   }
   /**
    * Dauerklang (Sirene, Wind, Rollen). fn(K) baut den Graph und gibt { set(params), stop(t) } zurück.
-   * Endet von selbst beim Bildschirmwechsel und beim Stummschalten.
+   * Endet von selbst beim Bildschirmwechsel und beim Stummschalten; im Hintergrund pausiert er mit dem Kontext und läuft danach weiter.
    */
   function hold(name, o = {}) {
     const def = REG[name];
@@ -949,7 +949,8 @@ const Sound = (() => {
     document.addEventListener('keydown', first, { capture: true });
     document.addEventListener('visibilitychange', () => {
       if (!ctx) return;
-      if (document.hidden) { stopHolds(); if (ctx.state === 'running') ctx.suspend().catch(() => {}); }
+      // Dauerklänge bleiben stehen und laufen nach der Rückkehr weiter (Kontext pausiert nur), statt dass jede Welt sie neu anmelden muss
+      if (document.hidden) { if (ctx.state === 'running') ctx.suspend().catch(() => {}); }
       else resume();
     });
   }
