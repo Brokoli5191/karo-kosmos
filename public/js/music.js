@@ -134,6 +134,13 @@ const Music = (() => {
       padC: 62, padCut: 1300, padAtk: .6, L: { pad: [1, .55], bass: [.9, .6], arp: [.85, .55], motif: [.8, .5] },
       bass: [2, 6, 1, 6], arp: { inst: 'harp', base: 62, pats: ['alberti', 'up'] },
       motif: { inst: 'harp', p: .32, reg: 74, notes: [[0, 0, 1], [1, 1, 1], [2, 2, 1], [3, 0, 1], [4, 4, 2], [6, 3, 2], [8, 2, 4]] }, tex: [], sparkle: 'harp'
+    },
+    /* Welt 10: Prüfungsraum. Ruhig und konzentriert: langsam, gedämpfte Flächen, sparsame Klavier-Brechungen, Motiv aus Welt-1-Glöckchen */
+    w10: {
+      name: 'Prüfungsraum', tonic: 1, mode: 'ionisch', bpm: 62, swing: 0, sev: .2, prog: 'dur',
+      padC: 61, padCut: 950, padAtk: 1.4, keysCut: 1700, L: { pad: [1, .7], bass: [.8, .55], arp: [.45, .35], motif: [.7, .5] },
+      bass: [0, 1, 3], arp: { inst: 'keys', base: 61, pats: ['alberti', 'broken'] },
+      motif: { inst: 'bell', p: .2, reg: 77, notes: [[0, 2, 4], [4, 4, 4], [8, 3, 2], [10, 1, 6]] }, tex: [], sparkle: 'keys'
     }
   };
   const IDS = Object.keys(THEMES);

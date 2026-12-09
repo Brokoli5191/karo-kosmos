@@ -35,6 +35,10 @@ public/            statische Dateien (werden 1:1 ausgeliefert, kein Build-Schrit
   js/w4/*.js       Welt 4: Garage, Sternreise, Zwillinge, Rezept für Verknüpfungsaufgaben; physics.js (KKLink) in Node testbar
   js/w5/ … w9/     Welt 5 Doppler-Effekt, 6 Sehen und Messen, 7 Strahlung und Sterne, 8 Bezugssysteme und Drehung, 9 Weltbilder;
                    je physics.js (Node-testbar), sprites.js, kit.js bzw. draw.js
+  js/review.js     Aufgaben-Pools für die Wiederholung: registerReview(wid, pool), Prüfung (KKReview.check), Rundenwahl
+                   (pickRound, pickMemo), Gewichte aus Fehlerheft, Sternen und Pause (Review)
+  js/w10/*.js      Welt 10 „Generalprobe“: nur Wiederholung aus den Pools der Welten 1–9 (Blitzrunde, Formel-Memory,
+                   Stimmt’s?, Rechen-Mix, Generalprobe mit Schwachstellen-Karte, Alle Spickzettel)
   manifest.webmanifest, icons/   PWA (kein Service Worker, damit Updates sofort ankommen)
 src/worker.js      Worker: /api/* (Login, Fortschritt, Reset) mit eigener Prüfung des Access-JWT
 test/              node --test (Merge-Regeln, Sync mit zwei Geräten, Eingaben/Einheiten, UI-Bausteine ohne DOM,
@@ -46,6 +50,7 @@ scripts/perf-check.cjs      Long Tasks und Bildrate bei Musik + Effekten (360×7
 scripts/music-check.cjs     rendert jedes Musik-Thema offline: Pegel, Clipping, Wiederholung, Ducking, Musik-Box
 scripts/sprite-check.cjs    Frame-Animationen ohne Browser: Pflicht-Animationen je Figur, Frame-Größen, Paletten
 scripts/sharp-check.cjs     Sprites bei DPR 1–3 (auch 1,5 und 2,625): keine Mischfarben im Inneren
+scripts/review-check.cjs    Pools aller Welten: Schlüssel, Toleranzen, Einheiten, Memory-Eindeutigkeit, 200 Runden je Welt-10-Modus
 docs/release-2.0/API.md     Kern-API für Animation, Ton, Musik, Sprites, Fortschritt (Vertrag für neue Welten)
 wrangler.jsonc     Worker + Static Assets, /api/* läuft immer zuerst durch den Worker
 ```
@@ -70,6 +75,7 @@ wrangler.jsonc     Worker + Static Assets, /api/* läuft immer zuerst durch den 
 - **Musik:** Welten rufen `Music` nicht selbst auf. Die Moduskarte darf `music: 'calm' | 'normal' | 'lively'` tragen, Thema, Stimmung, Signatur und Belohnung setzt der Kern.
 - **Grafik und Klang sind synthetisiert:** Pixel-Sprites als Daten in `js/sprites/*.js` bzw. `wN/sprites.js`, Klänge und Musik mit der Web-Audio-API. Keine fremden Bild- oder Audiodateien.
 - **Fehlerheft:** Aufgaben über `mcq`, `numq`, `orderq` oder `gapq` kommen von selbst wieder, auch Zufallsaufgaben mit ihren Werten. Dafür müssen die Aufgabendaten reine Daten sein. Funktionen (z. B. `checks`) fallen beim Wiederholen weg.
+- **Wiederholung (Welt 10):** Jede Welt meldet in `wN.js` ihren Pool mit `registerReview(wid, { mcq, num, order, gap, statements, explain })` an. Die Einträge sind dieselben Datenarrays, die der Modus selbst benutzt (keine Kopie), jeweils mit dem Quellmodus `m`. Zufallsaufgaben als Generator `{ gen: () => numq-Daten }`. Neue Texte (wahre Fassung einer Fehlerjagd-Aussage, Memory-Bedeutung) tragen `origin: 'abgeleitet'`. Gleiche Formeln in mehreren Welten teilen sich eine `memoGroup`. `scripts/review-check.cjs` muss grün sein.
 - Version und Changelog in `public/js/core.js` hochzählen.
 - Beispiele aus dem Schulbuch: Liegen keine Fotos der Buchseiten im Projekt, wird ein Standardbeispiel gebaut und im Spiel als „Standardbeispiel“ gekennzeichnet (Welt 4: Garage, Sternreise, Station).
 
@@ -135,4 +141,8 @@ node scripts/sprite-check.cjs --strict
 
 ```bash
 KK_URL=http://localhost:8765/ node scripts/music-check.cjs
+```
+
+```bash
+KK_URL=http://localhost:8765/ node scripts/review-check.cjs
 ```

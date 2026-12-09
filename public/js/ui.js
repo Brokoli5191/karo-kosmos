@@ -682,9 +682,11 @@ function sortable(list, { onChange } = {}) {
 }
 
 /* ---------------- Abschluss eines Modus ---------------- */
-function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
+function finishMode(worldId, modeId, stars, { msg = '', fail = false } = {}) {
   const w = WORLDS[worldId];
   const m = w.modes.find(x => x.id === modeId);
+  // fail: unter der Sternschwelle (Welt 10). Nichts wird gespeichert, kein Stern, „Nochmal!“ wie bei „Nicht genügend“.
+  if (fail) stars = 0;
   // Modi ohne Sterne (Bonus) zeigen keine. Sonst kostet jede gezeigte Lösung einen Stern (bis 0). Die Schularbeit wertet das selbst über Punkte.
   const starless = m.stars === false;
   const shown = Progress.reveals(worldId, modeId);
@@ -694,23 +696,24 @@ function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
     Store.data.parts[Progress.revealKey(worldId, modeId)] = { t: Date.now() };
   }
   const worldWasDone = worldComplete(worldId);
-  const res = Progress.complete(worldId, modeId, stars);
+  const res = fail ? { firstTime: false, improved: false, stars: 0, newFormulas: [] } : Progress.complete(worldId, modeId, stars);
   if (typeof FbDock !== 'undefined') FbDock.refresh();
   // Klang: Schularbeit = Trommelwirbel, Punkte zählen hoch, die Note knallt als Pixel-Stempel (dann Noten-Jingle);
   // Welt neu geschafft = lange Fanfare, sonst kurze. Danach je Stern ein Ping (1-2-3 aufsteigend), bei neuer Formel Item-Get.
   // Nichts davon hält auf: Meldung (mit Note) und Knöpfe sind sofort da.
   const grade = modeId === 'boss' ? +((/\((\d)\)/.exec(msg) || [])[1] || 0) : 0;
+  const flop = grade === 5 || (fail && !grade);
   const bm = grade ? /([\d.,]+) von (\d+) Punkten/.exec(msg) : null;
   const worldNow = !worldWasDone && worldComplete(worldId);
   const lv = Fx.level(), still = lv === 'aus';
   const roll = grade ? (still ? 0 : lv === 'dezent' ? .55 : 1.1) : 0;
   if (grade && roll) Sound.play('drumroll', { dur: roll });
-  Sound.play(grade ? 'grade' : worldNow ? 'worldDone' : 'modeDone', { grade, when: roll });
-  Haptics.buzz('modeDone');
+  Sound.play(grade || fail ? 'grade' : worldNow ? 'worldDone' : 'modeDone', { grade: grade || (fail ? 5 : 0), when: roll });
+  if (!fail) Haptics.buzz('modeDone');
   const shownStars = starless ? 0 : stars;
   const t0 = grade ? roll + (grade <= 2 ? .8 : .55) : worldNow ? 1.5 : 1.05;
   // Sterne starten leer und füllen sich einzeln, wenn der fliegende Stern landet (Ping + Summen genau dann)
-  const starBox = starless ? null : h('div', { html: starsHTML(0, 3, true) });
+  const starBox = starless || (fail && !grade) ? null : h('div', { html: starsHTML(0, 3, true) });
   const slots = starBox ? $$('img', starBox) : [];
   for (let k = 1; k <= shownStars; k++) {
     const at = t0 + (k - 1) * .28;
@@ -731,8 +734,8 @@ function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
   const tF = t0 + shownStars * .28 + .1;
   const formulas = allFormulas().filter(f => res.newFormulas.includes(f.id));
   if (formulas.length) Sound.play('itemGet', { when: tF });
-  if (!grade) Fx.confetti();
-  Figures.cheer();
+  if (!grade && !fail) Fx.confetti();
+  if (!fail) Figures.cheer();
   const fBlocks = formulas.map(f => h('div', { html: `<b>${esc(f.title)}</b>${f.tex ? TeX.block(f.tex) : f.text ? `<div class="ftext">${rich(f.text)}</div>` : ''}` }));
   fBlocks.forEach((el, i) => Fx.writeIn(el, Math.round(tF * 1000) + i * 250));
   if (worldNow) Fx.pendingWorld = worldId; // Karte zeichnet beim nächsten Besuch den Weg zur nächsten Welt
@@ -762,7 +765,7 @@ function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
   }
   // Nicht genügend: Prof muntert auf (winkt, hüpft), dazu „Nochmal!“ – die Schularbeit beginnt von vorn
   let cheerBox = null, cheer = null;
-  if (grade === 5) {
+  if (flop) {
     const fig = frag(Sprites.img('prof', 3, { alt: '' }));
     cheerBox = h('div', { class: 'cheer-up row' }, fig, h('p', { class: 'cheer-txt' }, 'Kopf hoch! Beim zweiten Anlauf sitzt es. Schau vorher noch ins Fehlerheft.'));
     cheer = () => {
@@ -770,6 +773,7 @@ function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
       Anim.play(fig, 'prof.wave', { onEnd: () => { if (fig.isConnected && Anim.has('prof.jump')) Anim.play(fig, 'prof.jump'); } });
     };
     if (still) cheer = null;
+    else if (fail && !grade) setTimeout(() => cheer && cheer(), 450);
   }
   // Neue Formel = Item-Fund: Karo hält die Schriftrolle über den Kopf (Glanz, Funken), danach fliegt sie ins Formelheft
   const scroll = formulas.length ? frag(Sprites.img('itScroll', 4, { alt: '' })) : null;
@@ -797,14 +801,15 @@ function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
   }, Math.round(tF * 1000));
   if (worldNow) setTimeout(() => Fx.celebrate(worldId), Math.round(t0 * 1000));
   // Musik-Belohnung: 8 Takte Zusatzstimme nach jedem geschafften Modus (nicht nach „Nicht genügend“)
-  if (typeof Music !== 'undefined' && Music.reward && grade !== 5) setTimeout(() => Music.reward(), Math.round((t0 + .9) * 1000));
+  if (typeof Music !== 'undefined' && Music.reward && !flop) setTimeout(() => Music.reward(), Math.round((t0 + .9) * 1000));
   const detail = { world: worldId, mode: modeId, stars: shownStars, firstTime: !!res.firstTime, grade, mistakes: run.miss, bestStreak: run.best, ms: Date.now() - run.t0 };
-  setTimeout(() => {
+  // Nicht geschafft zählt nicht als Abschluss; nur die Generalprobe meldet sich (Note, Orden nach der Prüfung)
+  if (!fail || grade) setTimeout(() => {
     document.dispatchEvent(new CustomEvent('kk-mode-done', { detail }));
     if (worldNow) document.dispatchEvent(new CustomEvent('kk-world-done', { detail: { world: worldId } }));
   }, 0);
   const box = h('div', { class: 'modal tape stack center fx-page' },
-    h('h2', { class: 'clear-banner pixel' }, grade === 5 ? 'Abgegeben' : grade ? 'Schularbeit geschafft!' : worldNow ? 'Welt geschafft!' : 'Modus geschafft!'),
+    h('h2', { class: 'clear-banner pixel' }, grade === 5 ? 'Abgegeben' : fail ? 'Noch nicht geschafft' : grade ? (m.doneTitle || 'Schularbeit geschafft!') : worldNow ? 'Welt geschafft!' : 'Modus geschafft!'),
     gradeBox,
     starBox,
     statBox,
@@ -817,8 +822,8 @@ function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
       ...fBlocks
     ) : null,
     h('div', { class: 'row', style: { justifyContent: 'center' } },
-      grade === 5 ? h('button', { class: 'btn primary', onclick: () => { Overlay.closeAll(); Router.go(worldId + '-' + modeId); } }, 'Nochmal!') : null,
-      h('button', { class: 'btn' + (grade === 5 ? '' : ' primary'), onclick: () => Router.back(worldId) }, 'Zur Welt ' + w.num),
+      flop ? h('button', { class: 'btn primary', onclick: () => { Overlay.closeAll(); Router.go(worldId + '-' + modeId); } }, 'Nochmal!') : null,
+      h('button', { class: 'btn' + (flop ? '' : ' primary'), onclick: () => Router.back(worldId) }, 'Zur Welt ' + w.num),
       formulas.length ? h('button', { class: 'btn', onclick: () => Router.go('formelheft') }, 'Formelheft') : null,
       h('button', { class: 'btn ghost', onclick: () => Overlay.closeAll() }, 'Hier bleiben')
     )
@@ -1457,7 +1462,8 @@ function askText(question, card = null, { full = false } = {}) {
   const own = String(question || '').trim();
   const a = card && card._ask ? card._ask : null;
   const m = Help.cur || {};
-  const w = Help.where && Help.where.world;
+  // Thema: Quellwelt der Karte (Welt 10 mischt Aufgaben aus Welt 1 bis 9), sonst die Welt des Bildschirms
+  const w = (a && a.world && typeof WORLDS !== 'undefined' && WORLDS[a.world]) || (Help.where && Help.where.world);
   const cut = (x, n) => (x.length > n ? x.slice(0, Math.max(0, n - 1)) + '…' : x);
   // Regler-Werte des Modus nur, wenn die Karte nicht ausdrücklich ohne sie auskommt (lab: false)
   const vals = Object.assign({}, a && a.lab === false ? {} : (m.values || {}), (a && a.values) || {});

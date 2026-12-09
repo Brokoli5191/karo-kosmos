@@ -63,6 +63,7 @@ const Fehlerheft = (() => {
   function describe(container) {
     if (!container) return null;
     const card = (container.closest && container.closest('.q-card')) || container;
+    if (card._feSkip) return null; // z. B. Formel-Memory: ein Fehlzug ist keine Aufgabe
     const wh = typeof Help !== 'undefined' ? Help.where : null;
     const w = card._feW || (wh && wh.world && wh.world.id);
     const m = card._feM || (wh && wh.mode && wh.mode.id);

@@ -55,7 +55,11 @@ Router.add('karte', root => {
       h('h1', { class: 'logo' }, h('span', { class: 'l1' }, 'KARO'), h('span', { class: 'amp' }, '&'), h('span', { class: 'l2' }, 'KOSMOS')),
       h('p', { class: 'muted sub' }, 'Mein Physik-Lernheft für die Schularbeit')
     ),
-    h('div', { class: 'row tools' }, musicBtn(), soundBtn(), themeBtn)
+    h('div', { class: 'row tools' }, musicBtn(), soundBtn(), themeBtn),
+    // Schnellstart: „heute nur 5 Minuten“ = direkt eine Blitzrunde aus Welt 10
+    isWorldPlayable('w10') && WORLDS.w10.modes.some(m => m.id === 'blitz' && m.render) ? h('div', { class: 'row map-quick' },
+      h('button', { class: 'btn primary', type: 'button', onclick: () => { Sound.play('book'); Router.go('w10-blitz'); } },
+        frag(Sprites.img('w10Blitz', 2, { alt: '' })), 'Schnell wiederholen')) : null
   );
 
   const curWorld = (WORLD_INDEX.find(wi => isWorldPlayable(wi.id) && !worldComplete(wi.id)) || {}).id;
@@ -307,8 +311,9 @@ Router.add('world', (root, p) => {
   // Welt von der Karte aus geöffnet: Titelkarte schreibt sich, das Weltmotiv springt auf, der Strich darunter zieht sich
   const stk = Router.stack, fresh = document.getElementById('app').dataset.turn === 'fwd' && stk[stk.length - 2] === 'karte';
   const wi = WORLD_INDEX.find(x => x.id === w.id);
-  const motif = wi ? frag(Sprites.img(wi.icon, 4, { alt: '' })) : null;
-  if (motif && fresh && Fx.on() && typeof Anim !== 'undefined' && Anim.has(wi.icon + '.loop')) setTimeout(() => motif.isConnected && Anim.play(motif, wi.icon + '.loop', { loop: true }), 500);
+  const mot = wi ? (wi.motif && SPR[wi.motif] ? wi.motif : wi.icon) : null;   // eigenes Weltmotiv (Welt 10), sonst das Kartenbild
+  const motif = mot ? frag(Sprites.img(mot, 4, { alt: '' })) : null;
+  if (motif && fresh && Fx.on() && typeof Anim !== 'undefined' && Anim.has(mot + '.loop')) setTimeout(() => motif.isConnected && Anim.play(motif, mot + '.loop', { loop: true }), 500);
   root.append(
     topbar({ title: `Welt ${w.num}`, sub: w.full, back: 'karte', backLabel: 'Karte', right: fbookBtn() }),
     h('div', { class: 'world-head stack' + (fresh ? ' wh-fresh' : '') },
@@ -339,7 +344,7 @@ Router.add('world', (root, p) => {
         <span class="nr">Modus ${i + 1}</span>
         <h3>${esc(m.title)}</h3>
         <span class="desc">${rich(locked ? (m.lockedText || 'Noch gesperrt.') : m.desc)}</span>
-        ${m.stars ? `<span>${starsHTML(pr.stars || 0)}</span>` : ''}
+        ${m.stars || m.mins ? `<span class="mc-foot">${m.stars ? starsHTML(pr.stars || 0) : ''}${m.mins ? `<span class="mins">ca. ${m.mins} min</span>` : ''}</span>` : ''}
       </span>
       ${pr.done ? '<span class="badge">geschafft</span>' : ''}`;
     card.addEventListener('click', () => {
@@ -407,12 +412,12 @@ Router.add('mode', (root, p) => {
   const ctx = {
     world: w, mode: m,
     setHelp: o => Help.set(o),
-    finish: (stars, msg) => finishMode(w.id, m.id, stars, { msg }),
+    finish: (stars, msg, o = {}) => finishMode(w.id, m.id, stars, Object.assign({ msg }, o)),
     part: k => Progress.part(w.id, m.id, k),
     setPart: (k, v) => Progress.setPart(w.id, m.id, k, v),
     done: () => Progress.isDone(w.id, m.id)
   };
-  if (m.id === 'boss') body.before(bossIntro());
+  if (m.id === 'boss') body.before(bossIntro(m.vs));
   return m.render(body, ctx);
 });
 
@@ -437,11 +442,11 @@ Router.after.push(raw => {
 });
 
 /** Schularbeit-Intro im Versus-Stil: Prof gegen Spielfigur, kurzer Trommelwirbel, Stempel. Reine Kopfzeile, die Aufgaben darunter sind sofort bedienbar. */
-function bossIntro() {
+function bossIntro(title = 'SCHULARBEIT') {
   const lv = Fx.level();
   const band = h('div', { class: 'boss-vs', 'aria-hidden': 'true' },
     h('span', { class: 'vs-fig vs-l', html: Sprites.img('prof', 3, { alt: '' }) }),
-    h('span', { class: 'vs-title pixel' }, 'SCHULARBEIT'),
+    h('span', { class: 'vs-title pixel' }, title),
     h('span', { class: 'vs-fig vs-r', html: `<span class="vs-flip">${Sprites.img('karo', 3, { alt: '' })}</span>` }));
   if (lv !== 'aus') {
     const roll = lv === 'dezent' ? .3 : .55;

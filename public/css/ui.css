@@ -524,6 +524,8 @@ textarea.answer {
 .mode-card .nr { font-family: var(--font-pixel); color: var(--red); font-size: .8rem; letter-spacing: .05em; }
 .mode-card h3 { color: var(--ink); }
 .mode-card .desc { color: var(--pencil); line-height: 1.3; }
+.mode-card .mc-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.mode-card .mins { font-family: var(--font-pixel); font-size: .75rem; color: var(--pencil); letter-spacing: .04em; white-space: nowrap; }
 .mode-card.locked { cursor: not-allowed; }
 .mode-card.locked .ico, .mode-card.locked h3, .mode-card.locked .desc { opacity: .5; filter: grayscale(1); }
 .mode-card .badge {

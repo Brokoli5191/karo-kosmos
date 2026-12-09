@@ -82,7 +82,7 @@ const Title = (() => {
 const Onboard = (() => {
   const NOTES = [
     { icon: 'mpFlag', title: 'Die Weltkarte',
-      text: 'Neun Welten warten auf dich. Jede beginnt mit einem Comic, dann kommen Übungen und Labore, am Ende die Schularbeit. Tipp eine Welt an, und Karo geht hin.' },
+      text: 'Neun Welten warten auf dich. Jede beginnt mit einem Comic, dann kommen Übungen und Labore, am Ende die Schularbeit. Am Ende des Pfads wartet die Generalprobe zum Wiederholen. Tipp eine Welt an, und Karo geht hin.' },
     { icon: 'fbook', title: 'Das Formelheft',
       text: 'Schaffst du eine Übung, bekommst du ihre Formel. Alle Formeln sammelst du im Formelheft – aufschlagen kannst du es jederzeit.' },
     { icon: 'prof', title: 'Fehlerheft und Frag Claude',

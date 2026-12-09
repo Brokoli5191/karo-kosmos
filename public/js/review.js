@@ -155,8 +155,10 @@
       (byW[e.w] = byW[e.w] || new Map()).set(e.key, e);   // doppelte Kennung zählt einmal
     }
     const out = [], used = new Set(), perW = {};
+    // Gleicher Fragetext aus zwei Modi (z. B. Comic und Schularbeit) zählt in einer Runde nur einmal
+    const sig = e => { const t = e.item && typeof e.item.q === 'string' ? e.item.q : ''; return t ? 'q:' + t.toLowerCase().replace(/<[^>]*>|[^a-z0-9äöüß]+/g, ' ').trim() : e.key; };
     const cand = w => {
-      const all = byW[w] ? [...byW[w].values()].filter(e => !used.has(e.key)) : [];
+      const all = byW[w] ? [...byW[w].values()].filter(e => !used.has(e.key) && !used.has(sig(e))) : [];
       const fresh = all.filter(e => !recent.has(e.key));
       return fresh.length ? fresh : all;
     };
@@ -165,7 +167,7 @@
       const i = draw(c, weightItem, rng);
       if (i < 0) return false;
       const e = c[i];
-      used.add(e.key); out.push(e); perW[w] = (perW[w] || 0) + 1;
+      used.add(e.key); used.add(sig(e)); out.push(e); perW[w] = (perW[w] || 0) + 1;
       return true;
     };
     const have = Object.keys(byW);
@@ -316,8 +318,7 @@
       const seen = mem().seen || {}, now = Date.now();
       return e => {
         let wt = 1;
-        const id = Review.feId(e);
-        if (id && fe.has(id)) wt += 4;
+        if (Review.feIds(e).some(id => fe.has(id))) wt += 4;
         const t = seen[e.key];
         wt += t ? .1 * Math.min(20, (now - t) / DAY) : 1;
         return wt;
@@ -330,6 +331,14 @@
       e._fe = kind && typeof Fehlerheft !== 'undefined' && !(e.k === 'num' && typeof e.item.gen === 'function')
         ? Fehlerheft.idOf(e.w, e.m, kind, data(e.item)) : null;
       return e._fe;
+    },
+    /** Auch in der Schularbeit gesehen: dort steht der Fehler unter dem Modus „boss“ */
+    feIds(e) {
+      if (e._fes !== undefined) return e._fes;
+      const id = Review.feId(e), out = id ? [id] : [];
+      if (id && e.m !== 'boss') out.push(Fehlerheft.idOf(e.w, 'boss', FE_KIND[e.k], data(e.item)));
+      e._fes = out;
+      return out;
     },
     _mem: mem
   };

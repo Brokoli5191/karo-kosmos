@@ -28,7 +28,11 @@ const Erfolge = (() => {
     { id: 'formelsammler', title: 'Formelsammler', how: 'Sammle alle Formeln für dein Formelheft.' },
     { id: 'kitzlig', title: 'Kitzlig', how: 'Tippe Prof. Gamma 10-mal an.' },
     { id: 'nachtschicht', title: 'Nachtschicht', how: 'Schließe nach 22 Uhr einen Modus ab.' },
-    { id: 'ohrwurm', title: 'Ohrwurm', how: 'Spiele 10 Minuten mit Musik.' }
+    { id: 'ohrwurm', title: 'Ohrwurm', how: 'Spiele 10 Minuten mit Musik.' },
+    { id: 'blitzmerker', title: 'Blitzmerker', how: 'Beantworte in Welt 10 eine Blitzrunde mit 10 von 10.' },
+    { id: 'formelfuchs', title: 'Formelfuchs', how: 'Löse in Welt 10 ein Formel-Memory ohne Fehlzug.' },
+    { id: 'generalprobeSehrGut', title: 'Generalprobe: Sehr gut', how: 'Schreib in Welt 10 die Generalprobe mit „Sehr gut“.' },
+    { id: 'allesGruen', title: 'Alles grün', how: 'Eine Generalprobe über alle neun Welten, in der die Schwachstellen-Karte komplett grün ist.' }
   ];
   const BY = Object.fromEntries(LIST.map(e => [e.id, e]));
   const KEY = 'kk.erfolgZ';

@@ -92,8 +92,8 @@ const IDS = M0.IDS;
 const scaleSet = T => new Set(M0._test.MODES[T.mode].steps.map(s => (s + T.tonic) % 12));
 const pc = m => ((m % 12) + 12) % 12;
 
-test('10 Themen (Karte + 9 Welten), alle 60–80 BPM, eigene Färbung', () => {
-  assert.deepEqual([...IDS], ['karte', 'w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7', 'w8', 'w9']);
+test('11 Themen (Karte + 10 Welten), alle 60–80 BPM, eigene Färbung', () => {
+  assert.deepEqual([...IDS], ['karte', 'w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7', 'w8', 'w9', 'w10']);
   for (const id of IDS) {
     const T = M0.THEMES[id];
     assert.ok(T.bpm >= 60 && T.bpm <= 80, `${id}: ${T.bpm} BPM`);
@@ -110,6 +110,7 @@ test('10 Themen (Karte + 9 Welten), alle 60–80 BPM, eigene Färbung', () => {
   assert.ok(insts('w7').has('drone') && insts('w7').has('glitter'), 'W7 Drone + Sterne');
   assert.equal(M0.THEMES.w8.arp.pats[0], 'circle', 'W8 kreisende Arpeggien');
   assert.ok(insts('w9').has('harp') && M0.THEMES.w9.prog === 'barock', 'W9 Cembalo + barocke Kadenzen');
+  assert.ok(M0.THEMES.w10.bpm <= 64 && M0.THEMES.w10.padCut < 1000 && insts('w10').has('keys'), 'W10 ruhig: langsam, gedämpft, Klavier');
 });
 
 test('score ist deterministisch: gleicher Seed → gleiche Ereignisse, anderer Seed → andere', () => {

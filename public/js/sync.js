@@ -36,7 +36,9 @@ const Sync = (() => {
   }
 
   /** Stand je Bereich, um wichtige von beiläufigen Änderungen zu unterscheiden */
-  const snap = d => ({ modes: JSON.stringify(d.modes), erfolge: JSON.stringify(d.erfolge), epoch: d.epoch, fehler: JSON.stringify(d.fehler) });
+  // Modi nur mit geschafft/Sterne: Ein Durchgang ohne Verbesserung ändert nur „last“ und kommt beim nächsten Upload mit
+  const core = modes => { const o = {}; for (const k of Object.keys(modes || {})) { const v = modes[k] || {}; o[k] = [!!v.done, +v.stars || 0]; } return o; };
+  const snap = d => ({ modes: JSON.stringify(core(d.modes)), erfolge: JSON.stringify(d.erfolge), epoch: d.epoch, fehler: JSON.stringify(d.fehler) });
   function important() {
     const s = snap(Store.data), p = seen || s;
     seen = s;
@@ -44,7 +46,7 @@ const Sync = (() => {
     return s.fehler !== p.fehler && typeof Router !== 'undefined' && KEEP_ROUTES.test(Router.current);
   }
   /** Fehlt dem Server Wichtiges (Abschlüsse, Sterne, Erfolge, Reset)? */
-  const importantDiff = (a, b) => !KKMerge.sameContent({ modes: a.modes, erfolge: a.erfolge, epoch: a.epoch }, { modes: b.modes, erfolge: b.erfolge, epoch: b.epoch });
+  const importantDiff = (a, b) => !KKMerge.sameContent({ modes: core(a.modes), erfolge: a.erfolge, epoch: a.epoch }, { modes: core(b.modes), erfolge: b.erfolge, epoch: b.epoch });
 
   const pausedUntil = () => +meta().pausedUntil || 0;
   const paused = () => pausedUntil() > now();

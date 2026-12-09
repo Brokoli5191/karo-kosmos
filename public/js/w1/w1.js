@@ -35,7 +35,7 @@ registerWorld({
     { id: 'w1-gamma', unlock: 'boot', title: 'Gamma-Faktor', memoGroup: 'gamma',
       tex: 'γ = \\frac{1}{\\sqrt{1 − v^2/c^2}}',
       note: 'Immer $γ ≥ 1$. Bei $v = 0$ ist $γ = 1$, für $v → c$ wächst $γ$ über alle Grenzen.' },
-    { id: 'w1-vl', unlock: 'boot', title: 'Eff. Geschwindigkeit längs',
+    { id: 'w1-vl', unlock: 'boot', memoGroup: 'galilei', title: 'Eff. Geschwindigkeit längs',
       tex: 'c + v \\;\\;\\text{bzw.}\\;\\; c − v',
       note: 'Hinweg mit der Strömung, Rückweg gegen die Strömung.' },
     { id: 'w1-vq', unlock: 'boot', title: 'Eff. Geschwindigkeit quer',

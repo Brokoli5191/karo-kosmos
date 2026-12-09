@@ -219,7 +219,7 @@ async function main() {
       }));
       await p.screenshot({ path: path.join(OUT, `musik-box-${vw}.png`), fullPage: true });
       check(errs.length === 0, `Musik-Box ${vw}px: Konsolenfehler ${errs.slice(0, 2).join(' / ')}`);
-      check(st.themes === 10, `Musik-Box ${vw}px: ${st.themes} Themen-Knöpfe`);
+      check(st.themes === 11, `Musik-Box ${vw}px: ${st.themes} Themen-Knöpfe`);
       check(st.cur === 'w4', `Musik-Box ${vw}px: Thema ${st.cur}`);
       check(st.small.length === 0, `Musik-Box ${vw}px: Tippflächen < 44 px: ${st.small.join(', ')}`);
       check(!st.wide, `Musik-Box ${vw}px: Überbreite`);

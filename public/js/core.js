@@ -7,11 +7,22 @@
 
 const APP = {
   name: 'Karo & Kosmos',
-  version: '2.0.1',
+  version: '2.1.0',
   date: '09.12.2026'
 };
 
 const CHANGELOG = [
+  {
+    v: '2.1.0', date: '09.12.2026', items: [
+      '**Welt 10 „Generalprobe“:** Der letzte Gipfel auf der Weltkarte. Hier kommt kein neuer Stoff, nur Wiederholung aus den Welten 1 bis 9. Alle Fragen stammen aus den Welten selbst, mit ihren Lösungswegen. Prof Gamma ist hier Prüfer.',
+      '**Fünf kurze Modi:** Blitzrunde (10 gemischte Fragen, ein Versuch, ca. 5 min), Formel-Memory (8 Paare Formel und Bedeutung, Zeit und Züge zählen, ca. 3 min), Stimmt’s? (12 Aussagen, „Stimmt.“ oder „Stimmt nicht.“, ca. 3 min), Rechen-Mix (5 Rechnungen aus 5 Welten mit neuen Zahlen, ca. 7 min) und die Generalprobe (kompakte Schularbeit über alle Welten, ca. 20 min). Jede Moduskarte zeigt jetzt, wie lange sie ungefähr dauert.',
+      '**Gezielt üben:** Standardmäßig kommen nur Welten dran, in denen du schon einen Modus geschafft hast, mit „Alle Welten“ alle neun. Was im Fehlerheft steht, was wenige Sterne hat und was du länger nicht geübt hast, kommt öfter. Jede ausgewählte Welt ist in jeder Runde dabei, und was in den letzten zwei Runden dran war, kommt nicht gleich wieder.',
+      '**Schwachstellen-Karte:** Nach der Generalprobe zeigt eine Ampel pro Welt, wo es noch hakt, mit dem Knopf „Hier üben“ direkt zum passenden Modus. Benotet wird wie in jeder Schularbeit, die Musik schweigt.',
+      '**Schnell wiederholen:** Ein Knopf auf der Weltkarte startet sofort eine Blitzrunde, für die fünf Minuten zwischendurch. „Alle Spickzettel“ in Welt 10 führt zu den Spickzetteln der Welten 1 bis 9.',
+      '**Neue Orden:** Blitzmerker (Blitzrunde 10 von 10), Formelfuchs (Memory ohne Fehlzug), Generalprobe Sehr gut und Alles grün (Schwachstellen-Karte komplett grün). Welt 10 hat ein eigenes ruhiges Musikthema und feiert mit Zeugnis-Stempel und Kreidestaub.',
+      '**Kleinigkeiten:** Eine Runde in Welt 10 unter der Sternschwelle zählt als „Noch nicht geschafft“, du kannst gleich nochmal. Ein Modus, den du ohne Verbesserung wiederholst, schickt keinen eigenen Upload mehr an den Server.'
+    ]
+  },
   {
     v: '2.0.1', date: '09.12.2026', items: [
       '**Sync spart:** Dein Fortschritt geht jetzt gesammelt zum Server statt nach jeder Antwort. Geschaffte Modi, Sterne, Orden, ein Zurücksetzen und was du im Fehlerheft erledigst, kommen nach etwa 10 Sekunden an. Zwischenstände, Entwürfe und Reglerwerte reisen mit, wenn du einen Modus verlässt, die Seite schließt oder das Handy weglegst, sonst spätestens nach 5 Minuten. Auf deinem Gerät wird weiterhin alles sofort gespeichert.',

@@ -25,10 +25,10 @@ function load() {
   return Object.assign(vm.runInContext('({ Erfolge, Store, Progress, KKMerge, WORLD_INDEX })', ctx), { done, document, mem });
 }
 
-test('Liste: 21 Orden (Auftrag: 20 bis 30), jede id hat ein Icon in der Orden-Gruppe', () => {
+test('Liste: 25 Orden (Auftrag: 20 bis 30), jede id hat ein Icon in der Orden-Gruppe', () => {
   const { Erfolge } = load();
-  assert.equal(Erfolge.LIST.length, 21);
-  const src = fs.readFileSync(new URL('../public/js/sprites/orden.js', import.meta.url), 'utf8');
+  assert.equal(Erfolge.LIST.length, 25);
+  const src = ['orden.js', 'w10.js'].map(f => fs.readFileSync(new URL('../public/js/sprites/' + f, import.meta.url), 'utf8')).join('\n');
   for (const e of Erfolge.LIST) assert.match(src, new RegExp(`\\be_${e.id}\\s*:`), `Icon e_${e.id} fehlt`);
   assert.match(src, /\borLocked\s*:/);
 });

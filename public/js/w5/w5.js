@@ -54,7 +54,7 @@ registerWorld({
     { id: 'w5-light-a', unlock: 'licht', memoGroup: 'doppler-rel', title: 'Licht: Quelle nähert sich',
       tex: 'λ\' = λ·\\sqrt{\\frac{1 − v/c}{1 + v/c}}',
       note: '**Blauverschiebung**. Als Frequenz: $f\' = f·\\sqrt{\\frac{1 + v/c}{1 − v/c}}$. Ob sich Quelle oder Beobachter bewegt, ist beim Licht egal. Beispiel: $v = 0{,}28\\,c$ ⇒ $λ\' = \\frac{3}{4}·λ$.' },
-    { id: 'w5-z', unlock: 'spektrum', memoGroup: 'rotverschiebung', title: 'Rotverschiebung',
+    { id: 'w5-z', unlock: 'spektrum', memoGroup: 'doppler-rel', title: 'Rotverschiebung',
       tex: 'z = \\frac{Δλ}{λ} ≈ \\frac{v}{c}',
       note: '$Δλ = λ\' − λ$, $λ$ = Wellenlänge im Labor. $z > 0$: Rotverschiebung (entfernt sich), $z < 0$: Blauverschiebung (nähert sich). $z ≈ v/c$ gilt nur für $v ≪ c$. Exakt: $1 + z = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$, bei $v = 0{,}28\\,c$ ist $z = \\frac{1}{3} ≈ 0{,}33$ statt $0{,}28$.' }
   ]

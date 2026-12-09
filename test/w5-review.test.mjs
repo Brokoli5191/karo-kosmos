@@ -130,9 +130,9 @@ test('Generatoren: dieselben Zufallsgeneratoren und Bausteine wie die Modi (glei
   }
 });
 
-test('Formel-Memory: Titel als Bedeutung, gemeinsame Gruppen für Dopplerformeln und Rotverschiebung', () => {
+test('Formel-Memory: Titel als Bedeutung, gemeinsame Gruppen für Dopplerformeln (Rotverschiebung z gehört zum Licht-Doppler)', () => {
   const GROUP = { 'w5-src-a': 'doppler-klassisch', 'w5-src-r': 'doppler-klassisch', 'w5-obs-a': 'doppler-klassisch', 'w5-obs-r': 'doppler-klassisch',
-    'w5-light-r': 'doppler-rel', 'w5-light-a': 'doppler-rel', 'w5-z': 'rotverschiebung' };
+    'w5-light-r': 'doppler-rel', 'w5-light-a': 'doppler-rel', 'w5-z': 'doppler-rel' };
   for (const f of WORLD.formulas) {
     assert.equal(f.memoGroup, GROUP[f.id], f.id);
     assert.equal(f.memo, undefined, `${f.id}: Titel trägt, kein eigener memo-Text`);
@@ -141,8 +141,8 @@ test('Formel-Memory: Titel als Bedeutung, gemeinsame Gruppen für Dopplerformeln
   assert.equal(cards.length, 7);
   assert.equal(new Set(cards.map(c => c.nt)).size, 7, 'zwei Formeln gleich');
   assert.equal(new Set(cards.map(c => c.nl)).size, 7, 'zwei Bedeutungen gleich');
-  // je Gruppe höchstens eine pro Runde: Welt 5 allein gibt drei Paare
+  // je Gruppe höchstens eine pro Runde: Welt 5 allein gibt zwei Paare
   const round = R.pickMemo({ cards, n: 8, worlds: ['w5'], rng: R.rngFrom(5) });
-  assert.equal(round.length, 3);
-  assert.equal(new Set(round.map(c => c.group)).size, 3);
+  assert.equal(round.length, 2);
+  assert.equal(new Set(round.map(c => c.group)).size, 2);
 });

@@ -378,3 +378,26 @@ test('keepalive nur bis 60 kB (Browser-Grenze 64 KiB), größere Stände gehen n
   await d.hide();
   assert.equal(d.stats.keepalive, 1);
 });
+
+test('Wiederholung ohne Verbesserung (z. B. Blitzrunde, Welt 10): kein eigener Upload, kommt beim Verlassen mit', async () => {
+  const d = device();
+  await d.start();
+  await d.go('w10-blitz');
+  d.Progress.complete('w10', 'blitz', 2);                // erstmals geschafft: wichtig
+  await d.advance(11 * SEC);
+  const p0 = d.stats.puts;
+  assert.equal(d.server().modes['w10/blitz'].stars, 2);
+  for (let i = 0; i < 10; i++) {                         // zehn weitere Runden, keine Verbesserung
+    d.Progress.complete('w10', 'blitz', i % 2 ? 1 : 2);
+    await d.advance(60 * SEC);
+  }
+  assert.ok(d.stats.puts - p0 <= 2, `zehn Runden ohne neue Sterne: ${d.stats.puts - p0} PUTs (nur der 5-Minuten-Takt)`);
+  d.Progress.complete('w10', 'blitz', 3);                // neuer Bestwert: wieder wichtig
+  await d.advance(11 * SEC);
+  assert.equal(d.server().modes['w10/blitz'].stars, 3);
+  const p1 = d.stats.puts;
+  d.Progress.complete('w10', 'blitz', 3);
+  await d.go('w10');                                     // beim Verlassen kommt „last“ mit
+  assert.equal(d.stats.puts, p1 + 1);
+  assert.equal(d.server().modes['w10/blitz'].last, d.Store.data.modes['w10/blitz'].last);
+});
