@@ -306,3 +306,11 @@ table.w9-tab tr.trap td { color: var(--red); }
 
 /* Beschriftungen in allen Zeichnungen der Welt: schmaler Rand in Papierfarbe, damit Linien die Schrift nicht zerschneiden */
 .w9-root .scene-svg .svt:not(.stampy):not(.w9-sky-text), .w9-root .scene-svg .svm { paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
+
+/* ---------- Bewegung (Release 2.0) ---------- */
+/* Beleg-Pin klatscht aufs Blatt: von groß auf Größe, 200 ms; dezent nur einblenden, aus nichts */
+@keyframes w9-pin-in { from { transform: scale(1.7) rotate(-4deg); opacity: 0; } 60% { opacity: 1; } to { transform: none; opacity: 1; } }
+@keyframes w9-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.w9-pin-in { animation: w9-pin-in var(--dur-s, 160ms) var(--ease-out, ease-out) both; }
+html[data-fx="dezent"] .w9-pin-in { animation: w9-fade-in var(--dur-s, 160ms) linear both; }
+html[data-fx="aus"] .w9-pin-in { animation: none; }

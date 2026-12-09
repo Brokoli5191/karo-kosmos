@@ -43,6 +43,82 @@ registerWorld({
 
 /* Klänge: Stiftkratzen beim Ellipsenzeichnen, Planeten-Tick (Rate ∝ Bahngeschwindigkeit, Kepler 2) */
 if (typeof Sound !== 'undefined') {
-Sound.register('w9Scratch', K => { K.noise(0, .07, { f: 3200, f2: 4200, q: 1.5, v: .5, a: .01 }); }, { cls: 'ui' });
+Sound.register('w9Scratch', K => { K.noise(0, .07, { f: 3200, f2: 4200, q: 1.5, v: .5, a: .01 }); }, { cls: 'ui', variants: 3 });
 Sound.register('w9Tick', K => { K.tone(1046.5, 0, .03, { type: 'square', v: .3, exact: true }); }, { cls: 'phys', vary: false });
+/* Wendepunkt der Mars-Schleife: zwei feste Töne (Quinte), Ereignis der Simulation, darum phys */
+Sound.register('w9Turn', K => { K.tone(659.3, 0, .09, { type: 'triangle', v: .35, exact: true }); K.tone(987.8, .07, .14, { type: 'triangle', v: .3, exact: true }); }, { cls: 'phys', vary: false });
+/* Beleg-Pin klatscht aufs Blatt (Beweis-Sammler): dumpfer Klatsch plus heller Ton; Scheinbeleg: nur der Klatsch */
+Sound.register('w9Pin', K => { K.noise(0, .05, { type: 'lowpass', f: 900, v: .9 }); K.tone(220, 0, .06, { type: 'sine', v: .5, f2: 110 }); K.tone(1318.5, .03, .1, { type: 'triangle', v: .25 }); }, { cls: 'fb', variants: 3 });
+Sound.register('w9Fake', K => { K.noise(0, .06, { type: 'lowpass', f: 700, v: .8 }); K.tone(196, 0, .08, { type: 'sine', v: .45, f2: 130 }); }, { cls: 'fb', variants: 3 });
 }
+
+/* ---------- Ambient: langsam drehender Sternenhimmel ----------
+   Sterne laufen auf Kreisen um die Bildmitte (eine Umdrehung in etwa 240 s), blenden weich ein und aus.
+   Rein Deko auf der Partikel-Ebene; Farben aus der Weltpalette, ganzzahlig gezeichnet. */
+const W9Sky = (typeof Particles !== 'undefined' && typeof W9Draw !== 'undefined' && typeof Fx !== 'undefined') ? (() => {
+  const OMEGA = 2 * Math.PI / 240;
+  const lum = c => { const m = /^#([0-9a-f]{6})$/i.exec(c || ''); if (!m) return 1; const n = parseInt(m[1], 16); return (((n >> 16) & 255) * .3 + ((n >> 8) & 255) * .59 + (n & 255) * .11) / 255; };
+  const cols = () => {
+    const c = W9Draw.palette();
+    return lum(c.paper) < .5 ? [c.w9Star, c.w9Star, c.w9Sun, c.w9Earth] : [c.w9Sky, c.w9Sky, c.w9Earth, c.w9Mars];
+  };
+  const pal = { t: 0, c: null };
+  Particles.define('w9star', {
+    spawn(p) {
+      const cx = innerWidth / 2, cy = innerHeight / 2, dx = p.x - cx, dy = p.y - cy;
+      p.cx = cx; p.cy = cy; p.r = Math.hypot(dx, dy); p.a = Math.atan2(dy, dx);
+      p.life = 9 + Math.random() * 7; p.big = Math.random() < .25;
+      const now = performance.now();
+      if (!pal.c || now - pal.t > 2000) { pal.c = cols(); pal.t = now; }
+      p.c = pal.c[Math.floor(Math.random() * pal.c.length)] || '#888';
+    },
+    step(p, dt) { p.a += OMEGA * dt; p.x = p.cx + p.r * Math.cos(p.a); p.y = p.cy + p.r * Math.sin(p.a); return p.t < p.life; },
+    draw(g, p, k) {
+      const a = Math.sin(Math.PI * k), tw = .75 + .25 * Math.sin(p.t * 3 + p.r);
+      g.globalAlpha = Math.max(0, Math.min(1, a * tw * .85));
+      const x = p.x, y = p.y;
+      Particles.px(g, x, y, p.c, 1);
+      if (p.big && a > .5) { Particles.px(g, x - 2, y, p.c, .5); Particles.px(g, x + 4, y, p.c, .5); Particles.px(g, x, y - 2, p.c, .5); Particles.px(g, x, y + 4, p.c, .5); }
+      g.globalAlpha = 1;
+    }
+  });
+  Particles.worlds.w9 = { type: 'w9star', rate: 3 };
+
+  /* Themen-Feier „Planetenbahn“: kleiner Planet umrundet die Sonne auf einer Ellipse (Brennpunkt), schnell nahe der Sonne
+     (gelöst über die Kepler-Gleichung), mit Schweif. Höchstens 1,2 s. Dezent: stehende Bahn mit Planet, kurz sichtbar. */
+  const U = Particles.U || 2, snap = v => Math.round(v / U) * U;
+  const A = 78, E = .62, B = A * Math.sqrt(1 - E * E), TILT = -.38;
+  Particles.define('w9orb', {
+    spawn(p) {
+      p.life = 1.15; p.cx = p.x; p.cy = p.y; p.hist = []; p.still = typeof Fx !== 'undefined' && Fx.level() === 'dezent';
+      const c = W9Draw.palette(); p.sun = c.w9Sun; p.pl = lum(c.paper) < .5 ? c.w9Earth : c.w9Earth; p.orb = lum(c.paper) < .5 ? c.w9Star : c.w9Sky;
+    },
+    step(p, dt) {
+      const M = p.still ? 1.1 : 2 * Math.PI * Math.min(1, p.t / 1.1);
+      let En = M; for (let i = 0; i < 5; i++) En -= (En - E * Math.sin(En) - M) / (1 - E * Math.cos(En));
+      const ox = A * (Math.cos(En) - E), oy = B * Math.sin(En), c = Math.cos(TILT), s = Math.sin(TILT);
+      const x = p.cx + ox * c - oy * s, y = p.cy + ox * s + oy * c;
+      p.px = snap(x); p.py = snap(y);
+      const last = p.hist[p.hist.length - 1];
+      if (!p.still && (!last || last[0] !== p.px || last[1] !== p.py)) { p.hist.push([p.px, p.py]); if (p.hist.length > 9) p.hist.shift(); }
+      p.x = p.cx; p.y = p.cy;
+      return p.t < p.life;
+    },
+    draw(g, p, k) {
+      const fade = k > .75 ? (1 - k) / .25 : 1, c = Math.cos(TILT), s = Math.sin(TILT);
+      g.globalAlpha = .8 * fade;
+      for (let i = 0; i < 48; i += 1) { const t = i / 48 * 2 * Math.PI, ox = A * (Math.cos(t) - E), oy = B * Math.sin(t); Particles.px(g, snap(p.cx + ox * c - oy * s) - 1, snap(p.cy + ox * s + oy * c) - 1, p.orb, 1); }
+      g.globalAlpha = fade;
+      p.hist.forEach((q, i) => { g.globalAlpha = fade * (i + 1) / p.hist.length * .8; Particles.px(g, q[0] - U / 2, q[1] - U / 2, p.pl, 1); });
+      g.globalAlpha = fade;
+      Particles.px(g, snap(p.cx) - U * 1.5, snap(p.cy) - U * 1.5, p.sun, 3);
+      Particles.px(g, p.px - U, p.py - U, p.pl, 2);
+      g.globalAlpha = 1;
+    }
+  });
+  Fx.celebrations.w9 = (x, y) => {
+    Particles.burst(x, y, 'w9orb', 1);
+    Particles.burst(x, y, 'stars', 8);
+  };
+  return { OMEGA };
+})() : null;
