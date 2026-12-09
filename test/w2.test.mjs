@@ -233,3 +233,11 @@ test('Fehlerjagd: Claude bekommt keine Foto-Nummern, die Mitschrift-Zeilen bleib
     }
   });
 });
+
+test('w4-02: Ablenker in der Schularbeit behauptet nicht mehr, ein Lichtsignal sei unmöglich', () => {
+  const b = src('boss.js');
+  assert.match(b, /Kein Signal ist schneller als \$c\$, und kein Körper mit Masse erreicht \$c\$\./);
+  // alter Wortlaut nur noch als Quelle der Fehlerheft-Korrektur
+  assert.equal(b.split('erreicht oder überschreitet die Geschwindigkeit').length - 1, 1);
+  assert.match(b, /Fehlerheft\.correct\('w2'/);
+});
