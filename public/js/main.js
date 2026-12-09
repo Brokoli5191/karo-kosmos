@@ -19,5 +19,6 @@
   });
   Router.render();
   Sync.pull();
-  askSoundOnce();
+  // Titel einmal pro Sitzung; danach (oder sofort) die Frage nach Ton und Musik
+  if (typeof Title !== 'undefined') Title.show(() => askSoundOnce()); else askSoundOnce();
 })();

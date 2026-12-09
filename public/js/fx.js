@@ -74,6 +74,7 @@ const Juice = {
     const t = e.target;
     if (!t || !t.matches) return;
     if (t.matches('input[type="range"]')) {
+      if (t.dataset.tick === 'off') return; // Regler mit eigenem Messklang (z. B. Lichtuhr): kein Rastertick darüber
       const min = +t.min || 0, max = t.max === '' ? 100 : +t.max, v = +t.value;
       const f = max > min ? (v - min) / (max - min) : 0;
       const cell = Math.round(f * 20);

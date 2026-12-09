@@ -25,9 +25,9 @@ function load() {
   return Object.assign(vm.runInContext('({ Erfolge, Store, Progress, KKMerge, WORLD_INDEX })', ctx), { done, document, mem });
 }
 
-test('Liste: 17 Orden, jede id hat ein Icon in der Orden-Gruppe', () => {
+test('Liste: 21 Orden (Auftrag: 20 bis 30), jede id hat ein Icon in der Orden-Gruppe', () => {
   const { Erfolge } = load();
-  assert.equal(Erfolge.LIST.length, 17);
+  assert.equal(Erfolge.LIST.length, 21);
   const src = fs.readFileSync(new URL('../public/js/sprites/orden.js', import.meta.url), 'utf8');
   for (const e of Erfolge.LIST) assert.match(src, new RegExp(`\\be_${e.id}\\s*:`), `Icon e_${e.id} fehlt`);
   assert.match(src, /\borLocked\s*:/);
@@ -92,4 +92,26 @@ test('Sync: Orden bleiben bei Merge erhalten, frühester Zeitstempel zählt', ()
   assert.equal(m1.erfolge.serie10, 50);
   assert.equal(m1.erfolge.ohrwurm, 300);
   assert.equal(m1.erfolge.kaputt, undefined);
+});
+
+test('Lichtgeschwindigkeit: nur Labor/Übung, unter 2 Minuten, ohne Fehler, 3 Sterne', () => {
+  const { Erfolge, done } = load();
+  done({ world: 'w1', mode: 'comic', mistakes: 0, stars: 3, ms: 30000 });
+  assert.ok(!Erfolge.has('lichtgeschwindigkeit'), 'Comic zählt nicht');
+  done({ world: 'w1', mode: 'quiz', mistakes: 0, stars: 3, ms: 130000 });
+  assert.ok(!Erfolge.has('lichtgeschwindigkeit'), 'zu langsam');
+  done({ world: 'w1', mode: 'quiz', mistakes: 1, stars: 3, ms: 60000 });
+  assert.ok(!Erfolge.has('lichtgeschwindigkeit'), 'mit Fehlversuch');
+  done({ world: 'w1', mode: 'quiz', mistakes: 0, stars: 3, ms: 60000 });
+  assert.ok(Erfolge.has('lichtgeschwindigkeit'));
+});
+
+test('Volle Welt: alle Sterne einer Welt', () => {
+  const { Erfolge, Progress, done } = load();
+  Progress.complete('w2', 'comic', 3); Progress.complete('w2', 'quiz', 2); Progress.complete('w2', 'boss', 3);
+  done({ world: 'w2', mode: 'boss', grade: 2 });
+  assert.ok(!Erfolge.has('weltSterne'), 'ein Stern fehlt noch');
+  Progress.complete('w2', 'quiz', 3);
+  done({ world: 'w2', mode: 'quiz' });
+  assert.ok(Erfolge.has('weltSterne'));
 });

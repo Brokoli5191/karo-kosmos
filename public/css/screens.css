@@ -138,6 +138,16 @@
 /* ---------- Welt-Übersicht ---------- */
 .world-head { margin-bottom: 22px; }
 .world-title { color: var(--w-accent); font-size: clamp(1.6rem, 6.5vw, 2.3rem); }
+/* Titelkarte der Welt: Motiv links, Titel mit gezogenem Strich; beim Öffnen von der Karte schreibt sich der Titel */
+.wh-card { display: flex; align-items: center; gap: 14px; }
+.wh-motif { flex: none; line-height: 0; }
+.wh-tt { min-width: 0; flex: 1 1 auto; }
+.wh-tt .world-title { margin: 0; }
+.wh-line { display: block; width: min(260px, 80%); height: 8px; margin-top: 4px; overflow: visible; }
+.wh-line path { fill: none; stroke: var(--w-accent, var(--ink)); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+:root[data-fx="voll"] .wh-fresh .world-title { animation: whWrite var(--dur-xl) steps(14, jump-none) both; }
+:root[data-fx="dezent"] .wh-fresh .world-title { animation: fadeIn var(--dur-s) ease-out both; }
+@keyframes whWrite { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 
 /* ---------- Formelheft ---------- */
 .fbook-sec { margin-top: 26px; }
@@ -257,3 +267,24 @@ ul.clog { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column;
 @keyframes vsInL { from { transform: translateX(calc(var(--u) * -40)); opacity: 0; } 20% { opacity: 1; } }
 @keyframes vsInR { from { transform: translateX(calc(var(--u) * 40)); opacity: 0; } 20% { opacity: 1; } }
 @keyframes vsStamp { from { transform: rotate(-4deg) scale(2.2); opacity: 0; } to { transform: rotate(-4deg) scale(1); opacity: 1; } }
+
+/* ---------- Titelbildschirm (title.js) ---------- */
+.title-screen { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 24px 16px; background: var(--paper); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 22px 22px; cursor: pointer; overflow: hidden; }
+.title-screen.out { opacity: 0; transition: opacity var(--dur-m) ease-out; }
+.tl-inner { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; max-width: 34rem; }
+.tl-logo { --u: 3px; font-size: clamp(2.2rem, 11vw, 4.2rem); margin: 0; white-space: nowrap; }
+.tl-w { white-space: nowrap; }
+.tl-ch { display: inline-block; }
+.tl-ch.amp { margin: 0 .18em; color: var(--red); }
+.tl-sub { margin: 0; color: var(--pencil); font-size: 1.05rem; }
+.tl-figs { display: flex; align-items: flex-end; gap: 28px; margin: 6px 0 4px; line-height: 0; }
+.tl-karo img { transform: scaleX(-1); }
+.tl-go { font-size: 1.1rem; padding: 12px 22px; }
+.tl-ver { margin: 0; font-size: .85rem; }
+.tl-stars { position: absolute; inset: 0; pointer-events: none; }
+.tl-star { position: absolute; line-height: 0; }
+:root[data-fx="voll"] .tl-ch { animation: tlDrop calc(var(--dur-l) * 1.2) steps(5, jump-none) calc(var(--i) * 70ms) both; }
+:root[data-fx="voll"] .tl-go { animation: tlBlink 1.1s steps(1, jump-none) calc(10 * 70ms + var(--dur-l)) infinite; }
+:root[data-fx="dezent"] .tl-ch { animation: fadeIn var(--dur-s) ease-out calc(var(--i) * 30ms) both; }
+@keyframes tlDrop { 0% { translate: 0 calc(var(--u) * -14); opacity: 0; } 20% { opacity: 1; } 70% { translate: 0 var(--u); } 100% { translate: 0 0; } }
+@keyframes tlBlink { 50% { opacity: .35; } }

@@ -257,10 +257,19 @@ Router.add('world', (root, p) => {
     return;
   }
   const st = Progress.worldStars(w.id);
+  // Welt von der Karte aus geöffnet: Titelkarte schreibt sich, das Weltmotiv springt auf, der Strich darunter zieht sich
+  const stk = Router.stack, fresh = document.getElementById('app').dataset.turn === 'fwd' && stk[stk.length - 2] === 'karte';
+  const wi = WORLD_INDEX.find(x => x.id === w.id);
+  const motif = wi ? frag(Sprites.img(wi.icon, 4, { alt: '' })) : null;
+  if (motif && fresh && Fx.on() && typeof Anim !== 'undefined' && Anim.has(wi.icon + '.loop')) setTimeout(() => motif.isConnected && Anim.play(motif, wi.icon + '.loop', { loop: true }), 500);
   root.append(
     topbar({ title: `Welt ${w.num}`, sub: w.full, back: 'karte', backLabel: 'Karte', right: fbookBtn() }),
-    h('div', { class: 'world-head stack' },
-      h('h1', { class: 'world-title' }, w.title),
+    h('div', { class: 'world-head stack' + (fresh ? ' wh-fresh' : '') },
+      h('div', { class: 'wh-card' },
+        motif ? h('span', { class: 'wh-motif' + (fresh ? ' kk-pop' : ''), style: { '--d': '220ms', '--pop-origin': '50% 100%' } }, motif) : null,
+        h('div', { class: 'wh-tt' },
+          h('h1', { class: 'world-title' }, w.title),
+          frag(`<svg class="wh-line" viewBox="0 0 200 8" preserveAspectRatio="none" aria-hidden="true"><path class="${fresh ? 'kk-draw' : ''}" style="--d:420ms" pathLength="1" d="M2 5 C 50 2, 120 7, 198 3"/></svg>`))),
       h('div', { class: 'row' }, h('span', { html: starsHTML(st.max ? Math.round(3 * st.got / st.max) : 0) }), h('span', { class: 'muted' }, `${st.got} von ${st.max} Sternen`)),
       w.intro ? profSays(w.intro) : null,
       w.warn ? h('div', { class: 'fb bad world-warn', role: 'note' }, h('div', { class: 'fb-h' }, w.warn.title), h('div', { html: rich(w.warn.text) })) : null

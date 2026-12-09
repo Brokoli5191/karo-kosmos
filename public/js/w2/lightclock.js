@@ -67,6 +67,7 @@
     });
     const svSlider = slider({ id: 'lc-v', label: 'Geschwindigkeit $v$', min: 0, max: .999, step: .001, value: beta, show: b => `${fmt(b, 3)} c · γ = ${fmt(KKRel.gammaBeta(b), 3)}`, oninput: b => { beta = b; resetTime(); updateAll(); } });
     svSlider.input.addEventListener('change', () => persist()); // Reglerstand beim Loslassen merken
+    svSlider.input.dataset.tick = 'off'; // Die Uhren-Ticks sind hier der Messklang, kein Rastertick darüber (Backlog W2-8)
     const showB = b => `${fmt(b, 3)} c · γ = ${fmt(KKRel.gammaBeta(b), 3)}`;
     // Deko: Anzeige zählt kurz hoch (die Simulation nimmt sofort den neuen Wert)
     const setBeta = b => {

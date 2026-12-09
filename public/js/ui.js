@@ -698,6 +698,12 @@ function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
     setTimeout(() => Haptics.buzz('star'), at * 1000);
   }
   if (starBox) starBox.firstChild.setAttribute('aria-label', `${shownStars} von 3 Sternen`);
+  // Ergebnis wie im Pixel-Game: Fehlversuche und beste Serie dieses Durchgangs (Schularbeit wertet über Punkte)
+  const run = (typeof Juice !== 'undefined' && Juice.run) || { miss: 0, best: 0, t0: Date.now() };
+  const statBox = !grade && (run.miss || run.best) ? h('div', { class: 'clear-stats' },
+    h('span', { class: 'cs' }, h('span', { class: 'cs-k' }, 'Fehlversuche'), h('b', { class: 'cs-v pixel' }, String(run.miss))),
+    h('span', { class: 'cs' }, h('span', { class: 'cs-k' }, 'Beste Serie'), h('b', { class: 'cs-v pixel' }, String(run.best)))) : null;
+  if (statBox && !still) $$('.cs-v', statBox).forEach((el, i) => { const v = i ? run.best : run.miss; if (v > 1) Fx.countUp(el, 0, v, { ms: 420 + i * 120, tick: false }); });
   const tF = t0 + shownStars * .28 + .1;
   const formulas = allFormulas().filter(f => res.newFormulas.includes(f.id));
   if (formulas.length) Sound.play('itemGet', { when: tF });
@@ -741,12 +747,23 @@ function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
     };
     if (still) cheer = null;
   }
-  // Neue Formel = Item-Get: Schriftrolle rollt auf, ein paar Funken
+  // Neue Formel = Item-Fund: Karo hält die Schriftrolle über den Kopf (Glanz, Funken), danach fliegt sie ins Formelheft
   const scroll = formulas.length ? frag(Sprites.img('itScroll', 4, { alt: '' })) : null;
+  const holder = formulas.length ? frag(Sprites.img('karo', 3, { alt: '' })) : null;
   if (scroll && !still) setTimeout(() => {
     if (!scroll.isConnected) return;
     if (typeof Anim !== 'undefined' && Anim.has('itScroll.unroll')) Anim.play(scroll, 'itScroll.unroll', { onEnd: () => { if (Anim.has('itScroll.shine')) Anim.play(scroll, 'itScroll.shine'); } });
+    if (holder && typeof Anim !== 'undefined' && Anim.has('karo.cheer')) Anim.play(holder, 'karo.cheer');
     if (typeof Particles !== 'undefined') Particles.at(scroll, 'spark', 8, { at: 'top' });
+    const book = $$('.fbook-top').find(b => b.offsetParent);
+    if (book && Fx.full()) setTimeout(() => {
+      if (!scroll.isConnected) return;
+      const a = Fx.box(scroll), t = Fx.box(book);
+      const fly = h('div', { class: 'fx-star fx-item' }, frag(Sprites.img('itScroll', 2, { alt: '' })));
+      Object.assign(fly.style, { left: a.x + a.w / 2 - 16 + 'px', top: a.y + a.h / 2 - 16 + 'px', '--dx': (t.x + t.w / 2 - a.x - a.w / 2) + 'px', '--dy': (t.y + t.h / 2 - a.y - a.h / 2) + 'px' });
+      Fx.put(fly, 460);
+      setTimeout(() => { Sound.play('fbook'); Fx.pulse(book, 'got', 400); }, 430);
+    }, 1500);
   }, Math.round(tF * 1000));
   // Themen-Feier der Welt bei jedem Abschluss mit Sternen, wenn der letzte Stern landet (Welt neu geschafft: schon beim ersten)
   if (!grade && shownStars && !worldNow && starBox) setTimeout(() => {
@@ -757,21 +774,22 @@ function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
   if (worldNow) setTimeout(() => Fx.celebrate(worldId), Math.round(t0 * 1000));
   // Musik-Belohnung: 8 Takte Zusatzstimme nach jedem geschafften Modus (nicht nach „Nicht genügend“)
   if (typeof Music !== 'undefined' && Music.reward && grade !== 5) setTimeout(() => Music.reward(), Math.round((t0 + .9) * 1000));
-  const run = (typeof Juice !== 'undefined' && Juice.run) || { miss: 0, best: 0, t0: Date.now() };
   const detail = { world: worldId, mode: modeId, stars: shownStars, firstTime: !!res.firstTime, grade, mistakes: run.miss, bestStreak: run.best, ms: Date.now() - run.t0 };
   setTimeout(() => {
     document.dispatchEvent(new CustomEvent('kk-mode-done', { detail }));
     if (worldNow) document.dispatchEvent(new CustomEvent('kk-world-done', { detail: { world: worldId } }));
   }, 0);
   const box = h('div', { class: 'modal tape stack center fx-page' },
-    h('h2', { class: 'ink' }, grade === 5 ? 'Abgegeben.' : 'Geschafft!'),
+    h('h2', { class: 'clear-banner pixel' }, grade === 5 ? 'Abgegeben' : grade ? 'Schularbeit geschafft!' : worldNow ? 'Welt geschafft!' : 'Modus geschafft!'),
     gradeBox,
     starBox,
+    statBox,
     h('p', { html: rich(msg || `Du hast **${esc(m.title)}** abgeschlossen.`) }),
     cheerBox,
     res.improved && !res.firstTime && !starless ? h('p', { class: 'muted' }, 'Neuer Bestwert!') : null,
     formulas.length ? h('div', { class: 'note stack-s', style: { textAlign: 'left' } },
-      h('div', { class: 'pixel ink item-get' }, scroll, h('span', {}, formulas.length === 1 ? 'Diese Formel hast du geübt:' : 'Diese Formeln hast du geübt:')),
+      h('div', { class: 'pixel ink item-get' }, h('span', { class: 'ig-hold' }, scroll, holder),
+        h('span', {}, formulas.length === 1 ? `Du hast die Formel „${formulas[0].title}“ erhalten!` : `Du hast ${formulas.length} Formeln erhalten!`)),
       ...fBlocks
     ) : null,
     h('div', { class: 'row', style: { justifyContent: 'center' } },

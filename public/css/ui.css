@@ -912,7 +912,18 @@ img[data-fig] { cursor: pointer; }
   100% { opacity: 1; transform: scale(1) rotate(-6deg); }
 }
 :root[data-fx="dezent"] .gr-slot.in > img { animation: fadeIn .18s ease-out both; transform: rotate(-6deg); }
-.item-get { display: flex; align-items: center; gap: 8px; }
+.item-get { display: flex; align-items: center; gap: 10px; }
+.ig-hold { display: inline-flex; flex-direction: column; align-items: center; flex: none; line-height: 0; }
+.ig-hold > img + img { margin-top: -6px; }
+/* Level-Clear: Banner fährt in Stufen ein wie in einem Pixel-Game, darunter Fehlversuche und beste Serie */
+.clear-banner { margin: 0; color: var(--sheet); background: var(--ink); padding: 6px 14px 4px; text-transform: uppercase; letter-spacing: .06em; font-size: 1.2rem; box-shadow: 3px 3px 0 var(--red); }
+:root[data-fx="voll"] .clear-banner { animation: bannerIn var(--dur-l) steps(6, jump-none) both; }
+:root[data-fx="dezent"] .clear-banner { animation: fadeIn var(--dur-s) ease-out both; }
+@keyframes bannerIn { from { transform: translateX(-120vw); } to { transform: none; } }
+.clear-stats { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; }
+.clear-stats .cs { display: inline-flex; align-items: baseline; gap: 6px; color: var(--pencil); }
+.clear-stats .cs-v { color: var(--ink); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.fbook-top.got { animation: kkPop var(--dur-m) var(--ease-spring); }
 .item-get > img { flex: none; }
 
 /* ---------- Orden-Zettel ---------- */
