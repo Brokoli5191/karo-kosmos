@@ -287,3 +287,18 @@ test('Themen-Feier: tickende Uhren, kurz, nur Partikel und Klang', () => {
   const a = fakeCtx(), b = fakeCtx(); d.draw(a, q, .1); d.draw(b, q2, .2);
   assert.notDeepEqual(a.ops.filter(o => o.length === 4), b.ops.filter(o => o.length === 4));
 });
+
+test('Comic: Panels zeichnen sich, Blasen poppen und tippen, Parallaxe, Photon mit Schweif', () => {
+  const c = src('comic.js'), css = fs.readFileSync(new URL('../public/css/w2.css', import.meta.url), 'utf8');
+  assert.match(c, /w2-frame/); assert.match(c, /kk-draw/);
+  assert.match(c, /kk-pop/); assert.match(c, /Typewriter\.run\(bubble/);
+  assert.match(c, /w2-bg/); assert.match(c, /w2-speed/);
+  assert.match(c, /w2-photon/);
+  assert.match(css, /\.panel\.in-r \.w2-bg/);
+  // Hintergrund langsamer als Vordergrund
+  const bg = +css.match(/\.panel\.in-r \.w2-bg \{ --px: (\d+)px/)[1], fg = +css.match(/\.panel\.in-r \.w2-fg \{ --px: (\d+)px/)[1];
+  assert.ok(bg < fg);
+  // Stufen
+  assert.match(css, /data-fx="aus"\][^{]*\.w2-photon/);
+  assert.match(c, /clearTimeout\(popTimer\)/);
+});

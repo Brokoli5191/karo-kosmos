@@ -81,6 +81,9 @@ function w2Palette() {
 if (typeof Sound !== 'undefined') {
 Sound.register('w2Tick', K => { K.tone(2093, 0, .025, { type: 'square', v: .3, exact: true }); K.noise(0, .01, { type: 'highpass', f: 6000, v: .3 }); }, { cls: 'phys', vary: false });
 Sound.register('w2Geiger', K => { K.noise(0, .006, { type: 'highpass', f: 2500, v: 1.2, a: .0005 }); K.tone(3200, 0, .004, { type: 'square', v: .25, exact: true }); }, { cls: 'phys', vary: false });
+/* Comic: Sprecherwechsel (Zweistein hell, Einstein tief), tonal in der Tonart der Musik, drei Varianten */
+Sound.register('w2SpeakZ', (K, o) => { const m = 79 + [0, 4, 7][o.variant | 0]; K.tone(K.note(m), 0, .05, { type: 'square', v: .22 }); K.tone(K.note(m + 7), .05, .06, { type: 'square', v: .18 }); }, { cls: 'ui', tonal: true, variants: 3 });
+Sound.register('w2SpeakE', (K, o) => { const m = 62 + [0, 4, 7][o.variant | 0]; K.tone(K.note(m), 0, .06, { type: 'triangle', v: .3 }); K.tone(K.note(m - 5), .055, .06, { type: 'triangle', v: .22 }); }, { cls: 'ui', tonal: true, variants: 3 });
 }
 
 /* =====================================================================
@@ -127,7 +130,7 @@ if (typeof Particles !== 'undefined' && Particles.define) {
     step(p, dt) { if (p.t < 0) return true; p.x += p.vx * dt; p.y += p.vy * dt; p.vy *= Math.max(0, 1 - 1.8 * dt); return p.t < p.life; },
     draw(ctx, p, k) {
       if (p.t < 0) return;
-      const u = 2, x0 = Math.round(p.x) - 9, y0 = Math.round(p.y) - 9;
+      const u = 4, x0 = Math.round(p.x) - 18, y0 = Math.round(p.y) - 18;
       const ink = w2DecoColor('--ink', '#2a46c9'), red = w2DecoColor('--red', '#d8343a'), paper = w2DecoColor('--paper', '#fffdf5');
       const R = [[3, 0], [4, 0], [5, 0], [2, 1], [6, 1], [1, 2], [7, 2], [0, 3], [8, 3], [0, 4], [8, 4], [0, 5], [8, 5], [1, 6], [7, 6], [2, 7], [6, 7], [3, 8], [4, 8], [5, 8]];
       ctx.globalAlpha = Math.min(1, (1 - k) * 4);

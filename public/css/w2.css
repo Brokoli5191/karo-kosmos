@@ -80,3 +80,29 @@
   .w2-split .lab-sim > *, .w2-split .lab-q > * { order: 0; }
   .w2-split .lab-grid { gap: 22px; }
 }
+
+/* =====================================================================
+   Release 2.0: Comic-Animation (Photon mit Schweif, Parallaxe, Speedlines)
+   Reine Deko. Stufen: voll = alles, dezent = nur Einblenden, aus = nichts.
+   ===================================================================== */
+.scene-svg .w2-frame { stroke-width: 2.4; }
+.scene-svg .w2-bg { opacity: .13; stroke: var(--ink); color: var(--ink); }
+.scene-svg .w2-bg g { transform-box: fill-box; }
+.scene-svg .w2-photon { animation: w2Bounce 1.5s linear var(--d0, 0s) infinite alternate; animation-delay: calc(var(--i, 0) * 70ms); animation-fill-mode: both; }
+@keyframes w2Bounce { from { transform: translateY(var(--a)); } to { transform: translateY(var(--b)); } }
+.scene-svg .w2-speed line { stroke-dasharray: 9 7; animation: w2Flow .5s steps(4) infinite; opacity: .55; }
+@keyframes w2Flow { to { stroke-dashoffset: -16; } }
+/* Parallaxe: beim Blättern versetzt sich der Vordergrund stärker als die Kritzel dahinter */
+.panel.in-r .w2-fg { --px: 12px; animation: w2Par var(--dur-l) var(--ease-out) both; }
+.panel.in-l .w2-fg { --px: -12px; animation: w2Par var(--dur-l) var(--ease-out) both; }
+.panel.in-r .w2-bg { --px: 4px; animation: w2Par var(--dur-l) var(--ease-out) both; }
+.panel.in-l .w2-bg { --px: -4px; animation: w2Par var(--dur-l) var(--ease-out) both; }
+@keyframes w2Par { from { transform: translateX(var(--px)); } to { transform: none; } }
+/* Kritzel treiben langsam (ganze Pixel, wenige Schritte) */
+.scene-svg .w2-bg { animation: w2Drift 12s steps(6) infinite alternate; }
+@keyframes w2Drift { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+:root[data-fx="dezent"] .scene-svg .w2-photon, :root[data-fx="dezent"] .scene-svg .w2-bg { animation: none; }
+:root[data-fx="dezent"] .panel .w2-fg, :root[data-fx="dezent"] .panel .w2-bg,
+:root[data-fx="aus"] .panel .w2-fg, :root[data-fx="aus"] .panel .w2-bg { animation: none; }
+:root[data-fx="dezent"] .scene-svg .w2-speed line { animation: none; }
+:root[data-fx="aus"] .scene-svg .w2-photon, :root[data-fx="aus"] .scene-svg .w2-bg, :root[data-fx="aus"] .scene-svg .w2-speed line { animation: none; }
