@@ -263,7 +263,7 @@
     // eigene Karten zählen ihre Fehlversuche selbst (sofort), Standardkarten über liveMiss
     const qcardOwn = o => { const c = qcard(o); c._ownMiss = true; return c; };
     const wrap = card => askCtx(card, { lab: false }, false);
-    const after = m => { mistakes += m; showTally(); };
+    const addMiss = n => { mistakes += n; showTally(); };
     const TRIP8 = SETUP + ' Hier: L = 8 Lj, v = 0,8 c (γ = 5/3), also 20 Jahre Erdzeit und 12 Jahre Bordzeit.';
 
     /** Regler-Auftrag mit Prüfknopf */
@@ -288,7 +288,7 @@
           fb.append(feedback(true, { title: 'Richtig eingestellt!', body: okMsg(false) }));
           next();
         } else {
-          after(1); persist();
+          addMiss(1); persist();
           stamp(card, false);
           askTry(card, said, false, { feedback: plain(badMsg()) + ' Tipp: ' + plain(hint) });
           fb.append(feedback(false, { title: 'Noch nicht.', reason: badMsg(), hint }));

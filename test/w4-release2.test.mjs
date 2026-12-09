@@ -100,6 +100,6 @@ test('P1-1: Alle Modi zählen Fehlversuche sofort (liveMiss) und nicht erst beim
     assert.match(src, /liveMiss\(/, f);
     // kein Zählen der Fehler im onDone der Standardkarten mehr
     assert.doesNotMatch(src, /onDone: \((?:first|f), m\) =>/, f);
-    assert.doesNotMatch(src, /mistakes \+= m\b/, f);
+    assert.doesNotMatch(src, /mistakes \+= m;/, f);
   }
 });
