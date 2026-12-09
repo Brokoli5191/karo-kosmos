@@ -237,3 +237,7 @@ table.fill td.k { font-size: 1rem; line-height: 1.2; }
 .err-line .w4-ring { position: absolute; inset: -4px -6px; width: calc(100% + 12px); height: calc(100% + 8px); pointer-events: none; overflow: visible; }
 .err-line .w4-ring ellipse { fill: none; stroke: var(--red); stroke-width: 2.6; stroke-linecap: round; }
 .court-claim .who { font-size: .9rem; }
+
+/* ---------- Release 2.0: Rezept-Leiste (zuletzt erledigter Schritt poppt) ---------- */
+.recipe-steps li.done:has(+ li.now) .rn { animation: kkPop var(--dur-m) var(--ease-spring) both; }
+:root[data-fx="aus"] .recipe-steps li.done:has(+ li.now) .rn { animation: none; }
