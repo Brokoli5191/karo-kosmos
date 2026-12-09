@@ -104,6 +104,11 @@
     { t: '**Ergebnis:** Beim Eintreffen zeigen beide Zuguhren denselben Wert ⇒ im Zug gleichzeitig.', need: 'Das Ergebnis steht am Schluss.' }
   ];
   const PRO_TASK = 'Ein Zug (Eigenlänge L0 = 100 m) fährt mit v = 0,6c (γ = 1,25) an einem Bahnsteig vorbei; in der Zugmitte blitzt eine Lampe. Im Zugsystem trifft das Licht beide Wände gleichzeitig, im Bahnsteigsystem hinten nach 83,3 ns und vorne nach 333,3 ns. Die Zuguhren an beiden Enden sind im Zugsystem synchronisiert. Bring die Schritte der Erklärung, warum „hinten früher“ (Bahnsteig) und „gleichzeitig“ (Zug) zusammenpassen, in die richtige Reihenfolge.';
+  /* Teil C als Daten (Optionen für orderq): die Schularbeit und die Wiederholung (Welt 10) benutzen dasselbe Objekt */
+  const PRO_Q = { world: 'w3', mode: 'clocks',
+    q: 'Lampe in der Zugmitte, $L_0 = 100\\,\\text{m}$, $v = 0{,}6\\,c$: Bring den **Profi-Check** in die richtige Reihenfolge. Warum passen „hinten früher“ (Bahnsteigsystem) und „gleichzeitig“ (Zugsystem) zusammen?',
+    steps: PRO, task: PRO_TASK, okTitle: 'Profi-Check vollständig!',
+    needDefault: 'Jeder Schritt darf nur verwenden, was vorher schon dasteht. Beginn mit dem Uhrenvorsprung, dann die beiden Treffer in zeitlicher Reihenfolge.' };
   const proPts = m => (m === 0 ? 6 : m === 1 ? 4 : m === 2 ? 2 : 1);
 
   const EXPLAIN = [
@@ -117,7 +122,7 @@
 
   const GRADES = [[87.5, 'Sehr gut (1)'], [75, 'Gut (2)'], [62.5, 'Befriedigend (3)'], [50, 'Genügend (4)'], [0, 'Nicht genügend (5)']];
   const TOTAL = MC.length * 1 + CALC.length * 2 + 6 + EXPLAIN.length * 3; // 35
-  (globalThis.W3Q = globalThis.W3Q || {}).boss = { MC, CALC, PRO, EXPLAIN, GRADES, TOTAL };
+  (globalThis.W3Q = globalThis.W3Q || {}).boss = { MC, CALC, PRO, PRO_Q, EXPLAIN, GRADES, TOTAL };
 
   registerMode('w3', 'boss', (root, ctx) => {
     const pts = {};
@@ -201,10 +206,9 @@
     {
       let t;
       const card = orderq({
-        q: 'Lampe in der Zugmitte, $L_0 = 100\\,\\text{m}$, $v = 0{,}6\\,c$: Bring den **Profi-Check** in die richtige Reihenfolge. Warum passen „hinten früher“ (Bahnsteigsystem) und „gleichzeitig“ (Zugsystem) zusammen?',
-        steps: PRO, task: PRO_TASK, done: was('p0'),
-        okTitle: 'Profi-Check vollständig!', okText: () => `Richtig geordnet. ${proPts(missOf('p0'))} von 6 Punkten.`,
-        needDefault: 'Jeder Schritt darf nur verwenden, was vorher schon dasteht. Beginn mit dem Uhrenvorsprung, dann die beiden Treffer in zeitlicher Reihenfolge.',
+        q: PRO_Q.q, steps: PRO_Q.steps, task: PRO_Q.task, done: was('p0'),
+        okTitle: PRO_Q.okTitle, okText: () => `Richtig geordnet. ${proPts(missOf('p0'))} von 6 Punkten.`,
+        needDefault: PRO_Q.needDefault,
         onMiss: () => addMiss('p0')(1),
         onSolved: () => t.setPts(proPts(missOf('p0')))
       });
@@ -258,4 +262,8 @@
     root.append(h('div', { class: 'w3-rail', 'aria-hidden': 'true' }), paper, status, h('div', { class: 'row', style: { justifyContent: 'center' } }, toOpen), submit, result);
     update();
   });
+
+  /* Wiederholung (Welt 10): Stoff der Welt 3 (world/mode bleiben); die Wiederholung aus Welt 1 und 2 melden diese Welten selbst */
+  const own = x => x.world === 'w3';
+  if (typeof registerReview === 'function') registerReview('w3', { mcq: MC.filter(own), num: CALC.filter(own), order: [PRO_Q], explain: EXPLAIN.filter(own) });
 })();

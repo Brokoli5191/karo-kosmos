@@ -201,13 +201,14 @@
     `)
   };
 
-  /* 14 Bilder. Bildtexte verraten die Antwort der Frage nicht; ctx = eigenständige Aufgabe für „Frag Claude“. */
+  /* 14 Bilder. Bildtexte verraten die Antwort der Frage nicht; task = eigenständige Aufgabe für „Frag Claude“.
+     m = Quellmodus: Die Frage ist auch ohne Bild und Bildtext verständlich und steht im Wiederholungs-Pool (Welt 10). */
   const TRAIN = 'Ein Zug mit der Eigenlänge L0 = 100 m fährt mit v = 0,6c (γ = 1,25) an einem Bahnsteig vorbei.';
   const PANELS = [
     { s: 'title', cap: 'Zweistein sitzt in der Mitte seines Zuges, Einstein steht am Bahnsteig. Heute geht es um ein einziges Wort: **gleichzeitig**.',
       say: { ...ZW, html: 'Gleichzeitig ist gleichzeitig. Was soll daran bitte relativ sein?' } },
     { s: 'seen', cap: 'Erst eine Warnung aus der Mitschrift (IMG_45843): „Alles, was man sieht, ist in der Vergangenheit passiert.“ Die Sonne siehst du so, wie sie vor etwa 8 Minuten war. **Sehen ≠ Stattfinden.**',
-      q: { label: 'Rechnen', q: 'Du stehst still. Blitz A schlägt $30\\,\\text{m}$ von dir entfernt ein, Blitz B $120\\,\\text{m}$ entfernt. Deine Uhr zeigt $100\\,\\text{ns}$, als du A siehst, und $400\\,\\text{ns}$, als du B siehst. Licht braucht für $30\\,\\text{m}$ genau $100\\,\\text{ns}$. Schlugen die beiden Blitze (für dich) gleichzeitig ein?',
+      q: { m: 'comic', label: 'Rechnen', q: 'Du stehst still. Blitz A schlägt $30\\,\\text{m}$ von dir entfernt ein, Blitz B $120\\,\\text{m}$ entfernt. Deine Uhr zeigt $100\\,\\text{ns}$, als du A siehst, und $400\\,\\text{ns}$, als du B siehst. Licht braucht für $30\\,\\text{m}$ genau $100\\,\\text{ns}$. Schlugen die beiden Blitze (für dich) gleichzeitig ein?',
         opts: [
           { t: 'Ja: Zieht man die Laufzeiten ($100\\,\\text{ns}$ und $400\\,\\text{ns}$) ab, schlugen beide bei $t = 0$ ein.', ok: true, why: 'Genau. Erst die Laufzeit abziehen, dann urteilen: $100 − 100 = 0$ und $400 − 400 = 0$.' },
           { t: 'Nein: Du hast A um $300\\,\\text{ns}$ früher gesehen, also schlug Blitz A auch um diese $300\\,\\text{ns}$ früher ein.', why: 'Das ist nur das **Sehen**. Das Licht von B war länger unterwegs, weil B weiter weg ist. Zieh zuerst die Laufzeiten ab.' },
@@ -216,8 +217,8 @@
         hint: 'Einschlagzeit = Uhrzeit beim Sehen minus Laufzeit des Lichts.' } },
     { s: 'einsteinSync', cap: 'Was heißt also **gleichzeitig**? Zwei Ereignisse an verschiedenen Orten sind in einem **Inertialsystem (IS)** gleichzeitig, wenn **synchronisierte Uhren dieses IS** an beiden Orten dieselbe Zeit zeigen. **Synchronisieren nach Einstein:** Ein Lichtblitz startet genau in der **Mitte** zwischen zwei Uhren; beim Eintreffen werden beide auf denselben Wert gestellt.',
       say: { ...EIN, html: 'Mehr brauche ich nicht – nur Licht und die Mitte.' },
-      q: { label: 'Warum?', q: 'Warum muss der Lichtblitz zum Synchronisieren genau aus der **Mitte** zwischen den beiden Uhren kommen?',
-        ctx: 'Zwei ruhende Uhren an verschiedenen Orten sollen synchronisiert werden (Einstein-Synchronisation): Ein Lichtblitz startet genau in der Mitte zwischen den beiden Uhren; wenn das Licht eintrifft, wird jede Uhr auf denselben Wert gestellt. Warum muss der Lichtblitz genau aus der Mitte kommen?',
+      q: { m: 'comic', label: 'Warum?', q: 'Warum muss der Lichtblitz zum Synchronisieren genau aus der **Mitte** zwischen den beiden Uhren kommen?',
+        task: 'Zwei ruhende Uhren an verschiedenen Orten sollen synchronisiert werden (Einstein-Synchronisation): Ein Lichtblitz startet genau in der Mitte zwischen den beiden Uhren; wenn das Licht eintrifft, wird jede Uhr auf denselben Wert gestellt. Warum muss der Lichtblitz genau aus der Mitte kommen?',
         opts: [
           { t: 'Dann sind beide Wege gleich lang, und Licht hat in beide Richtungen $c$: Es kommt gleichzeitig an.', ok: true, why: 'Genau. Gleicher Weg, gleiche Geschwindigkeit $c$ (Postulat 2) ⇒ gleiche Laufzeit. Darum dürfen beide Uhren beim Eintreffen denselben Wert bekommen.' },
           { t: 'Weil der Blitz in der Mitte am hellsten ist und beide Uhren ihn dann sicher und deutlich erkennen.', why: 'Die Helligkeit spielt keine Rolle. Entscheidend sind gleich lange Wege bei gleicher Geschwindigkeit $c$.' },
@@ -226,7 +227,7 @@
         hint: 'Postulat 2: $c$ ist in jede Richtung gleich.' } },
     { s: 'lampTrain', cap: 'Im Zug ($L_0 = 100\\,\\text{m}$) hängt eine **Lampe genau in der Mitte**. Sie blitzt einmal. Zuerst schauen wir aus dem **Zugsystem**: Der Zug ruht, der Bahnsteig fährt nach hinten.',
       q: { label: 'Vorhersage', q: 'Wann trifft das Licht **im Zugsystem** die hintere und wann die vordere Zugwand?',
-        ctx: 'Ein Zug (Eigenlänge 100 m) fährt an einem Bahnsteig vorbei. Genau in der Zugmitte blitzt eine Lampe einmal. Betrachtet im Zugsystem (dort ruht der Zug): Wann trifft das Licht die hintere und wann die vordere Zugwand?',
+        task: 'Ein Zug (Eigenlänge 100 m) fährt an einem Bahnsteig vorbei. Genau in der Zugmitte blitzt eine Lampe einmal. Betrachtet im Zugsystem (dort ruht der Zug): Wann trifft das Licht die hintere und wann die vordere Zugwand?',
         opts: [
           { t: 'Gleichzeitig: Beide Wege sind $50\\,\\text{m}$ lang, und Licht hat in beide Richtungen $c$.', ok: true, why: 'Im Zugsystem ruht der Zug. Das Licht läuft nach vorne und nach hinten je $50\\,\\text{m}$ mit $c$ ⇒ es trifft beide Enden gleichzeitig (nach $166{,}7\\,\\text{ns}$).' },
           { t: 'Vorne später, weil der Zug fährt und die vordere Wand dem Licht davonläuft.', why: 'Im **Zugsystem** fährt der Zug nicht – er ruht. Dort läuft keine Wand irgendwohin.' },
@@ -235,7 +236,7 @@
         hint: 'Im Zugsystem ruht der Zug. Gleiche Wege, gleiche Geschwindigkeit.' } },
     { s: 'lampPlatform', cap: 'Jetzt dasselbe vom **Bahnsteig** aus: Der Zug fährt mit $v = 0{,}6\\,c$ nach rechts. Auch hier hat das Licht nach vorne und nach hinten die Geschwindigkeit $c$ (Postulat 2).',
       q: { label: 'Vorhersage', q: 'Welche Zugwand trifft das Licht **im Bahnsteigsystem** zuerst?',
-        ctx: TRAIN + ' Genau in der Zugmitte blitzt eine Lampe einmal. Im Bahnsteigsystem hat das Licht nach vorne und nach hinten die Geschwindigkeit c. Welche Zugwand trifft das Licht im Bahnsteigsystem zuerst, die hintere oder die vordere?',
+        task: TRAIN + ' Genau in der Zugmitte blitzt eine Lampe einmal. Im Bahnsteigsystem hat das Licht nach vorne und nach hinten die Geschwindigkeit c. Welche Zugwand trifft das Licht im Bahnsteigsystem zuerst, die hintere oder die vordere?',
         opts: [
           { t: 'Die hintere: Sie fährt dem Licht entgegen, die vordere fährt ihm davon.', ok: true, why: 'Genau. Das Licht ist in beide Richtungen gleich schnell, aber die hintere Wand kommt ihm entgegen, die vordere läuft davon. Hinten trifft es **früher**.' },
           { t: 'Beide gleichzeitig, weil das Licht nach vorne die Zuggeschwindigkeit dazubekommt.', why: 'Das wäre $c + v$. Postulat 2 verbietet das: Auch am Bahnsteig läuft das Licht nach vorne nur mit $c$.' },
@@ -244,7 +245,7 @@
         hint: 'Licht hat am Bahnsteig in beide Richtungen $c$. Welche Wand kommt ihm entgegen?' } },
     { s: 'numbers', cap: 'Mit Zahlen: $L_0 = 100\\,\\text{m}$, $v = 0{,}6\\,c$, $γ = 1{,}25$. Im Bahnsteigsystem ist der Zug $L = L_0/γ = 80\\,\\text{m}$ lang, die Lampe also je $40\\,\\text{m}$ von den Wänden entfernt. Nach hinten: $40\\,\\text{m}/(1{,}6\\,c) ≈ 83{,}3\\,\\text{ns}$. Nach vorne: $40\\,\\text{m}/(0{,}4\\,c) ≈ 333{,}3\\,\\text{ns}$.',
       q: { label: 'Rechnen', grid: true, q: 'Um wie viel später trifft das Licht im Bahnsteigsystem die vordere Wand als die hintere?',
-        ctx: TRAIN + ' In der Zugmitte blitzt eine Lampe. Im Bahnsteigsystem ist der Zug 80 m lang; das Licht trifft die hintere Wand nach 40 m/(1,6c) ≈ 83,3 ns und die vordere Wand nach 40 m/(0,4c) ≈ 333,3 ns (1,6c und 0,4c sind die Annäherungsraten von Licht und Wand). Um wie viel später trifft es die vordere Wand als die hintere?',
+        task: TRAIN + ' In der Zugmitte blitzt eine Lampe. Im Bahnsteigsystem ist der Zug 80 m lang; das Licht trifft die hintere Wand nach 40 m/(1,6c) ≈ 83,3 ns und die vordere Wand nach 40 m/(0,4c) ≈ 333,3 ns (1,6c und 0,4c sind die Annäherungsraten von Licht und Wand). Um wie viel später trifft es die vordere Wand als die hintere?',
         opts: [
           { t: '$250\\,\\text{ns}$', ok: true, why: '$333{,}3 − 83{,}3 = 250\\,\\text{ns}$. Allgemein (Bonus-Formel): $Δt = γ·\\frac{v·L_0}{c^2} = 1{,}25·\\frac{0{,}6·100\\,\\text{m}}{3·10^8\\,\\text{m/s}} = 250\\,\\text{ns}$.' },
           { t: '$0\\,\\text{ns}$', why: 'Das gilt im **Zugsystem**. Am Bahnsteig kommt das Licht hinten deutlich früher an.' },
@@ -254,7 +255,7 @@
         hint: 'Zeitstempel vorne minus Zeitstempel hinten.' } },
     { s: 'notRuntime', cap: 'Ist das nur ein **Signallaufzeit-Effekt**? Am Bahnsteig stehen synchronisierte Bahnsteig-Uhren **direkt an den beiden Stellen**, an denen das Licht die Wände trifft. Sie notieren $83{,}3\\,\\text{ns}$ und $333{,}3\\,\\text{ns}$.',
       q: { label: 'Urteil', q: 'Muss man von diesen beiden Zeitstempeln noch eine Signallaufzeit abziehen, bevor man urteilt?',
-        ctx: TRAIN + ' In der Zugmitte blitzt eine Lampe. Synchronisierte Bahnsteig-Uhren stehen direkt an den Stellen, an denen das Licht die hintere und die vordere Zugwand trifft; sie zeigen beim Treffer 83,3 ns und 333,3 ns. Muss man von diesen Zeitstempeln noch eine Signallaufzeit abziehen, bevor man urteilt, ob die beiden Treffer gleichzeitig waren?',
+        task: TRAIN + ' In der Zugmitte blitzt eine Lampe. Synchronisierte Bahnsteig-Uhren stehen direkt an den Stellen, an denen das Licht die hintere und die vordere Zugwand trifft; sie zeigen beim Treffer 83,3 ns und 333,3 ns. Muss man von diesen Zeitstempeln noch eine Signallaufzeit abziehen, bevor man urteilt, ob die beiden Treffer gleichzeitig waren?',
         opts: [
           { t: 'Nein: Jede Uhr steht direkt am Treffpunkt, es gibt keine Laufzeit. Der Unterschied bleibt.', ok: true, why: 'Genau. Die Relativität der Gleichzeitigkeit ist das, was **nach** dem Herausrechnen jeder Laufzeit übrig bleibt. Hier gibt es gar nichts herauszurechnen.' },
           { t: 'Ja: Zieht man die Laufzeit bis zu einem Beobachter ab, sind beide Treffer wieder gleichzeitig.', why: 'Es gibt keinen Weg bis zu einem Beobachter: Die Uhren stehen direkt an den Treffpunkten. Ihre Zeitstempel sind schon die Zeiten der Ereignisse.' },
@@ -264,7 +265,7 @@
     { s: 'nobodyWrong', cap: 'Zug: „Das Licht trifft beide Wände gleichzeitig.“ Bahnsteig: „Hinten $250\\,\\text{ns}$ früher.“ Beide haben ihre Uhren nach Einstein mit Licht aus der Mitte synchronisiert, jeder in seinem eigenen IS.',
       say: { ...ZW, html: 'Einer von uns beiden muss sich doch verrechnet haben!' },
       q: { label: 'Urteil', q: 'Wer hat seine Uhren falsch synchronisiert?',
-        ctx: TRAIN + ' In der Zugmitte blitzt eine Lampe. Im Zugsystem trifft das Licht beide Zugwände gleichzeitig, im Bahnsteigsystem trifft es die hintere Wand 250 ns früher als die vordere. Zug und Bahnsteig haben ihre Uhren jeweils mit Licht aus der Mitte synchronisiert (Einstein-Synchronisation, jeder in seinem eigenen Inertialsystem). Wer hat seine Uhren falsch synchronisiert?',
+        task: TRAIN + ' In der Zugmitte blitzt eine Lampe. Im Zugsystem trifft das Licht beide Zugwände gleichzeitig, im Bahnsteigsystem trifft es die hintere Wand 250 ns früher als die vordere. Zug und Bahnsteig haben ihre Uhren jeweils mit Licht aus der Mitte synchronisiert (Einstein-Synchronisation, jeder in seinem eigenen Inertialsystem). Wer hat seine Uhren falsch synchronisiert?',
         opts: [
           { t: 'Keiner: Jedes IS verwendet sein eigenes Licht mit $c$ – beide Synchronisationen sind korrekt.', ok: true, why: 'Genau. Es gibt kein „richtiges“ IS. Gleichzeitigkeit an verschiedenen Orten ist **relativ**: Ohne Angabe des IS ist „gleichzeitig“ unvollständig.' },
           { t: 'Der Zug, denn er bewegt sich, und bewegte Uhren kann man gar nicht korrekt synchronisieren.', why: '„Bewegt“ ist relativ: Für den Zug bewegt sich der Bahnsteig. Postulat 1: Kein IS ist ausgezeichnet.' },
@@ -273,7 +274,7 @@
         hint: 'Postulat 1 und 2 gelten in jedem IS.' } },
     { s: 'bolts', cap: 'Einsteins eigene Version: **Zwei Blitze** schlagen vorne und hinten am Zug ein und hinterlassen Brandspuren am Zug und am Bahnsteig. Einstein steht am Bahnsteig **genau in der Mitte** zwischen den Einschlagstellen (je $40\\,\\text{m}$) und empfängt beide Lichtsignale im selben Moment.',
       q: { label: 'Folgerung', q: 'Was folgert Einstein über die beiden Einschläge in seinem System (Bahnsteig)?',
-        ctx: TRAIN + ' Zwei Blitze schlagen an den beiden Zugenden ein. Einstein steht am Bahnsteig genau in der Mitte zwischen den beiden Einschlagstellen (je 40 m entfernt) und empfängt das Licht beider Blitze im selben Moment. Was folgert Einstein über die beiden Einschläge in seinem System, dem Bahnsteigsystem?',
+        task: TRAIN + ' Zwei Blitze schlagen an den beiden Zugenden ein. Einstein steht am Bahnsteig genau in der Mitte zwischen den beiden Einschlagstellen (je 40 m entfernt) und empfängt das Licht beider Blitze im selben Moment. Was folgert Einstein über die beiden Einschläge in seinem System, dem Bahnsteigsystem?',
         opts: [
           { t: 'Gleiche Wege, gleiches $c$, gleichzeitig angekommen ⇒ die Einschläge waren gleichzeitig.', ok: true, why: 'Genau. Er rechnet die Laufzeit heraus: beide $40\\,\\text{m}$, beide mit $c$ ⇒ gleiche Aussendezeit. **Für den Bahnsteig waren die Einschläge gleichzeitig.**' },
           { t: 'Der vordere Einschlag war früher, weil der Zug nach vorne fährt und dem Licht entgegenkommt.', why: 'So wird gleich Zweistein im Zug urteilen. Einstein steht in der Mitte zwischen den Einschlagstellen und empfängt beide gleichzeitig.' },
@@ -283,7 +284,7 @@
     { s: 'zweistein', cap: 'Zweistein sitzt in der **Zugmitte**. Im Moment der Einschläge ist er genau auf der Höhe von Einstein. Während das Licht unterwegs ist, fährt der Zug mit $0{,}6\\,c$ weiter.',
       say: { ...ZW, html: 'Ich passe genau auf, welches Licht zuerst bei mir ankommt!' },
       q: { label: 'Vorhersage', q: 'Welches Lichtsignal erreicht Zweistein zuerst?',
-        ctx: TRAIN + ' Im Bahnsteigsystem schlagen gleichzeitig zwei Blitze an den beiden Zugenden ein. Zweistein sitzt in der Zugmitte und ist im Moment der Einschläge genau auf der Höhe von Einstein, der am Bahnsteig in der Mitte zwischen den Einschlagstellen steht. Während das Licht unterwegs ist, fährt der Zug weiter. Welches Lichtsignal erreicht Zweistein zuerst?',
+        task: TRAIN + ' Im Bahnsteigsystem schlagen gleichzeitig zwei Blitze an den beiden Zugenden ein. Zweistein sitzt in der Zugmitte und ist im Moment der Einschläge genau auf der Höhe von Einstein, der am Bahnsteig in der Mitte zwischen den Einschlagstellen steht. Während das Licht unterwegs ist, fährt der Zug weiter. Welches Lichtsignal erreicht Zweistein zuerst?',
         opts: [
           { t: 'Das Licht vom vorderen Einschlag, weil Zweistein ihm entgegenfährt.', ok: true, why: 'Genau. Im Bahnsteigsystem: Empfang vorne bei $83{,}3\\,\\text{ns}$, hinten erst bei $333{,}3\\,\\text{ns}$. Dass er das vordere Licht zuerst bekommt, passiert an **einem** Ort (bei Zweistein) – darüber sind sich alle IS einig.' },
           { t: 'Beide gleichzeitig, weil er genau in der Mitte des Zuges sitzt.', why: 'In der Mitte des **Zuges**, ja. Aber während das Licht unterwegs ist, fährt er weiter – dem vorderen Licht entgegen, vom hinteren weg.' },
@@ -292,7 +293,7 @@
         hint: 'Er fährt einem der beiden Lichtsignale entgegen.' } },
     { s: 'zweisteinLogic', cap: 'Jetzt denkt Zweistein **in seinem System**: Er ruht in der Zugmitte, die Brandspuren am Zug sind je $L_0/2 = 50\\,\\text{m}$ entfernt, und Licht hat in beide Richtungen $c$. Bei ihm kam das vordere Licht zuerst an.',
       q: { label: 'Folgerung', q: 'Was folgert Zweistein über die beiden Einschläge in seinem System (Zug)?',
-        ctx: 'Ein Zug (Eigenlänge 100 m) fährt mit 0,6c an einem Bahnsteig vorbei; an beiden Zugenden schlagen Blitze ein und hinterlassen Brandspuren am Zug. Zweistein sitzt in der Zugmitte. In seinem System (Zugsystem) ruht er, die beiden Brandspuren am Zug sind je 50 m von ihm entfernt, und Licht hat in beide Richtungen c. Das Licht vom vorderen Einschlag kam bei ihm zuerst an. Was folgert Zweistein über die beiden Einschläge in seinem System?',
+        task: 'Ein Zug (Eigenlänge 100 m) fährt mit 0,6c an einem Bahnsteig vorbei; an beiden Zugenden schlagen Blitze ein und hinterlassen Brandspuren am Zug. Zweistein sitzt in der Zugmitte. In seinem System (Zugsystem) ruht er, die beiden Brandspuren am Zug sind je 50 m von ihm entfernt, und Licht hat in beide Richtungen c. Das Licht vom vorderen Einschlag kam bei ihm zuerst an. Was folgert Zweistein über die beiden Einschläge in seinem System?',
         opts: [
           { t: 'Der vordere Blitz schlug früher ein als der hintere.', ok: true, why: 'Gleiche Wege, gleiche Geschwindigkeit, früher angekommen ⇒ früher ausgesendet. Für den Zug war vorne **früher** (um $200\\,\\text{ns}$), für den Bahnsteig waren beide gleichzeitig. Beide haben recht.' },
           { t: 'Gleichzeitig – er ist dem vorderen Licht ja nur entgegengefahren.', why: 'So argumentiert der **Bahnsteig**. In seinem eigenen System ruht Zweistein und fährt nirgendwohin. Mit $c$ in beide Richtungen und gleichen Wegen bleibt nur: vorne war früher.' },
@@ -301,7 +302,7 @@
         hint: 'In seinem System ruht er. Gleiche Wege, gleiches $c$.' } },
     { s: 'clocksAhead', cap: 'Die Zuguhren wurden **im Zug** nach Einstein synchronisiert. Helfer am Bahnsteig lesen im selben Bahnsteig-Moment (alle Bahnsteig-Uhren zeigen $0$) jeweils die Zuguhr vor sich ab: hinten $+100\\,\\text{ns}$, Mitte $0$, vorne $−100\\,\\text{ns}$ ($L_0 = 100\\,\\text{m}$, $v = 0{,}6\\,c$). In der Mitschrift steht dazu: „**Hintere Uhren gehen vor, vordere gehen nach.**“',
       q: { label: 'Urteil', q: 'Sind die Zuguhren damit falsch gestellt?',
-        ctx: TRAIN + ' Drei Uhren im Zug (hinten, Mitte, vorne, je 50 m auseinander) wurden im Zugsystem mit Licht aus der Mitte synchronisiert. Helfer am Bahnsteig lesen im selben Moment des Bahnsteigsystems (alle Bahnsteig-Uhren zeigen 0) jeweils die Zuguhr vor sich ab: hinten +100 ns, Mitte 0 ns, vorne −100 ns. Sind die Zuguhren damit falsch gestellt?',
+        task: TRAIN + ' Drei Uhren im Zug (hinten, Mitte, vorne, je 50 m auseinander) wurden im Zugsystem mit Licht aus der Mitte synchronisiert. Helfer am Bahnsteig lesen im selben Moment des Bahnsteigsystems (alle Bahnsteig-Uhren zeigen 0) jeweils die Zuguhr vor sich ab: hinten +100 ns, Mitte 0 ns, vorne −100 ns. Sind die Zuguhren damit falsch gestellt?',
         opts: [
           { t: 'Nein: Im Zug zeigen sie gleichzeitig dasselbe – der Bahnsteig liest sie nur zu verschiedenen Zugzeiten ab.', ok: true, why: 'Genau. Für den Zug gehen umgekehrt die **Bahnsteig**-Uhren auseinander. Keiner ist falsch – sie verstehen „gleichzeitig“ verschieden.' },
           { t: 'Ja: Die hintere Uhr wurde um $200\\,\\text{ns}$ zu weit vorgestellt und müsste deshalb nachträglich korrigiert werden.', why: 'Im Zugsystem zeigen alle Zuguhren gleichzeitig dasselbe. Die Ablesung im selben **Bahnsteig**-Moment erwischt sie zu verschiedenen **Zug**zeiten.' },
@@ -310,7 +311,7 @@
         hint: 'Welches IS hat die Zuguhren synchronisiert – und mit welchem Licht?' } },
     { s: 'merksatz', cap: 'Die Mitschrift (IMG_45846) sagt: „Wenn 2 Ereignisse in einem IS gleichzeitig sind, dann sind sie in keinem anderen IS gleichzeitig.“ Stimmt das immer?',
       q: { label: 'Urteil', q: 'Für welche Ereignisse und welche anderen IS stimmt dieser Merksatz?',
-        ctx: 'Merksatz aus einer Physik-Mitschrift: „Wenn 2 Ereignisse in einem Inertialsystem (IS) gleichzeitig sind, dann sind sie in keinem anderen IS gleichzeitig.“ Für welche Ereignisse und für welche anderen IS stimmt dieser Merksatz?',
+        task: 'Merksatz aus einer Physik-Mitschrift: „Wenn 2 Ereignisse in einem Inertialsystem (IS) gleichzeitig sind, dann sind sie in keinem anderen IS gleichzeitig.“ Für welche Ereignisse und für welche anderen IS stimmt dieser Merksatz?',
         opts: [
           { t: 'Für Ereignisse an verschiedenen Orten, wenn die Bewegung des anderen IS einen Anteil entlang ihrer Verbindungslinie hat.', ok: true, why: 'Genau. Ausnahmen: **Selber Ort** (dann ist es dasselbe Ereignis, gleichzeitig in jedem IS) und Bewegung **genau quer** zur Verbindungslinie (bleibt gleichzeitig). Schon ein Anteil der Bewegung entlang der Linie reicht, damit es kippt – auch bei schräger Bewegung.' },
           { t: 'Für alle Ereignisse und für jedes andere IS – der Merksatz gilt ganz ohne Ausnahme, auch für Ereignisse am selben Ort.', why: 'Zwei Züge stoßen zusammen: Zwei Ereignisse am selben Ort zur selben Zeit sind ein Ereignis – gleichzeitig in jedem IS. Und bei Bewegung quer zur Verbindungslinie bleibt es auch gleichzeitig.' },
@@ -320,7 +321,7 @@
     { s: 'causality', cap: 'Wenn Gleichzeitigkeit relativ ist – kann dann auch die **Reihenfolge** zweier Ereignisse kippen? Zweistein denkt an einen Schuss (A) und den Treffer der Kugel (B) ein Stück weiter vorne.',
       say: { ...ZW, html: 'Wenn ich schnell genug fahre, trifft die Kugel dann, bevor geschossen wird?' },
       q: { label: 'Urteil', q: 'Gibt es ein IS, in dem der Treffer (B) vor dem Schuss (A) passiert?',
-        ctx: 'Ein Schuss (Ereignis A) und der Treffer der Kugel (Ereignis B) ein Stück weiter vorne: Die Kugel fliegt langsamer als Licht. Gibt es ein Inertialsystem (IS), in dem der Treffer vor dem Schuss passiert?',
+        task: 'Ein Schuss (Ereignis A) und der Treffer der Kugel (Ereignis B) ein Stück weiter vorne: Die Kugel fliegt langsamer als Licht. Gibt es ein Inertialsystem (IS), in dem der Treffer vor dem Schuss passiert?',
         opts: [
           { t: 'Nein: Die Kugel ist langsamer als Licht, also $Δx < c·Δt$ – die Reihenfolge ist fix.', ok: true, why: 'Genau. Ursache und Wirkung sind durch ein Signal mit höchstens $c$ verbunden: $Δx ≤ c·Δt$. Kippen kann die Reihenfolge nur, wenn $Δx > c·Δt$. **Ursache kommt immer vor Wirkung.**' },
           { t: 'Ja, in einem IS, das sich schnell genug in Flugrichtung der Kugel hinter ihr her bewegt.', why: 'Dafür bräuchte es $Δx > c·Δt$. Bei Ursache und Wirkung ist aber $Δx ≤ c·Δt$, und ein IS mit $v ≥ c$ gibt es nicht.' },
@@ -403,7 +404,7 @@
         // Gelöste Fragen bleiben als gelöste Karte stehen (auch nach dem Neuladen), mit eigenem Kontext
         const card = mcq({
           q: P.q.q, label: P.q.label || 'Vorhersage', opts: P.q.opts, hint: P.q.hint, compact: true,
-          task: P.q.ctx || P.q.q, done: solved.has(idx), grid: !!P.q.grid,
+          task: P.q.task || P.q.q, done: solved.has(idx), grid: !!P.q.grid,
           onDone: () => { solved.add(idx); persist(); updateNav(); }
         });
         askCtx(card, { lab: false });
@@ -453,4 +454,7 @@
     show(0);
     return () => { document.removeEventListener('keydown', onKey); window.removeEventListener('scroll', parallax); };
   });
+
+  /* Wiederholung (Welt 10): nur Fragen, die man ohne Bild und Bildtext versteht (sie tragen m) */
+  if (typeof registerReview === 'function') registerReview('w3', { mcq: PANELS.map(P => P.q).filter(q => q && q.m) });
 })();

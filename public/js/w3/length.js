@@ -63,7 +63,8 @@
       ],
       hint: '$80\\,\\text{m} + 45\\,\\text{m}$', solution: 'Abstand der Flecken im Bahnhofssystem: $d = L + s = 80\\,\\text{m} + 45\\,\\text{m} = 125\\,\\text{m} = γ·L_0$', explain: '$125\\,\\text{m} = γ·L_0$. Im Zugsystem liegen die Flecken $100\\,\\text{m}$ auseinander – für den Zug ist die Bahnsteig-Strecke von $125\\,\\text{m}$ auf $100\\,\\text{m}$ verkürzt.' }
   ];
-  const FINAL = {
+  /* m: Das Fazit versteht man auch ohne Labor; es steht im Wiederholungs-Pool (Welt 10). Die Zahlenfragen brauchen das Labor. */
+  const FINAL = { m: 'length',
     q: 'Fazit: Bahnhof und Zug messen jeweils die Länge des **anderen** kürzer. Wer hat recht?',
     task: BASE + ' Version 1: Der Bahnhof markiert Zuganfang und Zugende gleichzeitig im Bahnhofssystem: Marken 80 m auseinander, im Zugsystem liegen sie 64 m auseinander. Version 2: Der Zug markiert gleichzeitig im Zugsystem: Flecken 100 m auseinander, im Bahnhofssystem 125 m. Bahnhof und Zug messen jeweils die Länge des anderen kürzer. Wer hat recht?',
     opts: [
@@ -248,4 +249,6 @@
     if (!intro.childElementCount) renderIntro();
     return () => { stop(); S.dispose(); };
   });
+
+  if (typeof registerReview === 'function') registerReview('w3', { mcq: [FINAL] });
 })();

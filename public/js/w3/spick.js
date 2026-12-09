@@ -56,7 +56,8 @@
     { h: 'Formelheft', b: [
       'Gleichzeitigkeit: Licht aus der Mitte kommt gleichzeitig an $⇔$ gleichzeitig (in diesem IS).',
       'Hintere Uhr geht vor um (Bonus): $$Δt = \\frac{v·L_0}{c^2}$$',
-      'Reihenfolge kann nur kippen, wenn: $$Δx > c·Δt$$'] }
+      'Reihenfolge kann nur kippen, wenn: $$Δx > c·Δt$$',
+      'Beide gleichzeitig im IS mit (nur bei $Δx > c·Δt$): $$v = \\frac{c^2·Δt}{Δx}$$'] }
   ];
 
   registerMode('w3', 'spick', (root, ctx) => {

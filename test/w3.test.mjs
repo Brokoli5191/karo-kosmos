@@ -156,7 +156,7 @@ test('Welt-3-Registry: 9 Modi deklariert und gerendert, Formeln, Icons, Spick na
   }
   assert.ok(SPR.iW3 && SPR.w3bhf, 'Welt-Icon oder Bahnhofsuhr fehlt');
   assert.equal(w.modes.find(m => m.id === 'spick').requires, 'boss');
-  assert.equal(w.formulas.map(f => f.id).join(','), 'w3-sim,w3-lead,w3-order');
+  assert.equal(w.formulas.map(f => f.id).join(','), 'w3-sim,w3-lead,w3-order,w3-vsim');
   for (const f of w.formulas) {
     assert.ok(f.title && (f.tex || f.text), `Formel ${f.id} unvollständig`);
     assert.ok(w.modes.some(m => m.id === f.unlock), `Formel ${f.id}: Modus ${f.unlock} fehlt`);
@@ -164,13 +164,14 @@ test('Welt-3-Registry: 9 Modi deklariert und gerendert, Formeln, Icons, Spick na
   assert.equal(w.formulas.find(f => f.id === 'w3-lead').tex, 'Δt = \\frac{v·L_0}{c^2}');
   assert.ok(/Bonus/.test(w.formulas.find(f => f.id === 'w3-lead').title), 'Uhrenvorsprung muss als Bonus markiert sein');
   assert.equal(w.formulas.find(f => f.id === 'w3-order').tex, 'Δx > c·Δt');
+  assert.equal(w.formulas.find(f => f.id === 'w3-vsim').tex, 'v = \\frac{c^2·Δt}{Δx}');
 });
 
 const Q = get('W3Q');
 /* Alle Multiple-Choice-Fragen der Welt (Zufallsfälle des Richters mit einer Stichprobe) */
 function allMcq() {
   const out = [];
-  Q.comic.filter(p => p.q).forEach((p, i) => out.push({ where: 'comic ' + i, q: p.q.q, task: p.q.ctx, opts: p.q.opts }));
+  Q.comic.filter(p => p.q).forEach((p, i) => out.push({ where: 'comic ' + i, q: p.q.q, task: p.q.task, opts: p.q.opts }));
   Q.lamp.filter(s => s.kind === 'mcq').forEach((s, i) => out.push({ where: 'lamp ' + i, q: s.q, task: s.task, opts: s.opts }));
   Q.clocks.STEPS.filter(s => s.kind === 'mcq').forEach((s, i) => out.push({ where: 'clocks ' + i, q: s.q, task: s.task, opts: s.opts }));
   out.push({ where: 'signal', q: Q.signal.FINAL.q, task: Q.signal.FINAL.task, opts: Q.signal.FINAL.opts });
@@ -243,7 +244,7 @@ test('Comic: 8 bis 14 Bilder, jede Vorhersage-Frage mit eigenständiger Aufgabe'
   assert.ok(P.length >= 8 && P.length <= 14, `${P.length} Bilder`);
   const qs = P.filter(p => p.q);
   assert.ok(qs.length >= 8);
-  for (const p of qs) assert.ok((p.q.ctx || p.q.q).length >= 60, 'Aufgabe zu knapp: ' + p.q.q);
+  for (const p of qs) assert.ok((p.q.task || p.q.q).length >= 60, 'Aufgabe zu knapp: ' + p.q.q);
 });
 
 /* Zahlenfragen: Antwort passt zur Physik, gerundete Eingaben werden akzeptiert */
@@ -304,7 +305,7 @@ test('Boss: Teil A–D, 35 Punkte, 20 % Wiederholung, Rechnungen stimmen', () =>
 
 test('Aufgaben für „Frag Claude“: eigenständig, ohne Spielangaben', () => {
   const tasks = [
-    ...Q.comic.filter(p => p.q).map(p => p.q.ctx || p.q.q),
+    ...Q.comic.filter(p => p.q).map(p => p.q.task || p.q.q),
     ...Q.lamp.map(s => s.task), ...Q.clocks.STEPS.map(s => s.task), Q.clocks.BONUS.task,
     Q.signal.FINAL.task, ...Q.length.Q.map(q => q.task), Q.length.FINAL.task
   ];
@@ -332,7 +333,7 @@ function claudeTexts() {
     add(where + ' Erklärung', q.explain);
     (q.checks || []).forEach((c, i) => add(`${where} Rückmeldung ${i + 1}`, c.msg));
   };
-  Q.comic.forEach((p, i) => { add(`Comic ${i + 1} Bildtext`, p.cap); if (p.q) mc(`Comic ${i + 1}`, p.q, p.q.ctx || p.q.q); });
+  Q.comic.forEach((p, i) => { add(`Comic ${i + 1} Bildtext`, p.cap); if (p.q) mc(`Comic ${i + 1}`, p.q, p.q.task || p.q.q); });
   Q.lamp.forEach((s, i) => (s.kind === 'num' ? num : mc)(`Lampe ${i + 1}`, s));
   Q.clocks.STEPS.forEach((s, i) => (s.kind === 'num' ? num : mc)(`Uhren ${i + 1}`, s));
   num('Uhren Bonus', Q.clocks.BONUS);

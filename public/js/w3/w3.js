@@ -29,16 +29,21 @@ registerWorld({
       lockedText: 'Wird freigeschaltet, sobald du den Boss (Schularbeit) abgegeben hast.',
       desc: 'Die ganze Welt auf einem Zettel: Definition, Lampe, Blitze, Uhren, Kausalität, korrigierte Merksätze.' }
   ],
+  /* Formel-Memory (Welt 10): memo = Bedeutung, wo der Titel allein nicht trägt. w3-sim ist Text ohne Formel (kein Paar).
+     w3-vsim (Release 2.1) stand schon in der Notiz zu w3-order, im Reihenfolge-Richter und im Spickzettel (Kausalität). */
   formulas: [
-    { id: 'w3-sim', unlock: 'lamp', title: 'Gleichzeitigkeit',
+    { id: 'w3-sim', unlock: 'lamp', title: 'Gleichzeitigkeit', memo: false,
       text: 'Licht aus der Mitte kommt **gleichzeitig** an $\\;⇔\\;$ Ereignisse **gleichzeitig** (in diesem IS)',
       note: 'Gilt in **jedem** IS mit dessen eigenem Licht und dessen eigenen Uhren. Verschiedene IS kommen zu verschiedenen Ergebnissen – keines hat falsch synchronisiert.' },
-    { id: 'w3-lead', unlock: 'clocks', title: 'Hintere Uhr geht vor um (Bonus)',
+    { id: 'w3-lead', unlock: 'clocks', title: 'Hintere Uhr geht vor um (Bonus)', memo: 'Vorsprung der hinteren Zuguhr (Bonus)',
       tex: 'Δt = \\frac{v·L_0}{c^2}',
       note: 'Zuguhren, im Zugsystem synchronisiert, im Bahnsteigsystem gleichzeitig abgelesen. $L_0$ = Abstand der Uhren im Zugsystem. Beispiel: $100\\,\\text{m}$ bei $0{,}6\\,c$ ⇒ $200\\,\\text{ns}$.' },
-    { id: 'w3-order', unlock: 'order', title: 'Reihenfolge kann nur kippen, wenn',
+    { id: 'w3-order', unlock: 'order', title: 'Reihenfolge kann nur kippen, wenn', memo: 'Reihenfolge zweier Ereignisse kann kippen',
       tex: 'Δx > c·Δt',
-      note: '$Δx$: Abstand, $Δt$: Zeitabstand der beiden Ereignisse, beide im selben IS gemessen (Beträge). Ist $Δx > c·Δt$, gibt es ein IS mit $v = \\frac{c^2·Δt}{Δx}$ (entlang der Verbindungslinie), in dem beide gleichzeitig sind. Bei $Δx ≤ c·Δt$ ist die Reihenfolge in allen IS gleich: Ursache vor Wirkung.' }
+      note: '$Δx$: Abstand, $Δt$: Zeitabstand der beiden Ereignisse, beide im selben IS gemessen (Beträge). Ist $Δx > c·Δt$, gibt es ein IS mit $v = \\frac{c^2·Δt}{Δx}$ (entlang der Verbindungslinie), in dem beide gleichzeitig sind. Bei $Δx ≤ c·Δt$ ist die Reihenfolge in allen IS gleich: Ursache vor Wirkung.' },
+    { id: 'w3-vsim', unlock: 'order', title: 'Beide gleichzeitig im IS mit', memo: 'IS, in dem zwei Ereignisse gleichzeitig sind',
+      tex: 'v = \\frac{c^2·Δt}{Δx}',
+      note: 'Nur bei $Δx > c·Δt$: In einem IS, das sich mit diesem $v$ entlang der Verbindungslinie bewegt, sind beide Ereignisse gleichzeitig. Bei $Δx ≤ c·Δt$ käme $v ≥ c$ heraus – so ein IS gibt es nicht. Beispiel: $300\\,\\text{m}$, $0{,}5\\,\\text{µs}$ ⇒ $v = 0{,}5\\,c$.' }
   ]
 });
 

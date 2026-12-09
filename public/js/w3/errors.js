@@ -48,7 +48,7 @@
       lines: ['Bei Ursache und Wirkung gilt $Δx ≤ c·Δt$.', '„Schnell genug, und Ursache und Wirkung tauschen.“', 'Kein IS ist so schnell wie Licht.'], wrong: 1,
       ok: ['Stimmt: Ein Signal mit höchstens $c$ legt in $Δt$ höchstens $c·Δt$ zurück – und es muss $Δx$ schaffen.', null, 'Stimmt: Jedes IS hat $v < c$. Zum Kippen der Reihenfolge bräuchte man $v ≥ c$.'],
       hint: 'Mit welchem $v$ müsste man fliegen, damit die Reihenfolge kippt?',
-      reason: { q: 'Warum können Ursache und Wirkung in keinem IS tauschen?',
+      reason: { m: 'errors', q: 'Warum können Ursache und Wirkung in keinem IS tauschen?',
         opts: [
           { t: 'Dafür bräuchte es $Δx > c·Δt$. Ursache und Wirkung verbindet aber ein Signal mit höchstens $c$.', ok: true, why: 'Genau. Zum Kippen bräuchte man ein IS mit $v > c^2·Δt/Δx ≥ c$. Das gibt es nicht. Ursache kommt immer vor Wirkung.' },
           { t: 'Weil Ursache und Wirkung immer am selben Ort passieren und dann einfach gar nichts kippen kann.', why: 'Nicht unbedingt: Schuss und Treffer sind an verschiedenen Orten. Entscheidend ist $Δx ≤ c·Δt$.' },
@@ -92,7 +92,7 @@
       lines: ['Gleichzeitigkeit kippt nur, wenn die Bewegung des anderen IS einen Anteil entlang der Verbindungslinie hat.', 'Quer zur Bewegung wird Gleichzeitigkeit auch relativ.', 'Quer zur Bewegung gibt es auch keine Längenkontraktion.'], wrong: 1,
       ok: ['Stimmt: Nur ein Abstand entlang der Bewegung erzeugt einen Zeitversatz – schon ein Anteil der Bewegung entlang der Linie reicht.', null, 'Stimmt: Wie die Gleichzeitigkeit betrifft auch die Längenkontraktion nur die Richtung der Bewegung.'],
       hint: 'Zwei Lampen links und rechts vom Gleis, genau quer zur Fahrtrichtung, blitzen gleichzeitig. Gilt das auch im Zugsystem?',
-      reason: { q: 'Warum bleibt Gleichzeitigkeit bei Bewegung quer zur Verbindungslinie erhalten?',
+      reason: { m: 'errors', q: 'Warum bleibt Gleichzeitigkeit bei Bewegung quer zur Verbindungslinie erhalten?',
         opts: [
           { t: 'Nur der Abstand entlang der Bewegung zählt – und der ist bei quer liegenden Orten null.', ok: true, why: 'Genau. Zwei Lampen links und rechts am Gleis, die gleichzeitig blitzen, blitzen auch für den Zug gleichzeitig. Genau wie die Längenkontraktion wirkt der Effekt nur in Bewegungsrichtung.' },
           { t: 'Weil quer zur Bewegung kein Licht laufen kann und man dort deshalb nichts synchronisieren muss.', why: 'Licht läuft in jede Richtung. Entscheidend ist der Abstand **entlang** der Bewegung.' },
@@ -122,6 +122,33 @@
         ], hint: 'Zwei Dinge bewegen sich aufeinander zu.' } }
   ];
   (globalThis.W3Q = globalThis.W3Q || {}).errors = ITEMS;
+
+  /* Wiederholung (Welt 10), „Stimmt's?“: Zeilen, die man ohne die Situation der Karte beurteilen kann.
+     Die falsche Zeile wird ok: false, ihr why ist die Korrektur der Karte (richtige Begründung bzw. Tipp);
+     eine richtige Zeile begründet ihre Bestätigung. Ist die Quelle länger als ein Satz, steht eine gekürzte
+     Fassung aus derselben Karte da (origin: 'abgeleitet').
+     Nicht dabei: Zeilen, die die Situation brauchen (Zahlen der Lampe, „die Zuguhren“, „beide Beobachter“,
+     „sind das“, Licht und Wand), die Zuglängen-Zeile aus der Mitschrift, die Doppelung „Alles, was man sieht …“ mit Fotonummer,
+     die Zeile zur Bonus-Formel, „Kein IS ist so schnell wie Licht“ (Begründung nur zweisätzig) und „Relativ ist nur die Gleichzeitigkeit …“ (allein missverständlich:
+     auch Zeitspannen und Längen hängen vom IS ab). */
+  const line = (k, i) => ({ m: 'errors', t: ITEMS[k].lines[i], ok: i !== ITEMS[k].wrong });
+  const fix = k => ITEMS[k].reason.opts.find(o => o.ok).t;
+  const STATEMENTS = [
+    { ...line(0, 1), why: 'Stimmt: Das ist die Definition der Gleichzeitigkeit in einem IS.', origin: 'abgeleitet' },
+    { ...line(0, 2), why: fix(0) },
+    { ...line(1, 1), why: fix(1) },
+    { ...line(1, 2), why: ITEMS[1].ok[2] },
+    { ...line(2, 0), why: 'Stimmt: Licht braucht Zeit bis zum Auge.', origin: 'abgeleitet' },
+    { ...line(2, 2), why: fix(2) },
+    { ...line(3, 0), why: ITEMS[3].ok[0] },
+    { ...line(3, 1), why: 'Dafür bräuchte es $Δx > c·Δt$; Ursache und Wirkung verbindet aber ein Signal mit höchstens $c$.', origin: 'abgeleitet' },
+    { ...line(4, 0), why: ITEMS[4].ok[0] },
+    { ...line(4, 1), why: fix(4) },
+    { ...line(6, 0), why: ITEMS[6].hint },
+    { ...line(7, 0), why: ITEMS[7].ok[0] },
+    { ...line(7, 1), why: fix(7) },
+    { ...line(7, 2), why: ITEMS[7].ok[2] }
+  ];
 
   registerMode('w3', 'errors', (root, ctx) => {
     const intro = I => `Fehlersuche zum Thema „${I.title}“. ${I.scene}`;
@@ -201,4 +228,7 @@
       ...classics
     );
   });
+
+  /* Wiederholung (Welt 10): Begründungsfragen, die ohne die falsche Zeile verständlich sind (sie tragen m), und die Aussagen */
+  if (typeof registerReview === 'function') registerReview('w3', { mcq: ITEMS.map(I => I.reason).filter(r => r.m), statements: STATEMENTS });
 })();

@@ -66,42 +66,60 @@
       explain: `$\\frac{v}{c} = \\frac{c·Δt}{Δx} = \\frac{${fmt(reach, 0)}}{${fmt(cs.dx, 0)}} = ${fmt(cs.beta, 3)}$. In diesem IS passieren A und B gleichzeitig; in einem noch schnelleren IS kommt **B** zuerst.`
     };
   }
-  (globalThis.W3Q = globalThis.W3Q || {}).order = { PAIRS, judgeOpts, calcText };
+  /* Ein Fall des Richters als Daten: Urteil (mcq-Optionen) und v-Rechnung (numq-Optionen).
+     Der Modus und die Wiederholung (Welt 10) ziehen ihre Aufgaben damit. pr = Ereignis-Paar aus PAIRS. */
+  const situation = (cs, [ta, tb]) => `Zwei Ereignisse A und B auf einer Geraden. A: ${ta} B: ${tb} Im Bahnsteigsystem sind sie Δx = ${fmt(cs.dx, 0)} m voneinander entfernt, und B passiert Δt = ${fmtUs(cs.dtUs)} µs nach A. Lichtgeschwindigkeit c = 300 m/µs.`;
+  /** Szene eines Falls (steht im Modus in der Karte über der Frage) */
+  const sceneText = (cs, pr) => `**A:** ${pr[0]} **B:** ${pr[1]}<br>Im Bahnsteigsystem: $Δx = ${fmt(cs.dx, 0)}\\,\\text{m}$, B passiert $Δt = ${fmtUs(cs.dtUs)}\\,\\text{µs}$ nach A.`;
+  const judgeQ = (cs, pr) => ({ q: 'Ist die zeitliche Reihenfolge von A und B in **jedem** IS gleich – oder hängt sie vom IS ab? Vergleiche $Δx$ mit $c·Δt$ (Licht: $300\\,\\text{m}$ pro µs).',
+    opts: judgeOpts(cs), hint: 'Rechne $c·Δt$ in Metern aus und vergleiche mit $Δx$.',
+    task: situation(cs, pr) + ' Ist die zeitliche Reihenfolge von A und B in jedem Inertialsystem gleich, oder hängt sie vom Inertialsystem ab?' });
+  /** v-Rechnung, nur für Fälle mit Δx > c·Δt (kind 'space') */
+  function calcQ(cs, pr) {
+    const reach = 300 * cs.dtUs;
+    return { q: 'In welchem IS passieren A und B **gleichzeitig**? Gib die Geschwindigkeit $v$ dieses IS als Bruchteil von $c$ an (Bewegung entlang der Verbindungslinie, von A in Richtung B).', unit: '$c$', answer: cs.beta, tol: .005,
+      placeholder: 'z. B. 0,5',
+      checks: [
+        { test: v => Math.abs(v - 1 / cs.beta) < .01, msg: 'Gestürzt: $\\frac{v}{c} = \\frac{c·Δt}{Δx}$, nicht $\\frac{Δx}{c·Δt}$. Außerdem muss $v < c$ sein.' },
+        { test: v => v >= 1, msg: 'Kein IS ist so schnell: $v < c$. Rechne $\\frac{v}{c} = \\frac{c·Δt}{Δx}$.' },
+        { test: v => Math.abs(v - cs.dtUs) < .01, msg: 'Das ist $Δt$ in µs. Rechne erst $c·Δt$ in Metern, dann durch $Δx$.' }
+      ],
+      hint: '$v = \\frac{c^2·Δt}{Δx}$, also $\\frac{v}{c} = \\frac{c·Δt}{Δx}$.',
+      ...calcText(cs),
+      task: situation(cs, pr) + ` Hier ist Δx > c·Δt (c·Δt = ${fmt(reach, 0)} m), die Reihenfolge hängt also vom Inertialsystem ab. Mit welcher Geschwindigkeit v (als Bruchteil von c) muss sich ein Inertialsystem entlang der Verbindungslinie von A nach B bewegen, damit A und B darin gleichzeitig passieren?` };
+  }
+  /** Fälle und Paare einer Runde, wie der Modus sie zieht (dieselbe Saat ⇒ dieselbe Runde) */
+  const draw = seed => ({ cases: KKSim.orderCases(KKSim.mulberry32(seed), 8), pairs: KKSim.shuffled(KKSim.mulberry32(seed + 17), PAIRS) });
+  /** Wiederholung (Welt 10): v-Rechnung zum ersten Fall „hängt vom IS ab“ einer frisch gezogenen Runde.
+      Im Modus steht die Szene in der Karte über der Frage, hier steht sie vor der Frage im Fragetext. */
+  const V_GEN = { m: 'order', key: 'v-gleichzeitig', gen: () => {
+    const { cases, pairs } = draw(Math.floor(Math.random() * 1e9));
+    const k = cases.findIndex(c => c.kind === 'space'), cs = cases[k], pr = pairs[k % pairs.length];
+    const o = calcQ(cs, pr);
+    return Object.assign(o, { q: sceneText(cs, pr) + '<br>' + o.q });
+  } };
+  (globalThis.W3Q = globalThis.W3Q || {}).order = { PAIRS, judgeOpts, calcText, judgeQ, calcQ, sceneText, draw, V_GEN };
 
   registerMode('w3', 'order', (root, ctx) => {
     const sv = Store.data.parts['w3/order'] || {};
     const has = Number.isInteger(sv.n);
     const seed = has && Number.isFinite(sv.seed) ? sv.seed : Math.floor(Math.random() * 1e9);
-    const CASES = KKSim.orderCases(KKSim.mulberry32(seed), 8);
-    const pairs = KKSim.shuffled(KKSim.mulberry32(seed + 17), PAIRS);
+    const { cases: CASES, pairs } = draw(seed);
     // Fragen-Liste: je Fall ein Urteil, bei „hängt vom IS ab“ zusätzlich v berechnen
     const QS = [];
     CASES.forEach((cs, k) => { QS.push({ k, calc: false }); if (cs.kind === 'space') QS.push({ k, calc: true }); });
     const again = !has && ctx.done();
 
-    const situation = (cs, [ta, tb]) => `Zwei Ereignisse A und B auf einer Geraden. A: ${ta} B: ${tb} Im Bahnsteigsystem sind sie Δx = ${fmt(cs.dx, 0)} m voneinander entfernt, und B passiert Δt = ${fmtUs(cs.dtUs)} µs nach A. Lichtgeschwindigkeit c = 300 m/µs.`;
     function make(j, done, next, F) {
-      const { k, calc } = QS[j], cs = CASES[k], pr = pairs[k % pairs.length], reach = 300 * cs.dtUs;
+      const { k, calc } = QS[j], cs = CASES[k], pr = pairs[k % pairs.length];
       const onDone = () => next();
-      const sceneText = `**A:** ${pr[0]} **B:** ${pr[1]}<br>Im Bahnsteigsystem: $Δx = ${fmt(cs.dx, 0)}\\,\\text{m}$, B passiert $Δt = ${fmtUs(cs.dtUs)}\\,\\text{µs}$ nach A.`;
       let card;
       if (!calc) {
-        card = mcq({ q: 'Ist die zeitliche Reihenfolge von A und B in **jedem** IS gleich – oder hängt sie vom IS ab? Vergleiche $Δx$ mit $c·Δt$ (Licht: $300\\,\\text{m}$ pro µs).', label: 'Urteil',
-          opts: judgeOpts(cs), hint: 'Rechne $c·Δt$ in Metern aus und vergleiche mit $Δx$.', done, onDone,
-          task: situation(cs, pr) + ' Ist die zeitliche Reihenfolge von A und B in jedem Inertialsystem gleich, oder hängt sie vom Inertialsystem ab?' });
-        D.scene(card, `Fall ${k + 1}: Ereignis-Paar`, `<p>${rich(sceneText)}</p>` + caseSvg(cs, false));
+        card = mcq({ ...judgeQ(cs, pr), label: 'Urteil', done, onDone });
+        D.scene(card, `Fall ${k + 1}: Ereignis-Paar`, `<p>${rich(sceneText(cs, pr))}</p>` + caseSvg(cs, false));
       } else {
-        card = numq({ q: 'In welchem IS passieren A und B **gleichzeitig**? Gib die Geschwindigkeit $v$ dieses IS als Bruchteil von $c$ an (Bewegung entlang der Verbindungslinie, von A in Richtung B).', label: 'v berechnen', unit: '$c$', answer: cs.beta, tol: .005,
-          placeholder: 'z. B. 0,5', done, onDone,
-          checks: [
-            { test: v => Math.abs(v - 1 / cs.beta) < .01, msg: 'Gestürzt: $\\frac{v}{c} = \\frac{c·Δt}{Δx}$, nicht $\\frac{Δx}{c·Δt}$. Außerdem muss $v < c$ sein.' },
-            { test: v => v >= 1, msg: 'Kein IS ist so schnell: $v < c$. Rechne $\\frac{v}{c} = \\frac{c·Δt}{Δx}$.' },
-            { test: v => Math.abs(v - cs.dtUs) < .01, msg: 'Das ist $Δt$ in µs. Rechne erst $c·Δt$ in Metern, dann durch $Δx$.' }
-          ],
-          hint: '$v = \\frac{c^2·Δt}{Δx}$, also $\\frac{v}{c} = \\frac{c·Δt}{Δx}$.',
-          ...calcText(cs),
-          task: situation(cs, pr) + ` Hier ist Δx > c·Δt (c·Δt = ${fmt(reach, 0)} m), die Reihenfolge hängt also vom Inertialsystem ab. Mit welcher Geschwindigkeit v (als Bruchteil von c) muss sich ein Inertialsystem entlang der Verbindungslinie von A nach B bewegen, damit A und B darin gleichzeitig passieren?` });
-        D.scene(card, `Fall ${k + 1}: Die Reihenfolge hängt vom IS ab`, `<p>${rich(sceneText)}</p>` + caseSvg(cs, true));
+        card = numq({ ...calcQ(cs, pr), label: 'v berechnen', done, onDone });
+        D.scene(card, `Fall ${k + 1}: Die Reihenfolge hängt vom IS ab`, `<p>${rich(sceneText(cs, pr))}</p>` + caseSvg(cs, true));
       }
       return D.own(card);
     }
@@ -119,4 +137,7 @@
       F.tally, F.el,
       why('**Drei Fälle** (mit $c = 300\\,\\text{m/µs}$):<br>• $Δx > c·Δt$: Kein Signal schafft es. Die Reihenfolge **hängt vom IS ab**; in einem IS mit $v = \\frac{c^2·Δt}{Δx}$ (entlang der Verbindungslinie) sind beide **gleichzeitig**. Beispiel: $300\\,\\text{m}$, $0{,}5\\,\\text{µs}$ ⇒ $v = 0{,}5\\,c$.<br>• $Δx = c·Δt$: Nur **Licht** verbindet die beiden. Reihenfolge fix.<br>• $Δx < c·Δt$: Ursache und Wirkung möglich. Reihenfolge in **jedem** IS gleich.<br>**Merke:** Ursache kommt immer vor Wirkung. Kein IS kann das umdrehen, weil es dafür schneller als $c$ sein müsste.', 'Die Regel')].filter(Boolean));
   });
+
+  /* Wiederholung (Welt 10): die v-Rechnung als Generator; das Urteil braucht die Szene und bleibt im Modus */
+  if (typeof registerReview === 'function') registerReview('w3', { num: [V_GEN] });
 })();
