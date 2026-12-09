@@ -155,3 +155,30 @@
   #app.lab-wide .mode-body > .stack.w1-lab-body { max-width: none; }
   #app.lab-wide .w1-lab-body > :not(.lab-split) { width: 100%; max-width: 760px; margin-inline: auto; }
 }
+
+/* ---------- Comic: Rahmen zeichnet sich, Kritzel-Parallaxe, Speedlines, Bewegung in den Szenen (Release 2.0) ---------- */
+/* Nur Stufe „voll“ bewegt Dauer-Animationen; dezent und aus zeigen Standbilder (Rahmen und Szene sind dann sofort da, siehe ui.css). */
+.panel .scene > .scene-svg { position: relative; z-index: 1; }
+.w1-frame, .w1-doodle { position: absolute; left: 0; top: 0; height: 100%; pointer-events: none; }
+.w1-frame { width: 100%; z-index: 2; overflow: visible; }
+.w1-frame rect { fill: none; stroke: var(--text); stroke-width: 1.4; }
+.w1-doodle { width: 200%; z-index: 0; fill: none; stroke: var(--pencil); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.w1-doodle * { vector-effect: non-scaling-stroke; }
+.w1-doodle.far { opacity: .12; }
+.w1-doodle.near { opacity: .16; }
+:root[data-fx="voll"] .w1-doodle.far { animation: w1Drift 90s linear infinite; }
+:root[data-fx="voll"] .w1-doodle.near { animation: w1Drift 36s linear infinite; }
+@keyframes w1Drift { to { transform: translateX(-50%); } }
+
+.w1-speed line { stroke-width: 2.4; stroke-linecap: round; opacity: .8; }
+:root[data-fx="voll"] .w1-speed { animation: w1Speed .5s steps(4) infinite; }
+@keyframes w1Speed { from { transform: translateX(0); opacity: 1; } to { transform: translateX(-14px); opacity: 0; } }
+
+:root[data-fx="voll"] .w1-flow { stroke-dasharray: 7 6; animation: w1Flow 1.6s linear infinite; }
+@keyframes w1Flow { to { stroke-dashoffset: -26; } }
+:root[data-fx="voll"] .w1-stream { animation: w1Stream 1.2s steps(6) infinite; }
+@keyframes w1Stream { to { transform: translateX(22px); } }
+:root[data-fx="voll"] .w1-bob { animation: w1Bob .8s steps(2) infinite alternate; }
+@keyframes w1Bob { to { transform: translateY(3px); } }
+:root[data-fx="voll"] .w1-earth { animation: w1Earth 2.4s steps(6) infinite alternate; }
+@keyframes w1Earth { to { transform: translate(-9px, -13px); } }

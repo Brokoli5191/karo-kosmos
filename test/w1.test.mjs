@@ -175,3 +175,22 @@ test('Ambient w1wave und Feier w1ring: angemeldet, ganzzahlig gezeichnet, Feier 
   // verzögerte Ringe zeichnen noch nichts
   rects.length = 0; types.w1ring.draw(g, ps[7], 0); assert.equal(rects.length, 0);
 });
+
+/* ---------- Release 2.0: Comic ---------- */
+test('Comic: Rahmen zeichnet sich, Blase poppt, Sprecher je Figur, Kritzel-Parallaxe langsamer im Hintergrund', () => {
+  const src = fs.readFileSync(new URL('../public/js/w1/comic.js', import.meta.url), 'utf8');
+  const css = fs.readFileSync(new URL('../public/css/w1.css', import.meta.url), 'utf8');
+  assert.match(src, /pathLength="1" class="kk-draw"/);
+  assert.match(src, /scene-svg kk-fill/);
+  assert.match(src, /classList\.add\('kk-pop'\)/);
+  assert.match(src, /who: 'Einstein', sprite: 'einstein'/);
+  assert.match(src, /who: 'Michelson', sprite: 'michelson'/);
+  // fern 90 s, nah 36 s: der Hintergrund bewegt sich langsamer als der Vordergrund
+  const far = +/\.w1-doodle\.far \{ animation: w1Drift (\d+)s/.exec(css)[1], near = +/\.w1-doodle\.near \{ animation: w1Drift (\d+)s/.exec(css)[1];
+  assert.ok(far > near);
+  // Dauerbewegung nur in Stufe voll
+  for (const m of css.matchAll(/^(.*?)\{[^}]*animation: w1(?:Drift|Speed|Flow|Stream|Bob|Earth)/gm)) assert.match(m[1], /data-fx="voll"/, m[1]);
+  // Speedlines an Raumschiff und Längs-Boot, jede Szene hat Kritzelebenen und Rahmen
+  assert.ok((src.match(/\$\{speed\(/g) || []).length >= 2);
+  assert.match(src, /doodle\('far', DOODLE_FAR\) \+ doodle\('near', DOODLE_NEAR\) \+ SCENES\[P\.s\]\(\) \+ FRAME/);
+});
