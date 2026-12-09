@@ -19,6 +19,6 @@
   });
   Router.render();
   Sync.pull();
-  // Titel einmal pro Sitzung; danach (oder sofort) die Frage nach Ton und Musik
-  if (typeof Title !== 'undefined') Title.show(() => askSoundOnce()); else askSoundOnce();
+  // Titel einmal pro Sitzung, beim allerersten Start drei Zettel, danach die Frage nach Ton und Musik
+  if (typeof Title !== 'undefined') Title.show(() => Onboard.show(() => askSoundOnce())); else askSoundOnce();
 })();

@@ -446,4 +446,6 @@ img.px { display: inline-block; vertical-align: middle; }
   .topbar > .btn:first-child { margin-right: auto; }
   .topbar .title { order: 9; flex: 1 0 100%; font-size: 1rem; -webkit-line-clamp: 2; }
   .topbar .title small { display: inline; margin-left: .5em; white-space: nowrap; }
+  /* Modus mit Frag Claude (6 Teile): Beschriftungen von Zurück und Formelheft weg, damit alle Knöpfe in eine Zeile passen */
+  .topbar:has(> :nth-child(6)) .btn .bl { display: none; }
 }

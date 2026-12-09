@@ -95,6 +95,9 @@ Router.add('karte', root => {
         h('span', { class: 'pixel red big' }, 'Mein Fehlerheft'),
         h('span', {}, n ? `${n} ${n === 1 ? 'Aufgabe' : 'Aufgaben'} zum Wiederholen` : 'Noch leer'));
     })(),
+    typeof Urkunde !== 'undefined' && Urkunde.all() ? h('button', { class: 'note-btn note tape cert-note', type: 'button', onclick: () => Urkunde.show() },
+      h('span', { class: 'pixel ink big' }, 'Meine Urkunde'),
+      h('span', {}, 'Schularbeit-bereit')) : null,
     typeof Erfolge !== 'undefined' ? h('button', { class: 'note-btn note orden-note', type: 'button', onclick: () => Router.go('erfolge') },
       h('span', { class: 'pixel ink big' }, 'Meine Orden'),
       h('span', {}, `${Erfolge.count()} von ${Erfolge.LIST.length} gesammelt`)) : null,
@@ -146,7 +149,17 @@ Router.add('karte', root => {
         + `<path d="${d}" class="trail-path" mask="url(#${mid})"/>`;
     }
   }
-  requestAnimationFrame(() => { drawTrails(); if (Fx.pendingWorld) { const wid = Fx.pendingWorld; Fx.pendingWorld = null; worldDoneFx(wid); } });
+  requestAnimationFrame(() => {
+    drawTrails();
+    const wid = Fx.pendingWorld;
+    if (wid) { Fx.pendingWorld = null; worldDoneFx(wid); }
+    // Alle neun Welten geschafft: einmal die Urkunde (nach dem Welt-Stempel), danach liegt sie auf der Karte
+    if (typeof Urkunde !== 'undefined' && Urkunde.all() && !Urkunde.seen()) {
+      const t = setTimeout(() => { Fx.stops.delete(stop); if (Router.current === 'karte') Urkunde.maybe(); }, wid ? 1700 : 500);
+      const stop = () => { clearTimeout(t); Fx.stops.delete(stop); };
+      Fx.stops.add(stop);
+    }
+  });
   // Knoten-Loops (Licht flackert, Uhr tickt, Blitz …) und Glitzern am nächsten Ziel
   if (Fx.on() && typeof Anim !== 'undefined') {
     for (const wi of WORLD_INDEX) {
@@ -257,6 +270,16 @@ Router.add('world', (root, p) => {
     return;
   }
   const st = Progress.worldStars(w.id);
+  /* Sterne als Pixel-Leiste; was seit dem letzten Besuch dazukam, füllt sich mit Tick */
+  const worldBar = (wid, s) => {
+    if (!s.max) return null;
+    let seen = {};
+    try { seen = JSON.parse(localStorage.getItem('kk.barSeen') || '{}') || {}; } catch (e) { /* ohne Speicher: kein Nachfüllen */ }
+    const from = Number.isFinite(seen[wid]) ? Math.min(seen[wid], s.got) : s.got;
+    seen[wid] = s.got;
+    try { localStorage.setItem('kk.barSeen', JSON.stringify(seen)); } catch (e) { /* egal */ }
+    return pxBar(s.got, s.max, { label: 'Sterne', from, segs: Math.min(s.max, 30) });
+  };
   // Welt von der Karte aus geöffnet: Titelkarte schreibt sich, das Weltmotiv springt auf, der Strich darunter zieht sich
   const stk = Router.stack, fresh = document.getElementById('app').dataset.turn === 'fwd' && stk[stk.length - 2] === 'karte';
   const wi = WORLD_INDEX.find(x => x.id === w.id);
@@ -270,18 +293,24 @@ Router.add('world', (root, p) => {
         h('div', { class: 'wh-tt' },
           h('h1', { class: 'world-title' }, w.title),
           frag(`<svg class="wh-line" viewBox="0 0 200 8" preserveAspectRatio="none" aria-hidden="true"><path class="${fresh ? 'kk-draw' : ''}" style="--d:420ms" pathLength="1" d="M2 5 C 50 2, 120 7, 198 3"/></svg>`))),
-      h('div', { class: 'row' }, h('span', { html: starsHTML(st.max ? Math.round(3 * st.got / st.max) : 0) }), h('span', { class: 'muted' }, `${st.got} von ${st.max} Sternen`)),
+      h('div', { class: 'row wh-prog' }, h('span', { html: starsHTML(st.max ? Math.round(3 * st.got / st.max) : 0) }), worldBar(w.id, st), h('span', { class: 'muted' }, `${st.got} von ${st.max} Sternen`)),
       w.intro ? profSays(w.intro) : null,
       w.warn ? h('div', { class: 'fb bad world-warn', role: 'note' }, h('div', { class: 'fb-h' }, w.warn.title), h('div', { html: rich(w.warn.text) })) : null
     )
   );
   const list = h('ol', { class: 'mode-list' });
+  // Schlösser: gesperrt rüttelt es beim Antippen; seit dem letzten Besuch frei geworden, schließt es sich einmal auf
+  let lockSeen = {};
+  try { lockSeen = JSON.parse(localStorage.getItem('kk.lockSeen') || '{}') || {}; } catch (e) { /* ohne Speicher: kein Aufschließen */ }
+  const opens = [];
   w.modes.forEach((m, i) => {
     const pr = Progress.mode(w.id, m.id);
     const locked = m.requires && !Progress.isDone(w.id, m.requires);
+    const lk = `${w.id}-${m.id}`, opening = !locked && !!m.requires && !!lockSeen[lk];
+    if (locked) lockSeen[lk] = 1; else delete lockSeen[lk];
     const card = h('button', { class: `mode-card ${locked ? 'locked' : ''} ${i % 3 === 1 ? 'tape right' : ''} ${i % 3 === 2 ? 'dogear' : ''}`, type: 'button' });
     card.innerHTML = `
-      <span class="ico">${Sprites.img(locked ? 'lock' : m.icon, locked ? 3 : 3)}</span>
+      <span class="ico">${Sprites.img(locked || opening ? 'lock' : m.icon, 3)}</span>
       <span class="txt">
         <span class="nr">Modus ${i + 1}</span>
         <h3>${esc(m.title)}</h3>
@@ -290,10 +319,40 @@ Router.add('world', (root, p) => {
       </span>
       ${pr.done ? '<span class="badge">geschafft</span>' : ''}`;
     card.addEventListener('click', () => {
-      if (locked) { Sound.play('locked'); toast(m.lockedText || 'Noch gesperrt.'); return; }
+      if (locked) {
+        Sound.play('locked', { el: card });
+        const im = card.querySelector('.ico img');
+        if (im && Fx.on() && Anim.has('lock.rattle')) Anim.play(im, 'lock.rattle');
+        toast(m.lockedText || 'Noch gesperrt.');
+        return;
+      }
         Router.go(`${w.id}-${m.id}`);
     });
     list.append(h('li', {}, card));
+    if (opening) opens.push({ card, m });
+  });
+  try { localStorage.setItem('kk.lockSeen', JSON.stringify(lockSeen)); } catch (e) { /* egal */ }
+  // Aufschließen: Schlüssel klickt, Bügel springt, das Modus-Bild poppt an seine Stelle (nie blockierend, Karte ist sofort antippbar)
+  const swapIcon = (card, m) => {
+    const ico = card.querySelector('.ico');
+    if (!ico) return;
+    ico.innerHTML = Sprites.img(m.icon, 3);
+    ico.classList.remove('kk-pop'); void ico.offsetWidth; ico.classList.add('kk-pop');
+    ico.style.setProperty('--pop-origin', '50% 50%');
+    Sound.play('unlock', { el: card });
+    if (Fx.on()) Particles.at(ico, 'spark', 8);
+  };
+  opens.forEach(({ card, m }, k) => {
+    let t = setTimeout(() => {
+      t = null; Fx.stops.delete(stop);
+      if (!card.isConnected) return;
+      const im = card.querySelector('.ico img');
+      if (!im || !Fx.on() || !Anim.has('lock.open')) { swapIcon(card, m); return; }
+      Sound.play('keyTurn', { el: card });
+      Anim.play(im, 'lock.open', { onEnd: () => { if (card.isConnected) swapIcon(card, m); } });
+    }, 450 + k * 550);
+    const stop = () => { if (t) { clearTimeout(t); t = null; } Fx.stops.delete(stop); };
+    Fx.stops.add(stop);
   });
   root.append(list,
     h('div', { class: 'row', style: { justifyContent: 'center', marginTop: '22px' } },

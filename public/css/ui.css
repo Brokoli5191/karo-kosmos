@@ -956,3 +956,14 @@ input[type="range"]::-moz-range-thumb { transform: scale(var(--th, 1)); transiti
 .cheer-up { justify-content: center; gap: 10px; flex-wrap: nowrap; text-align: left; max-width: 34ch; margin: 0 auto; }
 .cheer-up img { flex: none; }
 .cheer-txt { margin: 0; }
+
+/* Segmentierte Pixel-Leiste (pxBar): Segmente füllen sich mit Tick */
+.pxbar { display: inline-flex; align-items: center; gap: 2px; vertical-align: middle; line-height: 0; }
+.pxbar i { width: 8px; height: 10px; background: var(--paper); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--pencil) 55%, transparent); }
+.pxbar i.on { background: var(--w-accent, var(--ink)); box-shadow: inset 0 0 0 2px var(--w-accent, var(--ink)); }
+.pxbar i.cur { box-shadow: inset 0 0 0 2px var(--ink), 0 2px 0 0 var(--ink); }
+:root[data-fx="voll"] .pxbar i.in { animation: pxIn var(--dur-s) steps(3, jump-none); transform-origin: 50% 100%; }
+:root[data-fx="dezent"] .pxbar i.in { animation: fadeIn var(--dur-s) ease-out; }
+@keyframes pxIn { 0% { transform: scaleY(.2); } 60% { transform: scaleY(1.35); } 100% { transform: none; } }
+.qsteps-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.wh-prog { align-items: center; flex-wrap: wrap; }

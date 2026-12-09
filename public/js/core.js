@@ -467,7 +467,7 @@ const Store = (() => {
       modes: {}, parts: {}, drafts: {}, fehler: {}, erfolge: {}, epoch: 0, updatedAt: 0,
       // Einstellungen gelten pro Gerät und werden nie synchronisiert
       settings: { sound: false, soundAsked: false, volume: .8, vibrate: true, fx: 'auto', theme: 'auto',
-        music: false, musicAsked: false, musicVol: .35, examQuiet: true, textInstant: false, onboarded: false },
+        music: false, musicAsked: false, musicVol: .35, examQuiet: true, textInstant: false, onboarded: false, certSeen: false, certAt: '' },
       sync: { email: null, knownEpoch: 0 }
     };
   }

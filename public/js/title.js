@@ -52,6 +52,7 @@ const Title = (() => {
     let done = false;
     const start = e => {
       if (done) return;
+      if (!box.isConnected) { done = true; open = false; document.removeEventListener('keydown', start, true); timers.forEach(t => { clearTimeout(t); clearInterval(t); }); return; }
       if (e && e.type === 'keydown' && ['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key)) return;
       if (e) { e.preventDefault(); e.stopPropagation(); }
       done = true; open = false; mark();
@@ -70,4 +71,80 @@ const Title = (() => {
     return true;
   }
   return { show, seen };
+})();
+
+/* =====================================================================
+   Erster Start: drei Zettel (Weltkarte, Formelheft, Fehlerheft und
+   Frag Claude), danach die Frage nach Ton und Musik. Jeder Zettel lässt
+   sich überspringen, Escape schließt, nichts wartet auf eine Animation.
+   Merkt sich settings.onboarded (synchronisiert mit dem Fortschritt).
+   ===================================================================== */
+const Onboard = (() => {
+  const NOTES = [
+    { icon: 'mpFlag', title: 'Die Weltkarte',
+      text: 'Neun Welten warten auf dich. Jede beginnt mit einem Comic, dann kommen Übungen und Labore, am Ende die Schularbeit. Tipp eine Welt an, und Karo geht hin.' },
+    { icon: 'fbook', title: 'Das Formelheft',
+      text: 'Schaffst du eine Übung, bekommst du ihre Formel. Alle Formeln sammelst du im Formelheft – aufschlagen kannst du es jederzeit.' },
+    { icon: 'prof', title: 'Fehlerheft und Frag Claude',
+      text: 'Was danebengeht, landet im Fehlerheft. Dort wiederholst du es, bis es zweimal hintereinander auf Anhieb sitzt. Hängst du fest, schickt „Frag Claude“ die Aufgabe gleich mit.' }
+  ];
+  let open = false;
+  const done = () => !!(typeof Store !== 'undefined' && Store.data.settings && Store.data.settings.onboarded);
+
+  /** Zeigt die Zettel beim allerersten Start; onDone läuft danach (oder sofort, wenn schon gesehen). */
+  function show(onDone) {
+    if (done() || open || typeof document === 'undefined') { if (onDone) onDone(); return false; }
+    open = true;
+    const lv = typeof Fx !== 'undefined' ? Fx.level() : 'voll';
+    let i = 0, closed = false;
+    const box = h('div', { class: 'onboard', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Kurz erklärt' });
+    const card = h('div', { class: 'ob-note note tape' });
+    box.append(card);
+    const finish = () => {
+      if (closed) return;
+      closed = true; open = false;
+      Store.data.settings.onboarded = true; Store.save();
+      document.removeEventListener('keydown', onKey, true);
+      if (Sound.on) Sound.play('rustleClose');
+      box.classList.add('out');
+      setTimeout(() => box.remove(), lv === 'aus' ? 0 : 220);
+      if (onDone) onDone();
+    };
+    const render = () => {
+      const n = NOTES[i], last = i === NOTES.length - 1;
+      card.innerHTML = '';
+      card.classList.remove('kk-pop'); void card.offsetWidth; card.classList.add('kk-pop');
+      const fig = h('span', { class: 'ob-icon', 'aria-hidden': 'true', html: Sprites.img(n.icon, n.icon === 'prof' ? 3 : 4, { alt: '' }) });
+      const next = h('button', { class: 'btn primary ob-next', type: 'button', onclick: () => { if (last) finish(); else { i++; if (Sound.on) Sound.play('page'); render(); } } }, last ? 'Los geht’s' : 'Weiter');
+      const skip = last ? null : h('button', { class: 'btn small ob-skip', type: 'button', onclick: finish }, 'Überspringen');
+      card.append(
+        fig,
+        h('h2', { class: 'pixel ob-title', id: 'ob-title' }, n.title),
+        h('p', { class: 'ob-text' }, n.text),
+        h('div', { class: 'ob-foot' },
+          h('span', { class: 'ob-dots', 'aria-label': `Zettel ${i + 1} von ${NOTES.length}` }, ...NOTES.map((_, k) => h('i', { class: k === i ? 'on' : '' }))),
+          skip, next));
+      box.setAttribute('aria-labelledby', 'ob-title');
+      setTimeout(() => { if (next.isConnected) next.focus({ preventScroll: true }); }, 0);
+      const img = $('.ob-icon img', card);
+      if (lv !== 'aus' && typeof Anim !== 'undefined' && n.icon === 'prof' && Anim.has('prof.point')) Anim.play(img, 'prof.point');
+    };
+    const onKey = e => {
+      if (!box.isConnected) { closed = true; open = false; document.removeEventListener('keydown', onKey, true); return; }
+      if (e.key === 'Escape') { e.preventDefault(); finish(); return; }
+      if (e.key === 'Tab') {
+        // Fokus bleibt im Zettel
+        const f = $$('button', card); if (!f.length) return;
+        const a = f.indexOf(document.activeElement);
+        e.preventDefault();
+        f[(a + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+      }
+    };
+    document.addEventListener('keydown', onKey, true);
+    document.body.append(box);
+    if (Sound.on) Sound.play('rustleOpen');
+    render();
+    return true;
+  }
+  return { show, done, NOTES };
 })();

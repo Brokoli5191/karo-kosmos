@@ -970,6 +970,47 @@ Router.after.push(() => {
 });
 
 /**
+ * Segmentierte Pixel-Leiste: el = pxBar(wert, max, { label, from, segs }).
+ * Segmente = segs (Standard max, höchstens 30). Ist from < wert, füllen sich die neuen Segmente
+ * nacheinander mit Tick (dezent: ohne Bewegung, aus: sofort, ohne Ton). el.set(v, { tick }) stellt nach.
+ */
+function pxBar(value, max, { label = '', from = value, segs = max } = {}) {
+  const n = clamp(Math.round(segs) || 1, 1, 30);
+  const el = h('span', { class: 'pxbar', role: 'progressbar', 'aria-valuemin': '0' });
+  const cells = Array.from({ length: n }, () => h('i'));
+  el.append(...cells);
+  const cnt = v => Math.round(n * (max ? clamp(v, 0, max) / max : 0));
+  let shown = 0;
+  el.set = (v, { tick = true, cur = -1 } = {}) => {
+    const to = cnt(v), lv = Fx.level();
+    el.setAttribute('aria-valuemax', String(max));
+    el.setAttribute('aria-valuenow', String(v));
+    el.setAttribute('aria-label', label ? `${label}: ${v} von ${max}` : `${v} von ${max}`);
+    cells.forEach((c, k) => c.classList.toggle('cur', k === cur));
+    if (to <= shown || !tick || lv === 'aus') {
+      cells.forEach((c, k) => c.classList.toggle('on', k < to));
+      shown = to; return el;
+    }
+    cells.forEach((c, k) => c.classList.toggle('on', k < shown));
+    for (let k = shown; k < to; k++) {
+      let t = setTimeout(() => {
+        t = null; Fx.stops.delete(stop);
+        if (!el.isConnected) return;
+        cells[k].classList.add('on', 'in');
+        Sound.play('countTick', { pitch: .9 + .5 * (k + 1) / n, force: true, el: cells[k] });
+      }, 160 + (k - shown) * 70);
+      const stop = () => { if (t) { clearTimeout(t); t = null; } cells[k].classList.add('on'); Fx.stops.delete(stop); };
+      Fx.stops.add(stop);
+    }
+    shown = to;
+    return el;
+  };
+  cells.forEach((c, k) => c.classList.toggle('on', k < cnt(from)));
+  shown = cnt(from);
+  return el.set(value);
+}
+
+/**
  * Eine Frage pro Screen: st = qSteps({ label, total, onShow }); root.append(st.el); st.add(karte).
  * Sichtbar ist immer nur ein Eintrag (Frage-Karte oder eine Hülle, die eine Frage-Karte enthält).
  * Blättern mit „Zurück“/„Weiter“ (kein Wischen). Neue Fragen erscheinen erst nach „Weiter“ (der Knopf
@@ -979,7 +1020,9 @@ Router.after.push(() => {
  * die Knöpfe nach einer Antwort, wenn alle Fragen von Anfang an drin sind (freies Blättern, z. B. Schularbeit).
  */
 function qSteps({ label = 'Frage', total = 0, onShow = null } = {}) {
-  const head = h('div', { class: 'qsteps-head pixel', 'aria-live': 'polite' });
+  const headTxt = h('span', { 'aria-live': 'polite' });
+  let bar = null, barN = 0;
+  const head = h('div', { class: 'qsteps-head pixel' }, headTxt);
   const stage = h('div', { class: 'qsteps-stage' });
   const prev = h('button', { class: 'btn small', type: 'button' }, '← Zurück');
   const pos = h('span', { class: 'qsteps-pos pixel' });
@@ -1003,7 +1046,13 @@ function qSteps({ label = 'Frage', total = 0, onShow = null } = {}) {
     i = clamp(k, 0, cards.length - 1);
     cards.forEach((c, j) => { c.hidden = j !== i; });
     const n = Math.max(total, cards.length);
-    head.textContent = `${label} ${i + 1} von ${n}`;
+    headTxt.textContent = `${label} ${i + 1} von ${n}`;
+    // Pixel-Leiste: ein Segment je Frage, gelöste gefüllt (neu gelöste mit Tick), die gezeigte umrandet
+    const solvedN = cards.reduce((a, c) => a + (solvedOf(c) ? 1 : 0), 0);
+    if (n >= 2 && n <= 30) {
+      if (!bar || barN !== n) { if (bar) bar.remove(); bar = pxBar(solvedN, n, { label: 'Gelöst' }); barN = n; head.append(bar); bar.set(solvedN, { tick: false, cur: i }); }
+      else bar.set(solvedN, { tick: before >= 0, cur: i });
+    } else if (bar) { bar.remove(); bar = null; barN = 0; }
     pos.textContent = `${i + 1} / ${n}`;
     prev.disabled = i === 0;
     next.disabled = i >= cards.length - 1;
