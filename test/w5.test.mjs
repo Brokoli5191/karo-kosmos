@@ -568,3 +568,28 @@ test('Multiple Choice: die richtige Antwort ist höchstens in 45 % der festen Fr
 test('Licht: die Lichtkurve fehlt in beiden Richtungen, solange eine Lichtfrage offen ist', () => {
   assert.match(SRC['licht.js'], /dir: k === 'light' \? undefined/);
 });
+
+/* ---------------- 2.0 Inhaltskorrekturen ---------------- */
+test('2.0 w5-01: „ihrer“ ohne Bezug ist weg, Antwort bleibt √3', () => {
+  assert.ok(!SRC['licht.js'].includes('aus ihrer Sicht'));
+  assert.ok(SRC['licht.js'].includes('auch in diesem System.'));
+});
+test('2.0 w5-03: Exoplaneten-Wackeln „einige bis einige zehn m/s“, ohne neue Zahl', () => {
+  for (const f of ['spektrum.js', 'spick.js']) {
+    assert.ok(SRC[f].includes('einigen bis einigen zehn m/s'), f);
+    assert.ok(!/mit einigen m\/s/.test(SRC[f]), f);
+    assert.ok(!SRC[f].includes('56 m/s'), f);
+  }
+});
+test('2.0 w5-03/w5-01: Korrekturen sind beim Fehlerheft angemeldet', () => {
+  const calls = [];
+  const ctx = vm.createContext({ console, Math, JSON, Date, window: {}, document: {}, Fehlerheft: { correct: (w, p) => calls.push([w, p]) } });
+  for (const f of ['../public/js/merge.js', '../public/js/core.js', '../public/js/ui.js', '../public/js/w5/physics.js', '../public/js/w5/kit.js', '../public/js/w5/w5.js']) vm.runInContext(read(f), ctx, { filename: f });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], 'w5');
+  assert.ok(calls[0][1].some(p => p[0].includes('aus ihrer Sicht') && p[1].includes('in diesem System')));
+});
+test('2.0 w5-N1: Sirene startet nach App-Wechsel wieder', () => {
+  const m = SRC['labor.js'].match(/function toneUpdate\(sm\) \{([^\n]*)\}/);
+  assert.ok(m && /playingB && tone && !tone\.alive && !document\.hidden\) startTone\(\)/.test(m[1]));
+});

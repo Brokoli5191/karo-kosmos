@@ -443,7 +443,7 @@
     let tone = null;
     function startTone() { stopTone(); tone = Sound.hold('w5Siren', { f: F_PASS }); }
     function stopTone() { if (tone) tone.stop(); tone = null; }
-    function toneUpdate(sm) { if (tone) tone.set(sm ? { f: sm.f, a: sm.a } : { a: 0 }); }
+    function toneUpdate(sm) { if (playingB && tone && !tone.alive && !document.hidden) startTone(); if (tone) tone.set(sm ? { f: sm.f, a: sm.a } : { a: 0 }); }
     function stepB(dt) {
       if (!playingB) return;
       tB = Math.min(T1_PASS, tB + dt);

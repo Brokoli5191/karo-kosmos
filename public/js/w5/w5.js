@@ -58,6 +58,15 @@ registerWorld({
   ]
 });
 
+/* Textkorrekturen 2.0 (API §12): erreichen auch Aufgaben, die schon im Fehlerheft liegen. */
+if (typeof Fehlerheft !== 'undefined' && Fehlerheft.correct) {
+  Fehlerheft.correct('w5', [
+    ['auch aus ihrer Sicht.', 'auch in diesem System.'],
+    ['nur mit einigen m/s hin und her', 'nur mit einigen bis einigen zehn m/s hin und her'],
+    ['Der Stern wackelt mit einigen m/s,', 'Der Stern wackelt mit einigen bis einigen zehn m/s,']
+  ]);
+}
+
 /* Klang: Sirene der Vorbeifahrt. Dauerklang mit exakter Frequenz f' (keine Zufallsvariation) und eigener Lautstärke. */
 if (typeof Sound !== 'undefined') {
 Sound.register('w5Siren', (K, o) => {
