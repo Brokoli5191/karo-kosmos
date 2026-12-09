@@ -158,7 +158,7 @@
     let deco = 0;
     function draw(dt) {
       if (playing) {
-        deco += dt;
+        if (Fx.level() !== 'aus') deco += dt;
         p += dt / 9;
         if (p >= 1) { p = 1; playing = false; syncPlay(); Sound.play('w4Arrive'); Haptics.buzz(12); Particles.at(stageWrap, 'stars', 8); }
         timeSlider.value = Math.round(p * 1000);

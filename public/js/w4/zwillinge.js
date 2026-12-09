@@ -119,7 +119,7 @@
       const st = KKLink.twinState({ L0: L, beta }, T);
       const tau = st.tau;
       const flying = playing && jumpT < 0 && T > 0 && T < tw.tEarth;
-      if (flying) deco += dt;
+      if (flying && Fx.level() !== 'aus') deco += dt;
 
       /* Raum-Band */
       const bandH = Math.max(74, H * .32);

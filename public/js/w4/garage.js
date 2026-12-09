@@ -121,7 +121,7 @@
       const sc = scene();
       if (playing) {
         p += dt / 10;
-        deco += dt;
+        if (Fx.level() !== 'aus') deco += dt;
         if (p >= 1) { p = 1; playing = false; syncPlay(); Sound.play('w4Arrive'); Haptics.buzz(12); }
         timeSlider.value = Math.round(p * 1000);
       }
