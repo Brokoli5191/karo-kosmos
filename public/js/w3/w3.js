@@ -50,7 +50,7 @@ Sound.register('w3Splat', K => { K.noise(0, .09, { type: 'lowpass', f: 1800, f2:
 /* Themen-Feier „Blitze“: Knistern und ein kurzes Motiv in der Tonart der Musik (tonal), drei Varianten */
 Sound.register('w3Zap', (K, o) => {
   K.noise(0, .12, { type: 'highpass', f: 3500, f2: 1200, v: .35, a: .002 });
-  [0, 4, 7].forEach((n, i) => K.tone(K.note(76 + n + 5 * ((o.variant || 0) % 3 === 1 ? 1 : 0)), .05 + i * .09, .18, { type: 'triangle', v: .22 }));
+  [0, 4, 7].forEach((n, i) => K.tone(K.note(76 + n + 5 * ((o.variant || 0) % 3 === 1 ? 1 : 0)), .04 + i * .08, .15, { type: 'triangle', v: .22 }));
 }, { cls: 'fb', tonal: true, variants: 3 });
 Sound.register('w3Ping', K => { K.tone(1318.5, 0, .35, { type: 'sine', v: .55 }); K.tone(2637, 0, .08, { type: 'triangle', v: .1 }); }, { cls: 'phys', vary: false });
 Sound.register('w3Flash', K => { K.noise(0, .12, { type: 'highpass', f: 3000, f2: 900, v: .7, a: .002 }); K.tone(220, 0, .1, { type: 'sawtooth', v: .12, f2: 90 }); }, { cls: 'phys' });
