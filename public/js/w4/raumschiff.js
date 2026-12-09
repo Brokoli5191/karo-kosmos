@@ -81,8 +81,8 @@
 
     function sprite(name, cx, cy, s, rot = 0) {
       const im = imgs[name]; if (!im) return;
-      const c = S.ctx; c.save(); c.translate(cx, cy); if (rot) c.rotate(rot);
-      c.drawImage(im, -im.width * s / 2, -im.height * s / 2, im.width * s, im.height * s); c.restore();
+      const c = S.ctx; c.save(); c.imageSmoothingEnabled = false; c.translate(Math.round(cx), Math.round(cy)); if (rot) c.rotate(rot);
+      c.drawImage(im, -Math.round(im.width * s / 2), -Math.round(im.height * s / 2), im.width * s, im.height * s); c.restore();
     }
     function panel(x0, y0, w, hh, which) {
       const c = S.ctx, tau = p * T.tau;
@@ -90,7 +90,9 @@
       c.fillStyle = '#141a33';
       c.beginPath(); if (c.roundRect) c.roundRect(x0, y0, w, hh, 7); else c.rect(x0, y0, w, hh); c.fill();
       c.clip();
-      for (let k = 0; k < 26; k++) { const sy = y0 + (k * 41 + 7) % hh; if (sy < y0 + 44) continue; c.fillStyle = '#fff6c9'; c.fillRect(x0 + (k * 67 + 13) % w, sy, 2, 2); } // keine Sterne im Kopf (Lesbarkeit)
+      // Parallax (Deko): Im Schiffssystem ziehen die Sterne gegen die Flugrichtung, nah schneller als fern
+      const flying = playing && p < 1, sOff = k2 => (flying && which === 'ship' ? Math.round(deco * (k2 % 2 ? 30 : 14) * beta) : 0);
+      for (let k = 0; k < 26; k++) { const sy = y0 + (k * 41 + 7) % hh; if (sy < y0 + 44) continue; c.fillStyle = '#fff6c9'; c.fillRect(x0 + ((((k * 67 + 13 - sOff(k)) % w) + w) % w), sy, 2, 2); } // keine Sterne im Kopf (Lesbarkeit)
       const pad = 30, k = (w - 2 * pad) / L;
       const track = y0 + Math.max(100, hh * .55);
       const s = w > 300 ? 3 : 2;
@@ -119,7 +121,16 @@
       };
       sprite('earth', xE, track, s);
       sprite('sun', xS, track, s);
-      sprite('rocket', xShip, track - 20, s === 3 ? 2.5 : 1.5, Math.PI / 2);
+      sprite('rocket', xShip, track - 22, s, Math.PI / 2);
+      if (flying) {
+        // Flamme (2 Frames) und ab 0,6 c Bewegungslinien hinter dem Schiff: reine Deko, ganzzahlig
+        const fx = Math.round(xShip - 6 * s - 2), fy = Math.round(track - 22), fr = Math.floor(deco * 10) % 2;
+        c.fillStyle = '#ff7a1a'; c.fillRect(fx - 4 - fr * 2, fy - 2, 4 + fr * 2, 4); c.fillStyle = '#ffd43b'; c.fillRect(fx - 2 - fr * 2, fy - 1, 2 + fr * 2, 2);
+        if (beta >= .6 && which === 'earth') { c.fillStyle = '#c3d0ff'; for (let k = 0; k < 3; k++) { const len = 10 + ((Math.floor(deco * 12) + k) % 3) * 6; c.fillRect(fx - 12 - len, fy + (k - 1) * 8 - 1, len, 2); } }
+      }
+      c.restore();
+      c.save(); c.strokeStyle = cols.ink; c.lineWidth = 2; c.beginPath(); if (c.roundRect) c.roundRect(x0, y0, w, hh, 7); else c.rect(x0, y0, w, hh); c.stroke(); // Weltraum-Fenster mit Rahmen
+      c.restore(); c.save(); c.beginPath(); c.rect(x0, y0, w, hh); c.clip();
       const f = '600 12px "Pixelify Sans", monospace';
       label(xShip, track - 40, `Borduhr ${jT(tau)}`, '#ff9d97', f);
       // Erde und Stern in einer Zeile. Liegt die Erde links außerhalb, steht ihre Anzeige mit „←“ am Rand.
@@ -144,10 +155,12 @@
       c.textAlign = 'left';
       c.restore();
     }
+    let deco = 0;
     function draw(dt) {
       if (playing) {
+        deco += dt;
         p += dt / 9;
-        if (p >= 1) { p = 1; playing = false; syncPlay(); }
+        if (p >= 1) { p = 1; playing = false; syncPlay(); Sound.play('w4Arrive'); Haptics.buzz(12); Particles.at(stageWrap, 'stars', 8); }
         timeSlider.value = Math.round(p * 1000);
       }
       const W = S.w, H = S.h, c = S.ctx;
