@@ -82,7 +82,7 @@ test('Scheinbare Überlichtgeschwindigkeit: 0,8 c → 4 c, Zeitstrahl, Wegflug',
   }
 });
 
-test('Uhr im Anflug: gemessen γ·Δt0, gesehen γ·(1 − β)·Δt0 = Dopplerfaktor', () => {
+test('Uhr im Anflug: gemessen γ·Δt0, gesehen γ·(1 − β)·Δt0 = 1/Dopplerfaktor', () => {
   near(S.seenTick(1, .8), 1 / 3, 1e-12);  // 3-mal so schnell (Welt 4: 3 Grüße pro Jahr)
   near(S.seenTick(60, .6), 30, 1e-12);
   for (const b of [.1, .5, .9]) {
@@ -308,4 +308,14 @@ test('Fehlerjagd, Comic und Schularbeit: Fallen, Mitschrift, Wiederholungsanteil
   const total = mcN + 2 * calcN + 6 + 2 * 3;
   assert.equal(total, 32);
   assert.ok(rep / total >= .15 && rep / total <= .25, `Wiederholungsanteil ${rep / total}`);
+});
+
+test('Korrekturen 2.0: Kehrwert des Dopplerfaktors, Teleskop fotografiert, Klang = Stimmung, Fehlerheft angemeldet', () => {
+  const ue = src('js/w6/ueberlicht.js'), sp = src('js/w6/spick.js'), de = src('js/w6/detektiv.js'), ka = src('js/w6/kamera.js'), w6 = src('js/w6/w6.js');
+  assert.ok(ue.includes('kehrwert') || ue.includes('Kehrwert $\\\\frac{1}{k}$ des Dopplerfaktors $k$'));
+  assert.ok(sp.includes('= \\\\frac{1}{k}$ ist der Kehrwert des relativistischen Dopplerfaktors $k$'));
+  assert.ok(!/ist genau der Dopplerfaktor/.test(ue) && !/ist der relativistische Dopplerfaktor/.test(sp));
+  assert.ok(de.includes('Ein Teleskop fotografiert ein Raumschiff') && !de.includes('Teleskop beobachtet'));
+  assert.ok(ka.includes('nur Stimmung, es zeigt keine Physik'));
+  assert.ok(w6.includes("Fehlerheft.correct('w6'"));
 });

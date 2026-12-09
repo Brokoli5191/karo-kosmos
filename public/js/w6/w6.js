@@ -49,3 +49,12 @@ registerWorld({
 if (typeof Sound !== 'undefined') {
 Sound.register('w6Shutter', K => { K.noise(0, .02, { type: 'highpass', f: 2500, v: 1, a: .001 }); K.noise(.05, .03, { f: 1800, q: 2, v: .8, a: .001 }); K.tone(120, .05, .03, { type: 'square', v: .15 }); }, { cls: 'phys' });
 }
+
+/* Textkorrekturen 2.0 (API §12): erreichen auch Fehlerheft-Einträge, die vor der Korrektur gespeichert wurden */
+if (typeof Fehlerheft !== 'undefined' && Fehlerheft.correct) {
+  Fehlerheft.correct('w6', [
+    ['Ein Teleskop beobachtet ein Raumschiff', 'Ein Teleskop fotografiert ein Raumschiff'],
+    ['ist genau der Dopplerfaktor (Welt 5), wie bei den 3 Geburtstagsgrüßen pro Jahr im Anflug bei $0{,}8\\,c$ (Welt 4).',
+     'ist genau der Kehrwert $\\frac{1}{k}$ des Dopplerfaktors $k$ (Welt 5). Bei $0{,}8\\,c$ ist $k = 3$, wie bei den 3 Geburtstagsgrüßen pro Jahr im Anflug (Welt 4).']
+  ]);
+}

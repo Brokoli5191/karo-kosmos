@@ -36,7 +36,7 @@
       '**Gemessen** (Zeitdilatation, Welt 2): Die Borduhr geht um den Faktor $γ$ langsamer, $Δt = γ·Δt_0$.',
       '**Gesehen** (zusätzlich die Laufzeit): $Δt_{sehen} = γ·(1 − \\frac{v}{c})·Δt_0$, beim Anflug **kürzer** als $Δt_0$.',
       'Bei $0{,}8\\,c$: $\\frac{5}{3}·0{,}2 = \\frac{1}{3}$. Die Uhr scheint 3-mal so schnell zu gehen, passend zu den 3 Geburtstagsgrüßen pro Jahr im Anflug (Welt 4).',
-      'Der Faktor $γ·(1 − v/c) = \\sqrt{\\frac{1 − v/c}{1 + v/c}}$ ist der relativistische Dopplerfaktor (Welt 5).'] },
+      'Der Faktor $γ·(1 − v/c) = \\sqrt{\\frac{1 − v/c}{1 + v/c}} = \\frac{1}{k}$ ist der Kehrwert des relativistischen Dopplerfaktors $k$ (Welt 5).'] },
     { h: 'Ergänzung (Bonus): Wegflug', b: [
       'Fliegt das Objekt direkt weg, hat jeder Blitz einen **längeren** Weg: $Δt_{sehen} = Δt·(1 + \\frac{v}{c})$.',
       '$v_{schein} = \\frac{v}{1 + v/c}$, nie mehr als $\\frac{c}{2}$.'] },

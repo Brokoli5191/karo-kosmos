@@ -160,7 +160,7 @@
         ],
         hint: 'Erst messen: $γ·60$ min. Dann sehen: mal $(1 − v/c)$.',
         solution: `Gemessen: $Δt = γ·60\\,\\text{min} ≈ ${tex2(Cl.measured)}$ min. Gesehen: $Δt_{sehen} = ${tex2(Cl.measured)}\\,\\text{min}·(1 − ${tex2(Cl.beta)}) ≈ ${tex2(Cl.seen)}$ min.`,
-        explain: 'Gemessen geht die Uhr langsamer, gesehen beim Anflug **schneller**. Der Faktor $γ·(1 − v/c)$ ist genau der Dopplerfaktor (Welt 5), wie bei den 3 Geburtstagsgrüßen pro Jahr im Anflug bei $0{,}8\\,c$ (Welt 4).' },
+        explain: 'Gemessen geht die Uhr langsamer, gesehen beim Anflug **schneller**. Der Faktor $γ·(1 − v/c)$ ist genau der Kehrwert $\\frac{1}{k}$ des Dopplerfaktors $k$ (Welt 5). Bei $0{,}8\\,c$ ist $k = 3$, wie bei den 3 Geburtstagsgrüßen pro Jahr im Anflug (Welt 4).' },
       { type: 'mcq', label: 'Nachgedacht',
         q: 'Zweisteins Borduhr geht **gemessen** langsamer (Zeitdilatation), Einstein **sieht** sie beim Anflug aber schneller gehen als seine eigene. Ist das ein Widerspruch?',
         opts: [

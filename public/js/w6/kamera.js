@@ -36,7 +36,7 @@
     const legend = h('div', { class: 'w6-legend' },
       h('span', {}, h('span', { class: 'k' }), 'gemessen'), h('span', {}, h('span', { class: 'k see' }), 'gesehen (Foto)'), h('span', {}, h('span', { class: 'k beam' }), 'Licht'));
     const qBox = h('div', { class: 'stack' });
-    const split = labSplit([polaroid, legend, readout], [qBox]);
+    const split = labSplit([polaroid, legend, readout, K.hintLine('Ton: Das Auslöser-Klicken beim Festhalten ist nur Stimmung, es zeigt keine Physik.')], [qBox]);
     root.append(
       profSays('Einstein fotografiert Zweisteins Lampenstab im Anflug ($v = 0{,}6\\,c$). Auf dem Foto landet nur Licht, das **genau im Moment des Fotos** bei der Kamera ankommt. Finde für jede Lampe heraus, **wann** sie dieses Licht losgeschickt hat, und **wo** sie da war.', { scale: 2, who: 'Einstein', sprite: 'einstein' }),
       split);
