@@ -116,14 +116,14 @@
     const viewSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Bezugssystem' });
     [['train', 'Zugsystem'], ['platform', 'Bahnsteigsystem']].forEach(([k, l]) => {
       const b = h('button', { class: 'chip', type: 'button', 'aria-pressed': String(view === k), 'data-view': k }, l);
-      b.addEventListener('click', () => { view = k; $$('.chip', viewSeg).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.view === k))); reset(); F.persist(); Sound.play('click'); });
+      b.addEventListener('click', () => { view = k; $$('.chip', viewSeg).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.view === k))); reset(); F.persist(); });
       viewSeg.append(b);
     });
     const vSlider = slider({ id: 'w3-clk-v', label: 'Zuggeschwindigkeit $v$', min: 0, max: .9, step: .05, value: beta, show: b => `${fmt(b, 2)} c`, oninput: b => { beta = Math.round(b * 100) / 100; reset(); F.persist(); } });
     const fireBtn = h('button', { class: 'btn primary', type: 'button' }, 'Lichtblitz aus der Mitte');
     const resetBtn = h('button', { class: 'btn small', type: 'button' }, 'Zurücksetzen');
     fireBtn.addEventListener('click', fire);
-    resetBtn.addEventListener('click', () => { reset(); Sound.play('click'); });
+    resetBtn.addEventListener('click', reset);
     const controls = h('div', { class: 'sheet stack-s w3-controls' }, h('h3', {}, 'Steuerung'), viewSeg, vSlider, h('div', { class: 'row' }, fireBtn, resetBtn),
       h('p', { class: 'muted', html: rich('Zug: $L_0 = 100\\,\\text{m}$, Uhren H, M, V je $50\\,\\text{m}$ auseinander. Licht: $0{,}3\\,\\text{m}$ pro ns. H und V werden beim Eintreffen des Lichts auf $166{,}7\\,\\text{ns}$ gestellt.') }));
 
@@ -171,6 +171,7 @@
       D.platformCv(c, k, W, yPlat, mapM, { from: -300, to: 400, step: 10, labelEvery: x1 - x0 > 200 ? 50 : 20 });
       // Zug + Lampe in der Mitte
       D.trainCv(c, k, toPx(pos.H), yTrain, toPx(pos.V) - toPx(pos.H), hT);
+      if (phase === 'run' && view === 'platform') D.motionLinesCv(c, k, toPx(pos.H), yTrain, hT, beta, performance.now());
       if (lampImg) { c.save(); c.imageSmoothingEnabled = false; const s = 2; c.drawImage(lampImg, toPx(xc) - lampImg.width * s / 2, yTrain + 4, lampImg.width * s, lampImg.height * s); c.restore(); }
       // Licht aus der Mitte (Startort: Zugmitte beim Blitz = Ursprung im gewählten System)
       if (phase !== 'idle') {
@@ -179,6 +180,9 @@
         c.save(); c.strokeStyle = k.beam; c.lineWidth = 4; c.lineCap = 'round';
         c.beginPath(); c.moveTo(toPx(-reachB), yBeam); c.lineTo(toPx(reachF), yBeam); c.stroke();
         c.restore();
+        // Deko: Photonen mit Schweif an den Lichtenden
+        if (T < hh.H) D.photonCv(c, k, toPx(-reachB), yBeam, -1, u);
+        if (T < hh.V) D.photonCv(c, k, toPx(reachF), yBeam, 1, u);
       }
       // Zuguhren in einer Reihe oben, Linien zur Uhr am Zug
       const slots = { H: W * .17, M: W * .5, V: W * .83 };
@@ -209,19 +213,27 @@
     }
 
     /* ---------- Ablauf ---------- */
-    function reset() { T = 0; phase = 'idle'; fireBtn.disabled = false; renderReadout(); }
+    let leadCounted = false;
+    function reset() { T = 0; phase = 'idle'; leadCounted = false; fireBtn.disabled = false; Sound.cancel('w3Set'); renderReadout(); }
     function fire() {
       reset();
       tEnd = hits().V * 1.15 + 20;
       phase = 'run'; fireBtn.disabled = true;
-      Sound.play('click');
+      Sound.play('w3Flash');
       if (reduceMotion()) T = tEnd;
     }
     let wasSet = { H: false, V: false };
     function step(dt) {
       if (phase !== 'run') return;
       T = Math.min(tEnd, T + dt * tEnd / 3.2);
-      for (const key of ['H', 'V']) if (!wasSet[key] && isSet(key)) { wasSet[key] = true; Sound.play('click'); renderReadout(); }
+      const now = [];
+      for (const key of ['H', 'V']) if (!wasSet[key] && isSet(key)) { wasSet[key] = true; now.push(key); renderReadout(); }
+      // Stellen von H (links) und V (rechts) = ein Klick im Moment des Eintreffens; im Zugsystem gleichzeitig = EIN Klick in der Mitte,
+      // im Bahnsteigsystem zwei im echten Zeitabstand der Animation (Zeitpunkte wie die Pings im Lampen-Labor)
+      const hh = hits();
+      if (now.length === 2 && Math.abs(hh.H - hh.V) < .05) Sound.play('w3Set', { pan: 0 });
+      else for (const key of now) Sound.play('w3Set', { pan: key === 'H' ? -.6 : .6, pitch: key === 'H' ? 1 : 1.26,
+        when: now.length === 2 ? Math.max(0, (hh[key] - Math.min(hh.H, hh.V)) * 3.2 / tEnd) : 0 });
       if (T >= tEnd) done();
     }
     function done() {
@@ -267,8 +279,11 @@
         ? 'H und V zeigen noch irgendetwas. Drück „Lichtblitz aus der Mitte“.'
         : !(isSet('H') && isSet('V')) ? 'Licht unterwegs … gestellt wird beim Eintreffen.'
           : view === 'train' ? `Im Zugsystem wurden H und V gleichzeitig gestellt (nach ${D.ns(hh.H)}): Alle Zuguhren zeigen jetzt gleichzeitig dasselbe.`
-            : `Im Bahnsteigsystem wurde H nach ${D.ns(hh.H)} gestellt, V erst nach ${D.ns(hh.V)}. Jetzt zeigt H ${D.ns(lead)} mehr als V: Die hintere Uhr geht vor.`;
-      readout.append(h('div', { class: 'pixel' }, 'Was passiert?'), h('p', { html: rich(line) }));
+            : `Im Bahnsteigsystem wurde H nach ${D.ns(hh.H)} gestellt, V erst nach ${D.ns(hh.V)}. Jetzt zeigt H **${D.ns(lead)}** mehr als V: Die hintere Uhr geht vor.`;
+      const p = h('p', { html: rich(line) });
+      readout.append(h('div', { class: 'pixel' }, 'Was passiert?'), p);
+      // Deko: der Vorsprung zählt beim ersten Erscheinen kurz hoch
+      if (phase !== 'idle' && isSet('H') && isSet('V') && view === 'platform' && !leadCounted) { leadCounted = true; const bs = p.querySelectorAll('b, strong'), b = bs[bs.length - 1]; if (b) D.countTo(b, lead); }
       renderValuesHelp();
     }
     function renderValuesHelp() {

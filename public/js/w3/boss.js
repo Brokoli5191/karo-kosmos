@@ -161,7 +161,7 @@
       toOpen.hidden = !open.length || (open.length === 1 && open[0].n - 1 === st.index);
     }
     toOpen.addEventListener('click', () => {
-      for (let k = 1; k <= TASKS.length; k++) { const j = (st.index + k) % TASKS.length; if (pts[TASKS[j].key] === undefined) { Sound.play('click'); st.show(j); return; } }
+      for (let k = 1; k <= TASKS.length; k++) { const j = (st.index + k) % TASKS.length; if (pts[TASKS[j].key] === undefined) { st.show(j); return; } }
     });
     function task(key, points, partLabel, card, mode, world = 'w3') {
       const badge = h('span', { class: 'pbox' }, `__ / ${fmt(points)} P`);

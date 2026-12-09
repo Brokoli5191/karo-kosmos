@@ -80,7 +80,7 @@
     const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Urteil' });
     verdicts.forEach(v => {
       const b = h('button', { class: 'chip', type: 'button', 'aria-pressed': 'false', 'data-v': v.id }, v.t);
-      b.addEventListener('click', () => { if (solved) return; pick = v.id; $$('.chip', seg).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === pick))); Sound.play('click'); });
+      b.addEventListener('click', () => { if (solved) return; pick = v.id; $$('.chip', seg).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === pick))); });
       seg.append(b);
     });
     const btn = h('button', { class: 'btn primary small', type: 'button' }, 'Prüfen');
