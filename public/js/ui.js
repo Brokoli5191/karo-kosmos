@@ -11,6 +11,7 @@ function topbar({ title, sub = '', back = 'karte', backLabel = 'Zurück', right 
     back ? h('button', { class: 'btn small', onclick: () => { Sound.play('click'); Router.back(back); }, 'aria-label': backLabel }, h('span', { class: 'pixel', 'aria-hidden': 'true' }, '←'), h('span', { class: 'bl' }, backLabel)) : null,
     h('div', { class: 'title', html: `${esc(title)}${sub ? `<small>${esc(sub)}</small>` : ''}` }),
     right,
+    typeof musicBtn === 'function' ? musicBtn() : null,
     typeof soundBtn === 'function' ? soundBtn() : null
   );
   return bar;
@@ -753,10 +754,9 @@ function finishMode(worldId, modeId, stars, { msg = '' } = {}) {
     const r = starBox.getBoundingClientRect();
     Fx.celebrate(worldId, r.left + r.width / 2, r.top + r.height / 2);
   }, Math.round(tF * 1000));
-  if (worldNow) {
-    setTimeout(() => Fx.celebrate(worldId), Math.round(t0 * 1000));
-    if (typeof Music !== 'undefined' && Music.reward) setTimeout(() => Music.reward(), Math.round((t0 + .9) * 1000));
-  }
+  if (worldNow) setTimeout(() => Fx.celebrate(worldId), Math.round(t0 * 1000));
+  // Musik-Belohnung: 8 Takte Zusatzstimme nach jedem geschafften Modus (nicht nach „Nicht genügend“)
+  if (typeof Music !== 'undefined' && Music.reward && grade !== 5) setTimeout(() => Music.reward(), Math.round((t0 + .9) * 1000));
   const run = (typeof Juice !== 'undefined' && Juice.run) || { miss: 0, best: 0, t0: Date.now() };
   const detail = { world: worldId, mode: modeId, stars: shownStars, firstTime: !!res.firstTime, grade, mistakes: run.miss, bestStreak: run.best, ms: Date.now() - run.t0 };
   setTimeout(() => {

@@ -89,8 +89,9 @@ Beschriftung im Modus („Klang = Messung“ / „Klang = Stimmung“), nicht in
 
 ## 9. Musik
 `Music.start() · Music.setEnabled(on) · Music.setVolume(v) · Music.theme(id) · Music.mood('calm'|'normal'|'lively'|'exam') · Music.reward()`
-`Music.key() → { tonic, scale, bpm }` · `Music.qn(midi)` · `Music.alignDelay(max)` · `Music.signature(wid)`.
-Moduskarte darf `music: 'calm' | 'lively'` tragen (sonst: comic/spick ruhig, boss Prüfungsruhe, Rest normal).
+`Music.key() → { tonic, scale, bpm, mode, name, theme, title }` · `Music.qn(midi)` · `Music.alignDelay(t0, max = .06)` · `Music.signature(wid)` · Getter `Music.playing`, `Music.enabled`, `Music.current`.
+Der Kern setzt Thema und Stimmung je Bildschirm selbst (Router-Hook), spielt die Welt-Signatur beim Betreten einer Welt und die Belohnung nach jedem geschafften Modus. Welten rufen `Music` nicht direkt auf.
+Moduskarte darf `music: 'calm' | 'normal' | 'lively'` tragen (sonst: comic/spick ruhig, boss Prüfungsruhe, Titel mit Labor/Simulator/Werkstatt lebendig, Rest normal).
 
 ## 10. Ereignisse (document)
 `kk-answer {ok, container, el, streak}` · `kk-mode-done {world, mode, stars, firstTime, grade, mistakes, bestStreak, ms}` ·

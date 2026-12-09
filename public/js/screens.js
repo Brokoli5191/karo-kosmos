@@ -41,7 +41,7 @@ Router.add('karte', root => {
       h('h1', { class: 'logo' }, h('span', { class: 'l1' }, 'KARO'), h('span', { class: 'amp' }, '&'), h('span', { class: 'l2' }, 'KOSMOS')),
       h('p', { class: 'muted sub' }, 'Mein Physik-Lernheft für die Schularbeit')
     ),
-    h('div', { class: 'row tools' }, soundBtn(), themeBtn)
+    h('div', { class: 'row tools' }, musicBtn(), soundBtn(), themeBtn)
   );
 
   const curWorld = (WORLD_INDEX.find(wi => isWorldPlayable(wi.id) && !worldComplete(wi.id)) || {}).id;
@@ -251,6 +251,26 @@ Router.add('mode', (root, p) => {
   };
   if (m.id === 'boss') body.before(bossIntro());
   return m.render(body, ctx);
+});
+
+/* ---------------- Musik je Bildschirm ----------------
+   Thema: Welt wN oder Grundthema (Karte, Hefte, Info). Stimmung: Feld `music` der Moduskarte, sonst
+   Comic/Spickzettel/Welt-Übersicht/Hefte ruhig, Schularbeit Prüfungsruhe, Labore/Simulatoren lebendiger, Rest normal.
+   Welt von der Karte aus betreten: kurzer Signatur-Jingle aus dem Motiv des Themas. */
+let musicLast = '';
+Router.after.push(raw => {
+  const prev = musicLast;
+  musicLast = raw;
+  if (typeof Music === 'undefined' || raw === 'musik') return; // music.js lädt nach screens.js
+  const m = /^(w\d)(?:-([a-z]+))?$/.exec(raw);
+  Music.theme(m ? m[1] : 'karte');
+  const card = m && m[2] && WORLDS[m[1]] ? WORLDS[m[1]].modes.find(x => x.id === m[2]) : null;
+  Music.mood(card && card.music ? card.music
+    : m && !m[2] ? 'calm'
+    : !m ? (raw === 'karte' ? 'normal' : 'calm')
+    : /^(comic|spick)$/.test(m[2]) ? 'calm' : m[2] === 'boss' ? 'exam'
+    : card && /Labor|Simulator|Werkstatt/.test(card.title) ? 'lively' : 'normal');
+  if (m && !m[2] && (prev === 'karte' || prev === '')) Music.signature(m[1]);
 });
 
 /** Schularbeit-Intro im Versus-Stil: Prof gegen Spielfigur, kurzer Trommelwirbel, Stempel. Reine Kopfzeile, die Aufgaben darunter sind sofort bedienbar. */
@@ -513,6 +533,22 @@ Router.add('info', root => {
   vol.addEventListener('input', () => { Sound.setVolume(vol.value / 100); volOut.textContent = vol.value + ' %'; });
   vol.addEventListener('change', () => { Store.save(); Sound.play('bell', { force: true }); });
   const volWrap = h('div', { class: 'slider' }, h('label', { class: 'lab', for: 'set-vol' }, h('span', {}, 'Lautstärke'), volOut), vol);
+  // Musik: eigener Kanal mit eigener Lautstärke, Prüfungsruhe in der Schularbeit, Musik-Box zum Probehören
+  let musicSet = null, onMus = null;
+  if (typeof Music !== 'undefined') {
+    const musChips = chips('Musik', [[false, 'Musik aus'], [true, 'Musik an']], () => Music.enabled, k => Music.setEnabled(k));
+    onMus = () => musChips.sync();
+    document.addEventListener('kk-music', onMus);
+    const mv = Math.round((Number.isFinite(+s.musicVol) ? +s.musicVol : .35) * 100);
+    const mOut = h('span', { class: 'val' }, mv + ' %');
+    const mVol = h('input', { type: 'range', id: 'set-mvol', min: 0, max: 100, step: 5, value: mv, 'aria-label': 'Musik-Lautstärke' });
+    mVol.addEventListener('input', () => { Music.setVolume(mVol.value / 100); mOut.textContent = mVol.value + ' %'; });
+    const quiet = chips('Prüfungsruhe', [[true, 'Prüfungsruhe an'], [false, 'Prüfungsruhe aus']], () => s.examQuiet !== false, k => { s.examQuiet = k; Store.save(); Music.mood(Music.mood()); });
+    musicSet = h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Musik'), musChips,
+      h('div', { class: 'slider' }, h('label', { class: 'lab', for: 'set-mvol' }, h('span', {}, 'Musik-Lautstärke'), mOut), mVol),
+      h('p', { class: 'muted' }, 'Prüfungsruhe: In der Schularbeit blendet die Musik aus, wie in einer echten Prüfung.'), quiet,
+      h('div', {}, h('button', { class: 'btn small', type: 'button', onclick: () => Router.go('musik') }, 'Musik-Box: alle Themen anhören')));
+  }
   const vibChips = Haptics.supported()
     ? chips('Vibration', [[true, 'Vibration an'], [false, 'Vibration aus']], () => s.vibrate !== false, k => { s.vibrate = k; Store.save(); if (k) Haptics.buzz('right'); })
     : h('p', { class: 'muted' }, 'Dieses Gerät kann nicht vibrieren (z. B. iPhone).');
@@ -537,6 +573,7 @@ Router.add('info', root => {
       h('h2', {}, 'Einstellungen'),
       h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Papier'), themeChips),
       h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Ton'), soundChips, volWrap),
+      musicSet,
       h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Vibration'), vibChips),
       h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Effekte'), fxChips, fxNote),
 
@@ -557,7 +594,7 @@ Router.add('info', root => {
       h('p', { class: 'muted' }, 'Schriften: Pixelify Sans, Patrick Hand, STIX Two Text (Google Fonts).')
     )
   ));
-  return () => { if (infoSync) infoSync.off(); document.removeEventListener('kk-sound', onSnd); };
+  return () => { if (infoSync) infoSync.off(); document.removeEventListener('kk-sound', onSnd); if (onMus) document.removeEventListener('kk-music', onMus); };
 });
 
 /* ---------------- Sprite-Galerie (Abnahme der Pixel-Animationen, nicht verlinkt) ----------------

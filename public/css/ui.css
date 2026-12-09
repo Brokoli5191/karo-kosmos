@@ -787,7 +787,7 @@ textarea.answer {
 }
 
 /* ---------- Ton: Knopf in der Kopfzeile, Zettel beim ersten Start ---------- */
-.snd-top img.px { display: block; }
+.snd-top img.px, .mus-top img.px { display: block; }
 .snd-ask {
   position: fixed;
   left: 50%;
@@ -803,6 +803,10 @@ textarea.answer {
   animation: sndIn .22s ease-out;
 }
 .snd-ask .q { font-size: 1.1rem; }
+.snd-ask { flex-direction: column; align-items: stretch; width: min(340px, calc(100vw - 32px)); }
+.snd-ask .ask-row { display: flex; align-items: center; gap: 10px; }
+.snd-ask .ask-row .q { flex: 1 1 auto; }
+.snd-ask .ask-row > span:first-child { display: flex; flex: none; }
 .snd-ask > span:first-child { display: flex; flex: none; }
 .snd-ask.out { opacity: 0; transform: translateX(-50%) translateY(12px) rotate(-1deg); transition: opacity .2s, transform .2s; }
 @keyframes sndIn { from { opacity: 0; transform: translateX(-50%) translateY(16px) rotate(-1deg); } }

@@ -138,19 +138,44 @@ function soundBtn() {
 }
 if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('kk-sound', () => $$('.snd-top').forEach(b => b._draw && b._draw()));
 
-/** Kleiner Zettel beim ersten Start: „Mit Ton spielen?“ (gilt pro Gerät, wird nicht synchronisiert) */
+/* Musik-Knopf (Kopfzeile, neben dem Lautsprecher): Noten-Sprite, schaltet nur die Hintergrundmusik */
+function musicBtn() {
+  if (typeof Music === 'undefined') return null;
+  const b = h('button', { class: 'btn small icon mus-top', type: 'button' });
+  const draw = () => {
+    const on = Music.enabled;
+    b.innerHTML = Sprites.img(on ? 'note' : 'noteOff', 2);
+    b.setAttribute('aria-label', on ? 'Musik ausschalten' : 'Musik einschalten');
+    b.title = on ? 'Musik: an' : 'Musik: aus';
+    b.setAttribute('aria-pressed', String(on));
+  };
+  b.addEventListener('click', () => Music.setEnabled(!Music.enabled));
+  b._draw = draw;
+  draw();
+  return b;
+}
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('kk-music', () => $$('.mus-top').forEach(b => b._draw && b._draw()));
+
+/** Kleiner Zettel beim ersten Start: „Ton? Musik?“ (gilt pro Gerät, wird nicht synchronisiert). Jede Zeile verschwindet mit ihrer Antwort. */
+const askAnswered = () => Sound.asked && (typeof Music === 'undefined' || Store.data.settings.musicAsked);
 function askSoundOnce() {
-  if (Sound.asked || $('.snd-ask')) return;
+  if (askAnswered() || $('.snd-ask')) return;
   const close = () => { box.classList.add('out'); setTimeout(() => box.remove(), 220); };
-  const pick = on => { Sound.setEnabled(on); if (on) Sound.play('right', { force: true }); close(); };
-  const box = h('div', { class: 'snd-ask note tape', role: 'dialog', 'aria-label': 'Ton' },
-    h('span', { html: Sprites.img('speaker', 2) }),
-    h('span', { class: 'q' }, 'Mit Ton spielen?'),
-    h('button', { class: 'btn small primary', type: 'button', onclick: () => pick(true) }, 'An'),
-    h('button', { class: 'btn small', type: 'button', onclick: () => pick(false) }, 'Aus'));
+  const row = (icon, q, pick, need) => {
+    if (!need) return null;
+    const r = h('div', { class: 'ask-row' },
+      h('span', { html: Sprites.img(icon, 2) }),
+      h('span', { class: 'q' }, q),
+      h('button', { class: 'btn small primary', type: 'button', onclick: () => { pick(true); r.remove(); if (askAnswered()) close(); } }, 'An'),
+      h('button', { class: 'btn small', type: 'button', onclick: () => { pick(false); r.remove(); if (askAnswered()) close(); } }, 'Aus'));
+    return r;
+  };
+  const box = h('div', { class: 'snd-ask note tape', role: 'dialog', 'aria-label': 'Ton und Musik' },
+    row('speaker', 'Mit Ton spielen?', on => { Sound.setEnabled(on); if (on) Sound.play('right', { force: true }); }, !Sound.asked),
+    row('note', 'Musik dazu?', on => Music.setEnabled(on), typeof Music !== 'undefined' && !Store.data.settings.musicAsked));
   document.body.append(box);
 }
-document.addEventListener('kk-sound', () => { const a = $('.snd-ask'); if (a && Sound.asked) a.remove(); });
+['kk-sound', 'kk-music'].forEach(ev => document.addEventListener(ev, () => { const a = $('.snd-ask'); if (a && askAnswered()) a.remove(); }));
 
 /* =====================================================================
    Visuelle Effekte. Regeln: ein Effekt ≤ 600 ms, Effektebene ohne Zeiger
