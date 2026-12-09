@@ -139,3 +139,11 @@ table.vals.w6-tbl td { font-size: .98rem; }
 .w6-speed line { stroke-width: 2; }
 :root[data-fx="voll"] .w6-speed line { animation: w6Speed .3s steps(2) infinite; animation-delay: calc(var(--i, 0) * -70ms); }
 @keyframes w6Speed { 50% { transform: translateX(6px); opacity: .5; } }
+
+/* ---------- 2.0: Feinschliff ---------- */
+/* Zeilenlänge am Laptop höchstens ca. 70 Zeichen */
+.w6-readout, .w6-fig + .muted, .w6-bonus-note, .w6-controls .muted { max-width: 70ch; }
+/* Bullauge am Handy kleiner: Himmel und Regler sind zugleich sichtbar */
+@media (max-width: 560px) { .w6-porthole { width: min(100%, 250px); } }
+/* Comic am Laptop: Bild breiter, Raster erst ab 900 px Containerbreite */
+@container (min-width: 620px) { .w6-comic .panel { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } .w6-comic .scene svg { max-height: 520px; } }

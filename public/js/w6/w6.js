@@ -134,3 +134,9 @@ if (typeof Sound !== 'undefined') {
   Sound.register('w6Whoosh', (K, o) => { const [a, b] = V(o, [[900, 3200], [800, 2800], [1000, 3600]]); K.noise(0, .1, { f: a, f2: b, q: .8, v: .7, a: .02 }); }, { cls: 'ui', variants: 3 });
   Sound.register('w6Soft', (K, o) => { const [a, b] = V(o, [[2200, 3100], [2500, 3400], [2000, 2900]]); K.tone(a, 0, .03, { type: 'triangle', v: .22 }); K.tone(b, .035, .03, { type: 'triangle', v: .16 }); }, { cls: 'ui', variants: 3 });
 }
+
+/* Antippen: Einstein mit Kamera, zusätzliche Sprüche (API §3) */
+if (typeof Figures !== 'undefined' && Figures.lines) {
+  const l = Figures.lines.einstein || (Figures.lines.einstein = []);
+  for (const t of ['Cheese! Das Licht ist gleich da.', 'Lächeln, bitte, ich blitze gleich.']) if (!l.includes(t)) l.push(t);
+}

@@ -59,7 +59,8 @@
       c.fillStyle = col.paper; c.fillRect(0, 0, W, H);
       // Raster: 1 Ls
       c.strokeStyle = col.grid; c.lineWidth = 1;
-      for (let x = 0; x <= 7; x++) { const [px] = at(x, 0); c.beginPath(); c.moveTo(px, 18); c.lineTo(px, H - 20); c.stroke(); K.label(c, String(x), px, H - 6, { font: K.NUM, color: col.pencil, align: 'center' }); }
+      c.save(); c.font = '12px "Patrick Hand", cursive'; const unitL = W - 6 - c.measureText('Ls').width - 6; c.restore();
+      for (let x = 0; x <= 7; x++) { const [px] = at(x, 0); c.beginPath(); c.moveTo(px, 18); c.lineTo(px, H - 20); c.stroke(); if (px + 5 < unitL) K.label(c, String(x), px, H - 6, { font: K.NUM, color: col.pencil, align: 'center' }); }
       K.label(c, 'Ls', W - 6, H - 6, { font: '12px "Patrick Hand", cursive', color: col.pencil, align: 'right' });
       // Bahnen der Lampen
       c.save(); c.setLineDash([3, 5]); c.strokeStyle = col.pencil; c.globalAlpha = .45;

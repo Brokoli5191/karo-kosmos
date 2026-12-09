@@ -319,3 +319,18 @@ test('Korrekturen 2.0: Kehrwert des Dopplerfaktors, Teleskop fotografiert, Klang
   assert.ok(ka.includes('nur Stimmung, es zeigt keine Physik'));
   assert.ok(w6.includes("Fehlerheft.correct('w6'"));
 });
+
+test('Release 2.0: Ambient, Themen-Feier, Klänge und Deko-Regeln', () => {
+  const w6 = src('js/w6/w6.js');
+  assert.ok(/Particles\.worlds\.w6 = \{ type: 'w6lens'/.test(w6), 'Ambient angemeldet');
+  assert.ok(/Fx\.celebrations\.w6 = /.test(w6), 'Themen-Feier angemeldet');
+  assert.ok(!/Particles\.ambient\(/.test(MODES.map(m => src(`js/w6/${m}.js`)).join('\n') + w6), 'Ambient nicht selbst schalten');
+  // Klänge: Ereignisse der Simulation sind phys ohne Variation
+  for (const n of ['w6Tick', 'w6Arrive', 'w6Snap']) assert.match(w6, new RegExp(`'${n}'[^\\n]*cls: 'phys', vary: false`), `${n}: phys`);
+  assert.match(w6, /'w6Whoosh'[^\n]*variants: 3/);
+  // Deko ändert keine Simulation: Klänge hängen nur an x bzw. Zeitstrahl-Zeitpunkten
+  assert.match(src('js/w6/stab.js'), /Math\.floor\(x \+ 1e-9\) < Math\.floor\(x0 \+ 1e-9\)/);
+  assert.match(src('js/w6/ueberlicht.js'), /cross\(RR\.a1\)/);
+  // Keine eigenen rAF-Schleifen für Deko
+  for (const m of MODES) assert.ok(!/requestAnimationFrame/.test(src(`js/w6/${m}.js`)), `${m}: kein eigenes rAF`);
+});

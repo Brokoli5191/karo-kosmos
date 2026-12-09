@@ -368,8 +368,8 @@ const W6Kit = (() => {
       { t: 'Ein Objekt fliegt mit $v$ direkt auf dich zu und blitzt zweimal: **Blitz A** zur Zeit $t_A = 0$ in der Entfernung $d$, **Blitz B** zur Zeit $t_B = Δt$.', need: 'Am Anfang steht die Situation: wer wann und wo blitzt.' },
       { t: 'Blitz A braucht die Laufzeit $\\frac{d}{c}$ und kommt an bei $t_{A,an} = \\frac{d}{c}$.', need: 'Für die Ankunft von Blitz A brauchst du zuerst seine Entfernung $d$ aus der Ausgangssituation.' },
       { t: 'Bis Blitz B ist das Objekt um $s = v·Δt$ näher gekommen. Blitz B kommt an bei $t_{B,an} = Δt + \\frac{d − v·Δt}{c}$.', need: 'Blitz B braucht die Ausgangssituation: Entfernung $d$ und Zeit $Δt$.' },
-      { t: 'Gesehene Dauer: $Δt_{sehen} = t_{B,an} − t_{A,an} = Δt − \\frac{v·Δt}{c} = Δt·(1 − \\frac{v}{c})$. **| Δt herausheben**', need: 'Die Differenz der Ankünfte geht erst, wenn beide Ankunftszeiten dastehen.' },
-      { t: 'Scheinbare Geschwindigkeit: $v_{schein} = \\frac{s}{Δt_{sehen}} = \\frac{v·Δt}{Δt·(1 − v/c)} = \\frac{v}{1 − v/c}$. **| Δt kürzen**', need: 'Für $v_{schein}$ brauchst du zuerst die gesehene Dauer $Δt_{sehen}$.' },
+      { t: 'Gesehene Dauer: $Δt_{sehen} = t_{B,an} − t_{A,an}$, das heißt $Δt_{sehen} = Δt − \\frac{v·Δt}{c} = Δt·(1 − \\frac{v}{c})$. **| Δt herausheben**', need: 'Die Differenz der Ankünfte geht erst, wenn beide Ankunftszeiten dastehen.' },
+      { t: 'Scheinbare Geschwindigkeit: $v_{schein} = \\frac{s}{Δt_{sehen}}$, also $v_{schein} = \\frac{v·Δt}{Δt·(1 − v/c)} = \\frac{v}{1 − v/c}$. **| Δt kürzen**', need: 'Für $v_{schein}$ brauchst du zuerst die gesehene Dauer $Δt_{sehen}$.' },
       { t: 'Beispiel: $v = 0{,}8\\,c$ ⇒ $v_{schein} = \\frac{0{,}8\\,c}{0{,}2} = 4\\,c$. Nichts ist schneller als Licht, nur die Ankünfte sind gestaucht.', need: 'Das Zahlenbeispiel kommt zum Schluss, wenn die Formel fertig ist.' }
     ]
   };

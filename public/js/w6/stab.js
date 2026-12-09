@@ -193,7 +193,7 @@
     }
     function changed() { renderVals(); redrawNow(); P.save(); }
 
-    const STG = K.stage(stageEl, .46, K.labH(split, vh => clamp(vh - 420, 220, 360), 360), draw);
+    const STG = K.stage(stageEl, innerWidth < 560 ? .62 : .46, K.labH(split, vh => clamp(vh - 420, 220, 360), 360), draw);
 
     /* ---------- Aufträge ---------- */
     const Q2 = 'Stell $v$ so ein, dass die Stabmitte **doppelt so weit weg erscheint**, wie sie gemessen ist. Dann „Prüfen“.';

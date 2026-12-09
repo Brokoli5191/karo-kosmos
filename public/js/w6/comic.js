@@ -365,6 +365,7 @@
       prev.disabled = idx === 0;
       const blocked = !!(P.q && !solved.has(idx));
       next.disabled = blocked;
+      next.setAttribute('aria-label', blocked ? 'Erst Frage lösen' : (idx === PANELS.length - 1 ? 'Comic abschließen' : 'Nächstes Bild'));
       next.textContent = blocked ? 'Erst Frage lösen' : (idx === PANELS.length - 1 ? 'Comic abschließen' : 'Weiter →');
     }
     function go(d) {
