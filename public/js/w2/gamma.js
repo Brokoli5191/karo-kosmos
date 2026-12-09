@@ -117,13 +117,17 @@
         why('**Was zeigt die Kurve?** $γ$ bleibt bis etwa $0{,}5\\,c$ nahe bei 1. Dann steigt sie immer steiler und geht für $v → c$ gegen unendlich. Die Kurve ist **dimensionslos**: $γ$ ist eine Zahl, keine Geschwindigkeit.', 'Warum ist γ dimensionslos?'));
       body.append(wrap);
 
+      let built = false, mk = null, mkLabel = null, mkDot = null;
       function update() {
         const g = KKRel.gammaBeta(beta);
         const X = b => 44 + b * 250;
         const Y = g0 => 148 - Math.min(g0, 10) / 10 * 120;
         const ptX = X(beta), ptY = Y(g);
         const label = g > 10 ? `γ = ${fmt(g, 2)} (über der Kurve)` : `γ = ${fmt(g, 3)}`;
-        svgBox.innerHTML = `<svg viewBox="0 0 320 180" class="scene-svg" role="img" aria-label="Gamma-Kurve">
+        if (!built) {
+          // Kurve einmal bauen (zeichnet sich beim ersten Mal), danach gleitet nur noch der Marker
+          built = true;
+          svgBox.innerHTML = `<svg viewBox="0 0 320 180" class="scene-svg" role="img" aria-label="Gamma-Kurve">
           <line x1="44" y1="148" x2="304" y2="148" class="st-text"/>
           <line x1="44" y1="148" x2="44" y2="20" class="st-text"/>
           <line x1="44" y1="28" x2="304" y2="28" class="st-ink2 dash thin"/>
@@ -133,10 +137,16 @@
           <text x="286" y="166" class="svt">1</text>
           <text x="302" y="166" class="svt">v/c</text>
           <text x="18" y="18" class="svm big">γ</text>
-          <path d="${gammaPath()}" class="st-red thick"/>
-          <circle cx="${ptX}" cy="${Math.min(ptY, 146)}" r="6" class="fl-red"/>
-          <text x="${Math.min(ptX + 10, 230)}" y="${Math.max(20, Math.min(ptY - 8, 142))}" class="svm ink">${label}</text>
+          <path d="${gammaPath()}" pathLength="1" class="st-red thick kk-draw"/>
+          <g class="w2-marker"><circle class="fl-red w2-mdot" r="6"/><text class="svm ink w2-mlabel"></text></g>
         </svg>`;
+          mk = svgBox.querySelector('.w2-marker'); mkLabel = svgBox.querySelector('.w2-mlabel'); mkDot = svgBox.querySelector('.w2-mdot');
+        }
+        mk.style.transform = `translate(${ptX}px, ${Math.min(ptY, 146)}px)`;
+        mkLabel.setAttribute('x', Math.min(ptX + 10, 230) - ptX);
+        mkLabel.setAttribute('y', Math.max(20, Math.min(ptY - 8, 142)) - Math.min(ptY, 146));
+        mkLabel.textContent = label;
+        mk.classList.toggle('w2-warn', g > 20); // Grenzfall: Marker wackelt (Deko)
         val.innerHTML = rich(`Bei $v = ${fmt(beta, 3)}\\,c$ ist $γ = ${fmt(g, 3)}$. Die bewegte Uhr tickt dann mit dem Faktor $1/γ = ${fmt(1 / g, 3)}$ der Ruhrate.`);
         ctx.setHelp({ task: G_SCENE + ' Untersucht wird der Verlauf von γ(v) für 0 ≤ v < c.', answer: '', feedback: '', values: { 'v/c': fmt(beta, 3), γ: fmt(g, 3), '1/γ': fmt(1 / g, 3) } });
       }

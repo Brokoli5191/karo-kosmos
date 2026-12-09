@@ -169,9 +169,16 @@
       const fb = h('div', { class: 'stack-s' });
       const btns = {};
       let found = false;
+      /* Deko: roter Kuli zeichnet sich auf die Zeile (Kringel = diese Zeile stimmt, Strich = hier steckt der Fehler) */
+      const pen = (btn, kind) => {
+        if (typeof Fx !== 'undefined' && !Fx.on()) return;
+        const d = kind === 'ring' ? 'M3 17 C3 4 40 2 100 3 C160 2 197 5 197 16 C197 27 150 29 100 28 C45 29 3 28 3 17 Z' : 'M3 25 C50 29 120 22 197 27';
+        btn.insertAdjacentHTML('beforeend', `<svg class="w2-pen ${kind}" viewBox="0 0 200 32" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" pathLength="1" class="kk-draw"/></svg>`);
+      };
       const mark = () => {
         found = true;
         btns[I.wrong].classList.add('ok');
+        pen(btns[I.wrong], 'line');
         Object.values(btns).forEach(x => { x.disabled = true; if (x !== btns[I.wrong]) x.classList.add('dim'); });
       };
       order.forEach(i => {
@@ -188,7 +195,7 @@
             next();
           } else {
             mistakes++; showTally(); persist();
-            b.classList.add('bad'); b.disabled = true;
+            b.classList.add('bad'); b.disabled = true; pen(b, 'ring');
             stamp(card, false);
             const okWhy = (LINE_OK[k] || [])[i] || '';
             askTry(card, askLine(I, i), false, { feedback: `Diese Zeile stimmt. ${okWhy} Tipp: ${I.hint}` });

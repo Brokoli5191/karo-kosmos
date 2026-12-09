@@ -302,3 +302,24 @@ test('Comic: Panels zeichnen sich, Blasen poppen und tippen, Parallaxe, Photon m
   assert.match(css, /data-fx="aus"\][^{]*\.w2-photon/);
   assert.match(c, /clearTimeout\(popTimer\)/);
 });
+
+test('Simulationen: Deko liest nur, Zeitpunkte und Raten bleiben die der Physik', () => {
+  const lc = src('lightclock.js'); // Tick-Takt: bewegte Uhr tickt um γ langsamer (Periode = rateOf · Eigenzeit)
+  assert.match(lc, /const per = rateOf\(c\) \* T0/);                  // Tickzeit = rateOf · Eigenzeit
+  assert.match(lc, /when: Math\.max\(0, \(n \* per - T\) \/ 20\)/);   // Einsatz exakt auf der Simulationszeit
+  // Deko-Zusätze verändern T/phase nie: keine Zuweisung an T, phase oder sPx in den Deko-Blöcken
+  const trail = lc.slice(lc.indexOf('// Deko: Schweif'), lc.indexOf('x.beginPath(); x.arc(px, py, 5'));
+  assert.doesNotMatch(trail, /\b(T|phase|sPx|beta)\s*[-+]?=[^=]/);
+  assert.match(src('myon.js'), /puff\(/);
+  assert.match(src('train.js'), /Bewegungslinien hinter dem fahrenden Zug/);
+  assert.match(src('errors.js'), /w2-pen/);
+  assert.match(src('gamma.js'), /w2-marker/);
+});
+
+test('Klänge der Welt: Tick und Geiger bleiben phys ohne Variation, Comic-Klänge tonal mit 3 Varianten', () => {
+  const w = src('w2.js');
+  assert.match(w, /Sound\.register\('w2Tick'[\s\S]*cls: 'phys', vary: false/);
+  assert.match(w, /Sound\.register\('w2Geiger'[\s\S]*cls: 'phys', vary: false/);
+  assert.match(w, /w2SpeakZ[\s\S]*tonal: true, variants: 3/);
+  assert.match(w, /w2SpeakE[\s\S]*tonal: true, variants: 3/);
+});

@@ -156,6 +156,16 @@
         c.fillText('L₀', gx + 6, ty + trainH - 7);
       }
       drawTrain(tx, ty, trainW, trainH);
+      // Bewegungslinien hinter dem fahrenden Zug ab β ≥ 0,6 (Deko, nur Lesen von beta und tx)
+      if (!frozen && beta >= .6 && (typeof Fx === 'undefined' || Fx.on())) {
+        const nL = 3 + Math.round((beta - .6) * 10), off = (Math.floor(Date.now() / 80) % 3) * 5;
+        c.strokeStyle = cols.pencil; c.lineWidth = 2; c.globalAlpha = .5;
+        for (let i = 0; i < nL; i++) {
+          const ly = Math.round(ty + 6 + (trainH - 12) * (i + .5) / nL), len = 14 + (i % 3) * 10;
+          c.beginPath(); c.moveTo(Math.round(tx - 6 - off - (i % 2) * 8), ly); c.lineTo(Math.round(tx - 6 - off - len - (i % 2) * 8), ly); c.stroke();
+        }
+        c.globalAlpha = 1;
+      }
       drawVArrow(tx + trainW + 6, ty + trainH / 2, 'v');
       // Uhr-Männchen-Kette
       const n = 6;
@@ -258,7 +268,12 @@
     function markNow() {
       if (marked) return;
       marked = true; frozen = true;
-      Sound.play('stamp');
+      // Beide Männchen markieren im selben Moment: zwei Stempel links und rechts im Stereobild plus Farbspritzer (Deko)
+      Sound.play('stamp', { pan: -.55 }); Sound.play('stamp', { pan: .55, when: .03, pitch: 1.12 });
+      if (typeof Particles !== 'undefined') {
+        const r = S.cv.getBoundingClientRect(), tw = Math.max(44, L() * (S.w - 80) / 320), tx0 = (S.w - tw) / 2, gy = S.h - 74 - 50;
+        for (const mx of [tx0, tx0 + tw]) Particles.burst(r.left + mx, r.top + gy, 'confetti', 8, { color: cols.red, speed: .5, dir: -Math.PI / 2, spread: 1 });
+      }
       persist();
       const d = dtTrain();
       ctx.setHelp({ task: `Zuglänge messen: Ein Zug mit Eigenlänge L0 = ${fmt(L0, 0)} m fährt mit v = ${fmt(beta, 2)}c an einem Bahnhof vorbei. Zuganfang und Zugende wurden gleichzeitig nach Bahnhofszeit markiert, der Abstand der Marken ist L = ${fmt(L(), 1)} m. Im Zug sind die Markierungen um ${fmt(d * 1e9, 0)} ns versetzt.`, answer: '', feedback: '' });
