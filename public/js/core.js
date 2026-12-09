@@ -7,11 +7,17 @@
 
 const APP = {
   name: 'Karo & Kosmos',
-  version: '2.2.0',
+  version: '2.2.1',
   date: '09.12.2026'
 };
 
 const CHANGELOG = [
+  {
+    v: '2.2.1', date: '09.12.2026', items: [
+      '**Zusammenfassung korrigiert:** Sechs Stellen widersprachen den Welten und sind jetzt richtig. Die Sirene springt beim Vorbeifahren nicht, mit seitlichem Abstand fällt der Ton rasch, aber stetig. Kein Experiment stellt eine absolute Geschwindigkeit fest (Beschleunigung schon). Bei Ereignissen ohne mögliche Verbindung ist die Reihenfolge je nach System verschieden gemessen. Auf der Drehscheibe braucht man Zentrifugal- und Corioliskraft. Der hyperbolische Stab fliegt quer zu seiner Flugrichtung. Für v > c ist γ nicht reell.',
+      '**Gleiche Schreibweise wie in den Welten:** Strecke s statt D bei der scheinbaren Überlichtgeschwindigkeit, F = 2·m·v·ω für die Corioliskraft, Aberration aus Sicht des Raumschiffs.'
+    ]
+  },
   {
     v: '2.2.0', date: '09.12.2026', items: [
       '**Zusammenfassung:** Welt 10 hat jetzt einen Spickzettel über alles. Oben stehen die 12 Sätze, die sitzen müssen, darunter für jede Welt die Kernpunkte. Aufklappen kannst du „Warum?“ mit typischen Erklär-Fragen, „Wie kommt die Formel zustande?“ und „Fallen“. Am Ende steht eine Tabelle, wie man jede Formel umstellt. Du erreichst den Zettel aus Welt 10 und über den Knopf „Zusammenfassung“ auf der Weltkarte.',

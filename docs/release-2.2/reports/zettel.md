@@ -60,3 +60,14 @@ Im Auftrag selbst:
 - WIP-Basis: Das Sprite `w10Blitz` fehlt, deshalb hat „Schnell wiederholen“ auf der Weltkarte kein Icon, „Zusammenfassung“ schon. `test/erfolge.test.mjs` erwartet 21 Orden, die Basis hat 25.
 - Druck geprüft in Chromium. Andere Browser brechen anders um; Reserve auf Seite 4 gut eine halbe Seite.
 - Version, Changelog (`core.js`) und der Physik-Abgleich laut Auftrag gehören zum Lead.
+
+## Korrekturen 2.2.1 (vom Auftraggeber freigegeben)
+
+Nach der Physik-Prüfung (docs/release-2.1/reports/physik-w10.md) weicht der Zettel an diesen Stellen bewusst vom Auftragstext ab:
+
+- Satz 1: „absolute Geschwindigkeit“ statt „absolute Bewegung“ (wie Welt 1; Beschleunigung ist messbar).
+- Welt 2: „für v > c ist γ nicht reell“ statt „v > c ist nicht reell“.
+- Welt 3: Reihenfolge „gemessen werden“ statt „erscheinen“.
+- Welt 5: Sirene fällt mit seitlichem Abstand rasch, aber ohne Sprung (wie w5/spick.js und w5/labor.js); Sprung nur direkt an der Fahrbahn.
+- Welt 6: hyperbolischer Stab „quer zu seiner Flugrichtung“; Herleitung mit s statt D (D ist in Welt 6 der Dopplerfaktor); Aberration aus Sicht des Raumschiffs (Sprachregel).
+- Welt 8: Drehscheibe mit Zentrifugal- und Corioliskraft; Corioliskraft als F = 2·m·v·ω wie im Formelheft.

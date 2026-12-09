@@ -11,7 +11,7 @@
 (g => {
   g.ZETTEL = {
     saetze: [
-      '==Postulat 1 (Relativitätsprinzip):== Die Naturgesetze sind in allen Inertialsystemen gleich. Kein Experiment kann eine absolute Bewegung feststellen.',
+      '==Postulat 1 (Relativitätsprinzip):== Die Naturgesetze sind in allen Inertialsystemen gleich. Kein Experiment kann eine absolute Geschwindigkeit feststellen.',
       '==Postulat 2:== Die Lichtgeschwindigkeit $c$ im Vakuum ist in allen Inertialsystemen gleich, unabhängig von der Bewegung von Quelle und Beobachter.',
       '==Zeitdilatation:== Für wen sich die Uhr bewegt, der misst die längere Zeit. Es gilt $Δt = γ·Δt_0$.',
       '==Längenkontraktion:== Bewegte Gegenstände sind in Bewegungsrichtung verkürzt, $L = L_0/γ$. Quer zur Bewegung ändert sich nichts.',
@@ -64,7 +64,7 @@
           { t: '$γ = \\frac{1}{\\sqrt{1 − v^2/c^2}}$, und es gilt immer $γ ≥ 1$.', sub: [
             '$v ≪ c$ ergibt $γ ≈ 1$ (Alltag).',
             '$v → c$ ergibt $γ → ∞$.',
-            '$v = c$ ist für Körper mit Masse unmöglich, $v > c$ ist nicht reell.'] },
+            '$v = c$ ist für Körper mit Masse unmöglich, für $v > c$ ist $γ$ nicht reell.'] },
           '==Zeitdilatation:== $Δt = γ·Δt_0$ (Mitschrift: $Δt\'\' = Δt\'·γ$). $Δt_0$ ist die Eigenzeit: die Zeit der Uhr, die bei beiden Ereignissen am selben Ort ist. Sie ist immer die kürzeste gemessene Zeit.',
           '==Längenkontraktion:== $L = L_0/γ$, nur in Bewegungsrichtung. $L_0$ ist die Eigenlänge im Ruhesystem des Objekts und immer die größte gemessene Länge.',
           '==Symmetrie:== Jeder misst die Uhr des anderen als langsamer. Das ist kein Widerspruch, siehe Welt 3.',
@@ -121,7 +121,7 @@
           { q: 'Warum können Ursache und Wirkung nie vertauscht werden, warum laufen Ereignisse nicht „rückwärts“?', a: [
             'Damit A das Ereignis B verursachen kann, muss ein Signal mit höchstens $c$ von A nach B kommen, also $Δx ≤ c·Δt$.',
             'Für solche Ereignisse ist die Reihenfolge in ==allen== Inertialsystemen gleich.',
-            'Nur Ereignisse, die sich gar nicht beeinflussen können ($Δx > c·Δt$), können je nach System in anderer Reihenfolge erscheinen. Bei ihnen gibt es keine Ursache und keine Wirkung, die man vertauschen könnte.',
+            'Nur Ereignisse, die sich gar nicht beeinflussen können ($Δx > c·Δt$), können je nach System in anderer Reihenfolge gemessen werden. Bei ihnen gibt es keine Ursache und keine Wirkung, die man vertauschen könnte.',
             'Bonus: $Δt\' = γ·(Δt − v·Δx/c^2)$. Die Reihenfolge kippt nur, wenn $v·Δx/c^2 > Δt$. Mit $v < c$ geht das nur bei $Δx > c·Δt$.'] },
           { q: 'Warum sind die Zuguhren nicht „falsch gestellt“?',
             a: 'Jedes System synchronisiert mit seinem eigenen Licht korrekt. Die Ergebnisse unterscheiden sich trotzdem, weil $c$ für beide gleich ist.' },
@@ -190,7 +190,7 @@
         ],
         warum: [
           { q: 'Warum klingt die Sirene beim Vorbeifahren plötzlich tiefer?',
-            a: 'Bei konstantem $v$ ist der Ton beim Kommen gleichbleibend höher und beim Wegfahren gleichbleibend tiefer. Beim Vorbeifahren springt er.' },
+            a: 'Bei konstantem $v$ ist der Ton beim Kommen gleichbleibend höher und beim Wegfahren gleichbleibend tiefer. Beim Vorbeifahren fällt er rasch, aber ohne Sprung: Mit seitlichem Abstand zählt nur der Anteil von $v$ zum Ohr hin. Springen würde er nur direkt an der Fahrbahn.' },
           { q: 'Warum gibt es beim Schall zwei verschiedene Formeln, beim Licht nur eine symmetrische?',
             a: 'Beim Schall ruht die Luft in einem bestimmten System. Beim Licht gibt es kein solches System (Postulat 1).' },
           { q: 'Wird der Ton beim Annähern immer höher?',
@@ -214,10 +214,10 @@
       { w: 'w6', title: 'Optische Verzerrung',
         kern: [
           'Sehen heißt: Licht, das ==gleichzeitig ankommt==, aber zu verschiedenen Zeiten losgeschickt wurde. „Alles, was man sieht, ist Vergangenheit.“',
-          '==Hyperbolischer Stab:== Ein gerader Stab, der auf einen zufliegt, wird gekrümmt gesehen. Licht von den Enden ist früher gestartet, als der Stab noch weiter weg war. Gemessen ist der Stab gerade.',
+          '==Hyperbolischer Stab:== Ein gerader Stab, quer zu seiner Flugrichtung, der direkt auf einen zufliegt, wird gekrümmt gesehen. Licht von den Enden ist früher gestartet, als der Stab noch weiter weg war. Gemessen ist der Stab gerade.',
           '==Scheinbare Überlichtgeschwindigkeit:== Fliegt ein Objekt direkt auf uns zu, scheint es mit $v_{schein} = \\frac{v}{1 − v/c}$ unterwegs. Bei $0{,}8\\,c$ sind das scheinbar $4\\,c$. Es ist ein reiner Laufzeiteffekt.',
           'Längenkontraktion ist eine Messung. Das Aussehen ist ein zusätzlicher Effekt.',
-          'Bonus: Eine bewegte Kugel wirkt trotz Kontraktion rund (Terrell). Für einen schnellen Beobachter drängen sich die Sterne nach vorne (Aberration).'
+          'Bonus: Eine bewegte Kugel wirkt trotz Kontraktion rund (Terrell). Aus einem Raumschiff, das schnell durch ein Sternenfeld fliegt, drängen sich die Sterne nach vorne (Aberration).'
         ],
         warum: [
           { q: 'Warum sehen wir die Längenkontraktion nicht direkt?',
@@ -230,10 +230,10 @@
         ],
         herleitung: [
           { ol: [
-            'Die Strecke $D$ dauert $D/v$.',
-            'Den Start sehen wir nach $D/c$.',
-            'Gesehene Dauer: $D/v − D/c$.',
-            'Daraus folgt $v_{schein} = \\frac{D}{D/v − D/c} = \\frac{v}{1 − v/c}$.'] }
+            'Die Strecke $s$ dauert $s/v$.',
+            'Den Start sehen wir nach $s/c$.',
+            'Gesehene Dauer: $s/v − s/c$.',
+            'Daraus folgt $v_{schein} = \\frac{s}{s/v − s/c} = \\frac{v}{1 − v/c}$.'] }
         ],
         fallen: [
           '„Wir sehen die Längenkontraktion.“',
@@ -285,7 +285,7 @@
         warum: [
           { q: 'Warum „fliegt“ die Kugel von der Drehscheibe nach außen?', a: [
             'Im Inertialsystem fliegt sie nach dem Loslassen geradeaus tangential weiter, es wirkt keine Kraft mehr.',
-            'Im mitrotierenden System sieht das wie ein Wegfliegen nach außen aus. Dafür braucht man die Zentrifugalkraft als Scheinkraft.'] },
+            'Im mitrotierenden System sieht das wie ein Wegfliegen nach außen aus. Dafür braucht man Scheinkräfte: die Zentrifugalkraft nach außen und die Corioliskraft, die die Bahn gegen die Drehrichtung krümmt.'] },
           { q: 'Warum drehen Tiefs auf der Nordhalbkugel gegen den Uhrzeigersinn?',
             a: 'Die Luft strömt ins Tief und wird dabei nach rechts abgelenkt. So entsteht ein Wirbel gegen den Uhrzeigersinn.' },
           { q: 'Dreht der Badewannenstrudel wegen Coriolis?', a: 'Nein, der Effekt ist dafür viel zu schwach.' }
@@ -294,7 +294,7 @@
           { ul: [
             '$ω = \\frac{2π}{T}$, $v = ω·r$.',
             '$F = \\frac{m·v^2}{r} = m·ω^2·r$, weil $v = ω·r$ eingesetzt wird.',
-            '$F_C = 2·m·v·ω$ (Schulform, gilt für $v ⟂ ω$).',
+            '$F = 2·m·v·ω$ (Schulform, gilt für $v ⟂ ω$).',
             '$u\' = u − v$ (Galilei).'] }
         ],
         fallen: [
