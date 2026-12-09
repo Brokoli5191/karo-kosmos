@@ -36,7 +36,7 @@ registerWorld({
     { id: 'w3-lead', unlock: 'clocks', title: 'Hintere Uhr geht vor um (Bonus)',
       tex: 'Δt = \\frac{v·L_0}{c^2}',
       note: 'Zuguhren, im Zugsystem synchronisiert, im Bahnsteigsystem gleichzeitig abgelesen. $L_0$ = Abstand der Uhren im Zugsystem. Beispiel: $100\\,\\text{m}$ bei $0{,}6\\,c$ ⇒ $200\\,\\text{ns}$.' },
-    { id: 'w3-order', unlock: 'order', title: 'Reihenfolge kann kippen nur wenn',
+    { id: 'w3-order', unlock: 'order', title: 'Reihenfolge kann nur kippen, wenn',
       tex: 'Δx > c·Δt',
       note: '$Δx$: Abstand, $Δt$: Zeitabstand der beiden Ereignisse, beide im selben IS gemessen (Beträge). Ist $Δx > c·Δt$, gibt es ein IS mit $v = \\frac{c^2·Δt}{Δx}$ (entlang der Verbindungslinie), in dem beide gleichzeitig sind. Bei $Δx ≤ c·Δt$ ist die Reihenfolge in allen IS gleich: Ursache vor Wirkung.' }
   ]
@@ -46,4 +46,20 @@ registerWorld({
 if (typeof Sound !== 'undefined') {
 Sound.register('w3Ping', K => { K.tone(1318.5, 0, .35, { type: 'sine', v: .55 }); K.tone(2637, 0, .08, { type: 'triangle', v: .1 }); }, { cls: 'phys', vary: false });
 Sound.register('w3Flash', K => { K.noise(0, .12, { type: 'highpass', f: 3000, f2: 900, v: .7, a: .002 }); K.tone(220, 0, .1, { type: 'sawtooth', v: .12, f2: 90 }); }, { cls: 'phys' });
+}
+
+/* Textkorrekturen (Release 2.0, Inhaltsfreigabe w3-01 bis w3-04): erreichen auch Einträge, die das Fehlerheft schon gespeichert hat */
+if (typeof Fehlerheft !== 'undefined' && Fehlerheft.correct) {
+  Fehlerheft.correct('w3', [
+    ['Welche Aussage sorgt dafür, dass der Lichtblitz aus der Mitte in **jedem** IS beide Uhren gleichzeitig erreicht?',
+      'Welche Aussage sorgt dafür, dass in **jedem** IS ein Lichtblitz aus der Mitte zwei Uhren, die in diesem IS ruhen, gleichzeitig erreicht?'],
+    [String.raw`Die vordere Uhr startete im Bahnsteigsystem $200\,\text{ns}$ im Rückstand und läuft bis zum Eintreffen genau $200\,\text{ns}$ weiter.`,
+      String.raw`Die vordere Uhr liegt im Bahnsteigsystem $200\,\text{ns}$ hinter der hinteren und läuft in den $250\,\text{ns}$ zwischen den beiden Treffern genau $250/1{,}25 = 200\,\text{ns}$ weiter.`],
+    [String.raw`Die vordere Uhr muss noch $200\,\text{ns}$ (Zugzeit) laufen. Im Bahnhofssystem dauert das $γ·200\,\text{ns} = 1{,}25·200\,\text{ns} = 250\,\text{ns}$.`,
+      String.raw`$Δt = γ·200\,\text{ns} = 1{,}25·200\,\text{ns} = 250\,\text{ns}$. Die vordere Uhr muss noch $200\,\text{ns}$ (Zugzeit) laufen, im Bahnhofssystem dauert das um den Faktor $γ$ länger.`],
+    [String.raw`Laufzeit: $\frac{240\,\text{m}}{0{,}3\,\text{m/ns}} = 800\,\text{ns}$. Einschlag: $1000\,\text{ns} − 800\,\text{ns} = 200\,\text{ns}$.`,
+      String.raw`$t_L = \frac{240\,\text{m}}{0{,}3\,\text{m/ns}} = 800\,\text{ns}$ (Laufzeit). Einschlag: $t_E = 1000\,\text{ns} − 800\,\text{ns} = 200\,\text{ns}$.`],
+    [String.raw`Bahnhof: $200/1{,}25 = 160\,\text{m}$. Zug: $160/1{,}25 = 128\,\text{m}$`,
+      String.raw`$L = 200/1{,}25 = 160\,\text{m}$ (Bahnhof). Zug: $d = 160/1{,}25 = 128\,\text{m}$`]
+  ]);
 }

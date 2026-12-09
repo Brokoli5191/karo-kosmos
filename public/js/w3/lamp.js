@@ -57,7 +57,7 @@
       opts: [
         { t: 'Beide denselben Wert, $166{,}7\\,\\text{ns}$ – für den Zug trifft das Licht also gleichzeitig ein.', ok: true, why: 'Im Bahnsteigsystem geht die hintere Uhr vor (beim Blitz $+100\\,\\text{ns}$), die vordere nach ($−100\\,\\text{ns}$). In den $250\\,\\text{ns}$ Bahnsteigzeit zwischen den Treffern läuft die bewegte vordere Uhr $250/1{,}25 = 200\\,\\text{ns}$ weiter und holt genau auf. Beide Beschreibungen passen zusammen.' },
         { t: 'Die hintere $83{,}3\\,\\text{ns}$ und die vordere $333{,}3\\,\\text{ns}$, genau wie die Bahnsteig-Zeitstempel.', why: 'Das sind die **Bahnsteig**-Zeitstempel. Die Zuguhren gehen im Bahnsteigsystem langsamer und sind gegeneinander versetzt.' },
-        { t: 'Die vordere zeigt $250\\,\\text{ns}$ mehr als die hintere, weil das Licht vorne später eintrifft.', why: 'Die vordere Uhr startete im Bahnsteigsystem $200\\,\\text{ns}$ im Rückstand und läuft bis zum Eintreffen genau $200\\,\\text{ns}$ weiter. Beim Eintreffen zeigen beide gleich viel.' }
+        { t: 'Die vordere zeigt $250\\,\\text{ns}$ mehr als die hintere, weil das Licht vorne später eintrifft.', why: 'Die vordere Uhr liegt im Bahnsteigsystem $200\\,\\text{ns}$ hinter der hinteren und läuft in den $250\\,\\text{ns}$ zwischen den beiden Treffern genau $250/1{,}25 = 200\\,\\text{ns}$ weiter. Beim Eintreffen zeigen beide gleich viel.' }
       ],
       hint: 'Vergleiche, was die Zuguhr am jeweiligen Treffpunkt zeigt.' },
     { kind: 'run', need: { view: 'any', beta: 0 },

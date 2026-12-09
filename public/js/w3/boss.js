@@ -38,7 +38,7 @@
         { t: 'Bei allen Paaren, wenn das IS nur schnell genug unterwegs ist.', why: 'Ursache und Wirkung können nie tauschen. Dafür bräuchte man ein IS mit $v ≥ c$.' },
         { t: 'Nur wenn $Δx < c·Δt$, also ein Signal rechtzeitig ankommt.', why: 'Das ist der Fall, in dem Ursache-Wirkung möglich ist – die Reihenfolge ist fix.' }
       ], hint: 'Kann ein Signal mit höchstens $c$ von A nach B?' },
-    { world: 'w1', mode: 'sorter', q: 'Welche Aussage sorgt dafür, dass der Lichtblitz aus der Mitte in **jedem** IS beide Uhren gleichzeitig erreicht?',
+    { world: 'w1', mode: 'sorter', q: 'Welche Aussage sorgt dafür, dass in **jedem** IS ein Lichtblitz aus der Mitte zwei Uhren, die in diesem IS ruhen, gleichzeitig erreicht?',
       opts: [
         { t: 'Licht hat in jedem IS in jede Richtung dieselbe Geschwindigkeit $c$ (Postulat 2).', ok: true, why: 'Genau. Gleich lange Wege und in jede Richtung dieselbe Geschwindigkeit $c$ ⇒ gleiche Laufzeit. Darum funktioniert die Einstein-Synchronisation in jedem IS.' },
         { t: 'Die Naturgesetze gelten in allen Inertialsystemen genau gleich (Postulat 1).', why: 'Das stimmt, sagt aber allein nichts darüber, wie schnell Licht in jede Richtung läuft. Das legt erst Postulat 2 fest.' },
@@ -73,7 +73,7 @@
         { test: v => Math.abs(v - 1800) < 2, msg: 'Laufzeit **addiert** statt abgezogen: Das Licht war schon unterwegs, bevor du es gesehen hast.' },
         { test: v => Math.abs(v - 800) < 2, msg: 'Das ist nur die Laufzeit. Gefragt ist der Zeitpunkt des Einschlags: Uhrzeit beim Sehen minus Laufzeit.' }
       ], hint: 'Zeitpunkt des Einschlags = Uhrzeit beim Sehen minus Laufzeit $d/c$.',
-      solution: 'Laufzeit: $\\frac{240\\,\\text{m}}{0{,}3\\,\\text{m/ns}} = 800\\,\\text{ns}$. Einschlag: $1000\\,\\text{ns} − 800\\,\\text{ns} = 200\\,\\text{ns}$.' },
+      solution: '$t_L = \\frac{240\\,\\text{m}}{0{,}3\\,\\text{m/ns}} = 800\\,\\text{ns}$ (Laufzeit). Einschlag: $t_E = 1000\\,\\text{ns} − 800\\,\\text{ns} = 200\\,\\text{ns}$.' },
     { world: 'w3', mode: 'order', q: 'Zwei Ereignisse haben im Bahnsteigsystem den Abstand $Δx = 1200\\,\\text{m}$ und den Zeitabstand $Δt = 3\\,\\text{µs}$. Die Reihenfolge hängt vom IS ab. Mit welchem $v/c$ muss sich ein IS entlang der Verbindungslinie bewegen, damit beide darin gleichzeitig sind?', unit: '$c$', answer: .75, tol: .005,
       checks: [
         { test: v => Math.abs(v - 4 / 3) < .01, msg: 'Gestürzt: $\\frac{v}{c} = \\frac{c·Δt}{Δx}$. Außerdem muss $v < c$ sein.' },
@@ -83,7 +83,7 @@
       checks: [
         { test: v => Math.abs(v - 160) < .5, msg: '$160\\,\\text{m}$ ist der Abstand im Bahnhofssystem. Für den Zug ist diese Bahnsteig-Strecke noch einmal um den Faktor $γ$ verkürzt.' },
         { test: v => Math.abs(v - 200) < .5, msg: 'Das ist die Eigenlänge des Zuges, nicht der Abstand der Marken.' }
-      ], hint: 'Im Bahnhofssystem: $L = L_0/γ$. Für den Zug ist diese Bahnsteig-Strecke verkürzt: noch einmal durch $γ$.', solution: 'Bahnhof: $200/1{,}25 = 160\\,\\text{m}$. Zug: $160/1{,}25 = 128\\,\\text{m}$ (vorne $400\\,\\text{ns}$ früher markiert, die Marke wandert $72\\,\\text{m}$ zurück: $200 − 72 = 128$).' },
+      ], hint: 'Im Bahnhofssystem: $L = L_0/γ$. Für den Zug ist diese Bahnsteig-Strecke verkürzt: noch einmal durch $γ$.', solution: '$L = 200/1{,}25 = 160\\,\\text{m}$ (Bahnhof). Zug: $d = 160/1{,}25 = 128\\,\\text{m}$ (vorne $400\\,\\text{ns}$ früher markiert, die Marke wandert $72\\,\\text{m}$ zurück: $200 − 72 = 128$).' },
     { world: 'w2', mode: 'eigenzeit', q: 'Ein Raumschiff hat die Eigenlänge $60\\,\\text{m}$ und fliegt mit $0{,}8\\,c$ ($γ = 5/3$) an der Erde vorbei. Welche Länge misst man im Erdsystem?', unit: 'm', answer: 36, tol: .3,
       checks: [
         { test: v => Math.abs(v - 100) < .5, msg: 'Mal $γ$ ist die falsche Richtung: $L = L_0/γ$.' },
