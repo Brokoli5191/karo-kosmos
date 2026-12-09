@@ -8,8 +8,10 @@
    Eigenzeit beim falschen Zwilling, Strecke nicht kontrahiert.
    ===================================================================== */
 (() => {
+  /* alone: Zeilen, die ohne Szene verständlich sind; sie gehen als Aussagen in die Wiederholung (Welt 10).
+     Falsche Zeile ⇒ ok: false, why = die richtige Begründung; richtige Zeile ⇒ ok: true, why = ihr ok-Text. */
   const ITEMS = [
-    { title: 'Zwillinge: symmetrisch?',
+    { title: 'Zwillinge: symmetrisch?', alone: [1],
       scene: 'Zwillingsparadoxon: Einstein bleibt auf der Erde, Zweistein fliegt mit 0,8 c zu einem Stern in 8 Lichtjahren Entfernung, kehrt dort um und fliegt zurück.',
       lines: ['Einstein bleibt die ganze Zeit in einem Inertialsystem.', 'Zweistein wechselt bei der Umkehr das Inertialsystem.', 'Beide altern gleich – die Lage ist ja symmetrisch.'], wrong: 2,
       ok: ['Stimmt: Einstein wird nie beschleunigt, er bleibt im Erdsystem.', 'Stimmt: Beim Bremsen und Wenden wechselt Zweistein vom Hinflug- ins Rückflugsystem.', null],
@@ -19,7 +21,7 @@
         { t: 'Weil Bewegung absolut ist: Zweistein bewegt sich wirklich, Einstein nicht.', why: 'Gleichförmige Bewegung ist relativ. Absolut ist die **Beschleunigung** – und die erlebt nur Zweistein.' },
         { t: 'Weil die Erde viel schwerer ist als Zweisteins Raumschiff.', why: 'Massen spielen hier keine Rolle. Entscheidend ist, wer das Inertialsystem wechselt.' }
       ], hint: 'Wer bleibt in einem Inertialsystem?' } },
-    { title: 'Was bremst die Uhr?',
+    { title: 'Was bremst die Uhr?', alone: [0, 1, 2],
       scene: 'Zwillingsparadoxon: Zweistein wird bei der Umkehr am Stern stark beschleunigt. Vergleich: Myonen im CERN-Speicherring kreisen mit $γ ≈ 29$ und spüren rund $10^{18}\\,g$.',
       lines: ['Bewegte Uhren gehen um den Faktor $γ$ langsamer, und $γ$ hängt nur von $v$ ab.', 'Myonen im CERN-Speicherring leben trotz rund $10^{18}\\,g$ genau um den Faktor $γ$ länger.', 'Die Beschleunigung bei der Umkehr lässt Zweisteins Uhr langsamer gehen.'], wrong: 2,
       ok: ['Stimmt: $γ = 1/\\sqrt{1 − v^2/c^2}$ enthält nur $v$.', 'Stimmt: Gemessen wurden etwa 64 µs statt 2,2 µs, also $2,2\\,\\text{µs}·29,3$ – trotz der riesigen Beschleunigung.', null],
@@ -29,7 +31,7 @@
         { t: 'Weil Beschleunigung die Uhr im Gegenteil schneller gehen lässt, nicht langsamer.', why: 'Auch nicht. Die Beschleunigung ändert den Gang einer Uhr gar nicht.' },
         { t: 'Weil Zweistein bei der Umkehr gar nicht beschleunigt wird.', why: 'Doch – er bremst und wendet. Aber das bremst seine Uhr nicht.' }
       ], hint: 'Myonen im Speicherring: $10^{18}\\,g$, trotzdem nur der Faktor $γ$.' } },
-    { title: 'Garagen-Paradoxon',
+    { title: 'Garagen-Paradoxon', alone: [0],
       scene: 'Garagen-Paradoxon: Garage mit Eigenlänge 4 m, Auto mit Eigenlänge 5 m, v = 0,8 c, γ = 5/3. E1: Das Heck passiert die Einfahrt (Einfahrt schließt). E2: Die Front erreicht die Ausfahrt (Ausfahrt öffnet).',
       lines: ['Im Garagensystem ist das 5-m-Auto bei $0,8\\,c$ nur 3 m lang.', 'Im Autosystem ist die 4-m-Garage nur 2,4 m lang.', 'Einer von beiden hat unrecht – Garage und Fahrer können nicht beide recht haben.'], wrong: 2,
       ok: ['Stimmt: $5\\,\\text{m}/γ = 5\\,\\text{m}·\\frac{3}{5} = 3$ m.', 'Stimmt: $4\\,\\text{m}/γ = 4\\,\\text{m}·\\frac{3}{5} = 2,4$ m.', null],
@@ -39,7 +41,7 @@
         { t: 'Die Garage hat recht, weil sie ruht und ihr System das richtige ist.', why: 'Kein Inertialsystem ist ausgezeichnet – auch nicht das der Garage.' },
         { t: 'Der Fahrer hat recht, weil nur das Auto seine volle Eigenlänge hat, die Garage nicht.', why: 'Auch die Garage hat ihre Eigenlänge – im Garagensystem.' }
       ], hint: 'Scheinbarer Widerspruch ⇒ nach der Gleichzeitigkeit suchen.' } },
-    { title: 'Ist Längenkontraktion echt?',
+    { title: 'Ist Längenkontraktion echt?', alone: [0, 1, 2],
       scene: 'Ein Zug mit der Eigenlänge $L_0$ fährt an einem Bahnsteig vorbei. Am Bahnsteig werden Anfang und Ende des Zuges gleichzeitig (im Bahnsteigsystem) markiert.',
       lines: ['Längenkontraktion ist ein Messergebnis: Anfang und Ende werden im Messsystem gleichzeitig markiert.', 'Die Eigenlänge ist die größte gemessene Länge.', 'Längenkontraktion ist nur eine optische Täuschung.'], wrong: 2,
       ok: ['Stimmt: So misst man die Länge eines bewegten Objekts – beide Enden zur selben Zeit im eigenen System.', 'Stimmt: $L = L_0/γ ≤ L_0$, weil $γ ≥ 1$.', null],
@@ -49,7 +51,7 @@
         { t: 'Weil sich das Objekt wirklich zusammenquetscht und Spannungen spürt.', why: 'Im eigenen Ruhesystem passiert mit dem Objekt gar nichts. Die Kontraktion ist eine Eigenschaft der Messung im anderen System, keine Kraft.' },
         { t: 'Weil man die Kontraktion auf jedem Foto sofort erkennen kann.', why: 'Ein Foto zeigt, wie etwas **aussieht** – das ist wegen der Lichtlaufzeiten komplizierter (Welt 6). Die Längenkontraktion ist eine Messung.' }
       ], hint: 'Messen ist nicht dasselbe wie sehen.' } },
-    { title: 'Eigenzeit beim falschen Zwilling',
+    { title: 'Eigenzeit beim falschen Zwilling', alone: [2],
       scene: 'Zwillingsparadoxon: Zweistein fliegt mit 0,8 c (γ = 5/3) zu einem Stern in 8 Lichtjahren Entfernung (Erdsystem) und zurück; Einstein bleibt auf der Erde.',
       lines: ['Im Erdsystem dauert die Reise $2·8\\,\\text{Lj}/(0,8\\,c) = 20$ J.', 'Einsteins Uhr zeigt nach der Reise $20\\,\\text{J}/γ = 12$ J.', 'Zweisteins Borduhr ist im Erdsystem die bewegte Uhr.'], wrong: 1,
       ok: ['Stimmt: hin und zurück je 8 Lj mit $0,8\\,c$, also je 10 J.', null, 'Stimmt: Im Erdsystem ruht Einstein, Zweistein fliegt.'],
@@ -99,7 +101,7 @@
         { t: 'Weil man $4,8\\,\\text{Lj}·0,8\\,c$ rechnen muss, nicht teilen.', why: 'Zeit ist Weg durch Geschwindigkeit. Das Problem ist die Strecke aus dem falschen System.' },
         { t: 'Weil die 4,8 Lj falsch sind und $8·γ$ richtig wäre.', why: '$8/γ = 4,8$ Lj stimmt – nur gilt diese Länge nicht im Erdsystem.' }
       ], hint: 'Rezept, Schritt 4: in **einem** System rechnen.' } },
-    { title: 'Reihenfolge von Ereignissen',
+    { title: 'Reihenfolge von Ereignissen', alone: [2],
       scene: 'Garagen-Paradoxon: Im Garagensystem liegen E1 (Einfahrt schließt) und E2 (Ausfahrt öffnet) Δx = 4 m auseinander und Δt ≈ 4,2 ns; Licht schafft in dieser Zeit c·Δt = 1,25 m.',
       lines: ['Garage: E1 und E2 liegen $Δx = 4$ m auseinander, aber $c·Δt = 1,25$ m.', 'Darum darf ihre Reihenfolge je nach System kippen.', 'Die Reihenfolge zweier Ereignisse kann immer kippen – auch Ursache und Wirkung.'], wrong: 2,
       ok: ['Stimmt: $3·10^8\\,\\text{m/s}·4,17\\,\\text{ns} = 1,25$ m.', 'Stimmt: Bei $Δx > c·Δt$ kann kein Signal das eine Ereignis mit dem anderen verbinden.', null],
@@ -120,7 +122,11 @@
         { t: 'Weil die Bedingung umgekehrt $5\\,\\text{m}·γ ≤ 4\\,\\text{m}$ lauten muss.', why: 'Bewegte Längen sind kürzer: $5/γ$. Die Bedingung stimmt.' }
       ], hint: 'Umkehrung aus Welt 2: $v = c·\\sqrt{1 − 1/γ^2}$.' } }
   ];
+  const STATEMENTS = ITEMS.flatMap(I => (I.alone || []).map(i => i === I.wrong
+    ? { m: 'errors', t: I.lines[i], ok: false, why: I.reason.opts.find(o => o.ok).t }
+    : { m: 'errors', t: I.lines[i], ok: true, why: I.ok[i] }));
   (W4.data = W4.data || {}).errors = ITEMS;
+  W4.data.errorStatements = STATEMENTS;
 
   registerMode('w4', 'errors', (root, ctx) => {
     const KEY = 'w4/errors';
@@ -230,4 +236,6 @@
     );
     showTally();
   });
+
+  if (typeof registerReview === 'function') registerReview('w4', { statements: STATEMENTS });
 })();

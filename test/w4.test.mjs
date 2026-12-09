@@ -213,8 +213,8 @@ test('Comic: 8–14 Bilder, Vorhersagen mit genau einer richtigen Antwort und ei
     TEXT_RULES(p.cap, `Bild ${i + 1}`);
     if (!p.q) return;
     checkMc(p.q.opts, `Bild ${i + 1}`);
-    assert.ok(p.q.ctx && p.q.ctx.length > 60, `Bild ${i + 1}: Kontext für Claude fehlt`);
-    assert.ok(!/\bBild \d|\bWelt \d|\bModus/.test(p.q.ctx), `Bild ${i + 1}: Spielangabe im Kontext`);
+    assert.ok(p.q.task && p.q.task.length > 60, `Bild ${i + 1}: Kontext für Claude fehlt`);
+    assert.ok(!/\bBild \d|\bWelt \d|\bModus/.test(p.q.task), `Bild ${i + 1}: Spielangabe im Kontext`);
     p.q.opts.forEach(o => { TEXT_RULES(o.t, `Bild ${i + 1}`); TEXT_RULES(o.why, `Bild ${i + 1}`); });
     mcs.push(p.q.opts);
   });
@@ -383,8 +383,11 @@ test('Rechenhinweis nach einem Fehlversuch verrät nie die Antwort (Rezept, Boss
   }
   const sandbox = { ns: x => x * 1e9, G0: L.garage({ Lg: 4, Lc: 5, beta: .8 }) };
   const inline = ['garage.js', 'raumschiff.js', 'zwillinge.js'].flatMap(inlineNumq);
-  assert.ok(inline.length >= 8, `nur ${inline.length} numq-Aufrufe gefunden`);
-  for (const q of inline) {
+  // Rechenfragen, die als Daten vor dem Modus stehen (auch im Pool der Wiederholung): dieselbe Prüfung
+  const pooled = [['garage', W4.data.garage.vmin], ['raumschiff', W4.data.raumschiff.lead]]
+    .map(([f, d]) => ({ where: `${f}.js (Daten)`, answer: String(d.answer), tol: d.tol, solution: d.solution }));
+  assert.ok(inline.length + pooled.length >= 8, `nur ${inline.length + pooled.length} numq-Aufgaben gefunden`);
+  for (const q of [...inline, ...pooled]) {
     n++;
     const answer = vm.runInNewContext(q.answer, sandbox);
     assert.ok(Number.isFinite(answer), `${q.where}: Antwort ${q.answer}`);

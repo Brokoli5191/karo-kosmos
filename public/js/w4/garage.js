@@ -17,6 +17,15 @@
   const STAMPS_G = ` Zeitstempel im Garagensystem (t = 0, wenn die Front die Einfahrt passiert): E1 bei ${W4.ns(G0.garageFrame.E1.t)}, E2 bei ${W4.ns(G0.garageFrame.E2.t)}.`;
   const STAMPS_C = ` Zeitstempel im Autosystem (t′ = 0, wenn die Front die Einfahrt passiert): E1 bei ${W4.ns(G0.carFrame.E1.t)}, E2 bei ${W4.ns(G0.carFrame.E2.t)}.`;
   const VERDICTS = { ja: 'Ja, es passt hinein.', nein: 'Nein, es passt nie hinein.', system: 'Das hängt vom System ab.' };
+  /* Fragen als Daten: Der Modus baut daraus die Karte, Welt 10 nimmt sie in den Wiederholungs-Pool (m = Quellmodus).
+     Was nur im Modus Sinn ergibt (Etikett, Hinweis auf den Regler), steht beim Aufruf. */
+  const QD = {
+    vmin: { m: 'garage', q: 'Wie schnell muss das Auto (Eigenlänge 5 m) **mindestens** fahren, damit es im Garagensystem in die 4-m-Garage passt? Gib $v/c$ an.', unit: '', answer: .6, tol: .006,
+      task: SETUP + ' Wie schnell muss das Auto mindestens fahren, damit es im Garagensystem in die Garage passt? Gesucht ist v/c.',
+      checks: [{ test: v => Math.abs(v - .8) < .006, msg: 'Bei $0,8\\,c$ passt es sicher – aber geht es auch langsamer?' }, { test: v => Math.abs(v - 1.25) < .01, msg: '1,25 ist $γ_{min} = 5/4$. Jetzt noch $v = c·\\sqrt{1 − 1/γ^2}$.' }, { test: v => Math.abs(v - .2) < .01, msg: '$1 − 4/5$ ist nicht der Weg. Erst $γ$ bestimmen: $γ_{min} = \\frac{5}{4}$.' }, { test: v => Math.abs(v - .8 * 3e8) < 1e6 || Math.abs(v - .6 * 3e8) < 1e6, msg: 'Gefragt ist $v/c$, also eine Zahl ohne Einheit (zum Beispiel 0,5).' }],
+      hint: 'Bedingung: $\\frac{5\\,\\text{m}}{γ} ≤ 4\\,\\text{m}$, also $γ ≥ \\frac{5}{4}$. Dann $v = c·\\sqrt{1 − 1/γ^2}$.', solution: '$γ_{min} = \\frac{5}{4}$ ⇒ $v = c·\\sqrt{1 − \\frac{16}{25}} = c·\\sqrt{\\frac{9}{25}} = 0,6\\,c$.' }
+  };
+  (W4.data = W4.data || {}).garage = QD;
   const OLDN = [0, 2, 3, 4, 6, 7, 8]; // Altstand bis 1.4.0 (step, sub) → gelöste Fragen
 
   registerMode('w4', 'garage', (root, ctx) => {
@@ -349,11 +358,9 @@
           { t: 'Weil die Tor-Uhren im Garagensystem falsch gehen.', why: 'Die Tor-Uhren sind im Garagensystem korrekt synchronisiert. Nur im Autosystem sind sie nicht synchron – das ist kein Fehler, sondern Relativität der Gleichzeitigkeit.' }
         ], hint: 'Vergleiche $Δx$ mit der Strecke, die Licht in $Δt$ schafft.', done, onDone: () => next() })),
       (done, next) => judgeCard(done, next),
-      (done, next) => wrap(numq({ q: 'Wie schnell muss das Auto (Eigenlänge 5 m) **mindestens** fahren, damit es im Garagensystem in die 4-m-Garage passt? Gib $v/c$ an.', label: 'Mindestgeschwindigkeit', unit: '', answer: .6, tol: .006,
-        task: SETUP + ' Wie schnell muss das Auto mindestens fahren, damit es im Garagensystem in die Garage passt? Gesucht ist v/c.',
-        checks: [{ test: v => Math.abs(v - .8) < .006, msg: 'Bei $0,8\\,c$ passt es sicher – aber geht es auch langsamer?' }, { test: v => Math.abs(v - 1.25) < .01, msg: '1,25 ist $γ_{min} = 5/4$. Jetzt noch $v = c·\\sqrt{1 − 1/γ^2}$.' }, { test: v => Math.abs(v - .2) < .01, msg: '$1 − 4/5$ ist nicht der Weg. Erst $γ$ bestimmen: $γ_{min} = \\frac{5}{4}$.' }, { test: v => Math.abs(v - .8 * 3e8) < 1e6 || Math.abs(v - .6 * 3e8) < 1e6, msg: 'Gefragt ist $v/c$, also eine Zahl ohne Einheit (zum Beispiel 0,5).' }],
-        hint: 'Bedingung: $\\frac{5\\,\\text{m}}{γ} ≤ 4\\,\\text{m}$, also $γ ≥ \\frac{5}{4}$. Dann $v = c·\\sqrt{1 − 1/γ^2}$.', solution: '$γ_{min} = \\frac{5}{4}$ ⇒ $v = c·\\sqrt{1 − \\frac{16}{25}} = c·\\sqrt{\\frac{9}{25}} = 0,6\\,c$.',
-        explain: 'Der Regler ist jetzt frei. Stell ihn in der nächsten Frage auf $v_{min}$.', done, onDone: () => { lockSlider(false); next(); } })),
+      (done, next) => { const d = QD.vmin; return wrap(numq({ q: d.q, label: 'Mindestgeschwindigkeit', unit: d.unit, answer: d.answer, tol: d.tol,
+        task: d.task, checks: d.checks, hint: d.hint, solution: d.solution,
+        explain: 'Der Regler ist jetzt frei. Stell ihn in der nächsten Frage auf $v_{min}$.', done, onDone: () => { lockSlider(false); next(); } })); },
       (done, next) => sliderCard(done, next)
     ];
 
@@ -471,4 +478,6 @@
     setupMode();
     return () => { stopLoop(); S.dispose(); themeObs.disconnect(); if (mq && mq.removeEventListener) mq.removeEventListener('change', onTheme); };
   });
+
+  if (typeof registerReview === 'function') registerReview('w4', { num: [QD.vmin] });
 })();

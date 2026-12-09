@@ -29,6 +29,24 @@
   const COL = { earth: 'Erdsystem', crew: 'Schiffssystem' };
   const cellOk = (v, x) => Math.abs(v - x) <= Math.max(.06, Math.abs(x) * .015);
 
+  /* Fragen als Daten: Der Modus baut daraus die Karten, Welt 10 nimmt sie in den Wiederholungs-Pool (m = Quellmodus).
+     Etiketten gehören zum Modus und stehen beim Aufruf. */
+  const QD = {
+    clash: { m: 'raumschiff', q: 'Laut Besatzung zeigt die Erduhr bei der Ankunft „jetzt“ erst **3,6 J**, die Sternuhr direkt neben dem Schiff aber **10 J**. Dabei sind Erd- und Sternuhr synchronisiert. Ist das ein Widerspruch?',
+      task: SETUP + ' Laut Besatzung zeigt die Erduhr bei der Ankunft „jetzt“ 3,6 Jahre, die Sternuhr direkt neben dem Schiff 10 Jahre, obwohl Erd- und Sternuhr synchronisiert sind. Ist das ein Widerspruch?',
+      opts: [
+        { t: 'Nein: Synchron sind die beiden Uhren nur im Erdsystem.', ok: true, why: 'Genau – Relativität der Gleichzeitigkeit (Welt 3). Was im Erdsystem gleichzeitig ist (beide Uhren zeigen beim Start 0), ist im Schiffssystem nicht gleichzeitig. Für die Besatzung geht die Sternuhr vor.' },
+        { t: 'Ja: Die Besatzung hat sich verrechnet, auf der Erde sind es 10 J.', why: 'Die Besatzung rechnet in ihrem System richtig: Die Erduhr ist für sie bewegt und geht langsam, „jetzt auf der Erde“ ist für sie 3,6 J.' },
+        { t: 'Ja: Die Sternuhr ist kaputt und geht deshalb vor.', why: 'Die Sternuhr geht korrekt. Sie ist nur aus Sicht des Schiffs nicht mit der Erduhr synchron.' }
+      ], hint: 'Scheinbarer Widerspruch ⇒ nach der Gleichzeitigkeit suchen.' },
+    lead: { m: 'raumschiff', q: 'Um wie viele Jahre geht die Sternuhr laut Besatzung der Erduhr vor? (Bei der Ankunft: Sternuhr 10 J, Erduhr „jetzt“ 3,6 J)', unit: 'Jahre', answer: 6.4, tol: .1,
+      task: SETUP + ' Laut Besatzung zeigt bei der Ankunft die Sternuhr 10 Jahre und die Erduhr „jetzt“ 3,6 Jahre. Um wie viele Jahre geht die Sternuhr laut Besatzung der Erduhr vor?',
+      checks: [{ test: v => Math.abs(v - 12.8) < .1, msg: 'Doppelt so viel gibt es nur bei einer **Umkehr** (Zwillinge). Hier fliegt das Schiff nur hin: Sternuhr minus Erduhr.' }, { test: v => Math.abs(v - 3.84) < .06, msg: 'Nicht mit der kontrahierten Strecke rechnen. Am einfachsten: Sternuhr minus Erduhr „jetzt“.' }, { test: v => Math.abs(v - 10) < .1, msg: '10 J zeigt die Sternuhr selbst. Gefragt ist ihr Vorsprung gegenüber der Erduhr.' }, { test: v => Math.abs(v - 3.6) < .06, msg: '3,6 J zeigt die Erduhr „jetzt“. Gefragt ist der Unterschied zur Sternuhr.' }],
+      hint: 'Sternuhr minus Erduhr „jetzt“.', solution: '$\\text{Sternuhr} − \\text{Erduhr} = 10\\,\\text{J} − 3,6\\,\\text{J} = 6,4$ J.',
+      explain: 'Das ist der Vorlauf der hinteren Uhr (Welt 3): Für die Besatzung bewegen sich Erde und Stern, die Sternuhr ist dabei die hintere Uhr. **Bonus-Formel:** $\\frac{v·L_0}{c^2} = 0,8·8 = 6,4$ J ✓' }
+  };
+  (W4.data = W4.data || {}).raumschiff = QD;
+
   registerMode('w4', 'raumschiff', (root, ctx) => {
     const KEY = 'w4/raumschiff';
     const sv = Store.data.parts[KEY] || {};
@@ -294,18 +312,10 @@
           { t: '10 Jahre: 8 Lj bei 0,8 c, die Strecke ist ja für alle gleich lang.', why: '10 Jahre dauert der Flug im Erdsystem. Für die Besatzung ist die Strecke kontrahiert, und ihre Borduhr zeigt 6 Jahre.' }
         ], hint: 'Im Schiffssystem ruht die Borduhr. Was bewegt sich dort?', done, onDone: () => next() })),
       (done, next) => tableCard(done, next),
-      (done, next) => wrap(mcq({ q: 'Laut Besatzung zeigt die Erduhr bei der Ankunft „jetzt“ erst **3,6 J**, die Sternuhr direkt neben dem Schiff aber **10 J**. Dabei sind Erd- und Sternuhr synchronisiert. Ist das ein Widerspruch?', label: 'Rezept, Schritt 6',
-        task: SETUP + ' Laut Besatzung zeigt die Erduhr bei der Ankunft „jetzt“ 3,6 Jahre, die Sternuhr direkt neben dem Schiff 10 Jahre, obwohl Erd- und Sternuhr synchronisiert sind. Ist das ein Widerspruch?',
-        opts: [
-          { t: 'Nein: Synchron sind die beiden Uhren nur im Erdsystem.', ok: true, why: 'Genau – Relativität der Gleichzeitigkeit (Welt 3). Was im Erdsystem gleichzeitig ist (beide Uhren zeigen beim Start 0), ist im Schiffssystem nicht gleichzeitig. Für die Besatzung geht die Sternuhr vor.' },
-          { t: 'Ja: Die Besatzung hat sich verrechnet, auf der Erde sind es 10 J.', why: 'Die Besatzung rechnet in ihrem System richtig: Die Erduhr ist für sie bewegt und geht langsam, „jetzt auf der Erde“ ist für sie 3,6 J.' },
-          { t: 'Ja: Die Sternuhr ist kaputt und geht deshalb vor.', why: 'Die Sternuhr geht korrekt. Sie ist nur aus Sicht des Schiffs nicht mit der Erduhr synchron.' }
-        ], hint: 'Scheinbarer Widerspruch ⇒ nach der Gleichzeitigkeit suchen.', done, onDone: () => next() })),
-      (done, next) => wrap(numq({ q: 'Um wie viele Jahre geht die Sternuhr laut Besatzung der Erduhr vor? (Bei der Ankunft: Sternuhr 10 J, Erduhr „jetzt“ 3,6 J)', label: 'Vorlauf der hinteren Uhr', unit: 'Jahre', answer: 6.4, tol: .1,
-        task: SETUP + ' Laut Besatzung zeigt bei der Ankunft die Sternuhr 10 Jahre und die Erduhr „jetzt“ 3,6 Jahre. Um wie viele Jahre geht die Sternuhr laut Besatzung der Erduhr vor?',
-        checks: [{ test: v => Math.abs(v - 12.8) < .1, msg: 'Doppelt so viel gibt es nur bei einer **Umkehr** (Zwillinge). Hier fliegt das Schiff nur hin: Sternuhr minus Erduhr.' }, { test: v => Math.abs(v - 3.84) < .06, msg: 'Nicht mit der kontrahierten Strecke rechnen. Am einfachsten: Sternuhr minus Erduhr „jetzt“.' }, { test: v => Math.abs(v - 10) < .1, msg: '10 J zeigt die Sternuhr selbst. Gefragt ist ihr Vorsprung gegenüber der Erduhr.' }, { test: v => Math.abs(v - 3.6) < .06, msg: '3,6 J zeigt die Erduhr „jetzt“. Gefragt ist der Unterschied zur Sternuhr.' }],
-        hint: 'Sternuhr minus Erduhr „jetzt“.', solution: '$\\text{Sternuhr} − \\text{Erduhr} = 10\\,\\text{J} − 3,6\\,\\text{J} = 6,4$ J.',
-        explain: 'Das ist der Vorlauf der hinteren Uhr (Welt 3): Für die Besatzung bewegen sich Erde und Stern, die Sternuhr ist dabei die hintere Uhr. **Bonus-Formel:** $\\frac{v·L_0}{c^2} = 0,8·8 = 6,4$ J ✓', done, onDone: () => next() })),
+      (done, next) => { const d = QD.clash; return wrap(mcq({ q: d.q, label: 'Rezept, Schritt 6',
+        task: d.task, opts: d.opts, hint: d.hint, done, onDone: () => next() })); },
+      (done, next) => { const d = QD.lead; return wrap(numq({ q: d.q, label: 'Vorlauf der hinteren Uhr', unit: d.unit, answer: d.answer, tol: d.tol,
+        task: d.task, checks: d.checks, hint: d.hint, solution: d.solution, explain: d.explain, done, onDone: () => next() })); },
       (done, next) => wrap(mcq({ q: 'Also: „Wie spät ist es auf der Erde, wenn ich am Stern ankomme?“', label: 'Antwort',
         task: SETUP + ' Bei der Ankunft am Stern zeigt die Sternuhr 10 Jahre. Im Erdsystem zeigt die Erduhr in diesem Moment 10 Jahre, laut Besatzung zeigt die Erduhr „jetzt“ 3,6 Jahre. Was ist die Antwort auf „Wie spät ist es auf der Erde, wenn ich ankomme?“',
         opts: [
@@ -355,4 +365,6 @@
     setupMode();
     return () => { stopLoop(); S.dispose(); themeObs.disconnect(); if (mq && mq.removeEventListener) mq.removeEventListener('change', readCols); };
   });
+
+  if (typeof registerReview === 'function') registerReview('w4', { mcq: [QD.clash], num: [QD.lead] });
 })();

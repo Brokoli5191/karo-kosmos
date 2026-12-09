@@ -233,7 +233,32 @@
     return o;
   }
   const build = (seed, ti) => TEMPLATES[orderFor(seed)[ti]](W4.rng(seed + ti * 7919));
-  W4.recipeTasks = { TEMPLATES, ORDER, orderFor, build };
+  /** Frage i einer Aufgabe: Bekanntes (Ergebnisse der Fragen davor) und die ganze Aufgabe für Claude */
+  function cardText(task, i) {
+    const it = task.items[i];
+    // Bekanntes: in der Karte eine Liste (ein Ergebnis pro Zeile), für Claude mit „;“ getrennt – nie mit „·“ (liest sich als Produkt)
+    const known = task.items.slice(0, i).map(x => x.sum).filter(Boolean);
+    const taskText = `${plain(task.text)}${known.length ? ' Bekannt: ' + known.map(x => plain(x)).join('; ') + '.' : ''} ${plain(it.q)}`;
+    return { it, known, taskText };
+  }
+
+  /* ---------- Wiederholung (Welt 10): Rechenschritte als Zufallsaufgaben ----------
+     Je Vorlage ein Generator: dieselbe Vorlage wie im Modus, jeder Aufruf mit neuen Zahlen. Gezogen wird
+     einer der Rechenschritte unten (Index in items), mit Aufgabentext und Bekanntem wie auf der Karte. */
+  const DRILL = { trip: [4, 5], station: [3, 4], twins: [4, 5], garage: [3, 4] };
+  const drill = key => () => {
+    const rng = W4.rng(Math.floor(Math.random() * 1e9));
+    const task = TEMPLATES[key](rng);
+    const list = DRILL[key];
+    const { it, known, taskText } = cardText(task, list[Math.floor(rng() * list.length)]);
+    return {
+      q: `${task.text}<br>${known.length ? `**Bekannt:** ${known.join('; ')}.<br>` : ''}${it.q}`,
+      label: task.std ? `${task.title} · Standardbeispiel` : task.title,
+      unit: it.unit, answer: it.answer, tol: it.tol, checks: it.checks, hint: it.hint, solution: it.solution, explain: it.explain || '', task: taskText
+    };
+  };
+  const REVIEW_NUM = Object.keys(DRILL).map(key => ({ m: 'rezept', key, gen: drill(key) }));
+  W4.recipeTasks = { TEMPLATES, ORDER, orderFor, build, cardText, DRILL, REVIEW_NUM };
 
   const SITUATION = 'Verknüpfungsaufgaben der speziellen Relativitätstheorie nach einem Rezept: Systeme festlegen, Eigenzeit und Eigenlänge finden, γ berechnen, in einem System rechnen, im anderen System gegenprüfen, bei einem scheinbaren Widerspruch nach der Relativität der Gleichzeitigkeit suchen.';
 
@@ -285,10 +310,7 @@
     }
     /** Frage i der aktuellen Aufgabe: Situation + Bekanntes + Frage auf einer Karte */
     function make(i, done, next) {
-      const it = task.items[i];
-      // Bekanntes: in der Karte eine Liste (ein Ergebnis pro Zeile), für Claude mit „;“ getrennt – nie mit „·“ (liest sich als Produkt)
-      const known = task.items.slice(0, i).map(x => x.sum).filter(Boolean);
-      const taskText = `${plain(task.text)}${known.length ? ' Bekannt: ' + known.map(x => plain(x)).join('; ') + '.' : ''} ${plain(it.q)}`;
+      const { it, known, taskText } = cardText(task, i);
       const label = `Rezept-Schritt ${it.step + 1}: ${W4.RECIPE_LBL[it.step]}`;
       const onDone = () => next();
       const el = it.type === 'mc'
@@ -352,4 +374,6 @@
     showTally();
     if (!hasSaved && ctx.done()) doneScreen(); else startTask();
   });
+
+  if (typeof registerReview === 'function') registerReview('w4', { num: REVIEW_NUM });
 })();

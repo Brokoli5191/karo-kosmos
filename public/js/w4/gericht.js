@@ -58,7 +58,7 @@
       ],
       verdict: 'Klage abgewiesen. Die Erde rechnet mit Zeitdilatation ($10/γ = 6$), die Besatzung mit Längenkontraktion ($4,8/0,8 = 6$). Dasselbe messbare Ergebnis: Die Borduhr zeigt 6 Jahre.' },
 
-    { who: 'Herr Myonski', title: 'Myonen ohne Zeitdilatation',
+    { who: 'Herr Myonski', title: 'Myonen ohne Zeitdilatation', alone: true,
       claim: 'Ein Myon entsteht in 10 km Höhe und fliegt mit $0,999\\,c$ Richtung Boden. Im Ruhesystem des Myons läuft seine Uhr ganz normal: mittlere Lebensdauer $τ_0 = 2,2\\,\\text{µs}$. In dieser Zeit schafft es nur etwa 660 m. **Im Myonsystem dürfte also kein Myon den Boden erreichen!**',
       effQ: 'Mit welchem Effekt erklärt man **im Myonsystem**, dass viele Myonen den Boden erreichen?',
       effect: 'lc', effectOk: 'Richtig: Im Myonsystem rast die Atmosphäre heran und ist auf $10\\,\\text{km}/γ ≈ 447$ m kontrahiert.',
@@ -72,7 +72,7 @@
       ],
       verdict: 'Klage abgewiesen. Erdsystem: Zeitdilatation ($τ = γ·τ_0$). Myonsystem: Längenkontraktion der Atmosphäre. Gleiches messbares Ergebnis: Viele Myonen kommen am Boden an.' },
 
-    { who: 'Frau Symmetrie', title: 'Zwei langsame Uhren',
+    { who: 'Frau Symmetrie', title: 'Zwei langsame Uhren', alone: true,
       claim: 'Ein Raumschiff fliegt gleichförmig an der Erde vorbei. Die Erde sagt: Die Schiffsuhr geht langsamer. Das Schiff sagt: Die Erduhr geht langsamer. **Beide Uhren können nicht gleichzeitig die langsamere sein!**',
       effQ: 'Welcher Effekt löst auf, dass beide die Uhr des anderen als langsamer messen?',
       effect: 'sim', effectOk: 'Richtig: Wer zwei entfernte Uhren vergleicht, braucht „gleichzeitig“ – und das ist in jedem System anders.',
@@ -143,9 +143,12 @@
       ],
       verdict: 'Klage abgewiesen. Längenkontraktion ist eine echte Messung, keine Täuschung. Wie der Zug dabei **aussieht** (Fotos, Lichtlaufzeiten), ist ein eigenes Thema – Welt 6.' }
   ];
-  (W4.data = W4.data || {}).gericht = { CASES, EFFECTS };
-
   const effOpts = K => Object.entries(EFFECTS).map(([k, t]) => ({ t, ok: k === K.effect, why: k === K.effect ? K.effectOk : K.effectWhy[k] }));
+  /* Frage 1 je Fall (Welcher Effekt?) als Daten für Modus und Wiederholung (Welt 10).
+     alone im Fall: Die Frage ist ohne die Klage verständlich, dann trägt sie m und kommt in den Pool. */
+  const EFF_HINT = 'Geht es um eine Dauer, eine Länge oder um „gleichzeitig an verschiedenen Orten“?';
+  const EFFECT_QS = CASES.map(K => Object.assign(K.alone ? { m: 'gericht' } : {}, { q: K.effQ, opts: effOpts(K), hint: EFF_HINT }));
+  (W4.data = W4.data || {}).gericht = { CASES, EFFECTS, EFFECT_QS };
 
   registerMode('w4', 'gericht', (root, ctx) => {
     const KEY = 'w4/gericht';
@@ -188,8 +191,8 @@
     }
     /* Frage 1 je Fall: Welcher Effekt? */
     function effectCard(k, done, next) {
-      const K = CASES[k];
-      const card = mcq({ q: K.effQ, label: 'Welcher Effekt?', opts: effOpts(K), hint: 'Geht es um eine Dauer, eine Länge oder um „gleichzeitig an verschiedenen Orten“?',
+      const K = CASES[k], E = EFFECT_QS[k];
+      const card = mcq({ q: E.q, label: 'Welcher Effekt?', opts: E.opts, hint: E.hint,
         task: `${claimTask(K)} ${plain(K.effQ)} Zur Wahl stehen: Zeitdilatation, Längenkontraktion, Relativität der Gleichzeitigkeit.`, done,
         onDone: () => { next(); } });
       askCtx(scene(card, k), { lab: false, about: `${K.title}: ${plain(K.effQ)}` }, false);
@@ -240,5 +243,17 @@
     showTally();
     startFlow();
     return () => { timers.forEach(clearTimeout); timers.clear(); };
+  });
+
+  /* Wiederholung (Welt 10): Effekt-Fragen ohne Klage verständlich; zwei falsche Annahmen als Aussagen für „Stimmt's?“.
+     Die Annahme steht wörtlich da, das why ist der Kernsatz ihrer Begründung (gekürzt: origin 'abgeleitet'). */
+  if (typeof registerReview === 'function') registerReview('w4', {
+    mcq: EFFECT_QS.filter(E => E.m),
+    statements: [
+      { m: 'gericht', t: CASES[3].assume[0].t, ok: false, origin: 'abgeleitet',
+        why: 'Im Myonsystem rast die Atmosphäre heran und ist auf $10\\,\\text{km}/γ ≈ 447$ m kontrahiert ($γ ≈ 22,4$ bei $0,999\\,c$).' },
+      { m: 'gericht', t: CASES[6].assume[0].t, ok: false, origin: 'abgeleitet',
+        why: 'Synchron sind sie nur im Erdsystem.' }
+    ]
   });
 })();

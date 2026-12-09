@@ -264,4 +264,17 @@
     root.append(paper, status, h('div', { class: 'row', style: { justifyContent: 'center' } }, toOpen), submit, result);
     update();
   });
+
+  /* Wiederholung (Welt 10): nur Aufgaben aus Welt 4 (world/mode = Quelle). Ohne „Gleiche Reise …“ (braucht die Aufgabe davor)
+     und ohne Teil C (eine Szene über fünf Schritte). Dazu der Tipp zum Uhrenstand aus der Raumschiff-Tabelle als Aussage
+     (origin 'abgeleitet'); why = Begründung zur Antwort „Anzeige der Borduhr“ von MC „Sternreise“. */
+  if (typeof registerReview === 'function') registerReview('w4', {
+    mcq: MC.filter(x => x.world === 'w4'),
+    num: CALC.filter(x => x.world === 'w4' && !/^Gleiche /.test(x.q)),
+    explain: EXPLAIN.filter(x => x.world === 'w4'),
+    statements: [
+      { m: 'raumschiff', t: 'Was eine Uhr **bei** einem Ereignis anzeigt, ist in jedem System gleich.', ok: true, origin: 'abgeleitet',
+        why: MC.find(x => x.world === 'w4' && x.mode === 'raumschiff').opts.find(o => /^Die Anzeige der Borduhr/.test(o.t)).why }
+    ]
+  });
 })();
