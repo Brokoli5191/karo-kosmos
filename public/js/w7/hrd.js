@@ -69,13 +69,13 @@
     }[opt];
   }
   const SIZE = [
-    { q: 'Beteigeuze (ca. 3600 K) und Proxima Centauri (ca. 3000 K) sind beide kühle, rote Sterne. Beteigeuze hat aber eine rund 60 Millionen Mal so große Leuchtkraft. Was folgt daraus?',
+    { m: 'hrd', q: 'Beteigeuze (ca. 3600 K) und Proxima Centauri (ca. 3000 K) sind beide kühle, rote Sterne. Beteigeuze hat aber eine rund 60 Millionen Mal so große Leuchtkraft. Was folgt daraus?',
       opts: [
         { t: 'Beteigeuze ist viel größer als Proxima Centauri.', ok: true, why: 'Bei fast gleicher Temperatur strahlt jeder Quadratmeter Oberfläche ähnlich viel ab. So viel mehr Leuchtkraft geht nur mit viel mehr Oberfläche: Beteigeuze ist ein Überriese, Proxima ein Zwerg. (Bonus: Aus $L ∼ R^2·T^4$ folgt rund der 5000-fache Radius.)' },
         { t: 'Beteigeuze ist viel heißer als Proxima Centauri.', why: 'Die Temperaturen sind fast gleich (ca. 3600 K und 3000 K), beide sind rot. Der riesige Unterschied in der Leuchtkraft kommt von der Größe.' },
         { t: 'Beteigeuze ist viel näher an der Erde als Proxima.', why: 'Die Leuchtkraft ist die gesamte Strahlungsleistung des Sterns, unabhängig von der Entfernung. (Proxima ist mit 4,2 Lichtjahren sogar der nächste Stern nach der Sonne.)' }
       ], hint: 'Gleiche Temperatur heißt: Jeder Quadratmeter Oberfläche strahlt etwa gleich viel.' },
-    { q: 'Sirius B ist mit ca. 25 000 K viel heißer als die Sonne (ca. 5800 K), hat aber nur etwa 1/40 ihrer Leuchtkraft. Was folgt daraus?',
+    { m: 'hrd', q: 'Sirius B ist mit ca. 25 000 K viel heißer als die Sonne (ca. 5800 K), hat aber nur etwa 1/40 ihrer Leuchtkraft. Was folgt daraus?',
       opts: [
         { t: 'Sirius B ist viel kleiner als die Sonne.', ok: true, why: 'Heißer heißt: Jeder Quadratmeter strahlt viel mehr ab (bei 25 000 K rund 350-mal so viel wie bei 5800 K). Ist der Stern trotzdem lichtschwächer, muss seine Oberfläche winzig sein: ein Weißer Zwerg, etwa so groß wie die Erde. (Bonus: Mit $L ∼ R^2·T^4$ ergibt sich etwa 1/120 des Sonnenradius.)' },
         { t: 'Seine Leuchtkraft ist nur klein, weil er weit weg ist.', why: 'Die Leuchtkraft ist die gesamte Strahlungsleistung des Sterns und hängt nicht von der Entfernung ab. Weit weg wirkt ein Stern nur am Himmel dunkler (scheinbare Helligkeit).' },
@@ -217,4 +217,7 @@
   });
 
   W7.data.hrd = { pickStars, anchorOf, groupWhy, fullNote, SIZE, TOL_T, TOL_L, placeTask, groupTask };
+
+  /* Wiederholung (Welt 10): die Größen-Fragen. Platzieren und Gruppe brauchen das Diagramm („steht jetzt im HRD“): nicht im Pool. */
+  if (typeof registerReview === 'function') registerReview('w7', { mcq: SIZE });
 })();

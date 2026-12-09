@@ -243,7 +243,7 @@
       say: { who: 'Zweistein', sprite: 'prof', over: ZW, html: 'Warum genau diese Reihenfolge? Und warum glüht nie etwas grün?' } },
     { s: 'thermal', cap: 'Fangen wir kalt an: Ein Eisenstab liegt bei Zimmertemperatur (ca. 293 K) auf dem Amboss. Man sieht ihn nicht leuchten.',
       after: 'Überraschung: **Jeder** Körper strahlt – auch kaltes Eisen und auch du. Bei Zimmertemperatur ist das aber nur **Infrarot** (Wärmestrahlung), das das Auge nicht sieht. Eine Wärmebildkamera macht es sichtbar.',
-      q: { q: 'Strahlt ein Eisenstab bei Zimmertemperatur (ca. 293 K) überhaupt etwas ab?',
+      q: { m: 'comic', q: 'Strahlt ein Eisenstab bei Zimmertemperatur (ca. 293 K) überhaupt etwas ab?',
         opts: [
           { t: 'Ja, aber nur unsichtbares Infrarot.', ok: true, why: 'Jeder Körper mit einer Temperatur über 0 K strahlt. Bei 293 K liegt praktisch die ganze Strahlung im Infrarot – sichtbar ist davon nichts.' },
           { t: 'Nein, nur glühende Körper strahlen.', why: 'Auch kalte Körper strahlen, nur nicht sichtbar. Genau diese Strahlung misst eine Wärmebildkamera.' },
@@ -254,7 +254,7 @@
       say: { who: 'Prof. Gamma', sprite: 'prof', html: 'Merk dir: 1 µm = 1000 nm. Das Sichtbare ist ein schmales Fenster.' } },
     { s: 'redglow', cap: 'Ab etwa **800 K** (ca. 525 °C) beginnt Eisen im Dunkeln sichtbar zu glühen – und zwar **rot**. Das Maximum seiner Strahlungskurve liegt dann noch weit im Infrarot, bei ca. 3,6 µm.',
       after: 'Die Kurve kommt von rechts, vom Infrarot, ins Sichtbare. Am langwelligen Rand liegt Rot – dort ist zuerst genug Strahlung. Nur ein **winziger Ausläufer** reicht ins Sichtbare.',
-      q: { q: 'Warum glüht das Eisen zuerst **rot** und nicht blau?',
+      q: { m: 'comic', q: 'Warum glüht das Eisen zuerst **rot** und nicht blau?',
         opts: [
           { t: 'Rot grenzt ans Infrarot: Dort reicht die Kurve zuerst ins Sichtbare.', ok: true, why: 'Genau. Das Maximum liegt im Infrarot, rechts vom Sichtbaren. Am langwelligen, roten Rand kommt deshalb zuerst genug Strahlung an.' },
           { t: 'Rotes Licht ist am energiereichsten und wird darum zuerst abgegeben.', why: 'Umgekehrt: Blau liegt am kurzwelligen Ende, am weitesten weg vom Maximum im Infrarot. Dort kommt bei 800 K am wenigsten an.' },
@@ -263,7 +263,7 @@
         hint: 'Von welcher Seite reicht die Kurve ins sichtbare Fenster?' } },
     { s: 'shift', cap: 'Resi macht das Eisen heißer: von 1000 K auf 1300 K und dann auf 1600 K. Zu sehen ist erst die Kurve bei 1000 K.',
       after: 'Die **ganze Kurve** steigt an: Bei **jeder** Wellenlänge kommt mehr heraus. Gleichzeitig wandert das **Maximum nach links**, zu kürzeren Wellenlängen.',
-      q: { q: 'Was passiert mit dem **Maximum** der Strahlungskurve, wenn die Temperatur steigt?',
+      q: { m: 'comic', q: 'Was passiert mit dem **Maximum** der Strahlungskurve, wenn die Temperatur steigt?',
         opts: [
           { t: 'Es wird höher und wandert zu kürzeren Wellenlängen.', ok: true, why: 'Genau das zeigen die drei Kurven: Heißer heißt höher und weiter links.' },
           { t: 'Es wird höher und wandert zu längeren Wellenlängen.', why: 'Umgekehrt: Je heißer, desto kürzer die Wellenlänge des Maximums. Darum kommt mit der Temperatur immer mehr Blau dazu.' },
@@ -272,7 +272,7 @@
         hint: 'Wenn das Eisen heißer wird, kommt Gelb und später Weiß dazu. Was heißt das für die kurzen Wellenlängen?' } },
     { s: 'wien', cap: 'Wilhelm Wien fand 1893 das Gesetz dazu: **Wellenlänge des Maximums mal Temperatur ist konstant.** $λ_{max}·T = 2{,}9·10^{−3}\\,\\text{m·K}$. Je heißer, desto kürzer die Wellenlänge des Maximums.',
       say: { who: 'Einstein', sprite: 'einstein', html: 'Beim Einsetzen: $λ_{max}$ in **Metern**, $T$ in **Kelvin**.' },
-      q: { q: 'Ein Körper wird von 1000 K auf 2000 K erhitzt. Was passiert mit der Wellenlänge $λ_{max}$ seines Strahlungsmaximums?',
+      q: { m: 'comic', q: 'Ein Körper wird von 1000 K auf 2000 K erhitzt. Was passiert mit der Wellenlänge $λ_{max}$ seines Strahlungsmaximums?',
         opts: [
           { t: 'Sie halbiert sich, von 2,9 µm auf 1,45 µm.', ok: true, why: '$λ_{max}·T$ ist konstant. Wird $T$ doppelt so groß, muss $λ_{max}$ halb so groß werden: $\\frac{2{,}9·10^{−3}\\,\\text{m·K}}{2000\\,\\text{K}} = 1{,}45·10^{−6}\\,\\text{m}$.' },
           { t: 'Sie verdoppelt sich, von 2,9 µm auf 5,8 µm.', why: 'Das Produkt $λ_{max}·T$ bleibt gleich. Steigt $T$, muss $λ_{max}$ kleiner werden, nicht größer.' },
@@ -281,7 +281,7 @@
         hint: 'Produkt konstant: Was passiert mit dem einen Faktor, wenn der andere doppelt so groß wird?' } },
     { s: 'white', cap: 'Bei **Weißglut** (ca. 1300 °C, das sind ca. 1600 K) ist das Eisen so hell, dass es fast weiß wirkt. Kurz darauf (bei ca. 1800 K) schmilzt es.',
       after: 'Das Maximum liegt immer noch im **Infrarot**. Den Farbeindruck macht nur das **sichtbare Stück** der Kurve. Fast weiß wirkt das Eisen, weil es so hell ist: In der dunklen Schmiede gewöhnt sich das Auge an das grelle Glühen.',
-      q: { q: 'Weißglühendes Eisen hat etwa 1600 K. Wo liegt das Maximum seiner Strahlungskurve?',
+      q: { m: 'comic', q: 'Weißglühendes Eisen hat etwa 1600 K. Wo liegt das Maximum seiner Strahlungskurve?',
         opts: [
           { t: 'Immer noch im Infrarot, bei ca. 1,8 µm.', ok: true, why: '$λ_{max} = \\frac{2{,}9·10^{−3}\\,\\text{m·K}}{1600\\,\\text{K}} ≈ 1{,}8·10^{−6}\\,\\text{m}$ – Infrarot. Den Farbeindruck macht nur das **sichtbare Stück** der Kurve, nicht das Maximum.' },
           { t: 'Im Gelben, bei ca. 580 nm – darum gelblich.', why: 'Für ein Maximum bei 580 nm bräuchte man $T = \\frac{2{,}9·10^{−3}\\,\\text{m·K}}{5{,}8·10^{−7}\\,\\text{m}} = 5000\\,\\text{K}$. Eisen ist da längst geschmolzen.' },
@@ -290,7 +290,7 @@
         hint: 'Rechne: $λ_{max} = \\frac{2{,}9·10^{−3}\\,\\text{m·K}}{T}$.' } },
     { s: 'sun', cap: 'Die Sonne hat an der Oberfläche etwa **5800 K**. Ihr Maximum liegt bei $λ_{max} = \\frac{2{,}9·10^{−3}\\,\\text{m·K}}{5800\\,\\text{K}} = 5·10^{−7}\\,\\text{m} = 500\\,\\text{nm}$, also im Blaugrünen.',
       after: 'Im Weltall ist Sonnenlicht **weiß**: Rot, Grün und Blau kommen alle kräftig an. Neben der Sonne wirkt sogar weißglühendes Eisen noch orange – ihm fehlt viel Blau.',
-      q: { q: 'Das Strahlungsmaximum der Sonne liegt bei 500 nm (blaugrün). Welche Farbe hat ihr Licht, im Weltall gesehen?',
+      q: { m: 'comic', q: 'Das Strahlungsmaximum der Sonne liegt bei 500 nm (blaugrün). Welche Farbe hat ihr Licht, im Weltall gesehen?',
         opts: [
           { t: 'Weiß – alle sichtbaren Farben sind kräftig vertreten.', ok: true, why: 'Die Kurve ist um das Maximum herum breit: Rot, Grün und Blau kommen alle kräftig an, die Mischung ist Weiß. Gelblich wirkt die Sonne bei uns, weil die Luft Blau herausstreut.' },
           { t: 'Blaugrün – genau dort liegt ja das Maximum der Kurve.', why: 'Das ist die Falle „Wien sagt die Farbe“. Das Maximum ist nur ein Punkt der Kurve; links und rechts davon ist fast genauso viel Strahlung.' },
@@ -299,7 +299,7 @@
         hint: 'Schau, wie viel Strahlung im ganzen sichtbaren Fenster ankommt – nicht nur am Maximum.' } },
     { s: 'stars', cap: 'Darum gibt es **keine grünen Sterne**: Liegt das Maximum im Grünen, strahlt ein Stern auch Rot und Blau kräftig ab – das Auge sieht Weiß. Am Nachthimmel gibt es aber rötliche und bläuliche Sterne, zum Beispiel im Orion.',
       after: 'Kühle Sterne wirken **rötlich**, heiße **bläulich-weiß**. Die Farben im Bild sind aus der Strahlungskurve berechnet.',
-      q: { q: 'Beteigeuze leuchtet rötlich, Rigel bläulich-weiß. Welcher der beiden Sterne hat die heißere Oberfläche?',
+      q: { m: 'comic', q: 'Beteigeuze leuchtet rötlich, Rigel bläulich-weiß. Welcher der beiden Sterne hat die heißere Oberfläche?',
         opts: [
           { t: 'Rigel, der bläulich-weiße.', ok: true, why: 'Bläulich heißt: Das Maximum liegt bei kurzen Wellenlängen, also ist $T$ hoch. Rigel hat ca. 12 000 K, Beteigeuze ca. 3600 K.' },
           { t: 'Beteigeuze, der rötliche.', why: 'Das ist die Falle „rote Sterne sind heißer“: Im Alltag steht Rot für heiß (Wasserhahn). Bei glühenden Körpern ist Rot aber die kühlste Glühfarbe.' },
@@ -307,7 +307,7 @@
         ],
         hint: 'Rot ist die erste, kühlste Glühfarbe.' } },
     { s: 'units', cap: 'Rechnen mit Wien: $λ_{max}$ immer in **m**, $T$ immer in **K**. Resi misst die Temperatur ihres Eisens aber in °C. Kelvin und Celsius haben gleich große Schritte, aber verschiedene Nullpunkte: **0 °C = 273 K** (genau 273,15 K).',
-      q: { q: 'Resis Eisen hat 1227 °C. Welche Temperatur setzt du in das Wien’sche Gesetz ein?',
+      q: { m: 'comic', q: 'Resis Eisen hat 1227 °C. Welche Temperatur setzt du in das Wien’sche Gesetz ein?',
         opts: [
           { t: '1500 K', ok: true, why: '$T$ in K = Temperatur in °C + 273: $1227 + 273 = 1500\\,\\text{K}$.' },
           { t: '1227 K', why: 'Ohne Umrechnen wäre $λ_{max}$ um gut 20 % zu groß. Wien braucht die absolute Temperatur in Kelvin: 1227 °C + 273 = 1500 K.' },
@@ -316,7 +316,7 @@
         hint: '0 °C = 273 K.' } },
     { s: 'hrd', cap: 'Die Farbe verrät die **Temperatur**. Aber zwei gleich heiße Sterne können völlig verschieden hell sein! Darum tragen Astronominnen und Astronomen **Temperatur** und **Leuchtkraft** gemeinsam auf: im **Hertzsprung-Russell-Diagramm** (HRD). Achtung, die Temperatur nimmt dort nach **rechts ab**.',
       after: 'Sirius B steht **links unten**: heiß, aber sehr lichtschwach. Solche Sterne heißen **Weiße Zwerge**.',
-      q: { q: 'Sirius B ist sehr heiß (ca. 25 000 K), hat aber nur etwa 1/40 der Leuchtkraft der Sonne. Wo steht er im HRD?',
+      q: { m: 'comic', q: 'Sirius B ist sehr heiß (ca. 25 000 K), hat aber nur etwa 1/40 der Leuchtkraft der Sonne. Wo steht er im HRD?',
         opts: [
           { t: 'Links unten: heiß, aber sehr lichtschwach.', ok: true, why: 'Heiß heißt im HRD links, lichtschwach heißt unten. Sirius B ist ein Weißer Zwerg.' },
           { t: 'Rechts unten: lichtschwache Sterne sind kühl.', why: 'Rechts stehen die kühlen Sterne. Sirius B ist mit ca. 25 000 K aber viel heißer als die Sonne – er gehört nach links.' },
@@ -445,4 +445,9 @@
 
   W7.data.comic = PANELS;
   W7.data.comicScenes = SCENES;
+
+  /* Wiederholung (Welt 10): die Vorhersage-Fragen, die man ohne das Bild versteht.
+     Nicht dabei: shift („Genau das zeigen die drei Kurven“ verweist auf das Bild). */
+  const NOT_ALONE = new Set(['shift']);
+  if (typeof registerReview === 'function') registerReview('w7', { mcq: PANELS.filter(p => p.q && !NOT_ALONE.has(p.s)).map(p => p.q) });
 })();

@@ -136,8 +136,7 @@
       make: (i, done, api) => {
         const Q = Qs[Math.floor(i / 3)][i % 3];
         if (Q.kind === 'num') {
-          const card = numq({ q: Q.q, label: label(i), unit: Q.unit, answer: Q.answer, rel: .02, checks: Q.checks, hint: Q.hint, solution: Q.solution, explain: Q.explain,
-            done, doneValue: fmt(Math.round(Q.answer), 0), onDone: () => api.solved(card) });
+          const card = numq(Object.assign(W7.numOpts(Q), { label: label(i), done, doneValue: fmt(Math.round(Q.answer), 0), onDone: () => api.solved(card) }));
           return card;
         }
         const card = mcq({ q: Q.q, label: label(i), opts: Q.opts, hint: Q.hint, task: Q.task, done, onDone: () => api.solved(card) });
@@ -152,4 +151,10 @@
   });
 
   W7.data.detektiv = { makeCase, questions, TYPES, SAY, IN_GROUP, N_CASES };
+
+  /* Wiederholung (Welt 10): Schritt 1 (Temperatur aus λ_max) als Generator – makeCase und questions wie im Modus, Fall 0 eines
+     neuen Seeds (der Sterntyp ist je Seed gemischt). Schritt 2 und 3 sind Zufalls-Multiple-Choice: nicht im Pool. */
+  if (typeof registerReview === 'function') registerReview('w7', {
+    num: [{ m: 'detektiv', key: 'temperatur', gen: () => W7.numOpts(questions(makeCase(W7.newSeed(), 0))[0]) }]
+  });
 })();

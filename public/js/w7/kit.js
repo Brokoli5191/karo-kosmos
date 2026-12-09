@@ -356,11 +356,14 @@ const W7 = (() => {
   /** Kontrollsatz unter Aufgaben */
   const RULE = 'Merke: **Heiß = kurze Wellenlänge = links im HRD.** Einsetzen immer in m und K.';
 
+  /** numq-Optionen einer gezogenen Zahlenaufgabe (Wien-Rechner, Stern-Detektiv, Wiederholungs-Pool): 2 % Toleranz wie im Modus */
+  const numOpts = t => ({ q: t.q, unit: t.unit, answer: t.answer, rel: .02, checks: t.checks, hint: t.hint, solution: t.solution, explain: t.explain });
+
   const data = {};
   return {
     S, WHO, ZW_OVER, fmtK, fmtC, fmtL, fmtLam, fmtYears, rng, pick, between, newSeed,
     spr, txt, arrow, wrap, curvePath,
     G, hx, hy, invT, invL, inPlot, hrdFrame, hrdRegions, hrdStar, hrdSvg, svgPoint, hrdView, fit, markerSvg, REG, REG_LABEL,
-    solvedCard, flow, triesOf, askOf, RULE, data, onTheme
+    solvedCard, flow, triesOf, askOf, RULE, numOpts, data, onTheme
   };
 })();

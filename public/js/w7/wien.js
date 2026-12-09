@@ -173,8 +173,7 @@
           const card = mcq({ q: t.q, label: 'Aufgabe', opts: t.opts, hint: t.hint, done, onDone: () => api.solved(card) });
           return card;
         }
-        const card = numq({ q: t.q, label: 'Aufgabe', unit: t.unit, answer: t.answer, rel: .02, checks: t.checks, hint: t.hint, solution: t.solution, explain: t.explain,
-          done, doneValue: fmtSig(t.answer, 3), onDone: () => api.solved(card) });
+        const card = numq(Object.assign(W7.numOpts(t), { label: 'Aufgabe', done, doneValue: fmtSig(t.answer, 3), onDone: () => api.solved(card) }));
         return card;
       }
     });
@@ -186,4 +185,11 @@
   W7.data.wien = { GEN, ORDER, task, near };
   /* auch für den Stern-Detektiv */
   W7.wienChecks = { lamChecks, tChecks, sciTex, BTEX, solT, solLam };
+
+  /* Wiederholung (Welt 10): die Zahlenaufgaben als Generatoren – task() wie im Modus, jeder Aufruf mit neuem Seed.
+     band und color sind Zufalls-Multiple-Choice; dafür kennt der Pool keine Generatoren. */
+  if (typeof registerReview === 'function') registerReview('w7', {
+    num: ORDER.map((key, i) => ({ key, i })).filter(x => task(1, x.i).kind === 'num')
+      .map(({ key, i }) => ({ m: 'wien', key, gen: () => W7.numOpts(task(W7.newSeed(), i)) }))
+  });
 })();

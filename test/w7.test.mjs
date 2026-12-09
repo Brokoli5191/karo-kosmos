@@ -110,9 +110,17 @@ test('Welt-7-Registry: 10 Modi, Icons, Spick nach Boss, Wien im Formelheft', () 
   }
   assert.ok(SPR.iW7, 'Welt-Icon fehlt');
   assert.equal(w.modes.find(m => m.id === 'spick').requires, 'boss');
-  assert.equal(w.formulas.length, 1);
+  // Release 2.1: Wien unverändert an erster Stelle, dazu drei Formeln aus Spickzettel, Wien-Rechner und HRD (Formel-Memory)
+  assert.equal(w.formulas.map(f => f.id).join(','), 'w7-wien,w7-kelvin,w7-ratio,w7-sb');
   assert.equal(w.formulas[0].tex, 'λ_{max}·T = 2{,}9·10^{−3}\\,\\text{m·K}');
   assert.equal(w.formulas[0].unlock, 'wien');
+  for (const f of w.formulas) {
+    assert.ok(w.modes.some(m => m.id === f.unlock), `${f.id}: Modus ${f.unlock} fehlt`);
+    assert.ok(f.title && f.tex && f.note, `${f.id} unvollständig`);
+    if (f.id !== 'w7-wien') assert.equal(f.origin, 'abgeleitet', `${f.id}: neue Formel ohne origin`);
+  }
+  assert.equal(w.formulas.find(f => f.id === 'w7-sb').memoGroup, 'stefan-boltzmann');
+  assert.equal(w.formulas[0].memoGroup, 'wien');
 });
 
 /* ---------------- Zahlenfragen ---------------- */

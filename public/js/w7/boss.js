@@ -130,6 +130,11 @@
   const TOTAL = MC.length * 1 + CALC.length * 2 + 6 + EXPLAIN.length * 3; // 35
   W7.data.boss = { MC, CALC, PRO, PRO_FREE, PRO_TASK, EXPLAIN, GRADES, TOTAL, proPts };
 
+  /* Wiederholung (Welt 10): Teil A, B und D der Schularbeit, nur der Stoff dieser Welt (world/mode bleiben, die
+     Wiederholung aus Welt 1, 2 und 4 melden diese Welten selbst). Teil C nicht: keine Herleitung (Teil C nur Welt 1/2). */
+  const own = t => t.world === 'w7';
+  if (typeof registerReview === 'function') registerReview('w7', { mcq: MC.filter(own), num: CALC.filter(own), explain: EXPLAIN.filter(own) });
+
   registerMode('w7', 'boss', (root, ctx) => {
     const pts = {};
     const sv = Store.data.parts['w7/boss'] || {};

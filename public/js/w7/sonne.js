@@ -34,13 +34,13 @@
   ];
 
   const MCS = [
-    { q: 'Warum wird die Sonne am Ende ihres Lebens **keine** Supernova?',
+    { m: 'sonne', q: 'Warum wird die Sonne am Ende ihres Lebens **keine** Supernova?',
       opts: [
         { t: 'Ihre Masse ist dafür zu klein.', ok: true, why: 'Genau. Sterne bis etwa 8 Sonnenmassen enden als Roter Riese, planetarischer Nebel und Weißer Zwerg. Nur massereichere Sterne explodieren.' },
         { t: 'Ihre Oberfläche ist dafür zu kühl.', why: 'Auch rote, kühle Überriesen wie Beteigeuze explodieren einmal. Entscheidend ist nicht die Farbe, sondern die Masse.' },
         { t: 'Sie ist dafür schon zu alt.', why: 'Massereiche Sterne explodieren zwar jung, aber weil sie so schnell leben. Der Grund ist ihre Masse, nicht ihr Alter.' }
       ], hint: 'Vergleich den Lebensweg der Sonne mit dem eines Sterns mit 15 Sonnenmassen: Was unterscheidet die beiden?' },
-    { q: 'Als Roter Riese erreicht die Sonne einen Radius von etwa **1 AE**. Was passiert mit den inneren Planeten? (Bahnradien: Merkur 0,39 AE, Venus 0,72 AE, Erde 1 AE, Mars 1,5 AE)',
+    { m: 'sonne', q: 'Als Roter Riese erreicht die Sonne einen Radius von etwa **1 AE**. Was passiert mit den inneren Planeten? (Bahnradien: Merkur 0,39 AE, Venus 0,72 AE, Erde 1 AE, Mars 1,5 AE)',
       opts: [
         { t: 'Merkur und Venus werden verschluckt, die Erde vielleicht.', ok: true, why: 'Merkur (0,39 AE) und Venus (0,72 AE) liegen innerhalb. Die Erde (1 AE) liegt am Rand; weil die Sonne Masse verliert, rücken die Bahnen etwas nach außen – darum ist ihr Schicksal unsicher. Bewohnbar ist sie lange vorher nicht mehr: In rund 1 Mrd. Jahren ist die Sonne so viel heller, dass die Ozeane verdampfen.' },
         { t: 'Nur Merkur wird verschluckt, alle anderen Planeten bleiben.', why: 'Auch die Venus (0,72 AE) liegt deutlich innerhalb von 1 AE. Vergleich jeden Bahnradius mit dem Radius des Roten Riesen.' },
@@ -49,6 +49,9 @@
   ];
 
   const GAPS = {
+    m: 'sonne',
+    q: 'Fass zusammen: Wähle für jede Lücke das Wort, das einen **wahren** Satz ergibt. Tipp eine Lücke an und wähl darunter.',
+    task: 'Lückentext darüber, wie sich die Sonne weiterentwickelt; für jede Lücke ist genau eine Möglichkeit richtig.',
     text: 'Die Sonne ist heute etwa [0] Milliarden Jahre alt. Noch rund [1] Milliarden Jahre verschmilzt sie im Kern [2] zu Helium und wird dabei langsam [3]. Danach bläht sie sich zum [4] auf, bis etwa zur [5]. Am Ende bleibt ein [6] übrig, etwa so groß wie [7]. Eine Supernova wird die Sonne [8], denn dafür braucht ein Stern mehr als etwa [9] Sonnenmassen.',
     gaps: [
       { opts: ['4,6', '10', '13,8'], ok: 0, why: 'Die Sonne ist rund 4,6 Mrd. Jahre alt. 10 Mrd. Jahre ist ihre ganze Zeit auf der Hauptreihe, 13,8 Mrd. Jahre das Alter des Universums.' },
@@ -115,8 +118,7 @@
           if (done && planets) card.add(figure());
           return card;
         }
-        const card = gapq({ q: 'Fass zusammen: Wähle für jede Lücke das Wort, das einen **wahren** Satz ergibt. Tipp eine Lücke an und wähl darunter.', label: 'Lückentext',
-          text: GAPS.text, gaps: GAPS.gaps, task: 'Lückentext darüber, wie sich die Sonne weiterentwickelt; für jede Lücke ist genau eine Möglichkeit richtig.',
+        const card = gapq({ q: GAPS.q, label: 'Lückentext', text: GAPS.text, gaps: GAPS.gaps, task: GAPS.task,
           done, onSolved: () => api.solved(card) });
         return card;
       }
@@ -125,4 +127,8 @@
   });
 
   W7.data.sonne = { ORDERS, GAPS, MCS };
+
+  /* Wiederholung (Welt 10): beide Fragen und der Lückentext. ORDERS nicht: keine Herleitung (Teil C nur Welt 1/2), und ihre
+     Bedientexte (listLabel „Lebensabschnitte“, hintFirst …) stehen in orderCard, nicht in den Daten. */
+  if (typeof registerReview === 'function') registerReview('w7', { mcq: MCS, gap: [GAPS] });
 })();

@@ -33,9 +33,19 @@ registerWorld({
       desc: 'Die ganze Welt auf einem Zettel: Wien mit Beispielen, HRD lesen, Sternleben, Zukunft der Sonne und die typischen Fallen.' }
   ],
   formulas: [
-    { id: 'w7-wien', unlock: 'wien', title: 'Wien’sches Verschiebungsgesetz',
+    { id: 'w7-wien', unlock: 'wien', title: 'Wien’sches Verschiebungsgesetz', memoGroup: 'wien',
       tex: 'λ_{max}·T = 2{,}9·10^{−3}\\,\\text{m·K}',
-      note: '$λ_{max}$ = Wellenlänge des Strahlungsmaximums **in Metern**, $T$ = Oberflächentemperatur **in Kelvin** ($T$ in K = Temperatur in °C + 273,15, meist gerundet + 273). Je heißer, desto kürzer $λ_{max}$. Sonne: $T ≈ 5800\\,\\text{K}$ ⇒ $λ_{max} ≈ 5·10^{−7}\\,\\text{m} = 500\\,\\text{nm}$. Wien liefert die Lage des Maximums, nicht allein den Farbeindruck. (Genauerer Wert der Konstante: $2{,}898·10^{−3}\\,\\text{m·K}$.)' }
+      note: '$λ_{max}$ = Wellenlänge des Strahlungsmaximums **in Metern**, $T$ = Oberflächentemperatur **in Kelvin** ($T$ in K = Temperatur in °C + 273,15, meist gerundet + 273). Je heißer, desto kürzer $λ_{max}$. Sonne: $T ≈ 5800\\,\\text{K}$ ⇒ $λ_{max} ≈ 5·10^{−7}\\,\\text{m} = 500\\,\\text{nm}$. Wien liefert die Lage des Maximums, nicht allein den Farbeindruck. (Genauerer Wert der Konstante: $2{,}898·10^{−3}\\,\\text{m·K}$.)' },
+    /* Release 2.1 (Formel-Memory, mindestens drei Formeln je Welt): Formeln, die in der Welt schon stehen, jetzt auch im Heft.
+       Quellen: Spickzettel „Umrechnen“, Wien-Rechner (Hinweise, Verhältnis-Aufgabe), Warum-Text im HRD-Sortierspiel. */
+    { id: 'w7-kelvin', unlock: 'wien', title: 'Celsius in Kelvin', origin: 'abgeleitet',
+      tex: 'T = ϑ + 273',
+      note: '$T$ in K = Temperatur $ϑ$ in °C + 273 (genau: 273,15). 0 K ist der absolute Nullpunkt. Wien gilt für die absolute Temperatur: zuerst in Kelvin umrechnen.' },
+    { id: 'w7-ratio', unlock: 'wien', title: 'Verhältnis zweier Sterne (Wien)', origin: 'abgeleitet',
+      tex: '\\frac{T_A}{T_B} = \\frac{λ_B}{λ_A}',
+      note: 'Weil $λ_{max}·T$ konstant ist, gilt $λ_A·T_A = λ_B·T_B$. Kürzere Wellenlänge heißt **heißer**. Die Einheiten kürzen sich, Umrechnen ist hier nicht nötig.' },
+    { id: 'w7-sb', unlock: 'hrd', title: 'Bonus: Stefan-Boltzmann-Gesetz', memoGroup: 'stefan-boltzmann', origin: 'abgeleitet', tex: 'L = 4πR^2·σT^4',
+      note: 'Bonus: $L$ = Leuchtkraft, $R$ = Radius, $T$ = Oberflächentemperatur, $σ$ = Stefan-Boltzmann-Konstante. Also $L ∼ R^2·T^4$: Gleich heiß, aber 100-mal so hell heißt 10-mal so großer Radius. Doppelt so heiß heißt 16-mal so viel Strahlung pro Fläche.' }
   ]
 });
 
