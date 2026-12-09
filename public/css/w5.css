@@ -120,3 +120,20 @@
 @container (min-width: 820px) {
   .lab-split .w5-plot svg { max-height: 250px; }
 }
+
+/* ---------- Comic 2.0: Parallaxe-Kritzel, Speedlines ---------- */
+.w5-scene-body { position: relative; z-index: 1; }
+.w5-doodle { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.w5-doodle-svg { position: absolute; left: 0; top: 0; width: 200%; height: 100%; fill: none; stroke: var(--pencil); stroke-width: 2; opacity: .22; stroke-linecap: round; stroke-linejoin: round;
+  transform: translateX(var(--px, 0px)); transition: transform var(--dur-xl) var(--ease-paper); }
+.w5-speed line { stroke: var(--pencil); stroke-width: 2; stroke-dasharray: 8 6; opacity: .8; animation: w5Speed .3s steps(2) infinite; }
+@keyframes w5Speed { to { stroke-dashoffset: 14; } }
+:root[data-fx="dezent"] .w5-speed line { animation: none; }
+:root[data-fx="aus"] .w5-speed, :root[data-fx="aus"] .w5-doodle-svg { display: none; }
+:root[data-fx="dezent"] .w5-doodle-svg { transition: none; }
+.scene-svg .kk-pop { transform-box: fill-box; transform-origin: center; }
+.w5-scene-body .svt.tiny { font-size: 13px; }
+
+/* ---------- Feinschliff 2.0: Zeilenlänge ≤ 70 Zeichen ---------- */
+#app[data-world="w5"] :is(p, .note, .opt, .err-line, .why-body, .feedback, .fb, .q-text) { max-width: 68ch; }
+#app[data-world="w5"] :is(.w5-lines, .opts) { max-width: 72ch; }

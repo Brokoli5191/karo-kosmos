@@ -340,6 +340,20 @@ const W6Kit = (() => {
   const mistakesOf = st => (Array.isArray(st.rec) ? st.rec.reduce((a, r) => a + ((r && r.m) || 0), 0) : 0) + (st.cur || 0);
 
   /** Kleine Hinweis-Zeile in einer eigenen Karte */
+  /**
+   * Zahlen in einer frisch gebauten Werte-Tabelle zählen kurz vom letzten Wert zum neuen (reine Anzeige, Endwert = Text der Tabelle).
+   * memo merkt je Zelle den letzten Wert; Zellen ohne reine Zahl (mit Formel) bleiben unberührt.
+   */
+  const countCells = (root, memo, ms = 240) => {
+    root.querySelectorAll('td.v').forEach((td, i) => {
+      const m = /^([-−]?\d+(?:,\d+)?)([^\d]*)$/.exec(td.textContent.trim());
+      if (!m) { memo[i] = null; return; }
+      const to = parseFloat(m[1].replace(',', '.').replace('−', '-')), dec = (m[1].split(',')[1] || '').length, suf = m[2];
+      const from = memo[i]; memo[i] = to;
+      if (from == null || from === to || Fx.level() !== 'voll') return;
+      Fx.countUp(td, from, to, { ms, tick: false, fmt: v => fmtFix(v, dec) + suf });
+    });
+  };
   const hintLine = html => h('p', { class: 'muted', html: rich(html) });
 
   /**
@@ -354,8 +368,8 @@ const W6Kit = (() => {
       { t: 'Ein Objekt fliegt mit $v$ direkt auf dich zu und blitzt zweimal: **Blitz A** zur Zeit $t_A = 0$ in der Entfernung $d$, **Blitz B** zur Zeit $t_B = Δt$.', need: 'Am Anfang steht die Situation: wer wann und wo blitzt.' },
       { t: 'Blitz A braucht die Laufzeit $\\frac{d}{c}$ und kommt an bei $t_{A,an} = \\frac{d}{c}$.', need: 'Für die Ankunft von Blitz A brauchst du zuerst seine Entfernung $d$ aus der Ausgangssituation.' },
       { t: 'Bis Blitz B ist das Objekt um $s = v·Δt$ näher gekommen. Blitz B kommt an bei $t_{B,an} = Δt + \\frac{d − v·Δt}{c}$.', need: 'Blitz B braucht die Ausgangssituation: Entfernung $d$ und Zeit $Δt$.' },
-      { t: 'Gesehene Dauer: $Δt_{sehen} = t_{B,an} − t_{A,an} = Δt − \\frac{v·Δt}{c} = Δt·(1 − \\frac{v}{c})$. **| Δt herausheben**', need: 'Die Differenz der Ankünfte geht erst, wenn beide Ankunftszeiten dastehen.' },
-      { t: 'Scheinbare Geschwindigkeit: $v_{schein} = \\frac{s}{Δt_{sehen}} = \\frac{v·Δt}{Δt·(1 − v/c)} = \\frac{v}{1 − v/c}$. **| Δt kürzen**', need: 'Für $v_{schein}$ brauchst du zuerst die gesehene Dauer $Δt_{sehen}$.' },
+      { t: 'Gesehene Dauer: $Δt_{sehen} = t_{B,an} − t_{A,an}$, das heißt $Δt_{sehen} = Δt − \\frac{v·Δt}{c} = Δt·(1 − \\frac{v}{c})$. **| Δt herausheben**', need: 'Die Differenz der Ankünfte geht erst, wenn beide Ankunftszeiten dastehen.' },
+      { t: 'Scheinbare Geschwindigkeit: $v_{schein} = \\frac{s}{Δt_{sehen}}$, also $v_{schein} = \\frac{v·Δt}{Δt·(1 − v/c)} = \\frac{v}{1 − v/c}$. **| Δt kürzen**', need: 'Für $v_{schein}$ brauchst du zuerst die gesehene Dauer $Δt_{sehen}$.' },
       { t: 'Beispiel: $v = 0{,}8\\,c$ ⇒ $v_{schein} = \\frac{0{,}8\\,c}{0{,}2} = 4\\,c$. Nichts ist schneller als Licht, nur die Ankünfte sind gestaucht.', need: 'Das Zahlenbeispiel kommt zum Schluss, wenn die Formel fertig ist.' }
     ]
   };
@@ -371,5 +385,5 @@ const W6Kit = (() => {
     return card;
   }
 
-  return { S, ZW, ZW_OVER, EIN, GAMMA, HALF, LAMPS, NUM, n2, ls, spr, txt, arrow, wrap, path, camSvg, rodSvg, stagesSvg, raceSvg, raceTable, colors, label, sprite, stage, labH, fine, part, withTries, doneCard, series, mistakesOf, hintLine, DERIV_SCHEIN, kbdSort };
+  return { S, ZW, ZW_OVER, EIN, GAMMA, HALF, LAMPS, NUM, n2, ls, spr, txt, arrow, wrap, path, camSvg, rodSvg, stagesSvg, raceSvg, raceTable, colors, label, sprite, stage, labH, fine, part, withTries, doneCard, series, mistakesOf, hintLine, countCells, DERIV_SCHEIN, kbdSort };
 })();

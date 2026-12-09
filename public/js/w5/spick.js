@@ -50,7 +50,7 @@
       'Wind allein (Quelle und Ohr ruhen am Boden) ändert die Frequenz nicht.'] },
     { h: 'Bonus: Astronomie', b: [
       'Kosmologische Rotverschiebung: Der Raum dehnt sich, die Wellenlänge wird mitgestreckt. Hubble: $v = H_0·d$, $H_0 ≈ 70$ km/s pro Megaparsec.',
-      'Exoplaneten: Der Stern wackelt mit einigen m/s, entdeckt 1995 bei 51 Pegasi.',
+      'Exoplaneten: Der Stern wackelt mit einigen bis einigen zehn m/s, entdeckt 1995 bei 51 Pegasi.',
       'Quer zur Blickrichtung bleibt beim Licht nur die Zeitdilatation: $f\' = \\frac{f}{γ}$ (Ives und Stilwell, 1938).'] },
     { h: 'Häufige Fehler', b: [
       'Lichtgeschwindigkeit in der Schallformel ✗ → $c ≈ 343$ m/s ✓',

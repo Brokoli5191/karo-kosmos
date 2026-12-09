@@ -45,7 +45,7 @@
       q: 'Gleiche Relativgeschwindigkeit, andere Sicht: Im System des Raumschiffs ruht das Raumschiff, und du fliegst mit $0{,}5·c$ auf es zu. Es sendet Licht der Frequenz $f$. Um welchen Faktor ist die Frequenz bei dir erhöht?',
       task: 'Ein Raumschiff und ein Beobachter nähern sich mit der Relativgeschwindigkeit 0,5·c. Im Bezugssystem des Raumschiffs ruht das Raumschiff, und der Beobachter fliegt mit 0,5·c darauf zu. Das Raumschiff sendet Licht der Frequenz f. Um welchen Faktor ist die Frequenz beim Beobachter erhöht?',
       opts: [
-        { t: 'Wieder um den Faktor $\\sqrt{3} ≈ 1{,}73$, auch aus ihrer Sicht.', ok: true, why: 'Beim Licht gibt es kein Medium, also kein „wer bewegt sich wirklich?“. Es zählt nur die Relativgeschwindigkeit $0{,}5·c$: dasselbe Ergebnis.' },
+        { t: 'Wieder um den Faktor $\\sqrt{3} ≈ 1{,}73$, auch in diesem System.', ok: true, why: 'Beim Licht gibt es kein Medium, also kein „wer bewegt sich wirklich?“. Es zählt nur die Relativgeschwindigkeit $0{,}5·c$: dasselbe Ergebnis.' },
         { t: 'Um den Faktor $1{,}5$ wie beim Schall-Beobachter.', why: 'Das stimmte, wenn Licht ein Medium hätte, gegenüber dem du dich bewegst. Michelson und Morley haben keins gefunden.' },
         { t: 'Um den Faktor $2$ wie bei der Schall-Quelle.', why: 'Die Schallformel gilt für Licht nicht. Für Licht kommt bei derselben Relativgeschwindigkeit immer $\\sqrt{3}$ heraus.' }
       ], hint: 'Gibt es beim Licht ein Medium, gegenüber dem man sich bewegt?' },

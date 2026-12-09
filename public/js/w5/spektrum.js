@@ -119,7 +119,7 @@
           { test: x => Math.abs(x - S3.answer * 1000) <= S3.answer * 20, msg: 'Das ist m/s. Gefragt ist km/s.' }
         ], hint: 'Größte Verschiebung von der Mitte: $Δλ = λ_{max} − 656{,}3$ nm, dann $v ≈ \\frac{Δλ}{λ}·c$.',
         solution: `$Δλ = \\frac{λ_{max} − λ_{min}}{2} = \\frac{${n2(S3.lmax)} − ${n2(S3.lmin)}}{2}\\,\\text{nm} = ${fmt((S3.lmax - S3.lmin) / 2, 3)}$ nm. $v ≈ \\frac{Δλ}{λ}·c ≈ ${fmt(S3.answer, 0)}\\,\\text{km/s}$`,
-        explain: '**Bonus:** Mit derselben Methode findet man Planeten bei anderen Sternen: Der Stern wackelt durch den Planeten nur mit einigen m/s hin und her. So wurde 1995 der erste Planet bei einem sonnenähnlichen Stern entdeckt (51 Pegasi b, Nobelpreis 2019 für Mayor und Queloz).' });
+        explain: '**Bonus:** Mit derselben Methode findet man Planeten bei anderen Sternen: Der Stern wackelt durch den Planeten nur mit einigen bis einigen zehn m/s hin und her. So wurde 1995 der erste Planet bei einem sonnenähnlichen Stern entdeckt (51 Pegasi b, Nobelpreis 2019 für Mayor und Queloz).' });
     }
     /* Fall 4: Andromeda */
     {

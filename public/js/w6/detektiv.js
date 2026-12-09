@@ -51,7 +51,7 @@
       };
     },
     telescope: c => {
-      const text = `Ein Teleskop beobachtet ein Raumschiff, das direkt auf die Erde zufliegt. Die Entfernungen sind bekannt. Aus den Bildern ergibt sich: Das Schiff kommt scheinbar mit $v_{schein} = ${tx(c.vs)}\\,c$ näher.`;
+      const text = `Ein Teleskop fotografiert ein Raumschiff, das direkt auf die Erde zufliegt. Die Entfernungen sind bekannt. Aus den Bildern ergibt sich: Das Schiff kommt scheinbar mit $v_{schein} = ${tx(c.vs)}\\,c$ näher.`;
       return {
         title: 'Überlicht im Teleskop',
         cls: { q: `${text} Was steckt hinter dieser Überlicht-Geschwindigkeit?`, opts: [
