@@ -346,7 +346,7 @@
       const note = h('div', { class: 'note result-note', html: `<span class="pixel ink">Ergebnis</span><br>${rich(body)}` });
       resultBox.append(note);
       // Zeiten zählen kurz hoch (Deko: der Endwert steht im Text exakt so, wie ihn die Simulation geliefert hat)
-      if (p.winner === 'quer') { const bs = $('b', note); [p.tq, p.tl].forEach((val, i) => { if (bs[i]) Fx.countUp(bs[i], 0, val, { ms: 600, fmt: x => fmt(x, 1) + ' s' }); }); }
+      if (p.winner === 'quer') { const bs = $$('b', note); [p.tq, p.tl].forEach((val, i) => { if (bs[i]) Fx.countUp(bs[i], 0, val, { ms: 600, fmt: x => fmt(x, 1) + ' s' }); }); }
     }
     function changed(silent) {
       renderValues();

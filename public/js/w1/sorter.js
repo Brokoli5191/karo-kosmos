@@ -60,7 +60,7 @@
       const c = { p1: 0, p2: 0, f: 0 };
       deck.slice(0, n).forEach(C => c[C.cat]++);
       let grew = false;
-      $('.bin', root).forEach(b => {
+      $$('.bin', root).forEach(b => {
         const bc = b.querySelector('.bc'); if (!bc) return;
         const old = +bc.textContent; bc.textContent = c[b.dataset.bin];
         if (c[b.dataset.bin] > old) { grew = true; bc.classList.remove('pop'); void bc.offsetWidth; bc.classList.add('pop'); } // Zähler poppt

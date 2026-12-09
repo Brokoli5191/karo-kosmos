@@ -229,3 +229,7 @@ test('Sorter: Karte fliegt auf ihren Stapel, Zähler poppt mit Tick; Labor: Schw
   assert.match(labor, /const TRAIL = 4/);
   assert.match(labor, /Sound\.play\('w1Notch'\)/);
 });
+
+test('Welt 1: Helfer $$ (Mehrfachauswahl) wird in Sorter und Boot-Ergebnis benutzt, nicht $', () => {
+  for (const [f, re] of [['sorter.js', /\$\$\('\.bin', root\)\.forEach/], ['boot.js', /const bs = \$\$\('b', note\)/]]) assert.match(fs.readFileSync(new URL('../public/js/w1/' + f, import.meta.url), 'utf8'), re, f);
+});
