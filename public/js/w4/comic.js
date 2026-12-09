@@ -370,6 +370,7 @@
 
     function show(dir = 0) {
       const P = PANELS[idx];
+      if (dir) Sound.play('rustleOpen');   // Umblättern: Papierrascheln
       // Ohne Frage-Karte bekommt Claude nur den Bildtext (keine Bildnummer: Claude kennt das Spiel nicht)
       ctx.setHelp({ task: askCap(P.cap), answer: '', feedback: '', values: {} });
       stage.innerHTML = '';
