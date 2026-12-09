@@ -81,8 +81,8 @@
 
     function sprite(name, cx, cy, s, rot = 0) {
       const im = imgs[name]; if (!im) return;
-      const c = S.ctx; c.save(); c.translate(cx, cy); if (rot) c.rotate(rot);
-      c.drawImage(im, -im.width * s / 2, -im.height * s / 2, im.width * s, im.height * s); c.restore();
+      const c = S.ctx; c.save(); c.imageSmoothingEnabled = false; c.translate(Math.round(cx), Math.round(cy)); if (rot) c.rotate(rot);
+      c.drawImage(im, -Math.round(im.width * s / 2), -Math.round(im.height * s / 2), im.width * s, im.height * s); c.restore();
     }
     function panel(x0, y0, w, hh, which) {
       const c = S.ctx, tau = p * T.tau;
@@ -90,7 +90,9 @@
       c.fillStyle = '#141a33';
       c.beginPath(); if (c.roundRect) c.roundRect(x0, y0, w, hh, 7); else c.rect(x0, y0, w, hh); c.fill();
       c.clip();
-      for (let k = 0; k < 26; k++) { const sy = y0 + (k * 41 + 7) % hh; if (sy < y0 + 44) continue; c.fillStyle = '#fff6c9'; c.fillRect(x0 + (k * 67 + 13) % w, sy, 2, 2); } // keine Sterne im Kopf (Lesbarkeit)
+      // Parallax (Deko): Im Schiffssystem ziehen die Sterne gegen die Flugrichtung, nah schneller als fern
+      const flying = playing && p < 1, sOff = k2 => (flying && which === 'ship' ? Math.round(deco * (k2 % 2 ? 30 : 14) * beta) : 0);
+      for (let k = 0; k < 26; k++) { const sy = y0 + (k * 41 + 7) % hh; if (sy < y0 + 44) continue; c.fillStyle = '#fff6c9'; c.fillRect(x0 + ((((k * 67 + 13 - sOff(k)) % w) + w) % w), sy, 2, 2); } // keine Sterne im Kopf (Lesbarkeit)
       const pad = 30, k = (w - 2 * pad) / L;
       const track = y0 + Math.max(100, hh * .55);
       const s = w > 300 ? 3 : 2;
@@ -119,7 +121,16 @@
       };
       sprite('earth', xE, track, s);
       sprite('sun', xS, track, s);
-      sprite('rocket', xShip, track - 20, s === 3 ? 2.5 : 1.5, Math.PI / 2);
+      sprite('rocket', xShip, track - 22, s, Math.PI / 2);
+      if (flying) {
+        // Flamme (2 Frames) und ab 0,6 c Bewegungslinien hinter dem Schiff: reine Deko, ganzzahlig
+        const fx = Math.round(xShip - 6 * s - 2), fy = Math.round(track - 22), fr = Math.floor(deco * 10) % 2;
+        c.fillStyle = '#ff7a1a'; c.fillRect(fx - 4 - fr * 2, fy - 2, 4 + fr * 2, 4); c.fillStyle = '#ffd43b'; c.fillRect(fx - 2 - fr * 2, fy - 1, 2 + fr * 2, 2);
+        if (beta >= .6 && which === 'earth') { c.fillStyle = '#c3d0ff'; for (let k = 0; k < 3; k++) { const len = 10 + ((Math.floor(deco * 12) + k) % 3) * 6; c.fillRect(fx - 12 - len, fy + (k - 1) * 8 - 1, len, 2); } }
+      }
+      c.restore();
+      c.save(); c.strokeStyle = cols.ink; c.lineWidth = 2; c.beginPath(); if (c.roundRect) c.roundRect(x0, y0, w, hh, 7); else c.rect(x0, y0, w, hh); c.stroke(); // Weltraum-Fenster mit Rahmen
+      c.restore(); c.save(); c.beginPath(); c.rect(x0, y0, w, hh); c.clip();
       const f = '600 12px "Pixelify Sans", monospace';
       label(xShip, track - 40, `Borduhr ${jT(tau)}`, '#ff9d97', f);
       // Erde und Stern in einer Zeile. Liegt die Erde links außerhalb, steht ihre Anzeige mit „←“ am Rand.
@@ -144,10 +155,12 @@
       c.textAlign = 'left';
       c.restore();
     }
+    let deco = 0;
     function draw(dt) {
       if (playing) {
+        if (Fx.level() !== 'aus') deco += dt;
         p += dt / 9;
-        if (p >= 1) { p = 1; playing = false; syncPlay(); }
+        if (p >= 1) { p = 1; playing = false; syncPlay(); Sound.play('w4Arrive'); Haptics.buzz(12); Particles.at(stageWrap, 'stars', 8); }
         timeSlider.value = Math.round(p * 1000);
       }
       const W = S.w, H = S.h, c = S.ctx;
@@ -190,12 +203,13 @@
       Store.save();
     }
     const showTally = () => W4.tally(tally, mistakes);
+    // eigene Karten zählen ihre Fehlversuche selbst (sofort), Standardkarten über liveMiss
+    const qcardOwn = o => { const c = qcard(o); c._ownMiss = true; return c; };
     const wrap = card => askCtx(card, { lab: false }, false);
-    const after = m => { mistakes += m; showTally(); };
 
     /** Tabelle für beide Systeme: eine Karte, Felder einzeln geprüft, richtige bleiben stehen */
     function tableCard(done, next) {
-      const card = qcard({ q: 'Trag für **beide** Systeme ein, was dort gilt (alle Werte bei der Ankunft am Stern). Tipp: Was eine Uhr **bei** einem Ereignis anzeigt, ist in jedem System gleich.', label: 'Tabelle: Erde und Besatzung',
+      const card = qcardOwn({ q: 'Trag für **beide** Systeme ein, was dort gilt (alle Werte bei der Ankunft am Stern). Tipp: Was eine Uhr **bei** einem Ereignis anzeigt, ist in jedem System gleich.', label: 'Tabelle: Erde und Besatzung',
         ctx: { task: SETUP + ' Tabelle ausfüllen, jeweils im Erdsystem und im Schiffssystem (Besatzung): Strecke Erde–Stern (Lj), Flugdauer in diesem System (Jahre), Anzeige der Borduhr bei der Ankunft, Anzeige der Sternuhr bei der Ankunft, Anzeige der Erduhr „jetzt“ bei der Ankunft (Jahre).', lab: false } });
       const fb = h('div', { class: 'stack-s' });
       const inputs = [];
@@ -278,7 +292,7 @@
           { t: '6 Jahre: Für die Besatzung ist die Strecke auf 4,8 Lj kontrahiert.', ok: true, why: 'Genau. Die Erde sagt: Die Borduhr ist bewegt und geht langsam (Zeitdilatation). Die Besatzung sagt: Die Strecke Erde–Stern ist bewegt und kürzer (Längenkontraktion). Beides ergibt 6 Jahre.' },
           { t: '6 Jahre: Für die Besatzung gehen die eigenen Uhren an Bord langsam.', why: 'Für die Besatzung selbst geht ihre Borduhr nicht langsam – im Schiffssystem ruht sie. (Im Erdsystem dagegen ist sie die bewegte Uhr und geht langsam.) Die Besatzung erklärt die 6 Jahre mit der kürzeren Strecke.' },
           { t: '10 Jahre: 8 Lj bei 0,8 c, die Strecke ist ja für alle gleich lang.', why: '10 Jahre dauert der Flug im Erdsystem. Für die Besatzung ist die Strecke kontrahiert, und ihre Borduhr zeigt 6 Jahre.' }
-        ], hint: 'Im Schiffssystem ruht die Borduhr. Was bewegt sich dort?', done, onDone: (f, m) => { after(m); next(); } })),
+        ], hint: 'Im Schiffssystem ruht die Borduhr. Was bewegt sich dort?', done, onDone: () => next() })),
       (done, next) => tableCard(done, next),
       (done, next) => wrap(mcq({ q: 'Laut Besatzung zeigt die Erduhr bei der Ankunft „jetzt“ erst **3,6 J**, die Sternuhr direkt neben dem Schiff aber **10 J**. Dabei sind Erd- und Sternuhr synchronisiert. Ist das ein Widerspruch?', label: 'Rezept, Schritt 6',
         task: SETUP + ' Laut Besatzung zeigt die Erduhr bei der Ankunft „jetzt“ 3,6 Jahre, die Sternuhr direkt neben dem Schiff 10 Jahre, obwohl Erd- und Sternuhr synchronisiert sind. Ist das ein Widerspruch?',
@@ -286,23 +300,28 @@
           { t: 'Nein: Synchron sind die beiden Uhren nur im Erdsystem.', ok: true, why: 'Genau – Relativität der Gleichzeitigkeit (Welt 3). Was im Erdsystem gleichzeitig ist (beide Uhren zeigen beim Start 0), ist im Schiffssystem nicht gleichzeitig. Für die Besatzung geht die Sternuhr vor.' },
           { t: 'Ja: Die Besatzung hat sich verrechnet, auf der Erde sind es 10 J.', why: 'Die Besatzung rechnet in ihrem System richtig: Die Erduhr ist für sie bewegt und geht langsam, „jetzt auf der Erde“ ist für sie 3,6 J.' },
           { t: 'Ja: Die Sternuhr ist kaputt und geht deshalb vor.', why: 'Die Sternuhr geht korrekt. Sie ist nur aus Sicht des Schiffs nicht mit der Erduhr synchron.' }
-        ], hint: 'Scheinbarer Widerspruch ⇒ nach der Gleichzeitigkeit suchen.', done, onDone: (f, m) => { after(m); next(); } })),
+        ], hint: 'Scheinbarer Widerspruch ⇒ nach der Gleichzeitigkeit suchen.', done, onDone: () => next() })),
       (done, next) => wrap(numq({ q: 'Um wie viele Jahre geht die Sternuhr laut Besatzung der Erduhr vor? (Bei der Ankunft: Sternuhr 10 J, Erduhr „jetzt“ 3,6 J)', label: 'Vorlauf der hinteren Uhr', unit: 'Jahre', answer: 6.4, tol: .1,
         task: SETUP + ' Laut Besatzung zeigt bei der Ankunft die Sternuhr 10 Jahre und die Erduhr „jetzt“ 3,6 Jahre. Um wie viele Jahre geht die Sternuhr laut Besatzung der Erduhr vor?',
         checks: [{ test: v => Math.abs(v - 12.8) < .1, msg: 'Doppelt so viel gibt es nur bei einer **Umkehr** (Zwillinge). Hier fliegt das Schiff nur hin: Sternuhr minus Erduhr.' }, { test: v => Math.abs(v - 3.84) < .06, msg: 'Nicht mit der kontrahierten Strecke rechnen. Am einfachsten: Sternuhr minus Erduhr „jetzt“.' }, { test: v => Math.abs(v - 10) < .1, msg: '10 J zeigt die Sternuhr selbst. Gefragt ist ihr Vorsprung gegenüber der Erduhr.' }, { test: v => Math.abs(v - 3.6) < .06, msg: '3,6 J zeigt die Erduhr „jetzt“. Gefragt ist der Unterschied zur Sternuhr.' }],
         hint: 'Sternuhr minus Erduhr „jetzt“.', solution: '$\\text{Sternuhr} − \\text{Erduhr} = 10\\,\\text{J} − 3,6\\,\\text{J} = 6,4$ J.',
-        explain: 'Das ist der Vorlauf der hinteren Uhr (Welt 3): Für die Besatzung bewegen sich Erde und Stern, die Sternuhr ist dabei die hintere Uhr. **Bonus-Formel:** $\\frac{v·L_0}{c^2} = 0,8·8 = 6,4$ J ✓', done, onDone: (f, m) => { after(m); next(); } })),
+        explain: 'Das ist der Vorlauf der hinteren Uhr (Welt 3): Für die Besatzung bewegen sich Erde und Stern, die Sternuhr ist dabei die hintere Uhr. **Bonus-Formel:** $\\frac{v·L_0}{c^2} = 0,8·8 = 6,4$ J ✓', done, onDone: () => next() })),
       (done, next) => wrap(mcq({ q: 'Also: „Wie spät ist es auf der Erde, wenn ich am Stern ankomme?“', label: 'Antwort',
         task: SETUP + ' Bei der Ankunft am Stern zeigt die Sternuhr 10 Jahre. Im Erdsystem zeigt die Erduhr in diesem Moment 10 Jahre, laut Besatzung zeigt die Erduhr „jetzt“ 3,6 Jahre. Was ist die Antwort auf „Wie spät ist es auf der Erde, wenn ich ankomme?“',
         opts: [
           { t: 'Das hängt vom System ab: Erdsystem 10 J, Schiffssystem 3,6 J.', ok: true, why: 'Genau. „Jetzt auf der Erde“ verknüpft zwei weit entfernte Orte – das ist eine Gleichzeitigkeitsaussage und darum relativ. Gleich für alle ist der Messwert der Uhr direkt neben dem Schiff: Die Sternuhr zeigt 10 J.' },
           { t: 'Eindeutig 10 J, denn das Erdsystem ist das einzig richtige.', why: 'Im Erdsystem ist es 10 J. Im Schiffssystem ist „jetzt auf der Erde“ aber 3,6 J. Kein Inertialsystem ist ausgezeichnet.' },
           { t: 'Eindeutig 3,6 J, denn die Besatzung misst es ja selbst.', why: 'Die Besatzung ist am Stern, nicht auf der Erde. Ihre 3,6 J gelten in ihrem System, nicht absolut.' }
-        ], hint: '„Jetzt dort“ ist eine Aussage über Gleichzeitigkeit.', done, onDone: (f, m) => { after(m); next(); } }))
+        ], hint: '„Jetzt dort“ ist eine Aussage über Gleichzeitigkeit.', done, onDone: () => next() }))
     ];
 
     const F = qFlow({
-      label: 'Frage', total: Q.length, solved: solvedN, at, make: (i, done, next) => Q[i](done, next),
+      label: 'Frage', total: Q.length, solved: solvedN, at, make: (i, done, next) => {
+        const el = Q[i](done, next);
+        // Fehlversuche sofort zählen und speichern: Neuladen vor dem Lösen löscht sie nicht
+        if (!done && !el._ownMiss) liveMiss(el, d => { mistakes += d; showTally(); persist(); });
+        return el;
+      },
       save: o => { solvedN = o.n; at = o.at; persist(); },
       onAll: (last, fresh) => {
         if (fresh) {

@@ -53,7 +53,7 @@
     const timeSlider = h('input', { type: 'range', min: 0, max: 1000, step: 1, value: 0, id: 'gar-t', 'aria-label': 'Zeit im gewählten System' });
     const playBtn = h('button', { class: 'btn small primary', type: 'button' });
     const syncPlay = () => { playBtn.textContent = playing ? 'Pause' : 'Abspielen'; };
-    timeSlider.addEventListener('input', () => { playing = false; p = +timeSlider.value / 1000; lastT = null; syncPlay(); });
+    timeSlider.addEventListener('input', () => { playing = false; p = +timeSlider.value / 1000; syncPlay(); });   // lastT bleibt: Auch beim Spulen klonken die Tore, wenn E1/E2 überquert werden
     playBtn.addEventListener('click', () => { if (!playing && p >= 1) p = 0; playing = !playing; syncPlay(); Sound.play('click'); });
     const againBtn = h('button', { class: 'btn small', type: 'button' }, 'Von vorn');
     againBtn.addEventListener('click', () => { p = 0; lastT = null; playing = true; flash = { E1: 0, E2: 0 }; syncPlay(); Sound.play('click'); });
@@ -114,19 +114,23 @@
       c.fillText(t, Math.max(4, Math.min(S.w - 4 - tw, cx - tw / 2)), cy - 15 - dy); // nie über den Rand
     }
 
+    let deco = 0;
+    const sparks = [];
     function draw(dt) {
       const W = S.w, H = S.h, c = S.ctx;
       const sc = scene();
       if (playing) {
         p += dt / 10;
-        if (p >= 1) { p = 1; playing = false; syncPlay(); }
+        if (Fx.level() !== 'aus') deco += dt;
+        if (p >= 1) { p = 1; playing = false; syncPlay(); Sound.play('w4Arrive'); Haptics.buzz(12); }
         timeSlider.value = Math.round(p * 1000);
       }
       // Ereignisse beim Überqueren aufblitzen lassen
       if (lastT !== null) for (const k of ['E1', 'E2']) {
         const te = sc['t' + k];
         // Tore klonken in der Reihenfolge des gewählten Systems: E1 (Einfahrt schließt, links, tief), E2 (Ausfahrt öffnet, rechts, hoch)
-        if (lastT < te && sc.t >= te) { flash[k] = .9; Sound.play('w4Gate', { pan: k === 'E1' ? -.6 : .6, pitch: k === 'E1' ? 1 : 1.5, force: true }); }
+        // (auch rückwärts beim Spulen: das Tor schaltet dann zurück, der Klonk ist derselbe)
+        if ((lastT < te && sc.t >= te) || (lastT >= te && sc.t < te)) { flash[k] = .9; sparks.push(k); Haptics.buzz(12); Sound.play('w4Gate', { pan: k === 'E1' ? -.6 : .6, pitch: k === 'E1' ? 1 : 1.5, force: true }); }
       }
       lastT = sc.t;
       flash.E1 = Math.max(0, flash.E1 - dt); flash.E2 = Math.max(0, flash.E2 - dt);
@@ -166,6 +170,8 @@
       };
       gate(xe, entClosed, flash.E1);
       gate(xx, !exOpen, flash.E2);
+      // Funken am Tor beim Klonk (Deko-Partikel auf der Partikel-Ebene)
+      while (sparks.length) { const k = sparks.pop(), r = S.cv.getBoundingClientRect(); Particles.burst(r.left + (k === 'E1' ? xe : xx), r.top + (top + road) / 2, 'spark', 6); }
       /** Text ganz im Bild (align wie bei fillText); zurück kommen linker und rechter Rand */
       const put = (t, x, y, align = 'center') => {
         const tw = c.measureText(t).width;
@@ -187,6 +193,15 @@
       c.fillRect(xr + (xf - xr) * .52, cy + 4, (xf - xr) * .3, ch * .38);
       c.fillStyle = cols.text;
       [xr + (xf - xr) * .2, xr + (xf - xr) * .8].forEach(wx => { c.beginPath(); c.arc(wx, road - 6, 6, 0, Math.PI * 2); c.fill(); });
+      // Bewegungslinien ∝ β (Deko): im Garagensystem hinter dem Auto, im Autosystem hinter der Garage
+      if (playing && beta >= .5) {
+        const n = beta >= .8 ? 4 : 3, len = Math.round(10 + beta * 30), ph = Math.floor(deco * 12);
+        c.fillStyle = cols.pencil;
+        for (let k = 0; k < n; k++) {
+          const ly = Math.round(road - 8 - k * (gh * .22)), l2 = len - ((ph + k) % 3) * 6;
+          if (view === 'garage') c.fillRect(Math.round(xr - 8 - l2), ly, l2, 2); else c.fillRect(Math.round(xx + 14), ly, l2, 2);
+        }
+      }
       c.fillStyle = cols.red; c.fillRect(xr - 2, cy + 6, 4, 7);           // Rücklicht
       c.fillStyle = cols.beam; c.fillRect(xf - 2, cy + 6, 4, 7);          // Scheinwerfer
       // Längen
@@ -295,55 +310,56 @@
       Store.save();
     }
     const showTally = () => W4.tally(tally, mistakes);
+    // eigene Karten zählen ihre Fehlversuche selbst (sofort), Standardkarten über liveMiss
+    const qcardOwn = o => { const c = qcard(o); c._ownMiss = true; return c; };
     const wrap = card => askCtx(card, { lab: false }, false);
-    const after = (first, m) => { mistakes += m; showTally(); };
 
     const Q = [
       (done, next) => wrap(numq({ q: '**Garagensystem:** Wie lang ist das fahrende Auto, gemessen im System der Garage?', label: 'Längen', unit: 'm', answer: 3, tol: .06,
         task: SETUP + ' Wie lang ist das Auto im Garagensystem?',
         checks: [{ test: v => Math.abs(v - 5) < .05, msg: 'Das ist die Eigenlänge des Autos. Im Garagensystem fährt es mit $0,8\\,c$ und ist kontrahiert.' }, { test: v => Math.abs(v - 25 / 3) < .1, msg: 'Mal $γ$ ist die falsche Richtung. Bewegte Längen sind kürzer.' }],
-        hint: '$γ = \\frac{5}{3}$, also $L = 5\\,\\text{m}/γ$.', solution: '$L = 5\\,\\text{m}·\\frac{3}{5} = 3$ m.', explain: '3 m < 4 m: Im Garagensystem passt das Auto hinein.', done, onDone: (f, m) => { after(f, m); next(); } })),
+        hint: '$γ = \\frac{5}{3}$, also $L = 5\\,\\text{m}/γ$.', solution: '$L = 5\\,\\text{m}·\\frac{3}{5} = 3$ m.', explain: '3 m < 4 m: Im Garagensystem passt das Auto hinein.', done, onDone: () => next() })),
       (done, next) => wrap(numq({ q: '**Autosystem:** Wie lang ist die heranrasende Garage, gemessen im System des Autos?', label: 'Längen', unit: 'm', answer: 2.4, tol: .05,
         task: SETUP + ' Wie lang ist die Garage im Autosystem?',
         checks: [{ test: v => Math.abs(v - 4) < .05, msg: 'Das ist die Eigenlänge der Garage. Für den Fahrer bewegt sie sich, sie ist kontrahiert.' }, { test: v => Math.abs(v - 20 / 3) < .1, msg: 'Mal $γ$ ist die falsche Richtung.' }],
-        hint: '$L = 4\\,\\text{m}/γ$.', solution: '$L = 4\\,\\text{m}·\\frac{3}{5} = 2,4$ m.', explain: '2,4 m < 5 m: Im Autosystem passt das Auto nie hinein.', done, onDone: (f, m) => { after(f, m); next(); } })),
+        hint: '$L = 4\\,\\text{m}/γ$.', solution: '$L = 4\\,\\text{m}·\\frac{3}{5} = 2,4$ m.', explain: '2,4 m < 5 m: Im Autosystem passt das Auto nie hinein.', done, onDone: () => next() })),
       (done, next) => verdictCard(done, next),
       (done, next) => wrap(numq({ q: 'Spiel die Animation im **Garagensystem** ab: Unter der Straße stehen die Zeitstempel von E1 und E2. Wie lange sind im Garagensystem **beide Tore gleichzeitig zu**, also von E1 bis E2?', label: 'Ablesen und rechnen', unit: 'ns', answer: ns(G0.dt), tol: .13,
         task: SETUP + STAMPS_G + ' Wie lange sind im Garagensystem beide Tore gleichzeitig zu (von E1 bis E2)?',
         checks: [{ test: v => Math.abs(v - 12.5) < .1 || Math.abs(v - 16.67) < .1, msg: 'Das ist ein einzelner Zeitstempel. Gefragt ist der **Abstand** von E1 bis E2.' }, { test: v => Math.abs(v - 10.83) < .2, msg: 'Das ist der Vorsprung von E2 im **Autosystem**. Hier zählt das Garagensystem.' }, { test: v => Math.abs(v - G0.dt) < G0.dt * .05, msg: 'Das ist die Zeit in Sekunden ohne Einheit. Schreib „s“ dazu oder rechne in ns um (mal $10^9$).' }],
         hint: '$t_{E2} − t_{E1}$ aus dem Protokoll unter der Straße.', solution: '$Δt = \\frac{4\\,\\text{m} − 3\\,\\text{m}}{0,8·3·10^8\\,\\text{m/s}} ≈ 4,2$ ns (Protokoll: $16,7\\,\\text{ns} − 12,5\\,\\text{ns}$).',
-        explain: 'In diesen gut 4 Nanosekunden sind im Garagensystem beide Tore zu – mit dem Auto drin.', done, onDone: (f, m) => { after(f, m); next(); } })),
+        explain: 'In diesen gut 4 Nanosekunden sind im Garagensystem beide Tore zu – mit dem Auto drin.', done, onDone: () => next() })),
       (done, next) => wrap(mcq({ q: 'Schalte auf **Autosystem** und spiel ab. In welcher Reihenfolge passieren E1 und E2 im Autosystem?', label: 'Beobachten',
         task: SETUP + STAMPS_C + ' In welcher Reihenfolge passieren E1 und E2 im Autosystem?',
         opts: [
           { t: 'Erst E2, dann E1: Die Ausfahrt öffnet, bevor die Einfahrt schließt.', ok: true, why: 'Genau: $t′_{E2} = 10,0$ ns, $t′_{E1} ≈ 20,8$ ns. Für den Fahrer sind nie beide Tore zu – eine Weile sind sogar beide offen.' },
           { t: 'Erst E1, dann E2: genau wie im Garagensystem, die Reihenfolge bleibt.', why: 'Schau auf die Zeitstempel im Autosystem: E2 bei 10,0 ns, E1 bei 20,8 ns. Die Reihenfolge ist gekippt.' },
           { t: 'Gleichzeitig: Im Autosystem schließt und öffnet alles im selben Moment.', why: 'Gleichzeitig wären E1 und E2 nur im Garagensystem, und zwar bei $v = v_{min}$. Im Autosystem liegen hier 10,8 ns dazwischen.' }
-        ], hint: 'Lies die beiden Zeitstempel $t′$ im Autosystem ab.', done, onDone: (f, m) => { after(f, m); next(); } })),
+        ], hint: 'Lies die beiden Zeitstempel $t′$ im Autosystem ab.', done, onDone: () => next() })),
       (done, next) => wrap(numq({ q: '**Gegenprobe im Autosystem:** Dort ist die Garage 2,4 m lang, das Auto 5 m. Um wie viel früher öffnet die Ausfahrt (E2), als die Einfahrt schließt (E1)? $\\frac{5\\,\\text{m} − 2,4\\,\\text{m}}{0,8\\,c}$', label: 'Gegenprobe', unit: 'ns', answer: -ns(G0.dtCar), tol: .3,
         task: SETUP + ' Im Autosystem ist die Garage 2,4 m lang. Um wie viel früher öffnet im Autosystem die Ausfahrt (E2), als die Einfahrt schließt (E1)? Rechnung: (5 m − 2,4 m)/(0,8 c).',
         checks: [{ test: v => Math.abs(v - 4.17) < .1, msg: 'Das ist die Zeit im Garagensystem.' }, { test: v => Math.abs(v - 1.0833e-8) < 1e-9, msg: 'Das ist die Zeit in Sekunden ohne Einheit. Schreib „s“ dazu oder rechne in ns um (mal $10^9$).' }],
         hint: '$0,8\\,c = 2,4·10^8$ m/s.', solution: '$t′_{E1} − t′_{E2} = \\frac{5\\,\\text{m} − 2,4\\,\\text{m}}{0,8\\,c} = \\frac{2,6\\,\\text{m}}{2,4·10^8\\,\\text{m/s}} ≈ 1,08·10^{−8}$ s $= 10,8$ ns – passt zu den Zeitstempeln $t′_{E2} = 10,0$ ns und $t′_{E1} = 20,8$ ns.',
-        explain: 'Gegenprobe bestanden: Die Rechnung im Autosystem passt zu den Zeitstempeln der Animation.', done, onDone: (f, m) => { after(f, m); next(); } })),
+        explain: 'Gegenprobe bestanden: Die Rechnung im Autosystem passt zu den Zeitstempeln der Animation.', done, onDone: () => next() })),
       (done, next) => wrap(mcq({ q: 'Im Garagensystem liegen E1 und E2 $Δx = 4$ m auseinander, aber nur $Δt ≈ 4,2$ ns. Licht schafft in dieser Zeit $c·Δt = 1,25$ m. Warum darf die Reihenfolge von E1 und E2 je nach System verschieden sein?', label: 'Rückbezug Gleichzeitigkeit',
         task: SETUP + ' Im Garagensystem liegen E1 und E2 Δx = 4 m auseinander und Δt ≈ 4,2 ns; Licht schafft in dieser Zeit c·Δt = 1,25 m. Im Autosystem kommt E2 vor E1. Warum darf die Reihenfolge von E1 und E2 je nach System verschieden sein?',
         opts: [
           { t: 'Weil $Δx > c·Δt$: Kein Signal verbindet E1 und E2.', ok: true, why: 'Genau. Nicht einmal Licht kommt von E1 rechtzeitig zu E2, also kann keines das andere verursachen. Dann hängt die zeitliche Reihenfolge vom System ab (Welt 3). Ursache und Wirkung behalten ihre Reihenfolge trotzdem überall – hier gibt es keine.' },
           { t: 'Weil das Licht von E1 länger zum Fahrer braucht.', why: 'Die Zeitstempel im Autosystem sind gemessen, nicht gesehen – die Lichtlaufzeit ist darin schon herausgerechnet. Entscheidend ist $Δx > c·Δt$.' },
           { t: 'Weil die Tor-Uhren im Garagensystem falsch gehen.', why: 'Die Tor-Uhren sind im Garagensystem korrekt synchronisiert. Nur im Autosystem sind sie nicht synchron – das ist kein Fehler, sondern Relativität der Gleichzeitigkeit.' }
-        ], hint: 'Vergleiche $Δx$ mit der Strecke, die Licht in $Δt$ schafft.', done, onDone: (f, m) => { after(f, m); next(); } })),
+        ], hint: 'Vergleiche $Δx$ mit der Strecke, die Licht in $Δt$ schafft.', done, onDone: () => next() })),
       (done, next) => judgeCard(done, next),
       (done, next) => wrap(numq({ q: 'Wie schnell muss das Auto (Eigenlänge 5 m) **mindestens** fahren, damit es im Garagensystem in die 4-m-Garage passt? Gib $v/c$ an.', label: 'Mindestgeschwindigkeit', unit: '', answer: .6, tol: .006,
         task: SETUP + ' Wie schnell muss das Auto mindestens fahren, damit es im Garagensystem in die Garage passt? Gesucht ist v/c.',
         checks: [{ test: v => Math.abs(v - .8) < .006, msg: 'Bei $0,8\\,c$ passt es sicher – aber geht es auch langsamer?' }, { test: v => Math.abs(v - 1.25) < .01, msg: '1,25 ist $γ_{min} = 5/4$. Jetzt noch $v = c·\\sqrt{1 − 1/γ^2}$.' }, { test: v => Math.abs(v - .2) < .01, msg: '$1 − 4/5$ ist nicht der Weg. Erst $γ$ bestimmen: $γ_{min} = \\frac{5}{4}$.' }, { test: v => Math.abs(v - .8 * 3e8) < 1e6 || Math.abs(v - .6 * 3e8) < 1e6, msg: 'Gefragt ist $v/c$, also eine Zahl ohne Einheit (zum Beispiel 0,5).' }],
         hint: 'Bedingung: $\\frac{5\\,\\text{m}}{γ} ≤ 4\\,\\text{m}$, also $γ ≥ \\frac{5}{4}$. Dann $v = c·\\sqrt{1 − 1/γ^2}$.', solution: '$γ_{min} = \\frac{5}{4}$ ⇒ $v = c·\\sqrt{1 − \\frac{16}{25}} = c·\\sqrt{\\frac{9}{25}} = 0,6\\,c$.',
-        explain: 'Der Regler ist jetzt frei. Stell ihn in der nächsten Frage auf $v_{min}$.', done, onDone: (f, m) => { after(f, m); lockSlider(false); next(); } })),
+        explain: 'Der Regler ist jetzt frei. Stell ihn in der nächsten Frage auf $v_{min}$.', done, onDone: () => { lockSlider(false); next(); } })),
       (done, next) => sliderCard(done, next)
     ];
 
     /** Vorhersage: Urteil vor der Auflösung (kein Richtig oder Falsch) */
     function verdictCard(done, next) {
-      const card = qcard({ q: 'Garage: „Das Auto ist 3 m lang, ich bin 4 m – es **passt**.“ Fahrer: „Die Garage ist 2,4 m lang, ich bin 5 m – es **passt nie**.“ Was ist dein Urteil, bevor das Spiel auflöst?', label: 'Dein Urteil',
+      const card = qcardOwn({ q: 'Garage: „Das Auto ist 3 m lang, ich bin 4 m – es **passt**.“ Fahrer: „Die Garage ist 2,4 m lang, ich bin 5 m – es **passt nie**.“ Was ist dein Urteil, bevor das Spiel auflöst?', label: 'Dein Urteil',
         ctx: { task: SETUP + ' Im Garagensystem ist das Auto 3 m lang (passt in 4 m), im Autosystem ist die Garage 2,4 m lang (passt nie). Vorhersage vor der Auflösung: Passt das Auto in die Garage?', options: Object.values(VERDICTS), lab: false } });
       const opts = h('div', { class: 'opts' });
       const fb = h('div', { class: 'stack-s' });
@@ -378,13 +394,13 @@
           { t: 'Nur die Garage, denn sie ruht schließlich.', why: 'Kein Inertialsystem ist ausgezeichnet. Der Fahrer darf genauso sagen, dass er ruht.' },
           { t: 'Nur der Fahrer, denn sein Auto ist 5 m lang.', why: '5 m ist die Eigenlänge des Autos in seinem System. Die Garage hat ihre Eigenlänge im Garagensystem. Beide Rechnungen sind richtig.' },
           { t: 'Keiner, die Relativitätstheorie widerspricht sich.', why: 'Kein Widerspruch: Die messbaren Ergebnisse (Unfall ja oder nein, was eine Tor-Uhr bei einem Ereignis zeigt) sind in beiden Systemen gleich.' }
-        ], hint: 'Rezept, Schritt 6: Scheinbarer Widerspruch ⇒ such nach der Gleichzeitigkeit.', done, onDone: (f, m) => { after(f, m); next(); } }));
+        ], hint: 'Rezept, Schritt 6: Scheinbarer Widerspruch ⇒ such nach der Gleichzeitigkeit.', done, onDone: () => next() }));
       if (verdict) card.insertBefore(h('div', { class: 'note', html: rich(`Deine Vorhersage war: **${VERDICTS[verdict]}** ${verdict === 'system' ? 'Gute Spur!' : 'Mal sehen, ob du dabei bleibst.'}`) }), card.firstChild);
       return card;
     }
     /** Regler-Auftrag: v auf v_min stellen */
     function sliderCard(done, next) {
-      const card = qcard({ q: 'Stell den Regler auf $v_{min}$ und schau im **Garagensystem** auf die Zeitleiste: E1 und E2 rücken zusammen. Dann prüfen.', label: 'Regler-Auftrag',
+      const card = qcardOwn({ q: 'Stell den Regler auf $v_{min}$ und schau im **Garagensystem** auf die Zeitleiste: E1 und E2 rücken zusammen. Dann prüfen.', label: 'Regler-Auftrag',
         ctx: { task: SETUP + ' Aufgabe mit einem Geschwindigkeitsregler: v so einstellen, dass E1 und E2 im Garagensystem gleichzeitig sind (v_min, bei der das Auto im Garagensystem genau 4 m lang ist).', lab: false } });
       const chk = h('button', { class: 'btn primary', type: 'button' }, 'Einstellung prüfen');
       const fb = h('div', { class: 'stack-s' });
@@ -417,7 +433,12 @@
     }
 
     F = qFlow({
-      label: 'Frage', total: Q.length, solved: solvedN, at, make: (i, done, next) => Q[i](done, next),
+      label: 'Frage', total: Q.length, solved: solvedN, at, make: (i, done, next) => {
+        const el = Q[i](done, next);
+        // Fehlversuche sofort zählen und speichern: Neuladen vor dem Lösen löscht sie nicht
+        if (!done && !el._ownMiss) liveMiss(el, d => { mistakes += d; showTally(); persist(); });
+        return el;
+      },
       save: o => { solvedN = o.n; at = o.at; persist(); lockSlider(sliderLocked()); },
       onAll: (last, fresh) => {
         if (fresh) {

@@ -33,10 +33,11 @@
     const freeBox = h('div', { class: 'sheet lined mission w4-mission stack-s', hidden: true },
       h('h3', {}, 'Freies Spiel'), h('p', { html: rich('Alle Regler frei. Probier extreme Werte: Bei $0,99\\,c$ wird der Sprung riesig, bei $0,1\\,c$ ist fast nichts zu sehen. Die Bilanz geht **immer** auf.') }));
     const ageE = h('div', { class: 'big-num' }), ageZ = h('div', { class: 'big-num' }), phaseEl = h('span', { class: 'pixel red' });
+    const diffEl = h('span', { class: 'pixel red', hidden: true }), jungEl = h('span', { class: 'pixel red', hidden: true }, ' J jünger');
     const cake = h('span', { class: 'w4-cake', hidden: true, html: Sprites.img('w4cake', 3, { alt: 'Geburtstagskuchen' }) });
     const ages = h('div', { class: 'twin-ages' },
-      h('div', { class: 'age-card' }, h('span', { class: 'pixel' }, h('span', { html: Sprites.img('w4cal', 2) }), ' Einstein · bleibt auf der Erde'), ageE),
-      h('div', { class: 'age-card zw' }, h('span', { class: 'pixel' }, h('span', { html: Sprites.img('w4cal', 2) }), ' Zweistein · reist'), ageZ));
+      h('div', { class: 'age-card' }, h('span', { class: 'pixel' }, h('span', { html: Sprites.img('w4cal', 2) }), ' Einstein'), h('small', { class: 'muted w4-sub' }, 'bleibt auf der Erde'), ageE),
+      h('div', { class: 'age-card zw' }, h('span', { class: 'pixel' }, h('span', { html: Sprites.img('w4cal', 2) }), ' Zweistein'), h('small', { class: 'muted w4-sub' }, 'reist'), ageZ));
     const greetBox = h('div', { class: 'note stack-s', hidden: true });
     const stageWrap = h('div', { class: 'twin-wrap' });
     const valBox = h('div', { class: 'sheet stack-s' });
@@ -61,7 +62,7 @@
 
     root.append(
       profSays('Einstein bleibt auf der Erde, Zweistein fliegt zum Stern und zurück. Beide starten mit **20 Jahren**. Die rote Marke zeigt, welcher Moment auf der Erde für Zweistein gerade „**jetzt**“ ist. Pass bei der Umkehr gut auf!', { scale: 2 }),
-      labSplit([tabBar, ages, h('div', { class: 'row' }, phaseEl, cake), stageWrap, greetBox], [controls, missionBox, freeBox, valBox]),
+      labSplit([tabBar, ages, h('div', { class: 'row' }, h('span', { class: 'w4-phase' }, phaseEl, diffEl, jungEl), cake), stageWrap, greetBox], [controls, missionBox, freeBox, valBox]),
       why('**Bilanz aus Zweisteins Sicht** (8 Lj, $0,8\\,c$): Hinflug 6 Jahre Bordzeit, die Erduhr läuft für ihn langsam ⇒ $+\\frac{6}{γ} = +3,6$ J. Bei der Umkehr wechselt er das Inertialsystem, seine Gleichzeitigkeit kippt: „jetzt auf der Erde“ springt um 12,8 J. Rückflug wieder $+3,6$ J. Summe: **20 J** ✓ – genau, was Einstein erlebt. **Bonus-Formel:** Sprung $= \\frac{2·v·L}{c^2}$.<br>Mitschrift: „Während Zweistein beschleunigt, altert für ihn Einstein schneller. Fliegt er mit konstanter Geschwindigkeit, vergeht die Zeit auf der Erde langsamer.“', 'Die Bilanz'),
       why('**Nicht die Beschleunigung bremst die Uhr.** Uhren hängen nur von $v$ ab. Myonen im CERN-Speicherring spüren rund $10^{18}\\,g$ und leben trotzdem genau um den Faktor $γ$ länger. Die Umkehr ist hier sogar unendlich kurz gerechnet – das Ergebnis ändert sich praktisch nicht, wenn sie ein paar Tage dauert. Die Beschleunigung zeigt nur, dass Zweistein das Inertialsystem **wechselt**.', 'Und die Beschleunigung?'));
 
@@ -73,8 +74,8 @@
     const imgs = { rocket: Sprites.canvas('rocket'), earth: Sprites.canvas('earth'), sun: Sprites.canvas('sun') };
     const sprite = (name, cx, cy, s, rot = 0) => {
       const im = imgs[name]; if (!im) return;
-      const c = S.ctx; c.save(); c.translate(cx, cy); if (rot) c.rotate(rot);
-      c.drawImage(im, -im.width * s / 2, -im.height * s / 2, im.width * s, im.height * s); c.restore();
+      const c = S.ctx; c.save(); c.imageSmoothingEnabled = false; c.translate(Math.round(cx), Math.round(cy)); if (rot) c.rotate(rot);
+      c.drawImage(im, -Math.round(im.width * s / 2), -Math.round(im.height * s / 2), im.width * s, im.height * s); c.restore();
     };
     const ease = u => (u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
 
@@ -86,7 +87,10 @@
       return st.nowEarth;
     }
 
-    let prevT = 0;
+    let prevT = 0, deco = 0, wasReunion = false;
+    const timers = new Set();
+    const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); };
+    const flash = (el, cls, ms = 600) => { if (!el || Fx.level() === 'aus') return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); later(() => el.classList.remove(cls), ms); };
     function draw(dt) {
       if (playing) {
         if (jumpT >= 0) {
@@ -94,7 +98,7 @@
           if (jumpT >= JUMP_SEC) { jumpT = -1; jumpDone = true; }
         } else {
           const nt = T + dt * tw.tEarth / 12;
-          if (!jumpDone && T < tw.halfEarth && nt >= tw.halfEarth) { T = tw.halfEarth; jumpT = reduceMotion() ? JUMP_SEC - .01 : 0; Sound.play('stamp'); }
+          if (!jumpDone && T < tw.halfEarth && nt >= tw.halfEarth) { T = tw.halfEarth; jumpT = reduceMotion() ? JUMP_SEC - .01 : 0; Sound.play('w4Turn'); Haptics.buzz(12); flash(ageZ.parentElement, 'w4-wobble'); }
           else T = Math.min(tw.tEarth, nt);
           if (T >= tw.tEarth) { playing = false; syncPlay(); }
         }
@@ -104,7 +108,7 @@
         if (greet && T > prevT) {
           const spd = tw.tEarth / 12; // Erdjahre pro echter Sekunde
           for (const [arr, pan, pitch] of [[gr.toEinstein, -.6, 1], [gr.toZweistein, .6, 1.335]]) {
-            for (const g of arr) if (g.recvEarthTime > prevT && g.recvEarthTime <= T) Sound.play('w4Greet', { pan, pitch, force: true, when: Math.max(0, (g.recvEarthTime - prevT) / spd - dt) });
+            for (const g of arr) if (g.recvEarthTime > prevT + 1e-9 && g.recvEarthTime <= T + 1e-9) { Sound.play('w4Greet', { pan, pitch, force: true, when: Math.max(0, (g.recvEarthTime - prevT) / spd - dt) }); flash(arr === gr.toEinstein ? ageE.parentElement : ageZ.parentElement, 'w4-pulse', 350); }
           }
         }
         prevT = T;
@@ -114,16 +118,23 @@
       c.fillStyle = cols.paper; c.fillRect(0, 0, W, H);
       const st = KKLink.twinState({ L0: L, beta }, T);
       const tau = st.tau;
+      const flying = playing && jumpT < 0 && T > 0 && T < tw.tEarth;
+      if (flying && Fx.level() !== 'aus') deco += dt;
 
       /* Raum-Band */
       const bandH = Math.max(74, H * .32);
       c.fillStyle = '#141a33'; c.beginPath(); if (c.roundRect) c.roundRect(8, 8, W - 16, bandH, 7); else c.rect(8, 8, W - 16, bandH); c.fill();
-      for (let k = 0; k < 24; k++) { const sy = 8 + (k * 41 + 7) % bandH; if (sy < 30 || sy > bandH - 12) continue; c.fillStyle = '#fff6c9'; c.fillRect(8 + (k * 67 + 13) % (W - 16), sy, 2, 2); } // keine Sterne hinter den Beschriftungen
+      const sdir = st.out ? -1 : 1;
+      for (let k = 0; k < 24; k++) { const sy = 8 + (k * 41 + 7) % bandH; if (sy < 30 || sy > bandH - 12) continue; const near = k % 2, off = flying ? Math.round(deco * (near ? 26 : 12) * beta) * sdir : 0; c.fillStyle = '#fff6c9'; c.fillRect(8 + (((k * 67 + 13 + off) % (W - 16)) + (W - 16)) % (W - 16), sy, 2, 2); }
+      c.strokeStyle = cols.ink; c.lineWidth = 2; c.beginPath(); if (c.roundRect) c.roundRect(8, 8, W - 16, bandH, 7); else c.rect(8, 8, W - 16, bandH); c.stroke(); // Weltraum-Fenster mit Rahmen // keine Sterne hinter den Beschriftungen
       const xa = 36, xb = W - 36, ky = 8 + bandH * .58;
       const PX = x => xa + (x / L) * (xb - xa);
       const s = W > 520 ? 3 : 2;
       sprite('earth', xa, ky, s); sprite('sun', xb, ky, s);
-      sprite('rocket', PX(st.x), ky - 16, s - .5 < 1.5 ? 1.5 : s - .5, st.out ? Math.PI / 2 : -Math.PI / 2);
+      const rx = Math.round(PX(st.x));
+      // Deko-Ebene (liest nur den Zustand): Bewegungslinien ab 0,6 c und Parallax-Sterne, nur im Flug
+      if (flying && beta >= .6) { c.fillStyle = '#c3d0ff'; const dirx = st.out ? -1 : 1; for (let k = 0; k < 3; k++) { const ly = ky - 16 + (k - 1) * 8, len = 8 + ((Math.floor(deco * 12) + k) % 3) * 6; c.fillRect(rx + dirx * (10 + k * 3) - (dirx < 0 ? len : 0), ly, len, 2); } }
+      sprite('rocket', rx, ky - 16, 2, st.out ? Math.PI / 2 : -Math.PI / 2);
       c.font = '12px "Patrick Hand", cursive'; c.fillStyle = '#c3d0ff';
       c.fillText('Erde', xa - 12, 8 + bandH - 8);
       c.textAlign = 'right'; c.fillText(`Stern · ${fmt(L, 1)} Lj`, xb + 14, 8 + bandH - 8); c.textAlign = 'left';
@@ -131,12 +142,12 @@
       c.fillText(`v = ${fmt(beta, 3)} c   γ = ${fmt(tw.gamma, 3)}`, 16, 24);
       if (greet) {
         // Bonus: Einsteins Grüße (nach rechts) und Zweisteins Grüße (nach links) als Lichtpunkte
-        c.fillStyle = '#ffd34d';
-        for (const g of gr.toZweistein) if (T >= g.sent && T < g.recvEarthTime) { c.beginPath(); c.arc(PX(T - g.sent), ky + 14, 3.2, 0, Math.PI * 2); c.fill(); }
-        c.fillStyle = '#a8e6ff';
+        // Photonen: leuchtendes 4×4-Pixel mit Schweif aus drei verblassenden Pixeln (Deko auf der Position der Simulation)
+        const photon = (x, y, col, dir) => { x = Math.round(x); y = Math.round(y); c.fillStyle = col; for (let k = 1; k <= 3; k++) { c.globalAlpha = .5 - k * .12; c.fillRect(x - dir * (k * 5 + 2), y, 4, 4); } c.globalAlpha = 1; c.fillRect(x - 2, y - 2, 4, 4); c.fillStyle = '#ffffff'; c.fillRect(x - 1, y - 1, 2, 2); };
+        for (const g of gr.toZweistein) if (T >= g.sent && T < g.recvEarthTime) photon(PX(T - g.sent), ky + 14, '#ffd34d', -1);
         for (const g of gr.toEinstein) if (T >= g.sentEarthTime && T < g.recvEarthTime) {
           const x0 = KKLink.twinState({ L0: L, beta }, g.sentEarthTime).x;
-          c.beginPath(); c.arc(PX(x0 - (T - g.sentEarthTime)), ky + 22, 3.2, 0, Math.PI * 2); c.fill();
+          photon(PX(x0 - (T - g.sentEarthTime)), ky + 22, '#a8e6ff', 1);
         }
       }
 
@@ -188,10 +199,13 @@
       c.fillStyle = cols.red; c.beginPath(); c.arc(TX(tau), yZ, 6, 0, Math.PI * 2); c.fill();
 
       /* Bilanz-Zeile */
-      c.font = '13px "STIX Two Text", serif'; c.fillStyle = cols.text;
+      c.fillStyle = cols.text;
       const by = Math.max(yZ + 38, H - 28);
       const leg = tw.legEarthSeen;
-      c.fillText(`Zweisteins Bilanz: ${W4.num(leg, 2)} + ${W4.num(tw.jump, 2)} + ${W4.num(leg, 2)} = ${W4.num(tw.balance, 2)} J (Erde: ${W4.num(tw.tEarth, 2)} J)`, 10, by);
+      const bil = `Zweisteins Bilanz: ${W4.num(leg, 2)} + ${W4.num(tw.jump, 2)} + ${W4.num(leg, 2)} = ${W4.num(tw.balance, 2)} J (Erde: ${W4.num(tw.tEarth, 2)} J)`;
+      let fs = 13; c.font = `${fs}px "STIX Two Text", serif`;
+      while (fs > 9 && c.measureText(bil).width > W - 20) { fs--; c.font = `${fs}px "STIX Two Text", serif`; }   // lange Zahlen: Schrift kleiner statt abgeschnitten
+      c.fillText(bil, 10, by);
       c.font = '12px "Patrick Hand", cursive'; c.fillStyle = cols.pencil;
       c.fillText(W < 480 ? 'rote Marke: „jetzt auf der Erde“ laut Zweistein' : 'rote Marke: „jetzt auf der Erde“ laut Zweistein · Leisten in Jahren', 10, Math.min(H - 4, by + 17));
 
@@ -204,8 +218,17 @@
       ageE.textContent = `${W4.num(AGE0 + T, 1)} J`;
       ageZ.textContent = `${W4.num(AGE0 + st.tau, 1)} J`;
       const reunion = T >= tw.tEarth;
-      phaseEl.textContent = jumpT >= 0 ? 'Umkehr: Zweisteins Gleichzeitigkeit kippt!' : T <= 0 ? 'Abschied' : reunion ? `Wiedersehen: Zweistein ist ${W4.num(tw.diff, 1)} J jünger` : T < tw.halfEarth ? 'Hinflug' : 'Rückflug';
+      phaseEl.textContent = jumpT >= 0 ? 'Umkehr: Zweisteins Gleichzeitigkeit kippt!' : T <= 0 ? 'Abschied' : reunion ? 'Wiedersehen: Zweistein ist ' : T < tw.halfEarth ? 'Hinflug' : 'Rückflug';
+      diffEl.hidden = !reunion || jumpT >= 0;
+      jungEl.hidden = diffEl.hidden;
       cake.hidden = !reunion;
+      if (reunion && !wasReunion) {
+        // Wiedersehen (Deko): Kuchen poppt, Funken, Klang; der Unterschied zählt kurz hoch
+        Sound.play('w4Reunion'); Haptics.buzz(12); flash(cake, 'w4-pop', 700);
+        Particles.at(cake, 'spark', 10);
+        Fx.countUp(diffEl, 0, tw.diff, { ms: 700, fmt: v => W4.num(v, 1) });
+      }
+      wasReunion = reunion;
       if (greet) {
         const z = gr.receivedByZweistein(T), e = gr.receivedByEinstein(T);
         const zOut = gr.receivedByZweistein(Math.min(T, tw.halfEarth));
@@ -260,13 +283,15 @@
       Store.save();
     }
     const showTally = () => W4.tally(tally, mistakes);
+    // eigene Karten zählen ihre Fehlversuche selbst (sofort), Standardkarten über liveMiss
+    const qcardOwn = o => { const c = qcard(o); c._ownMiss = true; return c; };
     const wrap = card => askCtx(card, { lab: false }, false);
-    const after = m => { mistakes += m; showTally(); };
+    const addMiss = n => { mistakes += n; showTally(); };
     const TRIP8 = SETUP + ' Hier: L = 8 Lj, v = 0,8 c (γ = 5/3), also 20 Jahre Erdzeit und 12 Jahre Bordzeit.';
 
     /** Regler-Auftrag mit Prüfknopf */
     function sliderCard({ q, label, task, test, okMsg, badMsg, hint }, done, next) {
-      const card = qcard({ q, label, ctx: { task, lab: false } });
+      const card = qcardOwn({ q, label, ctx: { task, lab: false } });
       const chk = h('button', { class: 'btn primary', type: 'button' }, 'Einstellung prüfen');
       const fb = h('div', { class: 'stack-s' });
       card.add(h('div', { class: 'row' }, chk), fb);
@@ -286,7 +311,7 @@
           fb.append(feedback(true, { title: 'Richtig eingestellt!', body: okMsg(false) }));
           next();
         } else {
-          after(1); persist();
+          addMiss(1); persist();
           stamp(card, false);
           askTry(card, said, false, { feedback: plain(badMsg()) + ' Tipp: ' + plain(hint) });
           fb.append(feedback(false, { title: 'Noch nicht.', reason: badMsg(), hint }));
@@ -300,19 +325,19 @@
         task: SETUP + ' Hier: L = 8 Lj, v = 0,8 c (γ = 5/3). Wie viele Jahre ist Zweistein beim Wiedersehen jünger als Einstein?',
         checks: [{ test: v => Math.abs(v - 12) < .1, msg: '12 Jahre zählt Zweisteins Borduhr für die ganze Reise. Gefragt ist der Unterschied zu Einstein.' }, { test: v => Math.abs(v - 20) < .1, msg: '20 Jahre vergehen auf der Erde. Gefragt ist der Unterschied.' }, { test: v => Math.abs(v - 40 / 3) < .1, msg: 'Das wäre $20·(γ − 1)$. Richtig: $20·(1 − 1/γ)$.' }, { test: v => Math.abs(v - 32) < .1 || Math.abs(v - 40) < .1, msg: 'Das ist ein Alter beim Wiedersehen. Gefragt ist der Unterschied der beiden Alter.' }],
         hint: 'Lies beide Altersanzeigen beim Wiedersehen ab: Einstein 40, Zweistein …', solution: '$t_{Erde}·(1 − \\frac{1}{γ}) = 20·(1 − \\frac{3}{5}) = 8$ Jahre (40 gegen 32).',
-        explain: 'Einstein ist 40, Zweistein 32. Das ist ein messbares Ergebnis, darin stimmen alle Systeme überein.', done, onDone: (f, m) => { after(m); next(); } })),
+        explain: 'Einstein ist 40, Zweistein 32. Das ist ein messbares Ergebnis, darin stimmen alle Systeme überein.', done, onDone: () => next() })),
       (done, next) => wrap(numq({ q: 'Die rote Marke auf Einsteins Leiste zeigt, welcher Moment auf der Erde für Zweistein gerade „jetzt“ ist. Um wie viele Jahre springt sie bei der Umkehr?', label: 'Der Sprung', unit: 'Jahre', answer: 12.8, tol: .13,
         task: TRIP8 + ' Für Zweistein geht die Erduhr auf Hin- und Rückflug langsam: In 6 Jahren Bordzeit vergehen laut ihm auf der Erde je 6/γ = 3,6 Jahre. Vor der Umkehr ist für ihn „jetzt auf der Erde“ 3,6 Jahre nach dem Start, gleich danach 16,4 Jahre. Um wie viele Jahre springt „jetzt auf der Erde“ für Zweistein bei der Umkehr?',
         checks: [{ test: v => Math.abs(v - 6.4) < .07, msg: 'Das ist nur die halbe Wahrheit: Bei der Umkehr kippt die Gleichzeitigkeit von der einen auf die andere Seite. Lies die Marke vor (3,6 J) und nach der Umkehr (16,4 J) ab.' }, { test: v => Math.abs(v - 16.4) < .1, msg: '16,4 J ist der Stand **nach** dem Sprung. Gefragt ist die Differenz zu vorher (3,6 J).' }, { test: v => Math.abs(v - 8) < .1, msg: '8 J ist der Altersunterschied, nicht der Sprung.' }, { test: v => Math.abs(v - 3.6) < .05, msg: '3,6 J ist der Stand **vor** dem Sprung. Gefragt ist, um wie viel er springt.' }],
         hint: 'Lies die rote Marke vor der Umkehr (3,6 J) und gleich danach ab.', solution: '$Δt_{Sprung} = 16,4\\,\\text{J} − 3,6\\,\\text{J} = 12,8$ J. Bilanz: $3,6 + 12,8 + 3,6 = 20$ ✓.',
-        explain: 'Vorher ist für Zweistein „jetzt auf der Erde“ 3,6 J, danach 16,4 J. Bilanz: $3,6 + 12,8 + 3,6 = 20$ J ✓ – genau Einsteins 20 Jahre. **Bonus-Formel:** $\\frac{2·v·L}{c^2} = 2·0,8·8 = 12,8$ J.', done, onDone: (f, m) => { after(m); next(); } })),
+        explain: 'Vorher ist für Zweistein „jetzt auf der Erde“ 3,6 J, danach 16,4 J. Bilanz: $3,6 + 12,8 + 3,6 = 20$ J ✓ – genau Einsteins 20 Jahre. **Bonus-Formel:** $\\frac{2·v·L}{c^2} = 2·0,8·8 = 12,8$ J.', done, onDone: () => next() })),
       (done, next) => wrap(mcq({ q: 'In dieser Animation dauert die Umkehr 0 Sekunden. Was würde sich am Altersunterschied ändern, wenn die Umkehr ein paar Tage dauert?', label: 'Und die Beschleunigung?',
         task: TRIP8 + ' Die Umkehr ist hier sofort (ohne Dauer) gerechnet. Was würde sich am Altersunterschied von 8 Jahren ändern, wenn das Bremsen und Wenden ein paar Tage dauert?',
         opts: [
           { t: 'Praktisch nichts: Der Unterschied entsteht in den Flugphasen.', ok: true, why: 'Genau. Uhren hängen nur von $v$ ab (Myonen im Speicherring: riesige Beschleunigung, Lebensdauer genau um den Faktor $γ$ länger). Die 8 Jahre sammeln sich in den langen Flugphasen mit $0,8\\,c$. Die Umkehr zeigt nur, dass Zweistein das Inertialsystem wechselt.' },
           { t: 'Viel: Erst die Beschleunigung bei der Umkehr macht Zweisteins Uhr langsam.', why: 'Das ist die klassische Fehlvorstellung. Beschleunigung bremst keine Uhr – sie zeigt nur an, wer das Inertialsystem wechselt.' },
           { t: 'Zweistein wäre älter, weil er länger beschleunigt wird.', why: 'Die Beschleunigung ändert den Gang einer Uhr nicht. Ein paar Tage Umkehr fallen gegen 20 Jahre Reise kaum ins Gewicht.' }
-        ], hint: 'Denk an die Myonen im Speicherring: Was bestimmt, wie schnell eine Uhr geht?', done, onDone: (f, m) => { after(m); next(); } })),
+        ], hint: 'Denk an die Myonen im Speicherring: Was bestimmt, wie schnell eine Uhr geht?', done, onDone: () => next() })),
       (done, next) => sliderCard({
         q: 'Stell $v$ so ein, dass Zweistein während der Reise **nur halb so viel** altert wie Einstein. (Entfernung fest: 8 Lj)', label: 'Regler: halb so alt',
         task: SETUP + ' Hier: L = 8 Lj, v ist mit einem Regler einstellbar. Aufgabe: v so einstellen, dass Zweisteins Bordzeit für die ganze Reise genau halb so groß ist wie die Erdzeit.',
@@ -345,7 +370,12 @@
     valBox.after(bonusBox);
 
     F = qFlow({
-      label: 'Frage', total: Q.length, solved: solvedN, at, make: (i, done, next) => Q[i](done, next),
+      label: 'Frage', total: Q.length, solved: solvedN, at, make: (i, done, next) => {
+        const el = Q[i](done, next);
+        // Fehlversuche sofort zählen und speichern: Neuladen vor dem Lösen löscht sie nicht
+        if (!done && !el._ownMiss) liveMiss(el, d => { mistakes += d; showTally(); persist(); });
+        return el;
+      },
       save: o => { solvedN = o.n; at = o.at; persist(); applyLock(); renderAll(false); },
       onAll: (last, fresh) => {
         if (fresh) {
@@ -382,6 +412,6 @@
     const stopLoop = loop(dt => draw(dt));
     showTally();
     setupMode();
-    return () => { stopLoop(); S.dispose(); themeObs.disconnect(); if (mq && mq.removeEventListener) mq.removeEventListener('change', readCols); };
+    return () => { stopLoop(); timers.forEach(clearTimeout); timers.clear(); S.dispose(); themeObs.disconnect(); if (mq && mq.removeEventListener) mq.removeEventListener('change', readCols); };
   });
 })();
