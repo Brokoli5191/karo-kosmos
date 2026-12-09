@@ -100,3 +100,8 @@ Sound.register('w1Fringe', K => { K.tone(1760, 0, .02, { type: 'square', v: .35,
 Sound.register('w1Splash', K => { K.noise(0, .32, { type: 'lowpass', f: 1400, f2: 300, v: .8, a: .02 }); K.noise(.06, .2, { f: 2400, f2: 900, q: 2, v: .35 }); }, { cls: 'phys' });
 Sound.register('w1Arrive', K => { K.tone(784, 0, .6, { type: 'sine', v: .5 }); K.tone(784 * 2.76, 0, .25, { type: 'sine', v: .12 }); }, { cls: 'phys', vary: false });
 }
+
+/* Textkorrekturen für schon gespeicherte Fehlerheft-Einträge (API §12) */
+if (typeof Fehlerheft !== 'undefined') Fehlerheft.correct('w1', [
+  ['Kein Körper und kein Signal erreicht oder überschreitet die Geschwindigkeit $c$.', 'Kein Signal ist schneller als $c$, und kein Körper mit Masse erreicht $c$.']
+]);

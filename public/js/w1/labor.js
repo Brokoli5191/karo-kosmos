@@ -325,7 +325,7 @@
       const lamChips = h('div', { class: 'seg', role: 'group', 'aria-label': 'Lichtquelle' });
       [550, 633].forEach(l => {
         const b = h('button', { class: 'chip', 'aria-pressed': String(l === lam) }, l === 550 ? 'Lampe 550 nm' : 'Laser 633 nm');
-        b.addEventListener('click', () => { lam = l; $$('.chip', lamChips).forEach(c => c.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); upd(); });
+        b.addEventListener('click', () => { lam = l; lastF = Math.floor(N()); $$('.chip', lamChips).forEach(c => c.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); upd(); });
         lamChips.append(b);
       });
       const sl = slider({ id: 'lab-dx', label: 'Verschiebung $Δx$ von Spiegel 1', min: 0, max: 1650, step: 5, value: 0, show: v => fmt(v, 0) + ' nm', oninput: v => { dx = v; upd(); } });
@@ -344,9 +344,9 @@
       let lastF = Math.floor(N());
       const stop = loop(d => {
         t += d;
-        // Jeder Streifen, der an der Marke vorbeiwandert, ist ein Tick (mitzählbar); große Sprünge höchstens 4 Ticks
+        // Jeder Streifen, der an der Marke vorbeiwandert, ist ein Tick (mitzählbar); auch bei Sprüngen (höchstens 6 im Reglerbereich); ein Quellenwechsel setzt den Zähler nur neu
         const f = Math.floor(N());
-        if (f !== lastF) { const k = Math.min(4, Math.abs(f - lastF)); for (let i = 0; i < k; i++) Sound.play('w1Fringe', { when: i * .07, force: true }); lastF = f; }
+        if (f !== lastF) { const k = Math.abs(f - lastF); for (let i = 0; i < k; i++) Sound.play('w1Fringe', { when: i * .07, force: true }); lastF = f; }
         drawApparatus(S, { beams: true, time: t, mirrorShift: dx / 40, laser: lam === 633, rgb: LAM[lam].rgb.join(',') });
         drawFringes(Fc, N(), LAM[lam].rgb, `${fmt(N(), 2)} Streifen`);
       });

@@ -127,3 +127,23 @@ test('Labor-Bauteile: die Kachel-Regel trifft nicht das Punkte-Kästchen der Sch
   assert.ok(!/(^|[,}]\s*)\.part(?!:not\(\.pbox\))[\s{.:]/m.test(css), 'ungebundene .part-Regel gefunden');
   assert.match(css, /\.part:not\(\.pbox\):where\(#app\[data-world="w1"\] \.part, body > \.part\) \{/); // auf W1 beschränkt, der Geist am body bleibt erfasst
 });
+
+/* ---------- Release 2.0: Inhaltskorrekturen ---------- */
+test('w4-02 (Welt 1): Ablenker nennt Lichtsignal nicht mehr als unmöglich, Fehlerheft-Korrektur angemeldet', () => {
+  const src = fs.readFileSync(new URL('../public/js/w1/boss.js', import.meta.url), 'utf8');
+  assert.ok(!src.includes('erreicht oder überschreitet die Geschwindigkeit'), 'alter Ablenker steht noch da');
+  assert.ok(src.includes('Kein Signal ist schneller als $c$, und kein Körper mit Masse erreicht $c$.'));
+  const w1 = fs.readFileSync(new URL('../public/js/w1/w1.js', import.meta.url), 'utf8');
+  assert.match(w1, /Fehlerheft\.correct\('w1', \[\s*\['Kein Körper und kein Signal erreicht oder überschreitet die Geschwindigkeit \$c\$\.', 'Kein Signal ist schneller als \$c\$, und kein Körper mit Masse erreicht \$c\$\.'\]/);
+});
+
+test('w12-04/w12-05: Streifen-Ticks zählen Sprünge voll, Quellenwechsel setzt nur den Zähler neu', () => {
+  const src = fs.readFileSync(new URL('../public/js/w1/labor.js', import.meta.url), 'utf8');
+  assert.ok(!/Math\.min\(4, Math\.abs\(f - lastF\)\)/.test(src), 'Tick-Kappung bei 4 noch da');
+  assert.match(src, /const k = Math\.abs\(f - lastF\);/);
+  assert.match(src, /lam = l; lastF = Math\.floor\(N\(\)\);/);
+  // Rechnung: Sprung 1650 nm -> 0 sind 6 Streifen (550 nm), 5 (633 nm); Quellenwechsel bei 275 nm ändert floor, ohne dass ein Streifen wandert
+  assert.equal(Math.floor(2 * 1650 / 550), 6);
+  assert.equal(Math.floor(2 * 1650 / 633), 5);
+  assert.notEqual(Math.floor(2 * 275 / 550), Math.floor(2 * 275 / 633));
+});
