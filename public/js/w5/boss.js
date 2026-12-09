@@ -153,6 +153,12 @@
   const REPEAT = MC.filter(m => m.world !== 'w5').length + CALC.filter(c => c.world !== 'w5').length * 2; // 7
   W5Data.boss = { MC, CALC, DERIVATION, EXPLAIN, GRADES, TOTAL, REPEAT };
 
+  /* Wiederholung (Welt 10): Teil A, B und D mit world 'w5' (sie tragen schon world/mode, mode = Quellmodus).
+     Die Wiederholungsaufgaben aus Welt 1 bis 4 melden ihre eigenen Welten. Teil C bleibt hier: Dieselbe Herleitung
+     steht im Herleitungs-Puzzle, und Teil C der Generalprobe nimmt Herleitungen aus Welt 1 und 2. */
+  const own = x => x.world === 'w5';
+  if (typeof registerReview === 'function') registerReview('w5', { mcq: MC.filter(own), num: CALC.filter(own), explain: EXPLAIN.filter(own) });
+
   /** Wiederholungs-Ziel für „Zum Wiederholen“ (fehlt eine Welt, fällt der Knopf weg) */
   function target(world, mode) {
     const w = WORLDS[world];

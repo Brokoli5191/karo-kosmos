@@ -14,87 +14,92 @@
   const D = KKDop;
   const MAIN = { beta: .8, k: 3, L: 8, bt: '0,8' };
 
-  /** Fragen; TR = Reise der Transferaufgabe. hide = was der Film verbirgt, solange die Frage offen ist
+  /** Fragen (makeSteps(TR), TR = Reise der Transferaufgabe). hide = was der Film verbirgt, solange die Frage offen ist
       (und schon bei den Fragen davor derselben Reise; lockPlay = Vorhersage, gibt nur die unter free genannten Teile nach der Antwort frei):
       'k' Dopplerfaktor, 'zMarks'/'zCount' Empfang bei Zweistein, 'eMarks'/'eCount' Empfang bei Einstein,
       'see' Zeitpunkt, an dem Einstein die Umkehr sieht, 'zTurn' Umkehr auf Zweisteins Uhr. */
+  const Z = ['zMarks', 'zCount'], E = ['eMarks', 'eCount'];
+  /** Hauptreise (0,8 c, 8 Lj): feste Fragen, in jedem Durchgang dieselben Objekte. m = Quellmodus: Die Frage nennt Rate,
+      Dauer bzw. Entfernung selbst und kommt in den Wiederholungs-Pool (Welt 10). Ohne m: Vorhersage vor dem Abspielen und
+      die Deutung der Zählung (setzt „ein Gruß pro eigenem Jahr“ voraus, das nur im Modus steht). */
+  const MAIN_STEPS = [
+    { kind: 'num', trip: 'main', m: 'gruss', hide: ['k'],
+      q: 'Zweistein fliegt mit $v = 0{,}8·c$ zum Stern und zurück. Wie groß ist der Dopplerfaktor $k = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$?',
+      task: 'Zwillinge: Zweistein fliegt mit v = 0,8·c zu einem Stern in 8 Lichtjahren Entfernung und zurück, Einstein bleibt auf der Erde. Wie groß ist der Dopplerfaktor k = √((1 + v/c)/(1 − v/c))?',
+      unit: '', answer: 3, rel: .01,
+      checks: [
+        { test: x => Math.abs(x - 9) < .1, msg: '9 ist erst $\\frac{1{,}8}{0{,}2}$, die Wurzel fehlt noch.' },
+        { test: x => Math.abs(x - 1 / 3) < .01, msg: '$\\frac{1}{3}$ ist der Kehrwert. $k = \\sqrt{\\frac{1{,}8}{0{,}2}}$ ist größer als 1.' },
+        { test: x => Math.abs(x - 5 / 3) < .02, msg: '$\\frac{5}{3}$ ist $γ$. Der Dopplerfaktor ist $k = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$.' }
+      ], hint: 'Setz $\\frac{v}{c} = 0{,}8$ ein: erst den Bruch, dann die Wurzel.',
+      solution: '$k = \\sqrt{\\frac{1 + v/c}{1 − v/c}} = \\sqrt{\\frac{1{,}8}{0{,}2}} = 3$' },
+    { kind: 'mcq', trip: 'main', hide: Z, free: [], lockPlay: true,
+      q: 'Auf dem Hinflug entfernen sich die Zwillinge mit $0{,}8·c$ voneinander ($k = 3$). Einstein schickt pro Jahr seiner Zeit einen Lichtgruß. Wie oft kommt bei Zweistein einer an, gemessen mit Zweisteins eigener Uhr? Sag es vorher, abspielen kannst du danach.',
+      task: 'Zwillinge: Zweistein fliegt mit 0,8·c von der Erde weg (Dopplerfaktor k = 3). Einstein bleibt auf der Erde und schickt pro Jahr seiner Zeit einen Lichtgruß hinterher. Wie oft kommt bei Zweistein ein Gruß an, gemessen mit Zweisteins eigener Uhr?',
+      opts: [
+        { t: 'Alle 3 Jahre einer, der Takt wird durch $k$ geteilt.', ok: true, why: 'Genau: Ein Gruß pro Jahr ist eine Frequenz. Beim Entfernen kommt sie geteilt durch $k = 3$ an.' },
+        { t: 'Jedes Jahr einer, Licht ist ja immer gleich schnell.', why: 'Das Licht ist gleich schnell, aber Zweistein fliegt davon: Jeder Gruß muss weiter laufen als der vorige. Darum kommen sie seltener an.' },
+        { t: 'Drei pro Jahr, weil Zweisteins Uhr langsamer geht.', why: 'Beim Entfernen kommen die Grüße seltener an, nicht öfter: Frequenz geteilt durch $k = 3$. Drei pro Jahr gibt es erst auf dem Rückflug.' }
+      ], hint: 'Ein Gruß pro Jahr ist eine Frequenz. Was macht der Dopplereffekt beim Entfernen mit einer Frequenz?',
+      after: 'Spiel den Flug jetzt ab. Die roten Marken auf Zweisteins Zeitleiste und seinen Zähler siehst du, sobald du die beiden nächsten Fragen beantwortet hast: Dann prüfst du deine Vorhersage auch dort.' },
+    { kind: 'num', trip: 'main', m: 'gruss', hide: Z,
+      q: 'Der Hinflug dauert für Zweistein 6 Jahre (Bordzeit), und er empfängt dabei alle 3 Jahre einen Gruß von Einstein. Wie viele Grüße von Einstein empfängt er auf dem Hinflug?',
+      task: 'Zwillinge: Zweistein fliegt mit 0,8·c von der Erde weg, der Hinflug dauert für ihn 6 Jahre Bordzeit. Einstein auf der Erde schickt pro Jahr seiner Zeit einen Lichtgruß; bei Zweistein kommt auf dem Hinflug alle 3 Jahre (Bordzeit) einer an. Wie viele Grüße empfängt Zweistein auf dem Hinflug?',
+      unit: 'Grüße', answer: 2, tol: .01,
+      checks: [
+        { test: x => Math.abs(x - 6) < .01, msg: 'Einer pro Jahr wäre ohne Dopplereffekt. Beim Entfernen kommt nur alle 3 Jahre einer an.' },
+        { test: x => Math.abs(x - 18) < .01, msg: '3 pro Jahr gilt erst beim Rückflug, wenn sie sich nähern.' }
+      ], hint: 'Anzahl = Bordzeit : Abstand zwischen zwei Grüßen.',
+      solution: 'Anzahl $= \\frac{6\\,\\text{J}}{3\\,\\text{J}} = 2$ Grüße (bei 3 und 6 Jahren Bordzeit).' },
+    { kind: 'num', trip: 'main', m: 'gruss', hide: Z,
+      q: 'Auf dem Rückflug nähern sich die Zwillinge mit $0{,}8·c$ ($k = 3$). Zweistein empfängt jetzt 3 Grüße pro Jahr seiner Zeit, und der Rückflug dauert für ihn 6 Jahre. Wie viele Grüße empfängt er auf dem Rückflug?',
+      task: 'Zwillinge: Auf dem Rückflug nähert sich Zweistein der Erde mit 0,8·c (Dopplerfaktor k = 3). Er empfängt jetzt 3 Lichtgrüße von Einstein pro Jahr seiner Bordzeit, und der Rückflug dauert für ihn 6 Jahre. Wie viele Grüße empfängt er auf dem Rückflug?',
+      unit: 'Grüße', answer: 18, tol: .01,
+      checks: [
+        { test: x => Math.abs(x - 2) < .01, msg: 'Alle 3 Jahre einer galt beim Entfernen. Jetzt nähern sie sich: 3 pro Jahr.' },
+        { test: x => Math.abs(x - 6) < .01, msg: 'Einer pro Jahr wäre ohne Dopplereffekt. Beim Nähern kommen 3 pro Jahr an.' }
+      ], hint: 'Anzahl = Bordzeit · Grüße pro Jahr.',
+      solution: 'Anzahl $= 6\\,\\text{J}·3\\,\\frac{1}{\\text{J}} = 18$ Grüße. Zusammen mit dem Hinflug: $2 + 18 = 20$, genau Einsteins 20 Geburtstage.' },
+    { kind: 'num', trip: 'main', m: 'gruss', hide: ['see', ...E],
+      q: 'Zweistein kehrt am Stern (8 Lichtjahre von der Erde) nach 10 Jahren Erdzeit um. Nach wie vielen Jahren Erdzeit **sieht** Einstein die Umkehr?',
+      task: 'Zwillinge: Zweistein kehrt an einem Stern, 8 Lichtjahre von der Erde entfernt, nach 10 Jahren Erdzeit um. Nach wie vielen Jahren Erdzeit sieht Einstein auf der Erde die Umkehr? Licht braucht 1 Jahr pro Lichtjahr.',
+      unit: 'Jahre', answer: 18, tol: .01,
+      checks: [
+        { test: x => Math.abs(x - 10) < .01, msg: 'Bei 10 Jahren kehrt Zweistein um. Das Licht davon braucht noch 8 Jahre bis zur Erde.' },
+        { test: x => Math.abs(x - 20) < .01, msg: '20 Jahre ist das Wiedersehen. Die Umkehr sieht Einstein früher, sobald ihr Licht ankommt.' },
+        { test: x => Math.abs(x - 8) < .01, msg: '8 Jahre braucht nur das Licht. Dazu kommen die 10 Jahre bis zur Umkehr.' }
+      ], hint: 'Umkehrzeitpunkt plus Lichtlaufzeit vom Stern zur Erde.',
+      solution: '$t = 10\\,\\text{J} + \\frac{8\\,\\text{Lj}}{c} = 10\\,\\text{J} + 8\\,\\text{J} = 18$ Jahre Erdzeit' },
+    { kind: 'num', trip: 'main', m: 'gruss', hide: E,
+      q: 'Bis Einstein die Umkehr sieht (nach 18 Jahren Erdzeit), kommt Zweisteins Licht von einer Quelle, die sich entfernt ($k = 3$): einer pro 3 Jahre Erdzeit. Wie viele Grüße von Zweistein hat Einstein nach 18 Jahren?',
+      task: 'Zwillinge: Zweistein schickt pro Jahr seiner Bordzeit einen Lichtgruß zur Erde. Bis Einstein die Umkehr sieht (nach 18 Jahren Erdzeit), kommt Zweisteins Licht von einer Quelle, die sich mit 0,8·c entfernt (Dopplerfaktor k = 3): ein Gruß pro 3 Jahre Erdzeit. Wie viele Grüße von Zweistein hat Einstein nach 18 Jahren?',
+      unit: 'Grüße', answer: 6, tol: .01,
+      checks: [
+        { test: x => Math.abs(x - 18) < .01, msg: 'Einer pro Jahr wäre ohne Dopplereffekt. Solange Einstein Zweistein wegfliegen sieht, kommt nur alle 3 Jahre einer an.' },
+        { test: x => Math.abs(x - 54) < .01, msg: '3 pro Jahr gilt erst, wenn Einstein die Rückkehr sieht.' }
+      ], hint: 'Anzahl = Erdzeit : Abstand zwischen zwei Grüßen.',
+      solution: 'Anzahl $= \\frac{18\\,\\text{J}}{3\\,\\text{J}} = 6$ Grüße (bei 3, 6, 9, 12, 15 und 18 Jahren).' },
+    { kind: 'num', trip: 'main', m: 'gruss', hide: E,
+      q: 'In den letzten 2 Jahren (Erdzeit 18 bis 20) sieht Einstein Zweistein näher kommen und empfängt 3 Grüße pro Jahr. Bis Jahr 18 waren es 6 Grüße. Wie viele Grüße von Zweistein erhält Einstein insgesamt?',
+      task: 'Zwillinge: Bis Jahr 18 (Erdzeit) hat Einstein 6 Lichtgrüße von Zweistein erhalten. In den letzten 2 Jahren bis zum Wiedersehen nach 20 Jahren sieht er Zweistein mit 0,8·c näher kommen und empfängt 3 Grüße pro Jahr. Wie viele Grüße erhält Einstein insgesamt?',
+      unit: 'Grüße', answer: 12, tol: .01,
+      checks: [
+        { test: x => Math.abs(x - 6) < .01, msg: 'Das sind nur die letzten 2 Jahre (oder nur die ersten 18). Zähl beides zusammen.' },
+        { test: x => Math.abs(x - 20) < .01, msg: '20 Grüße erhält Zweistein. Einstein erhält so viele, wie Zweistein Geburtstage hatte.' }
+      ], hint: 'Grüße bis Jahr 18 plus Grüße aus den letzten 2 Jahren.',
+      solution: 'Anzahl $= 6 + 2·3 = 12$ Grüße, genau Zweisteins 12 Jahre Bordzeit.' },
+    { kind: 'mcq', trip: 'main',
+      q: 'Einstein empfängt insgesamt 12 Grüße, Zweistein 20. Was zeigt diese Zählung?',
+      task: 'Zwillinge: Einstein bleibt auf der Erde, Zweistein fliegt mit 0,8·c zu einem Stern in 8 Lichtjahren und zurück. Jeder schickt pro eigenem Jahr einen Lichtgruß. Einstein empfängt insgesamt 12 Grüße, Zweistein 20. Was zeigt diese Zählung?',
+      opts: [
+        { t: 'Einstein ist um 20 Jahre gealtert, Zweistein nur um 12 Jahre.', ok: true, why: 'Genau. Jeder Gruß steht für ein Lebensjahr des Absenders: Zweistein zählt 20 von Einstein, Einstein 12 von Zweistein. Das Zwillingsparadoxon, mit Licht nachgezählt.' },
+        { t: 'Beide sind gleich alt, nur die Grüße kamen ungleich schnell an.', why: 'Am Ende sind alle Grüße angekommen: 20 gegen 12. Die Zahl der Grüße ist die Zahl der Geburtstage, sie sind nicht gleich alt.' },
+        { t: 'Ein Teil von Zweisteins Grüßen ging unterwegs verloren.', why: 'Kein Gruß geht verloren. Zweistein hat nur 12 abgeschickt, weil für ihn nur 12 Jahre vergangen sind.' }
+      ], hint: 'Jeder schickt pro eigenem Jahr genau einen Gruß.' }
+  ];
   function makeSteps(TR) {
     const tr = D.twins(TR), see = tr.seeTurn, before = tr.tau / 2, kT = fmt(TR.k, 1);
-    const Z = ['zMarks', 'zCount'], E = ['eMarks', 'eCount'];
-    return [
-      { kind: 'num', trip: 'main', hide: ['k'],
-        q: 'Zweistein fliegt mit $v = 0{,}8·c$ zum Stern und zurück. Wie groß ist der Dopplerfaktor $k = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$?',
-        task: 'Zwillinge: Zweistein fliegt mit v = 0,8·c zu einem Stern in 8 Lichtjahren Entfernung und zurück, Einstein bleibt auf der Erde. Wie groß ist der Dopplerfaktor k = √((1 + v/c)/(1 − v/c))?',
-        unit: '', answer: 3, rel: .01,
-        checks: [
-          { test: x => Math.abs(x - 9) < .1, msg: '9 ist erst $\\frac{1{,}8}{0{,}2}$, die Wurzel fehlt noch.' },
-          { test: x => Math.abs(x - 1 / 3) < .01, msg: '$\\frac{1}{3}$ ist der Kehrwert. $k = \\sqrt{\\frac{1{,}8}{0{,}2}}$ ist größer als 1.' },
-          { test: x => Math.abs(x - 5 / 3) < .02, msg: '$\\frac{5}{3}$ ist $γ$. Der Dopplerfaktor ist $k = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$.' }
-        ], hint: 'Setz $\\frac{v}{c} = 0{,}8$ ein: erst den Bruch, dann die Wurzel.',
-        solution: '$k = \\sqrt{\\frac{1 + v/c}{1 − v/c}} = \\sqrt{\\frac{1{,}8}{0{,}2}} = 3$' },
-      { kind: 'mcq', trip: 'main', hide: Z, free: [], lockPlay: true,
-        q: 'Auf dem Hinflug entfernen sich die Zwillinge mit $0{,}8·c$ voneinander ($k = 3$). Einstein schickt pro Jahr seiner Zeit einen Lichtgruß. Wie oft kommt bei Zweistein einer an, gemessen mit Zweisteins eigener Uhr? Sag es vorher, abspielen kannst du danach.',
-        task: 'Zwillinge: Zweistein fliegt mit 0,8·c von der Erde weg (Dopplerfaktor k = 3). Einstein bleibt auf der Erde und schickt pro Jahr seiner Zeit einen Lichtgruß hinterher. Wie oft kommt bei Zweistein ein Gruß an, gemessen mit Zweisteins eigener Uhr?',
-        opts: [
-          { t: 'Alle 3 Jahre einer, der Takt wird durch $k$ geteilt.', ok: true, why: 'Genau: Ein Gruß pro Jahr ist eine Frequenz. Beim Entfernen kommt sie geteilt durch $k = 3$ an.' },
-          { t: 'Jedes Jahr einer, Licht ist ja immer gleich schnell.', why: 'Das Licht ist gleich schnell, aber Zweistein fliegt davon: Jeder Gruß muss weiter laufen als der vorige. Darum kommen sie seltener an.' },
-          { t: 'Drei pro Jahr, weil Zweisteins Uhr langsamer geht.', why: 'Beim Entfernen kommen die Grüße seltener an, nicht öfter: Frequenz geteilt durch $k = 3$. Drei pro Jahr gibt es erst auf dem Rückflug.' }
-        ], hint: 'Ein Gruß pro Jahr ist eine Frequenz. Was macht der Dopplereffekt beim Entfernen mit einer Frequenz?',
-        after: 'Spiel den Flug jetzt ab. Die roten Marken auf Zweisteins Zeitleiste und seinen Zähler siehst du, sobald du die beiden nächsten Fragen beantwortet hast: Dann prüfst du deine Vorhersage auch dort.' },
-      { kind: 'num', trip: 'main', hide: Z,
-        q: 'Der Hinflug dauert für Zweistein 6 Jahre (Bordzeit), und er empfängt dabei alle 3 Jahre einen Gruß von Einstein. Wie viele Grüße von Einstein empfängt er auf dem Hinflug?',
-        task: 'Zwillinge: Zweistein fliegt mit 0,8·c von der Erde weg, der Hinflug dauert für ihn 6 Jahre Bordzeit. Einstein auf der Erde schickt pro Jahr seiner Zeit einen Lichtgruß; bei Zweistein kommt auf dem Hinflug alle 3 Jahre (Bordzeit) einer an. Wie viele Grüße empfängt Zweistein auf dem Hinflug?',
-        unit: 'Grüße', answer: 2, tol: .01,
-        checks: [
-          { test: x => Math.abs(x - 6) < .01, msg: 'Einer pro Jahr wäre ohne Dopplereffekt. Beim Entfernen kommt nur alle 3 Jahre einer an.' },
-          { test: x => Math.abs(x - 18) < .01, msg: '3 pro Jahr gilt erst beim Rückflug, wenn sie sich nähern.' }
-        ], hint: 'Anzahl = Bordzeit : Abstand zwischen zwei Grüßen.',
-        solution: 'Anzahl $= \\frac{6\\,\\text{J}}{3\\,\\text{J}} = 2$ Grüße (bei 3 und 6 Jahren Bordzeit).' },
-      { kind: 'num', trip: 'main', hide: Z,
-        q: 'Auf dem Rückflug nähern sich die Zwillinge mit $0{,}8·c$ ($k = 3$). Zweistein empfängt jetzt 3 Grüße pro Jahr seiner Zeit, und der Rückflug dauert für ihn 6 Jahre. Wie viele Grüße empfängt er auf dem Rückflug?',
-        task: 'Zwillinge: Auf dem Rückflug nähert sich Zweistein der Erde mit 0,8·c (Dopplerfaktor k = 3). Er empfängt jetzt 3 Lichtgrüße von Einstein pro Jahr seiner Bordzeit, und der Rückflug dauert für ihn 6 Jahre. Wie viele Grüße empfängt er auf dem Rückflug?',
-        unit: 'Grüße', answer: 18, tol: .01,
-        checks: [
-          { test: x => Math.abs(x - 2) < .01, msg: 'Alle 3 Jahre einer galt beim Entfernen. Jetzt nähern sie sich: 3 pro Jahr.' },
-          { test: x => Math.abs(x - 6) < .01, msg: 'Einer pro Jahr wäre ohne Dopplereffekt. Beim Nähern kommen 3 pro Jahr an.' }
-        ], hint: 'Anzahl = Bordzeit · Grüße pro Jahr.',
-        solution: 'Anzahl $= 6\\,\\text{J}·3\\,\\frac{1}{\\text{J}} = 18$ Grüße. Zusammen mit dem Hinflug: $2 + 18 = 20$, genau Einsteins 20 Geburtstage.' },
-      { kind: 'num', trip: 'main', hide: ['see', ...E],
-        q: 'Zweistein kehrt am Stern (8 Lichtjahre von der Erde) nach 10 Jahren Erdzeit um. Nach wie vielen Jahren Erdzeit **sieht** Einstein die Umkehr?',
-        task: 'Zwillinge: Zweistein kehrt an einem Stern, 8 Lichtjahre von der Erde entfernt, nach 10 Jahren Erdzeit um. Nach wie vielen Jahren Erdzeit sieht Einstein auf der Erde die Umkehr? Licht braucht 1 Jahr pro Lichtjahr.',
-        unit: 'Jahre', answer: 18, tol: .01,
-        checks: [
-          { test: x => Math.abs(x - 10) < .01, msg: 'Bei 10 Jahren kehrt Zweistein um. Das Licht davon braucht noch 8 Jahre bis zur Erde.' },
-          { test: x => Math.abs(x - 20) < .01, msg: '20 Jahre ist das Wiedersehen. Die Umkehr sieht Einstein früher, sobald ihr Licht ankommt.' },
-          { test: x => Math.abs(x - 8) < .01, msg: '8 Jahre braucht nur das Licht. Dazu kommen die 10 Jahre bis zur Umkehr.' }
-        ], hint: 'Umkehrzeitpunkt plus Lichtlaufzeit vom Stern zur Erde.',
-        solution: '$t = 10\\,\\text{J} + \\frac{8\\,\\text{Lj}}{c} = 10\\,\\text{J} + 8\\,\\text{J} = 18$ Jahre Erdzeit' },
-      { kind: 'num', trip: 'main', hide: E,
-        q: 'Bis Einstein die Umkehr sieht (nach 18 Jahren Erdzeit), kommt Zweisteins Licht von einer Quelle, die sich entfernt ($k = 3$): einer pro 3 Jahre Erdzeit. Wie viele Grüße von Zweistein hat Einstein nach 18 Jahren?',
-        task: 'Zwillinge: Zweistein schickt pro Jahr seiner Bordzeit einen Lichtgruß zur Erde. Bis Einstein die Umkehr sieht (nach 18 Jahren Erdzeit), kommt Zweisteins Licht von einer Quelle, die sich mit 0,8·c entfernt (Dopplerfaktor k = 3): ein Gruß pro 3 Jahre Erdzeit. Wie viele Grüße von Zweistein hat Einstein nach 18 Jahren?',
-        unit: 'Grüße', answer: 6, tol: .01,
-        checks: [
-          { test: x => Math.abs(x - 18) < .01, msg: 'Einer pro Jahr wäre ohne Dopplereffekt. Solange Einstein Zweistein wegfliegen sieht, kommt nur alle 3 Jahre einer an.' },
-          { test: x => Math.abs(x - 54) < .01, msg: '3 pro Jahr gilt erst, wenn Einstein die Rückkehr sieht.' }
-        ], hint: 'Anzahl = Erdzeit : Abstand zwischen zwei Grüßen.',
-        solution: 'Anzahl $= \\frac{18\\,\\text{J}}{3\\,\\text{J}} = 6$ Grüße (bei 3, 6, 9, 12, 15 und 18 Jahren).' },
-      { kind: 'num', trip: 'main', hide: E,
-        q: 'In den letzten 2 Jahren (Erdzeit 18 bis 20) sieht Einstein Zweistein näher kommen und empfängt 3 Grüße pro Jahr. Bis Jahr 18 waren es 6 Grüße. Wie viele Grüße von Zweistein erhält Einstein insgesamt?',
-        task: 'Zwillinge: Bis Jahr 18 (Erdzeit) hat Einstein 6 Lichtgrüße von Zweistein erhalten. In den letzten 2 Jahren bis zum Wiedersehen nach 20 Jahren sieht er Zweistein mit 0,8·c näher kommen und empfängt 3 Grüße pro Jahr. Wie viele Grüße erhält Einstein insgesamt?',
-        unit: 'Grüße', answer: 12, tol: .01,
-        checks: [
-          { test: x => Math.abs(x - 6) < .01, msg: 'Das sind nur die letzten 2 Jahre (oder nur die ersten 18). Zähl beides zusammen.' },
-          { test: x => Math.abs(x - 20) < .01, msg: '20 Grüße erhält Zweistein. Einstein erhält so viele, wie Zweistein Geburtstage hatte.' }
-        ], hint: 'Grüße bis Jahr 18 plus Grüße aus den letzten 2 Jahren.',
-        solution: 'Anzahl $= 6 + 2·3 = 12$ Grüße, genau Zweisteins 12 Jahre Bordzeit.' },
-      { kind: 'mcq', trip: 'main',
-        q: 'Einstein empfängt insgesamt 12 Grüße, Zweistein 20. Was zeigt diese Zählung?',
-        task: 'Zwillinge: Einstein bleibt auf der Erde, Zweistein fliegt mit 0,8·c zu einem Stern in 8 Lichtjahren und zurück. Jeder schickt pro eigenem Jahr einen Lichtgruß. Einstein empfängt insgesamt 12 Grüße, Zweistein 20. Was zeigt diese Zählung?',
-        opts: [
-          { t: 'Einstein ist um 20 Jahre gealtert, Zweistein nur um 12 Jahre.', ok: true, why: 'Genau. Jeder Gruß steht für ein Lebensjahr des Absenders: Zweistein zählt 20 von Einstein, Einstein 12 von Zweistein. Das Zwillingsparadoxon, mit Licht nachgezählt.' },
-          { t: 'Beide sind gleich alt, nur die Grüße kamen ungleich schnell an.', why: 'Am Ende sind alle Grüße angekommen: 20 gegen 12. Die Zahl der Grüße ist die Zahl der Geburtstage, sie sind nicht gleich alt.' },
-          { t: 'Ein Teil von Zweisteins Grüßen ging unterwegs verloren.', why: 'Kein Gruß geht verloren. Zweistein hat nur 12 abgeschickt, weil für ihn nur 12 Jahre vergangen sind.' }
-        ], hint: 'Jeder schickt pro eigenem Jahr genau einen Gruß.' },
+    return MAIN_STEPS.concat([
       { kind: 'num', trip: 'transfer', label: 'Transfer', hide: ['see', 'zTurn', ...E],
         q: `Neue Reise: Zweistein fliegt mit $v = ${TR.bt}·c$ (Dopplerfaktor $k = ${kT}$) zu einem Stern in ${TR.L} Lichtjahren Entfernung und kehrt dort sofort um. Nach wie vielen Jahren Erdzeit sieht Einstein die Umkehr?`,
         task: `Zwillinge: Zweistein fliegt mit v = ${TR.bt}·c (Dopplerfaktor k = ${kT}) zu einem Stern in ${TR.L} Lichtjahren Entfernung und kehrt dort sofort um, Einstein bleibt auf der Erde. Nach wie vielen Jahren Erdzeit sieht Einstein die Umkehr? Licht braucht 1 Jahr pro Lichtjahr.`,
@@ -113,9 +118,16 @@
           { test: x => Math.abs(x - tr.tau) < .01, msg: `So viele erhält Einstein insgesamt (Zweisteins ${fmt(tr.tau, 0)} Jahre). Gefragt sind nur die bis zum Sehen der Umkehr.` }
         ], hint: 'Anzahl = Erdzeit bis zum Sehen der Umkehr : Abstand zwischen zwei Grüßen.',
         solution: `Anzahl $= \\frac{${fmt(see, 0)}\\,\\text{J}}{${kT}\\,\\text{J}} = ${fmt(before, 0)}$ Grüße, genau die Hälfte von Zweisteins ${fmt(tr.tau, 0)} Jahren.` }
-    ];
+    ]);
   }
   W5Data.grussSteps = makeSteps;
+
+  /* Wiederholung (Welt 10): die festen Fragen der Hauptreise mit m, dazu „Wann sieht Einstein die Umkehr?“ als Generator
+     über dieselben Transfer-Reisen (physics.js) und dieselbe makeSteps() wie der Modus. Die zweite Transferfrage beginnt
+     mit „Gleiche Reise“ und bleibt im Modus. */
+  const POOL = W5Kit.poolOf(MAIN_STEPS);
+  POOL.num.push({ m: 'gruss', key: 'umkehr', gen: () => makeSteps(D.pick(Math.random, D.TWIN_TRIPS)).find(S => S.trip === 'transfer') });
+  if (typeof registerReview === 'function') registerReview('w5', POOL);
 
   registerMode('w5', 'gruss', (root, ctx) => {
     const sv = Store.data.parts['w5/gruss'] || {};

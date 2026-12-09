@@ -285,6 +285,14 @@
     return [genSoundSource(rng), genSoundObserver(rng), genSoundInverse(rng), genLight(rng), genRedshift(rng), genRadar(rng)];
   }
 
+  /** Andromeda (echt: kommt mit rund 300 km/s auf uns zu): feste Zahlen, in jedem Durchgang gleich */
+  function andromedaCase() {
+    const Ha = LINES.Ha.nm;
+    const a = { type: 'andromeda', lam0: Ha, lamObs: 655.64, dl: roundTo(655.64 - Ha, 2), away: false };
+    a.answer = Math.abs(C_KMS * a.dl / Ha);
+    return a;
+  }
+
   /** Spektrallinien-Detektiv: fünf Fälle */
   function spectrumCases(seed) {
     const rng = mulberry32(seed);
@@ -303,9 +311,8 @@
     const vb = stepIn(rng, 40, 150, 5), P = stepIn(rng, 2, 20, 1);
     const lmax = roundTo(Ha * (1 + vb / C_KMS), 2), lmin = roundTo(Ha * (1 - vb / C_KMS), 2);
     const binary = { type: 'binary', P, lmax, lmin, answer: C_KMS * (lmax - lmin) / (2 * Ha), full: C_KMS * (lmax - lmin) / Ha };
-    // 4 Andromeda (echt: kommt mit rund 300 km/s auf uns zu)
-    const andromeda = { type: 'andromeda', lam0: Ha, lamObs: 655.64, dl: roundTo(655.64 - Ha, 2), away: false };
-    andromeda.answer = Math.abs(C_KMS * andromeda.dl / Ha);
+    // 4 Andromeda (feste Zahlen, ohne Zufall)
+    const andromeda = andromedaCase();
     // 5 Raumschiff mit großem v: exakte Formel nötig
     const k5 = pick(rng, [1.5, 2, 3, 4]), lam5 = pick(rng, [405, 450, 532]);
     const ship = { type: 'ship', k: k5, lam0: lam5, lamObs: lam5 * k5, z: k5 - 1, beta: betaFromK(k5) };
@@ -322,6 +329,6 @@
     twins, zwPos, greetings, TWIN_TRIPS,
     mulberry32, pick, roundTo, stepIn,
     gen: { soundSource: genSoundSource, soundObserver: genSoundObserver, soundInverse: genSoundInverse, light: genLight, redshift: genRedshift, radar: genRadar },
-    trainerTasks, spectrumCases
+    trainerTasks, spectrumCases, andromedaCase
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

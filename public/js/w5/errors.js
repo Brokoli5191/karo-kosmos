@@ -175,11 +175,37 @@
     const wrong = I.lines.find(l => l.wrong);
     return [
       { kind: 'custom', make: (done, solved) => lineCard(I, done, solved) },
-      { kind: 'mcq', label: 'Begründung', q: `**${lead(I)}** Diese Zeile ist falsch: „${wrong.t}“ Warum?`,
+      { kind: 'mcq', label: 'Begründung', m: 'errors', q: `**${lead(I)}** Diese Zeile ist falsch: „${wrong.t}“ Warum?`,
         task: `Diese Aussage zum Dopplereffekt ist falsch: „${plain(wrong.t)}“ Warum ist sie falsch?`,
         opts: I.reason.opts, hint: I.reason.hint }
     ];
   });
+
+  /* ---------- Wiederholung (Welt 10) ----------
+     Begründungs-Fragen: alle außer „Welches c?“. Deren falsche Zeile nennt keine Situation (dass es um die Rettung, also um
+     Schall geht, steht nur in Zeile 1); mit Lichtgeschwindigkeit wäre die Rechnung für Licht sogar richtig.
+     Aussagen für „Stimmt's?“, wörtlich aus den Zeilen: Eine richtige Zeile stimmt, Begründung = ihr „Stimmt: …“.
+     Eine falsche Zeile stimmt nicht, Begründung = die richtige Begründung der Karte. Nur Zeilen, die man ohne die
+     anderen Zeilen ihrer Karte beurteilen kann. */
+  const card = title => ITEMS.find(I => I.title === title);
+  const reasonOk = I => I.reason.opts.find(o => o.ok).t;
+  const WITHOUT = new Set(['Welches c?']);
+  const REASONS = STEPS.filter((S, j) => S.kind === 'mcq' && !WITHOUT.has(ITEMS[(j - 1) / 2].title));
+  /** [Kartentitel, Zeile] der richtigen Zeilen, die für sich stehen */
+  const TRUE_LINES = [['Welches c?', 0], ['Welches c?', 1], ['Konstante Annäherung', 1], ['Konstante Annäherung', 2],
+    ['Lauter oder höher?', 2], ['Licht mit der Schallformel', 0], ['Näherung z ≈ v/c', 1], ['Rot und Blau', 1]];
+  /** Karten, deren falsche Zeile für sich steht */
+  const FALSE_LINES = ['Vorzeichen', 'Konstante Annäherung', 'Licht mit der Schallformel', 'Medium beim Licht', 'Näherung z ≈ v/c', 'Rot und Blau'];
+  const STATEMENTS = [
+    ...TRUE_LINES.map(([title, j]) => { const L = card(title).lines[j]; return { m: 'errors', t: L.t, ok: true, why: L.ok }; }),
+    ...FALSE_LINES.map(title => { const I = card(title); return { m: 'errors', t: I.lines.find(l => l.wrong).t, ok: false, why: reasonOk(I) }; }),
+    /* Zusammengezogen (origin 'abgeleitet'): Die falsche Zeile braucht ihre Karte („sie“ = die Rettung aus Zeile 1 bzw.
+       „Darum“ nach den Radar-Zeilen). Begründung wörtlich die richtige Begründung der Karte. */
+    { m: 'errors', origin: 'abgeleitet', t: 'Weil die Rettung beim Näherkommen lauter wird, wird ihr Ton auch höher.', ok: false, why: reasonOk(card('Lauter oder höher?')) },
+    { m: 'errors', origin: 'abgeleitet', t: 'Beim Radar gilt für die Frequenzänderung $Δf ≈ \\frac{v}{c}·f$.', ok: false, why: reasonOk(card('Radar')) }
+  ];
+  W5Data.errorStatements = STATEMENTS;
+  if (typeof registerReview === 'function') registerReview('w5', { mcq: REASONS, statements: STATEMENTS });
 
   registerMode('w5', 'errors', (root, ctx) => {
     ctx.setHelp({ task: 'Typische Fehler beim Dopplereffekt (Schall und Licht): In mehreren Aussagen ist jeweils genau eine falsch. Erst die falsche finden, dann begründen, warum sie falsch ist.' });

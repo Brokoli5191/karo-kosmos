@@ -18,7 +18,8 @@
   };
 
   /* hide = Kurven, die fehlen, solange die Frage offen ist, und schon bei den Fragen davor, damit keine frühere
-     Frage den Wert verrät (nur in der Richtung need.dir dieser Frage); need = Einstellung, die dazu passt */
+     Frage den Wert verrät (nur in der Richtung need.dir dieser Frage); need = Einstellung, die dazu passt;
+     m = Quellmodus: Die Karte nennt ihre Situation selbst und kommt in den Wiederholungs-Pool (Welt 10) */
   const STEPS = [
     { kind: 'num', hide: ['src', 'light'], need: { dir: 'a' },
       q: 'Schall: Eine Sirene fährt mit $v = 0{,}5·c$ (halbe Schallgeschwindigkeit) auf dich zu, du stehst in ruhender Luft. Um welchen Faktor ist die Frequenz bei dir erhöht? Gib $f\'/f$ an. Die passende Kurve erscheint nach deiner Antwort.',
@@ -30,7 +31,7 @@
         { test: x => x < 1, msg: 'Beim Nähern wird der Ton höher, der Faktor ist größer als 1.' }
       ], hint: 'Quelle nähert sich: $f\' = f·\\frac{c}{c − v}$, hier mit $v = 0{,}5·c$.',
       solution: '$\\frac{f\'}{f} = \\frac{c}{c − v} = \\frac{1}{1 − 0{,}5} = 2$' },
-    { kind: 'num', hide: ['light'], need: { dir: 'a' },
+    { kind: 'num', hide: ['light'], need: { dir: 'a' }, m: 'licht',
       q: 'Licht: Ein Raumschiff fliegt mit $v = 0{,}5·c$ (halbe Lichtgeschwindigkeit) auf dich zu und sendet Licht der Frequenz $f$. Für Licht gilt beim Nähern $\\frac{f\'}{f} = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$. Um welchen Faktor ist die Frequenz bei dir erhöht?',
       task: 'Ein Raumschiff fliegt mit v = 0,5·c (halbe Lichtgeschwindigkeit) auf einen Beobachter zu und sendet Licht der Frequenz f. Für Licht gilt beim Nähern f′/f = √((1 + v/c)/(1 − v/c)). Um welchen Faktor f′/f ist die Frequenz beim Beobachter erhöht?',
       unit: '', answer: Math.sqrt(3), rel: .02,
@@ -49,7 +50,7 @@
         { t: 'Um den Faktor $1{,}5$ wie beim Schall-Beobachter.', why: 'Das stimmte, wenn Licht ein Medium hätte, gegenüber dem du dich bewegst. Michelson und Morley haben keins gefunden.' },
         { t: 'Um den Faktor $2$ wie bei der Schall-Quelle.', why: 'Die Schallformel gilt für Licht nicht. Für Licht kommt bei derselben Relativgeschwindigkeit immer $\\sqrt{3}$ heraus.' }
       ], hint: 'Gibt es beim Licht ein Medium, gegenüber dem man sich bewegt?' },
-    { kind: 'order', label: 'Herleitung', free: [[0, 1]],
+    { kind: 'order', label: 'Herleitung', m: 'licht', free: [[0, 1]],
       q: 'Warum steckt in der Lichtformel die Zeitdilatation? Bring die Schritte in die richtige Reihenfolge. Situation: Eine Lichtquelle (Frequenz $f$) entfernt sich mit $v$ vom Beobachter, $β = \\frac{v}{c}$, gerechnet im Inertialsystem des Beobachters.',
       task: 'Herleitung ordnen: Eine Lichtquelle (Frequenz f) entfernt sich mit der Geschwindigkeit v von einem Beobachter, β = v/c. Gerechnet wird im Inertialsystem des Beobachters. Es soll gezeigt werden, wie die relativistische Dopplerformel aus der klassischen Formel und der Zeitdilatation entsteht. Die Schritte sollen in die richtige Reihenfolge gebracht werden.',
       okText: 'Jeder Schritt folgt aus dem vorherigen: $f\' = \\frac{f}{γ·(1 + β)} = f·\\sqrt{\\frac{1 − β}{1 + β}}$.',
@@ -60,7 +61,7 @@
         { t: '$γ = \\frac{1}{\\sqrt{1 − β^2}} = \\frac{1}{\\sqrt{(1 − β)(1 + β)}}$ einsetzen: $f\' = f·\\frac{\\sqrt{(1 − β)(1 + β)}}{1 + β}$. **| γ einsetzen**', need: '$γ$ setzt du ein, wenn $f\' = \\frac{f}{γ·(1 + β)}$ dasteht.' },
         { t: 'Kürzen: $f\' = f·\\sqrt{\\frac{1 − β}{1 + β}}$, also $λ\' = λ·\\sqrt{\\frac{1 + β}{1 − β}}$. **| kürzen, λ = c/f**', need: 'Kürzen ist der letzte Schritt.' }
       ] },
-    { kind: 'gap', label: 'Lückentext',
+    { kind: 'gap', label: 'Lückentext', m: 'licht',
       q: 'Und aus Sicht der Quelle? Im Inertialsystem der Quelle ruht die Quelle (Frequenz $f$), der Beobachter entfernt sich mit $v$, $β = \\frac{v}{c}$. Wähl für jede Lücke die Option, die einen wahren Satz ergibt.',
       task: 'Lückentext: Eine Lichtquelle (Frequenz f) ruht in ihrem Inertialsystem, ein Beobachter entfernt sich mit der Geschwindigkeit v, β = v/c. Gerechnet wird im System der Quelle.',
       text: 'Im System der Quelle trifft der Beobachter klassisch $f\' = f·$ [0] Wellenberge pro Sekunde, gemessen mit der Uhr der Quelle. Seine eigene Uhr geht im System der Quelle um den Faktor $γ$ [1]. In seiner Eigenzeit zählt er darum [2] Wellenberge pro Sekunde.',
@@ -69,7 +70,7 @@
         { opts: ['langsamer', 'schneller', 'gleich schnell'], ok: 0, why: 'Für die Quelle bewegt sich die Uhr des Beobachters: Sie geht um den Faktor $γ$ langsamer.' },
         { opts: ['mehr', 'weniger', 'gleich viele'], ok: 0, why: 'Seine Uhr zählt weniger Sekunden, also fallen in eine Sekunde seiner Eigenzeit mehr Wellenberge: Faktor $γ$.' }
       ] },
-    { kind: 'gap', label: 'Lückentext',
+    { kind: 'gap', label: 'Lückentext', m: 'licht',
       q: 'Weiter im System der Quelle (Beobachter entfernt sich mit $v$, $β = \\frac{v}{c}$): Der Beobachter zählt pro Sekunde seiner Eigenzeit um den Faktor $γ$ mehr Wellenberge als klassisch. Wähl für jede Lücke die Option, die einen wahren Satz ergibt.',
       task: 'Lückentext: Eine Lichtquelle (Frequenz f) ruht, ein Beobachter entfernt sich mit v, β = v/c. Im System der Quelle trifft er klassisch f·(1 − β) Wellenberge pro Sekunde; wegen der Zeitdilatation zählt er in seiner Eigenzeit um den Faktor γ mehr. Verglichen wird mit der Rechnung im System des Beobachters, die f′ = f/(γ·(1 + β)) ergibt.',
       text: 'Also misst er $f\' =$ [0] $·f·(1 − β)$. Mit $γ = \\frac{1}{\\sqrt{(1 − β)(1 + β)}}$ wird daraus $f\' = f·$ [1]. Die Rechnung im System des Beobachters gibt $\\frac{f}{γ·(1 + β)}$, das ist [2] Ergebnis.',
@@ -79,7 +80,7 @@
         { opts: ['dasselbe', 'ein um den Faktor $γ$ größeres', 'ein um den Faktor $γ$ kleineres'], ok: 0, why: '$\\frac{1}{γ·(1 + β)} = \\frac{\\sqrt{(1 − β)(1 + β)}}{1 + β} = \\sqrt{\\frac{1 − β}{1 + β}}$: Beide Wege liefern dasselbe.' }
       ],
       after: '**Die Lichtformel ist symmetrisch:** Ob die Quelle wegfliegt oder der Beobachter, es zählt nur die Relativgeschwindigkeit. Im Diagramm gibt es darum nur **eine** Lichtkurve.' },
-    { kind: 'num', hide: ['light'], need: { dir: 'r' },
+    { kind: 'num', hide: ['light'], need: { dir: 'r' }, m: 'licht',
       q: 'Ein Stern entfernt sich mit $v = 0{,}6·c$ von uns. Eine Spektrallinie liegt im Labor bei $λ = 500$ nm. Bei welcher Wellenlänge misst man sie im Licht des Sterns?',
       task: 'Ein Stern entfernt sich mit v = 0,6·c von uns. Eine Spektrallinie liegt im Labor bei λ = 500 nm. Bei welcher Wellenlänge misst man sie im Licht des Sterns?',
       unit: 'nm', answer: 1000, rel: .01,
@@ -100,6 +101,9 @@
       ], hint: 'Was machen die Kurven im Diagramm bei kleinem $β$?' }
   ];
   W5Data.licht = STEPS;
+  /* Wiederholung (Welt 10): ohne die Schall-Frage (Kurve erscheint nach der Antwort), die Frage „andere Sicht … wieder“
+     (baut auf der vorigen auf) und die Diagramm-Frage zu kleinen Geschwindigkeiten. */
+  if (typeof registerReview === 'function') registerReview('w5', W5Kit.poolOf(STEPS));
 
   registerMode('w5', 'licht', (root, ctx) => {
     const P0 = Store.data.parts['w5/licht'] || {};

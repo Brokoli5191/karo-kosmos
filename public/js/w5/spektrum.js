@@ -53,8 +53,26 @@
     ];
   }
 
+  /* Fall 4: Andromeda hat feste Zahlen (physics.js). Ihre beiden Karten liegen darum als Daten hier: build() nimmt dieselben
+     Objekte, der Wiederholungs-Pool (Welt 10) auch (m = Quellmodus). */
+  const ANDROMEDA = (() => {
+    const S4 = D.andromedaCase();
+    const t4 = `Im Spektrum der Andromeda-Galaxie liegt die Hα-Linie bei $λ' = ${n2(S4.lamObs)}$ nm, im Labor bei $656{,}3$ nm.`;
+    const pre = () => fig(specSvg({ lo: 654.8, hi: 657.8, zoom: true, ticks: .5, rows: [{ title: 'Labor, Hα', lines: [{ nm: 656.3 }] }, { title: 'Andromeda, Hα', lines: [{ nm: S4.lamObs }] }], arrows: [{ from: 656.3, to: S4.lamObs, y: 56 }] }));
+    return [
+      { kind: 'mcq', m: 'spektrum', label: 'Fall 4 · Richtung', q: `${t4} Kommt Andromeda auf uns zu, oder entfernt sie sich?`, pre, opts: dirOpts(false, 'Andromeda'), hint: 'Ist $λ\'$ größer oder kleiner als im Labor?' },
+      { kind: 'num', m: 'spektrum', label: 'Fall 4 · Geschwindigkeit', q: `${t4} Andromeda kommt auf uns zu. Wie schnell? Gib den Betrag in km/s an ($c = 3·10^5$ km/s).`, pre, unit: 'km/s', answer: S4.answer, rel: .02,
+        checks: [
+          { test: x => Math.abs(x + S4.answer) <= S4.answer * .02, msg: 'Gefragt ist der Betrag. Die Richtung (auf uns zu) steckt im negativen $Δλ$.' },
+          { test: x => Math.abs(x - .66 * CK) <= 4000, msg: 'Die Division durch $λ = 656{,}3$ nm fehlt.' }
+        ], hint: '$Δλ = λ\' − λ$, dann $|v| ≈ \\frac{|Δλ|}{λ}·c$.',
+        solution: `$Δλ = 655{,}64\\,\\text{nm} − 656{,}3\\,\\text{nm} = −0{,}66$ nm. $|v| ≈ \\frac{|Δλ|}{λ}·c = \\frac{0{,}66}{656{,}3}·3·10^5\\,\\text{km/s} ≈ ${fmt(S4.answer, 0)}\\,\\text{km/s}$`,
+        explain: 'Andromeda ist eine der wenigen Galaxien mit **Blauverschiebung**: Sie kommt mit rund 300 km/s auf uns zu. **Bonus:** In einigen Milliarden Jahren werden Milchstraße und Andromeda wohl verschmelzen.' }
+    ];
+  })();
+
   function build(cases) {
-    const [S1, S2, S3, S4, S5] = cases;
+    const [S1, S2, S3, , S5] = cases; // Fall 4 (Andromeda) ist fest: ANDROMEDA
     const steps = [];
     /* Fall 1: Stern */
     {
@@ -121,19 +139,8 @@
         solution: `$Δλ = \\frac{λ_{max} − λ_{min}}{2} = \\frac{${n2(S3.lmax)} − ${n2(S3.lmin)}}{2}\\,\\text{nm} = ${fmt((S3.lmax - S3.lmin) / 2, 3)}$ nm. $v ≈ \\frac{Δλ}{λ}·c ≈ ${fmt(S3.answer, 0)}\\,\\text{km/s}$`,
         explain: '**Bonus:** Mit derselben Methode findet man Planeten bei anderen Sternen: Der Stern wackelt durch den Planeten nur mit einigen bis einigen zehn m/s hin und her. So wurde 1995 der erste Planet bei einem sonnenähnlichen Stern entdeckt (51 Pegasi b, Nobelpreis 2019 für Mayor und Queloz).' });
     }
-    /* Fall 4: Andromeda */
-    {
-      const t4 = `Im Spektrum der Andromeda-Galaxie liegt die Hα-Linie bei $λ' = ${n2(S4.lamObs)}$ nm, im Labor bei $656{,}3$ nm.`;
-      const pre = () => fig(specSvg({ lo: 654.8, hi: 657.8, zoom: true, ticks: .5, rows: [{ title: 'Labor, Hα', lines: [{ nm: 656.3 }] }, { title: 'Andromeda, Hα', lines: [{ nm: S4.lamObs }] }], arrows: [{ from: 656.3, to: S4.lamObs, y: 56 }] }));
-      steps.push({ kind: 'mcq', label: 'Fall 4 · Richtung', q: `${t4} Kommt Andromeda auf uns zu, oder entfernt sie sich?`, pre, opts: dirOpts(false, 'Andromeda'), hint: 'Ist $λ\'$ größer oder kleiner als im Labor?' });
-      steps.push({ kind: 'num', label: 'Fall 4 · Geschwindigkeit', q: `${t4} Andromeda kommt auf uns zu. Wie schnell? Gib den Betrag in km/s an ($c = 3·10^5$ km/s).`, pre, unit: 'km/s', answer: S4.answer, rel: .02,
-        checks: [
-          { test: x => Math.abs(x + S4.answer) <= S4.answer * .02, msg: 'Gefragt ist der Betrag. Die Richtung (auf uns zu) steckt im negativen $Δλ$.' },
-          { test: x => Math.abs(x - .66 * CK) <= 4000, msg: 'Die Division durch $λ = 656{,}3$ nm fehlt.' }
-        ], hint: '$Δλ = λ\' − λ$, dann $|v| ≈ \\frac{|Δλ|}{λ}·c$.',
-        solution: `$Δλ = 655{,}64\\,\\text{nm} − 656{,}3\\,\\text{nm} = −0{,}66$ nm. $|v| ≈ \\frac{|Δλ|}{λ}·c = \\frac{0{,}66}{656{,}3}·3·10^5\\,\\text{km/s} ≈ ${fmt(S4.answer, 0)}\\,\\text{km/s}$`,
-        explain: 'Andromeda ist eine der wenigen Galaxien mit **Blauverschiebung**: Sie kommt mit rund 300 km/s auf uns zu. **Bonus:** In einigen Milliarden Jahren werden Milchstraße und Andromeda wohl verschmelzen.' });
-    }
+    /* Fall 4: Andromeda (feste Karten, siehe ANDROMEDA) */
+    steps.push(...ANDROMEDA);
     /* Fall 5: Zweisteins Laser, großes v */
     {
       const k = S5.k, lam = S5.lam0, lamO = S5.lamObs;
@@ -163,6 +170,16 @@
     return steps;
   }
   W5Data.spektrumBuild = build;
+
+  /* Wiederholung (Welt 10): die Rechenfragen der Zufallsfälle als Generatoren (dieselben Fälle aus physics.js, dieselbe
+     build(), gezogen wie im Modus), dazu die festen Andromeda-Karten. Die Auswahlfragen mit Zufallszahlen (Richtung bei
+     Fall 1, Doppelstern, Näherung bei Fall 5) bleiben im Modus. */
+  const GEN = { star: 'Fall 1 · Geschwindigkeit', galaxyZ: 'Fall 2 · Rotverschiebung', galaxyLine: 'Fall 2 · Andere Linie', galaxyV: 'Fall 2 · Geschwindigkeit',
+    binary: 'Fall 3 · Geschwindigkeit in Blickrichtung', shipZ: 'Fall 5 · Rotverschiebung', shipV: 'Fall 5 · Geschwindigkeit' };
+  const drawCase = label => () => build(D.spectrumCases(Math.floor(Math.random() * 1e9))).find(S => S.label === label);
+  const POOL = W5Kit.poolOf(ANDROMEDA);
+  POOL.num = POOL.num.concat(Object.entries(GEN).map(([key, label]) => ({ m: 'spektrum', key, gen: drawCase(label) })));
+  if (typeof registerReview === 'function') registerReview('w5', POOL);
 
   registerMode('w5', 'spektrum', (root, ctx) => {
     const sv = Store.data.parts['w5/spektrum'] || {};

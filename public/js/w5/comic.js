@@ -206,7 +206,7 @@
   };
 
   const ZW = WHO.zw, EIN = WHO.ein, TONI = WHO.toni, PROF = WHO.prof;
-  /* cap = Situation (verrät die Antwort nicht), q.ctx = eigenständige Aufgabe für Claude,
+  /* cap = Situation (verrät die Antwort nicht), q.task = eigenständige Aufgabe für Claude, q.m = Quellmodus (Wiederholung),
      post = Erklärung nach dem Lösen, say = Sprechblase, sayPost = Sprechblase erst nach dem Lösen */
   const PANELS = [
     { s: 'title', cap: 'Einstein und Zweistein stehen am Gehsteig. Da kommt die **Rettung** mit Folgetonhorn: **Tatütata!** Genau beim Vorbeifahren klingt die Sirene plötzlich tiefer. **Leitfrage:** Warum ändert sich der Ton, obwohl niemand an der Sirene dreht?',
@@ -214,16 +214,16 @@
     { s: 'sani', cap: 'Sanitäter **Toni** fährt in der Rettung mit. Er sitzt vorne im Fahrerhaus, das Folgetonhorn ist auf dem Dach desselben Autos montiert. Umgeschaltet hat er nichts.',
       sayPost: { w: TONI, html: 'Ich drück nur einen Knopf. Bei mir vorne klingt das Horn die ganze Fahrt gleich.' },
       post: 'Sirene und Tonis Ohr fahren gemeinsam, ihr Abstand bleibt gleich. Jeder Wellenberg braucht bis zu seinem Ohr gleich lang: Toni hört immer den Originalton. Die Änderung hören nur Leute, an denen die Rettung vorbeifährt.',
-      q: { q: 'Toni sitzt in der fahrenden Rettung, die Sirene ist auf dem Dach desselben Autos. Welchen Ton hört Toni während der Fahrt?',
-        ctx: 'Ein Rettungsauto fährt mit eingeschaltetem Folgetonhorn (Sirene) eine Straße entlang. Sanitäter Toni sitzt vorne im Fahrerhaus, die Sirene ist auf dem Dach desselben Autos montiert. Welchen Ton hört Toni während der Fahrt, verglichen mit dem Ton im Stand?',
+      q: { m: 'comic', q: 'Toni sitzt in der fahrenden Rettung, die Sirene ist auf dem Dach desselben Autos. Welchen Ton hört Toni während der Fahrt?',
+        task: 'Ein Rettungsauto fährt mit eingeschaltetem Folgetonhorn (Sirene) eine Straße entlang. Sanitäter Toni sitzt vorne im Fahrerhaus, die Sirene ist auf dem Dach desselben Autos montiert. Welchen Ton hört Toni während der Fahrt, verglichen mit dem Ton im Stand?',
         opts: [
           { t: 'Immer denselben Ton wie im Stand: Abstand bleibt gleich.', ok: true, why: 'Genau. Sirene und Ohr fahren gemeinsam, ihr Abstand ändert sich nicht. Jeder Wellenberg braucht gleich lang zu Toni, also kommen sie im selben Takt an, in dem sie starten.' },
           { t: 'Einen höheren Ton, weil die Rettung schnell fährt.', why: 'Höher wird der Ton nur, wenn sich der Abstand zwischen Quelle und Ohr verkleinert. Toni fährt mit der Sirene mit, ihr Abstand bleibt gleich.' },
           { t: 'Vorher einen höheren, nach dem Vorbeifahren einen tieferen.', why: 'Das hören die Leute am Gehsteig. Toni fährt nie an der Sirene vorbei, er fährt mit ihr.' }
         ], hint: 'Ändert sich der Abstand zwischen Sirene und Tonis Ohr?' } },
     { s: 'wave', cap: 'Schall ist eine Welle in der **Luft**: Verdichtungen (**Wellenberge**) laufen mit $c ≈ 343$ m/s **relativ zur Luft** davon. **Schall braucht ein Medium.** Die **Frequenz** $f$ zählt die Wellenberge pro Sekunde, die **Wellenlänge** $λ$ ist ihr Abstand. Es gilt $c = λ·f$.',
-      q: { q: 'Eine stehende Sirene sendet $f = 343$ Hz, der Schall läuft mit $c = 343$ m/s durch ruhende Luft. Wie groß ist der Abstand $λ$ zweier Wellenberge?',
-        ctx: 'Eine stehende Sirene sendet einen Ton mit der Frequenz f = 343 Hz. Der Schall läuft mit c = 343 m/s durch ruhende Luft. Wie groß ist die Wellenlänge λ, also der Abstand zweier Wellenberge?',
+      q: { m: 'comic', q: 'Eine stehende Sirene sendet $f = 343$ Hz, der Schall läuft mit $c = 343$ m/s durch ruhende Luft. Wie groß ist der Abstand $λ$ zweier Wellenberge?',
+        task: 'Eine stehende Sirene sendet einen Ton mit der Frequenz f = 343 Hz. Der Schall läuft mit c = 343 m/s durch ruhende Luft. Wie groß ist die Wellenlänge λ, also der Abstand zweier Wellenberge?',
         opts: [
           { t: '$λ = 1$ m', ok: true, why: '$λ = \\frac{c}{f} = \\frac{343\\,\\text{m/s}}{343\\,\\text{Hz}} = 1$ m.' },
           { t: '$λ = 343$ m', why: '343 m legt der Schall in einer Sekunde zurück. In dieser Sekunde starten aber 343 Wellenberge, zwischen zwei liegt also nur 1 m.' },
@@ -231,8 +231,8 @@
         ], hint: '$c = λ·f$, nach $λ$ umstellen.' } },
     { s: 'front', cap: 'Jetzt fährt die Rettung mit $v$ nach rechts. In einer Periode $T = 1/f$ läuft ein Wellenberg um $c·T$ weiter, die Rettung fährt in derselben Zeit um $v·T$ weiter. Jeder Wellenberg ist ein Kreis um den Punkt, an dem er ausgesendet wurde.',
       post: '**Vorne drängen sich die Wellenberge zusammen:** Der nächste startet um $v·T$ näher am vorigen, $λ\' = (c − v)·T$. **Hinten ziehen sie sich auseinander:** $λ\' = (c + v)·T$.',
-      q: { q: 'Die Rettung fährt nach rechts und sendet dabei ständig Wellenberge aus. Wo liegen die Wellenberge enger beisammen?',
-        ctx: 'Ein Rettungsauto fährt mit der Geschwindigkeit v (kleiner als die Schallgeschwindigkeit c) nach rechts und sendet mit seiner Sirene ständig Wellenberge aus. Die Luft ruht. Wo liegen die Wellenberge enger beisammen: vor dem Auto, hinter dem Auto oder überall gleich?',
+      q: { m: 'comic', q: 'Die Rettung fährt nach rechts und sendet dabei ständig Wellenberge aus. Wo liegen die Wellenberge enger beisammen?',
+        task: 'Ein Rettungsauto fährt mit der Geschwindigkeit v (kleiner als die Schallgeschwindigkeit c) nach rechts und sendet mit seiner Sirene ständig Wellenberge aus. Die Luft ruht. Wo liegen die Wellenberge enger beisammen: vor dem Auto, hinter dem Auto oder überall gleich?',
         opts: [
           { t: 'Vor der Rettung, also in Fahrtrichtung, enger.', ok: true, why: 'Richtig: Vorne startet jeder Wellenberg um $v·T$ näher am vorigen, der Abstand ist $λ\' = (c − v)·T$. Hinten ist er $λ\' = (c + v)·T$.' },
           { t: 'Hinter der Rettung, also gegen die Fahrtrichtung.', why: 'Hinten fährt die Rettung von jedem Wellenberg weg, bevor sie den nächsten aussendet. Dort ist der Abstand größer: $λ\' = (c + v)·T$.' },
@@ -240,8 +240,8 @@
         ], hint: 'Wo startet der nächste Wellenberg, wenn die Rettung inzwischen weitergefahren ist?' } },
     { s: 'pitch', cap: 'Vor der Rettung ist $λ\' = λ − v·T$ kleiner als in ruhender Luft. Der Schall kommt trotzdem mit $c$ bei Einstein an, also treffen pro Sekunde **mehr** Wellenberge ein: Er hört einen **höheren** Ton, $f\' = c/λ\'$. Im Diagramm: $f = 440$ Hz und $v = 20$ m/s (72 km/h).',
       post: 'Solange die Rettung mit gleicher Geschwindigkeit auf Einstein zufährt, bleibt $λ\'$ gleich: Der Ton bleibt **gleichbleibend höher**, hier konstant 467 Hz.',
-      q: { q: 'Die Rettung fährt mit konstanter Geschwindigkeit geradlinig genau auf Einstein zu (er steht direkt am Straßenrand). Wie verändert sich der Ton, den er hört, während sie näher kommt?',
-        ctx: 'Ein Rettungsauto mit Sirene (f = 440 Hz) fährt mit konstanter Geschwindigkeit v = 20 m/s geradlinig genau auf Einstein zu, der direkt am Straßenrand steht. Die Luft ruht, c = 343 m/s. Wie verändert sich die Tonhöhe, die Einstein hört, während das Auto näher kommt?',
+      q: { m: 'comic', q: 'Die Rettung fährt mit konstanter Geschwindigkeit geradlinig genau auf Einstein zu (er steht direkt am Straßenrand). Wie verändert sich der Ton, den er hört, während sie näher kommt?',
+        task: 'Ein Rettungsauto mit Sirene (f = 440 Hz) fährt mit konstanter Geschwindigkeit v = 20 m/s geradlinig genau auf Einstein zu, der direkt am Straßenrand steht. Die Luft ruht, c = 343 m/s. Wie verändert sich die Tonhöhe, die Einstein hört, während das Auto näher kommt?',
         opts: [
           { t: 'Er bleibt konstant und liegt höher als das Original.', ok: true, why: 'Die Tonhöhe hängt nur davon ab, wie schnell die Quelle auf ihn zukommt. Das bleibt gleich, also bleibt auch $f\'$ gleich: bei 440 Hz und 20 m/s konstant 467 Hz.' },
           { t: 'Er wird immer höher, je näher die Rettung kommt.', why: 'Der Abstand bestimmt nicht die Tonhöhe. Bei konstanter Geschwindigkeit bleibt $λ\'$ gleich und damit auch $f\'$. Was mit der Nähe zunimmt, ist die **Lautstärke**.' },
@@ -249,8 +249,8 @@
         ], hint: 'Hängt $λ\' = (c − v)·T$ vom Abstand ab?' } },
     { s: 'loud', cap: 'Was beim Näherkommen zunimmt, ist die **Lautstärke**: Die Amplitude wird größer, weil der Abstand kleiner wird. Die **Tonhöhe** (die Frequenz) bleibt dabei gleich. **Lauter ist nicht höher!**',
       post: 'Ab dem Vorbeifahren fährt die Rettung weg, hinten sind die Wellenberge auseinandergezogen: Der Ton **springt** von 467 Hz auf 416 Hz. Steht man ein Stück neben der Straße, fällt er nicht schlagartig, aber rasch: Dann zählt nur der Teil der Geschwindigkeit, der auf dich zu zeigt.',
-      q: { q: 'Die Rettung fährt geradlinig und ohne seitlichen Abstand an Einstein vorbei. Was passiert mit dem Ton in dem Moment, in dem sie an ihm vorbeifährt?',
-        ctx: 'Ein Rettungsauto mit Sirene fährt mit konstanter Geschwindigkeit geradlinig und ohne seitlichen Abstand an Einstein vorbei. Was passiert mit der Tonhöhe, die er hört, genau in dem Moment, in dem es an ihm vorbeifährt?',
+      q: { m: 'comic', q: 'Die Rettung fährt geradlinig und ohne seitlichen Abstand an Einstein vorbei. Was passiert mit dem Ton in dem Moment, in dem sie an ihm vorbeifährt?',
+        task: 'Ein Rettungsauto mit Sirene fährt mit konstanter Geschwindigkeit geradlinig und ohne seitlichen Abstand an Einstein vorbei. Was passiert mit der Tonhöhe, die er hört, genau in dem Moment, in dem es an ihm vorbeifährt?',
         opts: [
           { t: 'Er springt von höher auf tiefer als das Original.', ok: true, why: 'Vorher $f\' = f·\\frac{c}{c − v}$, nachher $f\' = f·\\frac{c}{c + v}$. Bei 440 Hz und 20 m/s springt er von 467 Hz auf 416 Hz.' },
           { t: 'Er wird lauter, die Tonhöhe bleibt aber gleich.', why: 'Die Tonhöhe springt sehr wohl: Ab dem Vorbeifahren entfernt sich die Rettung, $λ\'$ wird größer, der Ton tiefer. Die Lautstärke ist beim Vorbeifahren am größten und nimmt danach ab.' },
@@ -259,8 +259,8 @@
     { s: 'formula', cap: 'Aus $λ\' = \\frac{c − v}{f}$ und $f\' = \\frac{c}{λ\'}$ folgt die Formel für eine Quelle, die sich nähert: $f\' = f·\\frac{c}{c − v}$. Entfernt sie sich: $f\' = f·\\frac{c}{c + v}$.',
       sayPost: { w: PROF, html: 'In der Schallformel steckt die Schallgeschwindigkeit, nicht die Lichtgeschwindigkeit. Das ist der häufigste Fehler!' },
       post: `**Achtung:** $c$ ist hier die **Schallgeschwindigkeit** $≈ 343$ m/s. Mit 440 Hz und 20 m/s: Die Rettung kommt mit ${hz(F_UP)}, sie fährt weg mit ${hz(F_DN)}.`,
-      q: { q: 'Die Rettung (Ton $f = 440$ Hz) fährt mit $v = 20$ m/s auf dich zu. Welchen Wert setzt du in $f\' = f·\\frac{c}{c − v}$ für $c$ ein?',
-        ctx: 'Ein Rettungsauto mit Sirene (f = 440 Hz) fährt mit v = 20 m/s auf dich zu. Für die Frequenz, die du hörst, gilt f′ = f·c/(c − v). Welchen Wert setzt du für c ein?',
+      q: { m: 'comic', q: 'Die Rettung (Ton $f = 440$ Hz) fährt mit $v = 20$ m/s auf dich zu. Welchen Wert setzt du in $f\' = f·\\frac{c}{c − v}$ für $c$ ein?',
+        task: 'Ein Rettungsauto mit Sirene (f = 440 Hz) fährt mit v = 20 m/s auf dich zu. Für die Frequenz, die du hörst, gilt f′ = f·c/(c − v). Welchen Wert setzt du für c ein?',
         opts: [
           { t: '343 m/s, die Schallgeschwindigkeit', ok: true, why: 'Genau: $f\' = 440\\,\\text{Hz}·\\frac{343}{323} ≈ 467$ Hz.' },
           { t: '3·10⁸ m/s, die Lichtgeschwindigkeit', why: 'Es geht um Schall. $c$ ist die Geschwindigkeit der Welle in ihrem Medium. Mit $3·10^8$ m/s käme fast genau 440 Hz heraus – ein Effekt, den niemand hört.' },
@@ -268,8 +268,8 @@
         ], hint: 'Welche Welle ist hier unterwegs, und wie schnell ist sie?' } },
     { s: 'bike', cap: 'Jetzt steht die Rettung, ihre Sirene läuft weiter. Zweistein radelt mit $v$ auf sie zu, die Luft ruht.',
       post: 'In der Luft haben die Wellenberge ihren normalen Abstand $λ = c/f$. Aber Zweistein fährt ihnen entgegen: Relativ zu ihm kommen sie mit $c + v$ an, wie bei einem Boot, das gegen die Strömung fährt. Also $f\' = \\frac{c + v}{λ} = f·\\frac{c + v}{c}$. Fährt er weg: $f\' = f·\\frac{c − v}{c}$.',
-      q: { q: 'Zweistein radelt mit $v = 10$ m/s auf die stehende Rettung zu, deren Sirene läuft. Ändert sich dadurch der Abstand der Wellenberge in der Luft?',
-        ctx: 'Ein Rettungsauto steht, seine Sirene läuft. Zweistein radelt mit v = 10 m/s auf das Auto zu, die Luft ruht. Ändert sich dadurch der Abstand der Wellenberge (die Wellenlänge) in der Luft?',
+      q: { m: 'comic', q: 'Zweistein radelt mit $v = 10$ m/s auf die stehende Rettung zu, deren Sirene läuft. Ändert sich dadurch der Abstand der Wellenberge in der Luft?',
+        task: 'Ein Rettungsauto steht, seine Sirene läuft. Zweistein radelt mit v = 10 m/s auf das Auto zu, die Luft ruht. Ändert sich dadurch der Abstand der Wellenberge (die Wellenlänge) in der Luft?',
         opts: [
           { t: 'Nein, $λ$ bleibt gleich, er trifft die Wellen nur öfter.', ok: true, why: 'Die Wellenberge starten alle am selben Punkt, ihr Abstand in der Luft hängt nur von der Quelle ab. Zweistein fährt schneller durch sie durch: $f\' = f·\\frac{c + v}{c}$.' },
           { t: 'Ja, $λ$ wird kürzer, weil er sich der Sirene nähert.', why: 'Der Abstand der Wellenberge in der Luft entsteht bei der Quelle, und die steht. Zweisteins Fahrt ändert nur, wie oft er auf einen Wellenberg trifft.' },
@@ -277,8 +277,8 @@
         ], hint: 'Wo entsteht der Abstand zwischen zwei Wellenbergen?' } },
     { s: 'compare', cap: 'Gleiche Geschwindigkeit, zwei Fälle: Einmal fährt die Sirene ($f = 343$ Hz) mit halber Schallgeschwindigkeit auf dich zu, und du stehst. Einmal steht die Sirene, und du fährst gleich schnell auf sie zu. Die Luft ruht.',
       post: 'Fall 1: $f\' = 343\\,\\text{Hz}·\\frac{343}{171{,}5} = 686$ Hz. Fall 2: $f\' = 343\\,\\text{Hz}·\\frac{514{,}5}{343} = 514{,}5$ Hz. **Beim Schall kommt es darauf an, wer sich gegenüber der Luft bewegt.**',
-      q: { q: 'Fall 1: Eine Sirene ($f = 343$ Hz) fährt mit $171{,}5$ m/s auf dich zu, du stehst. Fall 2: Die Sirene steht, du fährst mit $171{,}5$ m/s auf sie zu. Die Luft ruht. In welchem Fall hörst du den höheren Ton?',
-        ctx: 'Fall 1: Eine Sirene (f = 343 Hz) fährt mit 171,5 m/s (halbe Schallgeschwindigkeit) auf dich zu, du stehst. Fall 2: Die Sirene steht, du fährst mit 171,5 m/s auf sie zu. Die Luft ruht, c = 343 m/s. In welchem Fall hörst du den höheren Ton?',
+      q: { m: 'comic', q: 'Fall 1: Eine Sirene ($f = 343$ Hz) fährt mit $171{,}5$ m/s auf dich zu, du stehst. Fall 2: Die Sirene steht, du fährst mit $171{,}5$ m/s auf sie zu. Die Luft ruht. In welchem Fall hörst du den höheren Ton?',
+        task: 'Fall 1: Eine Sirene (f = 343 Hz) fährt mit 171,5 m/s (halbe Schallgeschwindigkeit) auf dich zu, du stehst. Fall 2: Die Sirene steht, du fährst mit 171,5 m/s auf sie zu. Die Luft ruht, c = 343 m/s. In welchem Fall hörst du den höheren Ton?',
         opts: [
           { t: 'In Fall 1: 686 Hz statt 514,5 Hz.', ok: true, why: 'Fall 1: $f\' = 343\\,\\text{Hz}·\\frac{343}{171{,}5} = 686$ Hz. Fall 2: $f\' = 343\\,\\text{Hz}·\\frac{514{,}5}{343} = 514{,}5$ Hz.' },
           { t: 'In Fall 2: 686 Hz statt 514,5 Hz.', why: 'Vertauscht. Die Quelle, die sich nähert, drängt die Wellenberge zusammen: Faktor $\\frac{c}{c − v} = 2$. Der Beobachter, der sich nähert, bekommt nur $\\frac{c + v}{c} = 1{,}5$.' },
@@ -287,8 +287,8 @@
     { s: 'light', cap: 'Und Licht? Beim Licht zählt **nur die Relativgeschwindigkeit** $v$ von Quelle und Beobachter. Ob die Sonne steht und die Rakete fliegt oder umgekehrt, ändert nichts an der gemessenen Wellenlänge.',
       sayPost: { w: EIN, html: 'Kein Äther, also kein „wer bewegt sich wirklich?“. Nur die Relativgeschwindigkeit ist messbar.' },
       post: 'Licht braucht **kein Medium**, das hat das Michelson-Morley-Experiment gezeigt. Ohne Äther gibt es kein „gegenüber dem Medium“. Die Lichtformel ist **symmetrisch** und enthält die **Zeitdilatation**. Entfernt sich die Quelle: $λ\' = λ·\\sqrt{\\frac{1 + v/c}{1 − v/c}}$ mit $c = 3·10^8$ m/s.',
-      q: { q: 'Beim Schall hängt der Dopplereffekt davon ab, ob sich die Quelle oder der Beobachter gegenüber der Luft bewegt. Warum kann es beim Licht nicht darauf ankommen, wer von beiden sich bewegt?',
-        ctx: 'Beim Schall hängt der Dopplereffekt davon ab, ob sich die Quelle oder der Beobachter gegenüber der Luft bewegt. Beim Licht zählt nur die Relativgeschwindigkeit von Quelle und Beobachter. Warum kann es beim Licht nicht darauf ankommen, wer von beiden sich bewegt?',
+      q: { m: 'comic', q: 'Beim Schall hängt der Dopplereffekt davon ab, ob sich die Quelle oder der Beobachter gegenüber der Luft bewegt. Warum kann es beim Licht nicht darauf ankommen, wer von beiden sich bewegt?',
+        task: 'Beim Schall hängt der Dopplereffekt davon ab, ob sich die Quelle oder der Beobachter gegenüber der Luft bewegt. Beim Licht zählt nur die Relativgeschwindigkeit von Quelle und Beobachter. Warum kann es beim Licht nicht darauf ankommen, wer von beiden sich bewegt?',
         opts: [
           { t: 'Weil es kein Medium gibt, gegenüber dem man sich bewegt.', ok: true, why: 'Genau. Ohne Äther gibt es kein ausgezeichnetes Ruhesystem (Postulat 1). Messbar ist nur die Relativgeschwindigkeit von Quelle und Beobachter.' },
           { t: 'Weil Licht so schnell ist, dass der Unterschied winzig wird.', why: 'Die Lichtformel ist **exakt** symmetrisch, bei jeder Geschwindigkeit – nicht nur ungefähr.' },
@@ -296,8 +296,8 @@
         ], hint: 'Wogegen bewegt sich beim Schall die Quelle oder der Beobachter? Gibt es das beim Licht?' } },
     { s: 'redshift', cap: 'In der Astronomie: Sterne und Galaxien zeigen **Spektrallinien** bei festen Wellenlängen, z. B. die rote Wasserstofflinie Hα bei 656,3 nm im Labor. Rot liegt am langwelligen Ende des sichtbaren Spektrums, Blau am kurzwelligen.',
       post: 'Entfernt sich ein Stern, sind alle Linien zu größeren Wellenlängen verschoben: **Rotverschiebung**. Kommt er näher: **Blauverschiebung**. Für $v ≪ c$ gilt $z = \\frac{Δλ}{λ} ≈ \\frac{v}{c}$, hier $z = \\frac{0{,}2}{656{,}3} ≈ 3·10^{−4}$, also $v ≈ 91$ km/s.',
-      q: { q: 'Im Spektrum eines Sterns liegt die Wasserstofflinie Hα bei 656,5 nm, im Labor (ruhende Quelle) bei 656,3 nm. Was folgt daraus?',
-        ctx: 'Im Spektrum eines Sterns liegt die Wasserstofflinie Hα bei 656,5 nm. Im Labor, bei ruhender Quelle, liegt sie bei 656,3 nm. Was folgt daraus für die Bewegung des Sterns?',
+      q: { m: 'comic', q: 'Im Spektrum eines Sterns liegt die Wasserstofflinie Hα bei 656,5 nm, im Labor (ruhende Quelle) bei 656,3 nm. Was folgt daraus?',
+        task: 'Im Spektrum eines Sterns liegt die Wasserstofflinie Hα bei 656,5 nm. Im Labor, bei ruhender Quelle, liegt sie bei 656,3 nm. Was folgt daraus für die Bewegung des Sterns?',
         opts: [
           { t: 'Der Stern entfernt sich von uns (Rotverschiebung).', ok: true, why: 'Größere Wellenlänge heißt: zum roten Ende verschoben, er entfernt sich. $z = \\frac{0{,}2}{656{,}3} ≈ 3·10^{−4}$, also $v ≈ z·c ≈ 91$ km/s.' },
           { t: 'Der Stern kommt auf uns zu (Blauverschiebung).', why: 'Umgekehrt: Kommt er näher, werden die Wellenlängen kürzer (Richtung Blau). Hier ist $λ$ größer geworden.' },
@@ -305,8 +305,8 @@
         ], hint: 'Ist die Linie Richtung Rot oder Richtung Blau gewandert? Und was macht Entfernen mit den Wellenbergen?' } },
     { s: 'twins', cap: 'Erinnerst du dich an die **Geburtstagsgrüße** der Zwillinge? Zweistein fliegt mit $0{,}8\\,c$ zu einem Stern und zurück, Einstein bleibt auf der Erde. Jeder schickt pro **eigenem** Jahr einen Gruß per Licht. Wie oft die Grüße ankommen, bestimmt der Dopplerfaktor des Lichts $k = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$.',
       post: 'Bei $0{,}8\\,c$ ist $k = 3$: Auf dem Hinflug kommt bei Zweistein nur **alle 3 Jahre** ein Gruß an, auf dem Rückflug **3 pro Jahr**. Im Grußkarten-Zähler zählst du alles nach.',
-      q: { q: 'Bei $v = 0{,}8\\,c$: Wie groß ist der Dopplerfaktor $k = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$?',
-        ctx: 'Zwillingsparadoxon mit Licht-Grüßen: Zweistein fliegt mit v = 0,8 c zu einem Stern und zurück. Wie groß ist der Dopplerfaktor k = √((1 + v/c)/(1 − v/c)) bei dieser Geschwindigkeit?',
+      q: { m: 'comic', q: 'Bei $v = 0{,}8\\,c$: Wie groß ist der Dopplerfaktor $k = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$?',
+        task: 'Zwillingsparadoxon mit Licht-Grüßen: Zweistein fliegt mit v = 0,8 c zu einem Stern und zurück. Wie groß ist der Dopplerfaktor k = √((1 + v/c)/(1 − v/c)) bei dieser Geschwindigkeit?',
         opts: [
           { t: '$k = 3$', ok: true, why: '$k = \\sqrt{\\frac{1{,}8}{0{,}2}} = \\sqrt{9} = 3$.' },
           { t: '$k = 9$', why: '9 ist erst $\\frac{1{,}8}{0{,}2}$ – die Wurzel fehlt noch: $\\sqrt{9} = 3$.' },
@@ -315,8 +315,8 @@
     { s: 'radar', cap: 'Und die Polizei? Ein **Radargerät** sendet Mikrowellen (elektromagnetische Wellen wie Licht, also $c = 3·10^8$ m/s) zu einem Auto, das auf das Gerät zufährt. Das Auto wirft die Welle zurück, das Gerät misst die Frequenzverschiebung. Sie ist etwa doppelt so groß wie bei einer Quelle, die sich einfach nähert.',
       sayPost: { w: ZW, html: 'Doppelt erwischt. Na super.' },
       post: 'Das Auto empfängt die Welle als Beobachter, der sich auf das Gerät zubewegt (**1. Verschiebung**), und wirft sie als Quelle zurück, die sich auf das Gerät zubewegt (**2. Verschiebung**): $Δf ≈ 2·\\frac{v}{c}·f$ für $v ≪ c$.',
-      q: { q: 'Ein Radargerät misst die Geschwindigkeit eines Autos mit der Frequenzverschiebung der reflektierten Welle. Warum ist diese Verschiebung ungefähr doppelt so groß wie bei einer Quelle, die sich einfach nähert?',
-        ctx: 'Ein Radargerät der Polizei sendet Mikrowellen (c = 3·10^8 m/s) zu einem Auto, das direkt auf das Gerät zufährt. Das Auto wirft die Welle zurück, das Gerät misst die Frequenzverschiebung. Warum ist diese Verschiebung ungefähr doppelt so groß wie bei einer Quelle, die sich einfach nähert?',
+      q: { m: 'comic', q: 'Ein Radargerät misst die Geschwindigkeit eines Autos mit der Frequenzverschiebung der reflektierten Welle. Warum ist diese Verschiebung ungefähr doppelt so groß wie bei einer Quelle, die sich einfach nähert?',
+        task: 'Ein Radargerät der Polizei sendet Mikrowellen (c = 3·10^8 m/s) zu einem Auto, das direkt auf das Gerät zufährt. Das Auto wirft die Welle zurück, das Gerät misst die Frequenzverschiebung. Warum ist diese Verschiebung ungefähr doppelt so groß wie bei einer Quelle, die sich einfach nähert?',
         opts: [
           { t: 'Weil das Auto die Welle erst empfängt und dann zurückwirft.', ok: true, why: 'Genau, zweimal Doppler: empfangen als Beobachter, der sich nähert, zurückgeworfen als Quelle, die sich nähert. $f\'\' ≈ f·(1 + \\frac{v}{c})^2 ≈ f·(1 + 2\\frac{v}{c})$.' },
           { t: 'Weil die Welle hin und zurück doppelt so lang unterwegs ist.', why: 'Die Laufzeit ändert die Frequenz nicht. Verschoben wird die Frequenz am Auto – und das passiert zweimal.' },
@@ -325,6 +325,10 @@
   ];
   W5Data.comic = PANELS;
   W5Data.comicScenes = SCENES;
+
+  /* Wiederholung (Welt 10): Jede Vorhersage-Frage nennt ihre Situation selbst (ohne Bild, ohne „oben“) und kommt in den Pool,
+     dieselben Objekte wie im Comic. Die Bildtexte (cap, post) bleiben im Comic. */
+  if (typeof registerReview === 'function') registerReview('w5', { mcq: PANELS.filter(P => P.q).map(P => P.q) });
 
   registerMode('w5', 'comic', (root, ctx) => {
     let idx = 0, mistakes = 0, ended = false; // nach dem Abschluss nichts mehr speichern: beim nächsten Mal geht es vorne los
@@ -401,7 +405,7 @@
         // Gelöste Fragen bleiben als gelöste Karte stehen (auch nach dem Neuladen), mit eigenem Kontext
         const card = mcq({
           q: P.q.q, label: P.q.label || 'Vorhersage', opts: P.q.opts, hint: P.q.hint, compact: true,
-          task: P.q.ctx || P.q.q, done: isSolved,
+          task: P.q.task || P.q.q, done: isSolved,
           onDone: () => {
             solved.add(k);
             persist(); updateNav();

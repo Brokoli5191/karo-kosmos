@@ -131,6 +131,14 @@
   }
   W5Data.trainerBuild = build;
 
+  /* Wiederholung (Welt 10): jede Aufgabenart als Generator, mit denselben Zufallsgeneratoren (physics.js) und derselben
+     build() wie der Modus. Geliefert wird die Rechenkarte. Die Formelwahl davor ist eine Auswahlfrage mit Zufallszahlen
+     und bleibt im Modus. */
+  const GEN_KEYS = ['soundSource', 'soundObserver', 'soundInverse', 'light', 'redshift', 'radar'];
+  if (typeof registerReview === 'function') registerReview('w5', {
+    num: GEN_KEYS.map(key => ({ m: 'trainer', key, gen: () => build(D.gen[key](Math.random))[1] }))
+  });
+
   registerMode('w5', 'trainer', (root, ctx) => {
     const sv = Store.data.parts['w5/trainer'] || {};
     const seed = Number.isInteger(sv.n) && Number.isInteger(sv.seed) ? sv.seed : Math.floor(Math.random() * 1e9);

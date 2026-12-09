@@ -292,5 +292,16 @@ const W5Kit = (() => {
     return card;
   }
 
-  return { ZW_OVER, WHO, say, bonus, spr, txt, arrow, wrap, crestsSvg, colors, palette, rr, arrowCv, label, NUM, nmRGB, nmColor, specStrip, fine, reveal, afterNote, card, flow, sliderCard };
+  /* ---------------- Wiederholung (Welt 10) ---------------- */
+  /**
+   * Schritte eines Modus für registerReview, nach Art sortiert. Dabei sind nur Schritte, die einen Quellmodus m tragen
+   * (dieselben Objekte, keine Kopie). Ohne m bleibt ein Schritt im Modus: Er verweist auf Labor, Diagramm, Abspielen
+   * oder auf die vorige Frage.
+   */
+  function poolOf(steps) {
+    const of = k => steps.filter(S => S && S.m && S.kind === k);
+    return { mcq: of('mcq'), num: of('num'), order: of('order'), gap: of('gap') };
+  }
+
+  return { ZW_OVER, WHO, say, bonus, spr, txt, arrow, wrap, crestsSvg, colors, palette, rr, arrowCv, label, NUM, nmRGB, nmColor, specStrip, fine, reveal, afterNote, card, flow, sliderCard, poolOf };
 })();

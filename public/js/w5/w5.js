@@ -33,26 +33,28 @@ registerWorld({
       lockedText: 'Wird freigeschaltet, sobald du die Schularbeit (Boss) abgegeben hast – egal mit welcher Note.',
       desc: 'Formeln, Fallen und Anwendungen auf einem Zettel.' }
   ],
+  /* Formel-Memory (Welt 10): Bedeutung = Titel. memoGroup = gemeinsamer Name für dieselbe Physik, falls sie auch in einer
+     anderen Welt als Formel steht; je Gruppe höchstens eine Formel pro Runde (also auch nur eine der vier Schallformeln). */
   formulas: [
-    { id: 'w5-src-a', unlock: 'labor', title: 'Schall: Quelle nähert sich',
+    { id: 'w5-src-a', unlock: 'labor', memoGroup: 'doppler-klassisch', title: 'Schall: Quelle nähert sich',
       tex: 'f\' = f·\\frac{c}{c − v}',
       note: '$c$ = **Schallgeschwindigkeit** $≈ 343$ m/s (Luft, 20 °C), $v$ = Geschwindigkeit der Quelle gegenüber der Luft. Vor der Quelle sind die Wellenberge zusammengedrängt: $λ\' = \\frac{c − v}{f}$, der Ton ist höher.' },
-    { id: 'w5-src-r', unlock: 'labor', title: 'Schall: Quelle entfernt sich',
+    { id: 'w5-src-r', unlock: 'labor', memoGroup: 'doppler-klassisch', title: 'Schall: Quelle entfernt sich',
       tex: 'f\' = f·\\frac{c}{c + v}',
       note: '$c$ = **Schallgeschwindigkeit** $≈ 343$ m/s (Luft, 20 °C). Hinter der Quelle sind die Wellenberge auseinandergezogen: $λ\' = \\frac{c + v}{f}$, der Ton ist tiefer.' },
-    { id: 'w5-obs-a', unlock: 'labor', title: 'Schall: Beobachter nähert sich',
+    { id: 'w5-obs-a', unlock: 'labor', memoGroup: 'doppler-klassisch', title: 'Schall: Beobachter nähert sich',
       tex: 'f\' = f·\\frac{c + v}{c}',
       note: '$c$ = **Schallgeschwindigkeit** $≈ 343$ m/s (Luft, 20 °C). Die Quelle ruht in der Luft, $λ = \\frac{c}{f}$ bleibt gleich. Der Beobachter fährt den Wellenbergen mit $v$ entgegen: Sie kommen relativ zu ihm mit $c + v$ an.' },
-    { id: 'w5-obs-r', unlock: 'labor', title: 'Schall: Beobachter entfernt sich',
+    { id: 'w5-obs-r', unlock: 'labor', memoGroup: 'doppler-klassisch', title: 'Schall: Beobachter entfernt sich',
       tex: 'f\' = f·\\frac{c − v}{c}',
       note: '$c$ = **Schallgeschwindigkeit** $≈ 343$ m/s (Luft, 20 °C). Bei gleichem $v$ ist das Ergebnis ein anderes als bei der Quelle: Beim Schall zählt, wer sich gegenüber der Luft bewegt.' },
-    { id: 'w5-light-r', unlock: 'licht', title: 'Licht: Quelle entfernt sich',
+    { id: 'w5-light-r', unlock: 'licht', memoGroup: 'doppler-rel', title: 'Licht: Quelle entfernt sich',
       tex: 'λ\' = λ·\\sqrt{\\frac{1 + v/c}{1 − v/c}}',
       note: '$c = 3·10^8$ m/s. Kein Medium: Nur die Relativgeschwindigkeit $v$ zählt, die Formel enthält die Zeitdilatation. **Rotverschiebung**. Als Frequenz: $f\' = f·\\sqrt{\\frac{1 − v/c}{1 + v/c}}$. Beispiel: $v = 0{,}28\\,c$ ⇒ $λ\' = \\frac{4}{3}·λ$.' },
-    { id: 'w5-light-a', unlock: 'licht', title: 'Licht: Quelle nähert sich',
+    { id: 'w5-light-a', unlock: 'licht', memoGroup: 'doppler-rel', title: 'Licht: Quelle nähert sich',
       tex: 'λ\' = λ·\\sqrt{\\frac{1 − v/c}{1 + v/c}}',
       note: '**Blauverschiebung**. Als Frequenz: $f\' = f·\\sqrt{\\frac{1 + v/c}{1 − v/c}}$. Ob sich Quelle oder Beobachter bewegt, ist beim Licht egal. Beispiel: $v = 0{,}28\\,c$ ⇒ $λ\' = \\frac{3}{4}·λ$.' },
-    { id: 'w5-z', unlock: 'spektrum', title: 'Rotverschiebung',
+    { id: 'w5-z', unlock: 'spektrum', memoGroup: 'rotverschiebung', title: 'Rotverschiebung',
       tex: 'z = \\frac{Δλ}{λ} ≈ \\frac{v}{c}',
       note: '$Δλ = λ\' − λ$, $λ$ = Wellenlänge im Labor. $z > 0$: Rotverschiebung (entfernt sich), $z < 0$: Blauverschiebung (nähert sich). $z ≈ v/c$ gilt nur für $v ≪ c$. Exakt: $1 + z = \\sqrt{\\frac{1 + v/c}{1 − v/c}}$, bei $v = 0{,}28\\,c$ ist $z = \\frac{1}{3} ≈ 0{,}33$ statt $0{,}28$.' }
   ]

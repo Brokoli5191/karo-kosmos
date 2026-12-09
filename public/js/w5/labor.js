@@ -31,7 +31,8 @@
      tab = Teil des Labors, hide = Werte, die das Labor verbirgt, solange die Frage offen ist, und schon bei den
      Fragen davor im selben Teil ('lam' Wellenlänge, 'fA' Frequenz am fahrenden Ohr A, 'fB' an Ohr B bei fahrender
      Sirene), lockPlay = Vorhersage: erst antworten, dann abspielen (auch bei den Fragen davor gesperrt),
-     need = Einstellung, die zur Frage gehört (wird beim Zeigen der offenen Frage gesetzt). */
+     need = Einstellung, die zur Frage gehört (wird beim Zeigen der offenen Frage gesetzt),
+     m = Quellmodus: Die Frage nennt alles selbst und kommt in den Wiederholungs-Pool (Welt 10). */
   const STEPS = [
     { kind: 'custom', tab: 0, label: 'Auftrag', slider: 'v', lab: true,
       q: 'Die Sirene ($f = 343$ Hz) fährt mit $v$ durch ruhende Luft ($c = 343$ m/s) auf Ohr A zu. Stell $v$ so ein, dass Ohr A genau die **doppelte Frequenz** misst: $f\' = 686$ Hz.',
@@ -71,7 +72,7 @@
       ], hint: 'Relativ zum Ohr kommen die Wellenberge mit $c + v$ an, ihr Abstand bleibt $λ = 1$ m.',
       solution: '$f\' = f·\\frac{c + v}{c} = 343\\,\\text{Hz}·\\frac{514{,}5}{343} = 514{,}5\\,\\text{Hz}$',
       after: 'Prüf es nach: Schalte auf **Beobachter bewegt sich** und stell $v = 171{,}5$ m/s ein.' },
-    { kind: 'mcq', tab: 0, label: 'Auftrag',
+    { kind: 'mcq', tab: 0, label: 'Auftrag', m: 'labor',
       q: 'Bei derselben Geschwindigkeit $171{,}5$ m/s misst Ohr A 686 Hz, wenn die Sirene ($f = 343$ Hz) fährt, aber nur 514,5 Hz, wenn das Ohr fährt (Luft ruht). Woran liegt das?',
       task: 'Eine Sirene (f = 343 Hz) und ein Ohr in ruhender Luft (c = 343 m/s): Fährt die Sirene mit 171,5 m/s auf das ruhende Ohr zu, misst es 686 Hz. Fährt das Ohr mit 171,5 m/s auf die ruhende Sirene zu, misst es nur 514,5 Hz. Woran liegt dieser Unterschied?',
       opts: [
@@ -104,6 +105,9 @@
       after: 'Spiel die Fahrt jetzt ab und vergleiche mit $d = 0$.' }
   ];
   W5Data.labor = STEPS;
+  /* Wiederholung (Welt 10): nur die Frage ohne Bezug auf das Labor. Die anderen stellen ein, messen nach, spielen ab
+     oder beginnen mit „Gleiche Situation“. */
+  if (typeof registerReview === 'function') registerReview('w5', W5Kit.poolOf(STEPS));
 
   registerMode('w5', 'labor', (root, ctx) => {
     const P0 = Store.data.parts['w5/labor'] || {};

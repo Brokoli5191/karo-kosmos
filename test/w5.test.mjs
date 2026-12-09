@@ -227,8 +227,8 @@ test('Comic: 8–14 Bilder, Vorhersagen mit genau einer richtigen Antwort und ei
     for (const x of [p.cap, p.post || '']) TEXT_RULES(x, `Bild ${i + 1}`);
     if (!p.q) return;
     checkMc(p.q.opts, `Bild ${i + 1}`);
-    assert.ok(p.q.ctx && p.q.ctx.length > 60, `Bild ${i + 1}: Kontext für Claude fehlt`);
-    assert.ok(!GAME_REF.test(p.q.ctx), `Bild ${i + 1}: Spielangabe im Kontext`);
+    assert.ok(p.q.task && p.q.task.length > 60, `Bild ${i + 1}: Kontext für Claude fehlt`);
+    assert.ok(!GAME_REF.test(p.q.task), `Bild ${i + 1}: Spielangabe im Kontext`);
     for (const o of p.q.opts) { TEXT_RULES(o.t, `Bild ${i + 1}`); TEXT_RULES(o.why, `Bild ${i + 1}`); }
     mcs.push(p.q.opts);
   });
