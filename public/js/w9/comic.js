@@ -222,7 +222,7 @@
       <circle cx="250" cy="76" r="5" class="w9-fl-earth st-text" stroke-width="1"/>
       <circle cx="250" cy="76" r="30" class="st-ink2 dash" fill="none"/>
       ${sunSvg(274, 58, 5, false)}
-      <circle cx="274" cy="58" r="22" class="w9-st-mars thin dash" fill="none"/>
+      <circle cx="274" cy="58" r="46" class="w9-st-mars thin dash" fill="none"/>
       <circle cx="274" cy="58" r="12" class="st-ink thin dash" fill="none"/>
       ${txt(196, 128, 'Tychos Modell:', 'svt tiny ink')}
       ${txt(196, 142, 'Sonne um die Erde,', 'svt tiny')}${txt(196, 156, 'Planeten um die Sonne', 'svt tiny')}
@@ -351,7 +351,7 @@
           { t: 'Alles zugleich: Es wird kleiner, bis es ein Punkt ist.', why: 'So wäre es auf einer flachen Erde, und mit dem Fernglas sähe man dann wieder das ganze Schiff. Tatsächlich bleibt der Rumpf weg: Er ist verdeckt, nicht nur klein.' }
         ],
         hint: 'Was liegt zwischen dir und dem Schiff, wenn die Wasseroberfläche gewölbt ist?' } },
-    { s: 'aristarch', date: 'um 280 v. Chr.', cap: '**Aristarch von Samos** schlägt vor: Die **Sonne** steht in der Mitte, die Erde läuft in einem Jahr um sie herum. (Wir kennen das nur aus einer Schrift von Archimedes.) Ein starkes Gegenargument: Dann müssten nahe Sterne im Lauf des Jahres ein wenig hin- und herrücken, die **Fixsternparallaxe**. Man sah aber keine.',
+    { s: 'aristarch', date: 'um 280 v. Chr.', cap: '**Aristarch von Samos** schlägt vor: Die **Sonne** steht in der Mitte, die Erde läuft in einem Jahr um sie herum. (Wir kennen das vor allem aus einer Schrift von Archimedes.) Ein starkes Gegenargument: Dann müssten nahe Sterne im Lauf des Jahres ein wenig hin- und herrücken, die **Fixsternparallaxe**. Man sah aber keine.',
       q: { q: 'Läuft die Erde um die Sonne, blickt man im Jänner und im Juli von zwei verschiedenen Orten auf einen nahen Stern. Er müsste sich vor den fernen Sternen ein wenig verschieben. Man sah aber keine Verschiebung. Wie erklärte Aristarch das?',
         opts: [
           { t: 'Die Sterne sind so weit weg, dass die Verschiebung winzig ist.', ok: true, why: 'Genau. Aristarch nahm an, dass die Fixsterne extrem weit entfernt sind. Er hatte recht: Die Parallaxe ist kleiner als eine Bogensekunde und wurde erst 1838 gemessen.' },
@@ -507,7 +507,7 @@
         if (next.disabled) return; // auch nach dem Abschluss („Hier bleiben“) weiter blättern bzw. erneut abschließen
         if (idx === PANELS.length - 1) {
           ended = true;
-          ctx.finish(starsFrom(mistakes, 1, 3), `Comic geschafft! ${mistakes === 0 ? 'Alle Vorhersagen auf Anhieb richtig.' : `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'} bei den Vorhersagen.`} Weiter geht’s mit den Belegen für die Kugelgestalt.`);
+          ctx.finish(starsFrom(mistakes, 1, 3), `Comic geschafft! ${mistakes === 0 ? 'Alle Vorhersagen auf Anhieb richtig.' : `${mistakes === 1 ? 'Ein Fehlversuch' : `${mistakes} Fehlversuche`} bei den Vorhersagen.`} Weiter geht’s mit den Belegen für die Kugelgestalt.`);
           Progress.clearPart('w9', 'comic');
           return;
         }

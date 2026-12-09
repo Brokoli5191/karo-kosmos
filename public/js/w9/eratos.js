@@ -87,12 +87,12 @@
     const A = fmt(R.alpha, 1), Sk = fmt(R.s, 0);
     const T = type === 'eU'
       ? { q: `Zwei Orte liegen auf demselben Längengrad, ${Sk} km voneinander entfernt. Zur selben Mittagszeit unterscheiden sich die Schattenwinkel senkrechter Stäbe um $${A}°$. Welchen Erdumfang ergibt das?`,
-        solution: `$U = \\frac{360°}{${A}°}·${Sk}\\,\\text{km} ≈ ${fmt(R.answer, 0)}\\,\\text{km}$` }
+        solution: `$U = \\frac{360°}{${A}°}·${Sk}\\,\\text{km} ≈ ${fmtSig(R.answer, 3)}\\,\\text{km}$` }
       : type === 'eAlpha'
         ? { q: `Der Erdumfang ist $U = 40\\,000$ km. Zwei Orte liegen auf demselben Längengrad, ${Sk} km voneinander entfernt. Um wie viel Grad unterscheiden sich die Schattenwinkel senkrechter Stäbe zur selben Mittagszeit?`,
-          solution: `$α = \\frac{${Sk}\\,\\text{km}}{40\\,000\\,\\text{km}}·360° ≈ ${fmt(R.answer, 2)}°$` }
+          solution: `$α = \\frac{${Sk}\\,\\text{km}}{40\\,000\\,\\text{km}}·360° ≈ ${fmtSig(R.answer, 3)}°$` }
         : { q: `Der Erdumfang ist $U = 40\\,000$ km. Zur selben Mittagszeit unterscheiden sich die Schattenwinkel an zwei Orten auf demselben Längengrad um $${A}°$. Wie weit sind die Orte voneinander entfernt?`,
-          solution: `$s = \\frac{${A}°}{360°}·40\\,000\\,\\text{km} ≈ ${fmt(R.answer, 0)}\\,\\text{km}$` };
+          solution: `$s = \\frac{${A}°}{360°}·40\\,000\\,\\text{km} ≈ ${fmtSig(R.answer, 3)}\\,\\text{km}$` };
     return Object.assign(T, {
       kind: 'num', random: true, type, unit: R.unit, answer: R.answer,
       checks: R.wrong.map(w => ({ test: v => Math.abs(v - w.v) <= Math.abs(w.v) * .02, msg: WHY_WRONG[type][w.why] || 'Der Winkel ist derselbe Bruchteil des Vollkreises wie die Strecke vom Umfang.' })),
