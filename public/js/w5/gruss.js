@@ -166,6 +166,7 @@
     function draw(dt) {
       const K = W5Kit.palette();
       const tw = G.tw;
+      let Tprev = T;
       if (playing) {
         T = Math.min(tw.tEarth, T + dt * tw.tEarth / 14);
         if (T >= tw.tEarth) { playing = false; syncPlay(); }
@@ -183,9 +184,19 @@
       sprite('earth', xa, ky, s); sprite('sun', xb, ky, s);
       const zx = D.zwPos(tw, T);
       sprite('rocket', PX(zx), ky - 2, s - .5 < 1.5 ? 1.5 : s - .5, T <= tw.half ? Math.PI / 2 : -Math.PI / 2);
-      // Grüße unterwegs
-      for (const g of G.toZweistein) if (T >= g.sent && T < g.recvEarthTime) env(c, PX(T - g.sent), ky - 22, '#ffd34d');
-      for (const g of G.toEinstein) if (T >= g.sentEarthTime && T < g.recvEarthTime) env(c, PX(g.x - (T - g.sentEarthTime)), ky + 22, '#a8e6ff');
+      // Klang = Messung (phys): ein Ping, wenn ein Gruß ankommt, ein Doppelton bei der Umkehr. Nur beim Abspielen, nie beim Spulen.
+      if (playing && T > Tprev) {
+        for (const g of G.toEinstein) if (g.recvEarthTime > Tprev && g.recvEarthTime <= T) Sound.play('w5Letter', { arrive: true, pan: -.5 });
+        for (const g of G.toZweistein) if (g.recvEarthTime > Tprev && g.recvEarthTime <= T) Sound.play('w5Letter', { arrive: true, pan: clamp((PX(D.zwPos(tw, g.recvEarthTime)) / W) * 1.2 - .6, -.6, .6) });
+        if (!hidden('zTurn') && tw.half > Tprev && tw.half <= T) Sound.play('w5Turn', { pan: .5 });
+        if (!hidden('see') && tw.seeTurn > Tprev && tw.seeTurn <= T) Sound.play('w5Turn', { pan: -.5, pitch: 1.25 });
+      }
+      // Grüße unterwegs (Schweif und Triebwerk sind reine Deko)
+      const trail = (x, y, dir, col) => { c.fillStyle = col; for (let k = 1; k <= 3; k++) { c.globalAlpha = .5 - k * .12; c.fillRect(Math.round(x + dir * (6 + k * 5)), Math.round(y - 1), 4, 2); } c.globalAlpha = 1; };
+      for (const g of G.toZweistein) if (T >= g.sent && T < g.recvEarthTime) { env(c, PX(T - g.sent), ky - 22, '#ffd34d'); trail(PX(T - g.sent), ky - 22, -1, '#ffd34d'); }
+      for (const g of G.toEinstein) if (T >= g.sentEarthTime && T < g.recvEarthTime) { env(c, PX(g.x - (T - g.sentEarthTime)), ky + 22, '#a8e6ff'); trail(PX(g.x - (T - g.sentEarthTime)), ky + 22, 1, '#a8e6ff'); }
+      if (playing) { const fx = PX(zx), dirR = T <= tw.half ? -1 : 1; c.fillStyle = '#ff9d3b'; c.fillRect(Math.round(fx + dirR * (s * 7)), Math.round(ky - 3), 4, 4); c.fillStyle = '#ffe28a'; c.fillRect(Math.round(fx + dirR * (s * 7 + 4)), Math.round(ky - 2), 2, 2); }
+
       W5Kit.label(c, 'Erde', xa, 8 + bandH - 8, { font: '12px "Patrick Hand", cursive', color: '#c3d0ff', align: 'center', bg: '#141a33' });
       W5Kit.label(c, `Stern · ${fmt(tw.L, 0)} Lj`, xb, 8 + bandH - 8, { font: '12px "Patrick Hand", cursive', color: '#c3d0ff', align: 'right', bg: '#141a33' });
       W5Kit.label(c, `v = ${trip.bt}·c   k = ${hidden('k') ? '?' : fmt(trip.k, 1)}`, 16, 24, { font: '600 13px "STIX Two Text", serif', color: '#ff9d97', bg: '#141a33' });
@@ -230,9 +241,11 @@
       const eBefore = G.receivedByEinstein(Math.min(T, tw.seeTurn));
       const box = (title, val, sub, red) => `<div class="w5-val${red ? ' red' : ''}"><span class="pixel">${title}</span><div class="big-num">${val}</div><small>${sub}</small></div>`;
       const qE = hidden('eCount'), qZ = hidden('zCount');
-      counts.innerHTML =
+      const prevC = [...counts.querySelectorAll('.big-num')].map(e => e.textContent), keepC = performance.now() < (counts._hold || 0);
+      if (!keepC) counts.innerHTML =
         box('Einstein hat erhalten', qE ? '?' : `${e} von ${G.toEinstein.length}`, qE ? `erst rechnen · Erdzeit ${fmt(T, 1)} J` : `vor dem Sehen der Umkehr ${eBefore}, danach ${e - eBefore} · Erdzeit ${fmt(T, 1)} J`) +
         box('Zweistein hat erhalten', qZ ? '?' : `${z} von ${G.toZweistein.length}`, qZ ? `erst rechnen · Bordzeit ${fmt(T / tw.gamma, 1)} J` : `Hinflug ${zOut}, Rückflug ${z - zOut} · Bordzeit ${fmt(T / tw.gamma, 1)} J`, true);
+      if (!keepC) W5Kit.reveal(counts, prevC);
       const kTxt = hidden('k') ? '' : `, $k = ${fmt(trip.k, 1)}$`;
       const totals = qE || qZ ? '' : ` Erde ${fmt(tw.tEarth, 0)} J, Zweistein ${fmt(tw.tau, 0)} J.`;
       tripNote.innerHTML = rich(`Reise: Stern in ${fmt(tw.L, 0)} Lj, $v = ${trip.bt}·c$${kTxt}.${totals}`);

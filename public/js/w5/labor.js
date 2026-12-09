@@ -515,6 +515,13 @@
       drawSprite(c, imgs.ear, X(0), d > 0 ? ey : yRoad - 24, sc);
       const xs = vB * clamp(tB, T0_PASS, T1_PASS);
       drawSprite(c, imgs.amb, X(xs), yRoad - 3, W > 520 ? 2 : 1.5);
+      // Bewegungslinien hinter dem Wagen: reine Deko (Fx „voll“, nur beim Abspielen), Position und Zeit der Simulation bleiben unberührt
+      if (playingB && tB < T1_PASS && Fx.level() === 'voll') {
+        const w = (W > 520 ? 2 : 1.5) * 26, x0 = X(xs) - w / 2 - 4, ph = Math.floor(tB * 12) % 2;
+        c.strokeStyle = K.pencil; c.lineWidth = 2; c.globalAlpha = .7;
+        for (let i = 0; i < 3; i++) { const y = Math.round(yRoad - 7 + i * 5), len = 10 + ((i + ph) % 2) * 8; c.beginPath(); c.moveTo(Math.round(x0), y); c.lineTo(Math.round(x0 - len), y); c.stroke(); }
+        c.globalAlpha = 1;
+      }
       W5Kit.label(c, `t = ${fmt(tB, 1)} s`, 8, 18, { font: '13px "STIX Two Text", serif', color: K.text, bg: K.paper });
       W5Kit.label(c, `Ausschnitt ± ${fmt(L, 0)} m`, W - 8, 18, { font: '13px "STIX Two Text", serif', color: K.pencil, align: 'right', bg: K.paper });
     }

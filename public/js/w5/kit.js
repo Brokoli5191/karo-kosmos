@@ -22,9 +22,9 @@ const W5Kit = (() => {
   function reveal(box, prev) {
     if (typeof Fx === 'undefined' || !Fx.countUp || !box) return;
     [...box.querySelectorAll('.big-num')].forEach((el, i) => {
-      const m = /^(-?\d[\d.]*(?:,\d+)?)([^\d]*)$/.exec(el.textContent);
+      const m = /^(-?\d+(?:,\d+)?)(\D.*)?$/.exec(el.textContent);
       if (prev[i] !== '?' || !m) return;
-      const to = parseFloat(m[1].replace(',', '.')), dec = m[1].includes(',') ? m[1].split(',')[1].length : 0, tail = m[2];
+      const to = parseFloat(m[1].replace(',', '.')), dec = m[1].includes(',') ? m[1].split(',')[1].length : 0, tail = m[2] || '';
       if (!Number.isFinite(to)) return;
       box._hold = performance.now() + 700;
       Fx.countUp(el, 0, to, { ms: 600, fmt: v => v.toFixed(dec).replace('.', ',') + tail });
