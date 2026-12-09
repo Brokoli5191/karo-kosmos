@@ -79,3 +79,11 @@ Sound.register('w8Wind', K => {
   return { stop() { try { src.stop(); lfo.stop(); } catch (e) { /* aus */ } } };
 }, { cls: 'phys', hold: true });
 }
+
+/* Textkorrekturen (Release 2.0): auch für schon gespeicherte Fehlerheft-Einträge */
+if (typeof Fehlerheft !== 'undefined' && Fehlerheft.correct) {
+  Fehlerheft.correct('w8', [
+    ['≈ 503\\,\\text{N}', '≈ 504\\,\\text{N}'],
+    ['unter dem Pendel weg: $≈ 24', 'unter dem Pendel weg: $T = T_{Erde} ≈ 24']
+  ]);
+}

@@ -276,7 +276,7 @@
           { t: 'Auf einer Kurve, in Wurfrichtung gesehen nach links abgelenkt.', why: 'Bei Drehung gegen den Uhrzeigersinn dreht sich das Ringelspiel unter dem Ball nach links weg – relativ dazu weicht der Ball nach rechts ab.' },
           { t: 'Genau geradeaus durch die Mitte, so wie er ihn absichtlich geworfen hat.', why: 'Gerade ist die Bahn nur von außen. Zweistein dreht sich mit – für ihn krümmt sich die Bahn.' }
         ], hint: 'Das Ringelspiel dreht sich unter dem fliegenden Ball weiter.' } },
-    { s: 'coriolis', cap: 'Im rotierenden System wird jeder **bewegte** Körper seitlich abgelenkt: die **Corioliskraft**, ebenfalls eine Scheinkraft. Dreht sich das System gegen den Uhrzeigersinn (von oben), lenkt sie nach **rechts** ab. Ihr Betrag in der Schulform (für $v ⟂ ω$): $F = 2·m·v·ω$.',
+    { s: 'coriolis', cap: 'Im rotierenden System wird ein **bewegter** Körper seitlich abgelenkt (außer er bewegt sich parallel zur Drehachse): die **Corioliskraft**, ebenfalls eine Scheinkraft. Dreht sich das System gegen den Uhrzeigersinn (von oben), lenkt sie nach **rechts** ab. Ihr Betrag in der Schulform (für $v ⟂ ω$): $F = 2·m·v·ω$.',
       q: { q: 'Ein Ringelspiel dreht sich im Uhrzeigersinn (von oben). Zweistein rollt eine Kugel über den Boden des Ringelspiels. Wohin lenkt die Corioliskraft sie in seinem mitrotierenden System ab, in Bewegungsrichtung gesehen?',
         opts: [
           { t: 'Nach links, es dreht im Uhrzeigersinn.', ok: true, why: 'Genau: umgekehrter Drehsinn, umgekehrte Ablenkung. Gegen den Uhrzeigersinn nach rechts, im Uhrzeigersinn nach links.' },

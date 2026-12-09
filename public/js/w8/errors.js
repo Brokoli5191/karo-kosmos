@@ -87,7 +87,7 @@
       lines: [
         { t: 'Passende Formel: $F = m·ω^2·r$.', ok: 'Stimmt: Mit $ω$ (aus $T$) und $r$ ist das die passende Form.' },
         { t: '$ω = \\frac{2π}{T} = \\frac{2π}{5\\,\\text{s}} ≈ 1{,}26\\,\\text{1/s}$', ok: 'Stimmt: $2π/5 ≈ 1{,}257$.' },
-        { t: '$F = 80\\,\\text{kg}·1{,}26\\,\\text{1/s}·5\\,\\text{m} ≈ 503\\,\\text{N}$' }
+        { t: '$F = 80\\,\\text{kg}·1{,}26\\,\\text{1/s}·5\\,\\text{m} ≈ 504\\,\\text{N}$' }
       ], wrong: 2,
       reason: { opts: [
         { t: 'Das Quadrat fehlt: $F = m·ω^2·r ≈ 632\\,\\text{N}$.', ok: true, why: 'Genau: $80·1{,}257^2·5 ≈ 632\\,\\text{N}$. Auch die Einheit verrät es: $\\text{kg}·\\text{1/s}·\\text{m}$ ist keine Kraft.' },

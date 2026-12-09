@@ -249,7 +249,7 @@ const W8 = (() => {
   /** Breitengrad: 48° N · 0° (Äquator) · 35° S */
   const lat = phi => (Math.abs(phi) < .5 ? '0° (Äquator)' : `${fmt(Math.abs(phi), 0)}° ${phi > 0 ? 'N' : 'S'}`);
   /** Zeit in Stunden lesbar: 5,2 h · 1 d 4 h */
-  const hours = h => (h < 48 ? `${fmt(h, 1)} h` : `${Math.floor(h / 24)} d ${fmt(h % 24, 0)} h`);
+  const hours = h => { if (h < 48) return `${fmt(h, 1)} h`; const H = Math.round(h); return `${Math.floor(H / 24)} d ${H % 24} h`; };
 
   return {
     ZW, EIN, FOU, PROF, ZW_OVER, say,

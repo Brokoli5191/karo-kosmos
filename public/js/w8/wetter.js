@@ -103,7 +103,7 @@
         { value: 1, msg: 'So schnell geht es nicht: Am Pol dreht sich die Erde unter dem Pendel einmal pro Tag.' }
       ],
       hint: 'Am Pol dreht sich die Erde unter dem Pendel genau einmal pro Erddrehung.',
-      solution: 'Am Pol dreht sich der Boden einmal pro Erddrehung unter dem Pendel weg: $≈ 24\\,\\text{h}$ (Bonus: genau ein Sterntag, 23 h 56 min).',
+      solution: 'Am Pol dreht sich der Boden einmal pro Erddrehung unter dem Pendel weg: $T = T_{Erde} ≈ 24\\,\\text{h}$ (Bonus: genau ein Sterntag, 23 h 56 min).',
       explain: 'Bonus: Genau ein Sterntag, 23 h 56 min – auf ganze Stunden gerundet 24 h.' },
     { type: 'mcq', label: 'Beobachten', setup: { phi: 0 }, todo: 'Tipp auf **Pendel einstellen** (Äquator).',
       q: 'Am Äquator schwingt ein Foucault-Pendel. Was passiert mit seiner Schwingungsebene gegenüber dem Boden?',
@@ -231,7 +231,7 @@
       const phiSl = W8.fineSlider({ id: 'w8-phi', label: 'Breite $φ$', min: -70, max: 70, step: 5, value: st.phi, show: v => W8.lat(v), oninput: v => { st.phi = v; reset(); put(); } });
       const liveP = h('p', { class: 'w8-live', 'aria-live': 'polite' });
       const controls = h('div', { class: 'sheet stack-s w8-controls' }, h('div', { class: 'row' }, runBtn, resetBtn), h('span', { class: 'pixel w8-cap' }, 'Druckgebiet'), kindSeg, phiSl, liveP,
-        h('p', { class: 'muted w8-small', html: rich('Modell: Druckkraft zum tiefen Druck, Corioliskraft, Bodenreibung. Zeitraffer: 1 s = 3 h.') }));
+        h('p', { class: 'muted w8-small', html: rich('Modell: Druckkraft zum tiefen Druck, Corioliskraft, Bodenreibung. Zeitraffer: 1 s = 3 h. Das Windrauschen ist nur Stimmung: Es zeigt nicht, wie stark der Wind weht.') }));
       const legend = h('div', { class: 'w8-legend', html: `
         <span><svg width="30" height="10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" class="w8-st-acc"/></svg> Spur eines Luftpakets</span>
         <span><svg width="30" height="10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" class="st-ink"/></svg> Druckkraft</span>
@@ -370,7 +370,7 @@
       body.append(
         W8.say(W8.FOU, 'Paris, 1851: Mein Pendel im Panthéon ist 67 m lang, die Kugel wiegt 28 kg. Schaut genau hin, was mit der Schwingungsebene passiert, während die Stunden vergehen!'),
         labSplit([stage], [controls, tally, F.el, bonusSlot]),
-        why('**Foucault-Pendel:** Ein langes, frei aufgehängtes Pendel hält seine Schwingungsebene (gegenüber den Sternen). Am Pol dreht sich der Boden einmal pro Sterntag (Bonus: 23 h 56 min) darunter weg. Auf der Nordhalbkugel dreht sich die Ebene relativ zum Boden im Uhrzeigersinn, auf der Südhalbkugel gegen den Uhrzeigersinn, am Äquator gar nicht.<br>**Bonus:** Bei der Breite $φ$ dauert eine volle Drehung $T ≈ \\frac{24\\,\\text{h}}{\\sin φ}$ (genauer: Sterntag/$\\sin φ$).<br>Wie lange über die Erddrehung gestritten wurde, kommt in **Welt 9**.', 'Warum? (Foucault)'));
+        why('**Foucault-Pendel:** Ein langes, frei aufgehängtes Pendel hält seine Schwingungsebene, der Boden dreht sich darunter weg. Am Pol bleibt die Ebene dabei gegenüber den Sternen fest, und der Boden dreht sich einmal pro Sterntag (Bonus: 23 h 56 min) ganz darunter weg. Abseits des Pols dreht sich der Boden langsamer unter dem Pendel weg, eine volle Drehung dauert länger. Auf der Nordhalbkugel dreht sich die Ebene relativ zum Boden im Uhrzeigersinn, auf der Südhalbkugel gegen den Uhrzeigersinn, am Äquator gar nicht.<br>**Bonus:** Bei der Breite $φ$ dauert eine volle Drehung $T ≈ \\frac{24\\,\\text{h}}{\\sin φ}$ (genauer: Sterntag/$\\sin φ$).<br>Wie lange über die Erddrehung gestritten wurde, kommt in **Welt 9**.', 'Warum? (Foucault)'));
       addBonus();
 
       const S = makeCanvas(stage, .86, stageH);
