@@ -58,6 +58,48 @@ registerWorld({
   ]
 });
 
+/* ---------- Atmosphäre 2.0: Schallringe (Ambient) und Schallwellenringe (Themen-Feier) ----------
+   Reine Deko auf der Partikelebene: ganzzahlige Pixelpunkte in Weltfarben, keine Verbindung zu einer Simulation. */
+(function () {
+  if (typeof Particles === 'undefined' || !Particles.define) return;
+  const U = Particles.U || 2;
+  const dark = () => { try { const d = document.documentElement.dataset.theme; return d ? d === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { return false; } };
+  const ACC = () => (dark() ? '#c4a2ff' : '#7b3fc4');
+  /** Ring aus Pixelpunkten: Abstand ≈ 3 Sprite-Pixel, ganzzahlige Positionen */
+  function ring(ctx, x, y, r, col, a) {
+    if (r < 3 || a <= 0) return;
+    const n = Math.max(8, Math.round(r * 2 * Math.PI / (U * 3)));
+    ctx.globalAlpha = a; ctx.fillStyle = col;
+    for (let i = 0; i < n; i++) { const t = i / n * 2 * Math.PI; ctx.fillRect(Math.round(x + Math.cos(t) * r), Math.round(y + Math.sin(t) * r), U, U); }
+    ctx.globalAlpha = 1;
+  }
+  /* Ambient: ein langsamer, sehr heller Ring, der sich weitet und verblasst */
+  Particles.define('w5ring', {
+    spawn(p) { p.life = 3.6 + Math.random() * 1.2; p.r0 = 6 + Math.random() * 8; p.r1 = 46 + Math.random() * 34; p.x = Math.round(p.x); p.y = Math.round(p.y); },
+    step(p) { return p.t < p.life; },
+    draw(ctx, p, k) { ring(ctx, p.x, p.y, Math.round(p.r0 + (p.r1 - p.r0) * (1 - (1 - k) * (1 - k))), ACC(), .26 * (1 - k)); }
+  });
+  Particles.worlds.w5 = { type: 'w5ring', rate: 1.1 };
+  /* Themen-Feier: vier Wellenringe nacheinander (Rot → Violett → Blau → Gold, Dopplerfarben), zusammen ≤ 1,2 s */
+  const COLS = ['#d8343a', '#7b3fc4', '#2a46c9', '#ffd43b'];
+  Particles.define('w5wave', {
+    spawn(p, o) { p.dly = o.dly || 0; p.dur = .8; p.life = p.dly + p.dur; p.col = o.col || '#7b3fc4'; p.rmax = o.rmax || 120; p.x = Math.round(p.x); p.y = Math.round(p.y); },
+    step(p) { return p.t < p.life; },
+    draw(ctx, p) {
+      const k = (p.t - p.dly) / p.dur;
+      if (k < 0) return;
+      const e = 1 - (1 - k) * (1 - k);
+      ring(ctx, p.x, p.y, Math.round(8 + (p.rmax - 8) * e), p.col, .95 * (1 - k * k));
+    }
+  });
+  if (typeof Fx !== 'undefined' && Fx.celebrations) {
+    Fx.celebrations.w5 = (x, y) => {
+      COLS.forEach((col, i) => Particles.burst(x, y, 'w5wave', 1, { dly: i * .1, col, rmax: 70 + i * 28 }));
+      Particles.burst(x, y, 'spark', 8, { colors: COLS });
+    };
+  }
+})();
+
 /* Textkorrekturen 2.0 (API §12): erreichen auch Aufgaben, die schon im Fehlerheft liegen. */
 if (typeof Fehlerheft !== 'undefined' && Fehlerheft.correct) {
   Fehlerheft.correct('w5', [

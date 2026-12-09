@@ -593,3 +593,32 @@ test('2.0 w5-N1: Sirene startet nach App-Wechsel wieder', () => {
   const m = SRC['labor.js'].match(/function toneUpdate\(sm\) \{([^\n]*)\}/);
   assert.ok(m && /playingB && tone && !tone\.alive && !document\.hidden\) startTone\(\)/.test(m[1]));
 });
+
+/* ---------------- 2.0 Atmosphäre: Ambient und Themen-Feier ---------------- */
+function loadAtmo() {
+  const types = {}, bursts = [], rects = [];
+  const P = { U: 2, worlds: {}, define: (n, d) => { types[n] = d; }, burst: (x, y, t, n, o) => { bursts.push([t, n, o]); } };
+  const ctx = vm.createContext({ console, Math, JSON, Date, window: {}, document: {}, Particles: P, Fx: { celebrations: {} } });
+  for (const f of ['../public/js/merge.js', '../public/js/core.js', '../public/js/ui.js', '../public/js/w5/physics.js', '../public/js/w5/kit.js', '../public/js/w5/w5.js']) vm.runInContext(read(f), ctx, { filename: f });
+  const g = { fillRect: (x, y, w, h) => rects.push([x, y, w, h]), set globalAlpha(v) {}, set fillStyle(v) {} };
+  return { types, bursts, rects, P, Fx: vm.runInContext('Fx', ctx), g };
+}
+test('2.0 Ambient: Typ w5ring ist angemeldet, zeichnet nur ganzzahlig', () => {
+  const A = loadAtmo();
+  assert.equal(A.P.worlds.w5.type, 'w5ring');
+  assert.ok(A.P.worlds.w5.rate > 0 && A.P.worlds.w5.rate <= 2);
+  const p = { x: 100.4, y: 50.6, t: 0, life: 4 }; A.types.w5ring.spawn(p);
+  A.types.w5ring.draw(A.g, Object.assign(p, { t: 2 }), .5);
+  assert.ok(A.rects.length > 8);
+  assert.ok(A.rects.every(r => r.every(Number.isInteger)));
+});
+test('2.0 Themen-Feier: Schallwellenringe, höchstens 1,2 s', () => {
+  const A = loadAtmo();
+  assert.equal(typeof A.Fx.celebrations.w5, 'function');
+  A.Fx.celebrations.w5(100, 100);
+  const waves = A.bursts.filter(b => b[0] === 'w5wave');
+  assert.equal(waves.length, 4);
+  let max = 0;
+  for (const [, , o] of waves) { const p = { x: 1, y: 1 }; A.types.w5wave.spawn(p, o); max = Math.max(max, p.life); }
+  assert.ok(max <= 1.2 + 1e-9, 'Dauer ' + max);
+});
