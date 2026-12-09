@@ -622,3 +622,13 @@ test('2.0 Themen-Feier: Schallwellenringe, höchstens 1,2 s', () => {
   for (const [, , o] of waves) { const p = { x: 1, y: 1 }; A.types.w5wave.spawn(p, o); max = Math.max(max, p.life); }
   assert.ok(max <= 1.2 + 1e-9, 'Dauer ' + max);
 });
+
+/* ---------------- 2.0 Comic ---------------- */
+test('2.0 Comic: Panels zeichnen sich, Blasen poppen, Parallaxe, Speedlines nur als Deko', () => {
+  const c = SRC['comic.js'];
+  assert.ok(c.includes('kk-draw') && c.includes('kk-fill') && c.includes('kk-pop'));
+  assert.ok(c.includes('w5-doodle') && c.includes('w5-speed'));
+  assert.ok(!/Math\.random|setInterval|requestAnimationFrame\(\s*function/.test(c.replace(/requestAnimationFrame\(\(\) => requestAnimationFrame/g, '')), 'keine eigene Schleife');
+  const css = read('../public/css/w5.css');
+  assert.ok(/data-fx="aus"\][^{]*w5-speed/.test(css) && /data-fx="dezent"\][^{]*w5-speed/.test(css));
+});
