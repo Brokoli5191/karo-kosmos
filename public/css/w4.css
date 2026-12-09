@@ -216,3 +216,15 @@ table.fill td.k { font-size: 1rem; line-height: 1.2; }
   :root[data-fx="voll"] #app[data-world="w4"] .world-head::after { animation: w4Sway 7s ease-in-out infinite alternate; }
 }
 @keyframes w4Sway { from { transform: rotate(4deg) translateY(0); } to { transform: rotate(1.5deg) translateY(-3px); } }
+
+/* ---------- Release 2.0: Zwillinge (Altersanzeige, Kuchen) ---------- */
+.age-card .w4-sub { display: block; font-size: .8rem; line-height: 1.2; }
+.age-card.w4-wobble { animation: w4Wobble .5s steps(8) 1; }
+@keyframes w4Wobble { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-3px, 0); } 40% { transform: translate(3px, 1px); } 60% { transform: translate(-2px, 0); } 80% { transform: translate(2px, -1px); } }
+.age-card.w4-pulse { animation: w4Pulse .35s var(--ease-out) 1; }
+@keyframes w4Pulse { 0% { box-shadow: 0 0 0 0 var(--w-accent); } 100% { box-shadow: 0 0 0 8px transparent; } }
+.w4-cake.w4-pop { display: inline-block; animation: kkPop var(--dur-l) var(--ease-spring) both; transform-origin: 50% 100%; }
+:root[data-fx="dezent"] .age-card.w4-wobble, :root[data-fx="aus"] .age-card.w4-wobble,
+:root[data-fx="aus"] .age-card.w4-pulse, :root[data-fx="aus"] .w4-cake.w4-pop { animation: none; }
+:root[data-fx="dezent"] .age-card.w4-pulse, :root[data-fx="dezent"] .w4-cake.w4-pop { animation-duration: .15s; }
+.w4-phase { flex: 1 1 12em; min-width: 0; }

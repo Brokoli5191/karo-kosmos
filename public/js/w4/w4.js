@@ -130,6 +130,10 @@ registerWorld({
 if (typeof Sound !== 'undefined') {
 Sound.register('w4Gate', K => { K.noise(0, .09, { type: 'lowpass', f: 900, v: 1.1 }); K.tone(196, 0, .14, { type: 'square', v: .25, f2: 150 }); K.tone(392, .01, .08, { type: 'triangle', v: .15 }); }, { cls: 'phys', vary: false });
 Sound.register('w4Greet', K => { K.tone(1567.98, 0, .3, { type: 'sine', v: .45 }); K.tone(3135.96, 0, .08, { type: 'sine', v: .08 }); }, { cls: 'phys', vary: false });
+// Ereignisse der Simulationen (alle phys: exaktes Timing, keine Variation): Umkehr, Ankunft, Wiedersehen
+Sound.register('w4Turn', K => { K.tone(330, 0, .2, { type: 'triangle', v: .35, f2: 175 }); for (let i = 0; i < 3; i++) K.noise(.07 + i * .06, .015, { type: 'highpass', f: 3600 + i * 500, v: .22 }); }, { cls: 'phys', vary: false });
+Sound.register('w4Arrive', K => { K.noise(0, .12, { type: 'lowpass', f: 1400, f2: 300, v: .25 }); K.tone(880, .06, .22, { type: 'sine', v: .3 }); K.tone(1320, .14, .26, { type: 'sine', v: .24 }); }, { cls: 'phys', vary: false });
+Sound.register('w4Reunion', K => { [523.25, 659.25, 783.99].forEach((f, i) => K.tone(f, i * .09, .22, { type: 'triangle', v: .3 })); K.tone(1567.98, .28, .35, { type: 'sine', v: .22 }); }, { cls: 'phys', vary: false });
 // Kerze der Themen-Feier: Dreiklang-Töne in der Tonart der Musik (Feier, keine Simulation)
 Sound.register('w4Candle', K => { K.tone(K.note(84), 0, .2, { type: 'triangle', v: .3 }); K.noise(0, .05, { type: 'highpass', f: 4200, v: .18 }); }, { cls: 'fb', tonal: true });
 }
