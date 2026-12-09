@@ -92,7 +92,7 @@
 }
 .wnode.locked .dnum { background: var(--pencil); }
 .wbtn:active .disc { transform: scale(.94) rotate(-3deg); }
-.wnode.open .disc { animation: bob 3.2s ease-in-out infinite; }
+:root[data-fx="voll"] .wnode.open .disc { animation: bob 3.2s ease-in-out infinite; } /* Wippen ist ein Weg: nur bei „voll“ */
 @keyframes bob { 50% { transform: translateY(-4px) rotate(-2deg); } }
 .wlab { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .wnum { font-family: var(--font-pixel); font-size: .78rem; color: var(--red); letter-spacing: .06em; text-transform: uppercase; }

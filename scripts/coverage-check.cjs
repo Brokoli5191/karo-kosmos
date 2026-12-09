@@ -6,7 +6,7 @@
    Musik-Steuerung) und (b) sich sichtbar etwas tat (DOM, Klasse, Attribut,
    Bildschirmwechsel, Overlay). Ausgabe: Lücken je Route + Summe.
    Aufruf: node scripts/coverage-check.cjs  (Server auf KK_URL, Standard :8765)
-   Optional: KK_ROUTES=w1,w2-labor  · KK_MAX=12 (Elemente je Route)
+   Optional: KK_ROUTES=w1,w2-labor  · KK_MAX=12 (Elemente je Route) · KK_FX=aus|dezent|voll (Effektstufe)
    Ausgenommen: Anmelden/Abmelden und „In der Claude-App öffnen“ (verlassen die Seite).
    ===================================================================== */
 const { chromium } = require('playwright');
@@ -33,10 +33,11 @@ const HOOKS = () => {
   const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
   await p.addInitScript(HOOKS);
   await p.goto(BASE + '#karte'); await p.waitForTimeout(500);
-  await p.evaluate(() => {
+  await p.evaluate(fx => {
     Object.assign(Store.data.settings, { soundAsked: true, musicAsked: true, onboarded: true, textInstant: true, sound: true, certSeen: true });
+    if (fx) Store.data.settings.fx = fx;
     Store.save(); try { sessionStorage.setItem('kk.title', '1'); } catch (e) { /* egal */ }
-  });
+  }, process.env.KK_FX || '');
   await p.reload(); await p.waitForFunction(() => window.__ready);
   const clean = () => p.evaluate(() => document.querySelectorAll('.snd-ask, .kk-title, .onboard').forEach(a => a.remove()));
   await p.waitForTimeout(400); await clean();
@@ -93,7 +94,7 @@ const HOOKS = () => {
     }
   }
   const noSnd = gaps.filter(g => !g.snd).length, noVis = gaps.filter(g => !g.vis).length;
-  console.log(`Abdeckung: ${routes.length} Routen, ${total} Interaktionen angetippt · ohne Klang: ${noSnd} · ohne sichtbare Rückmeldung: ${noVis}`);
+  console.log(`Effekte: ${await p.evaluate(() => Fx.level())} · Abdeckung: ${routes.length} Routen, ${total} Interaktionen angetippt · ohne Klang: ${noSnd} · ohne sichtbare Rückmeldung: ${noVis}`);
   for (const g of gaps) console.log(`  ${g.snd ? '     ' : 'KLANG'} ${g.vis ? '    ' : 'BILD'}  ${g.r.padEnd(16)} ${g.el}`);
   await b.close();
   process.exit(noSnd || noVis ? 1 : 0);

@@ -189,11 +189,11 @@ function askSoundOnce() {
 const Fx = {
   stops: new Set(),
   reduced() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); },
-  /** 'voll' | 'dezent' | 'aus' – „auto“ heißt: dezent, wenn das Gerät weniger Bewegung wünscht */
+  /** 'voll' | 'dezent' | 'aus' – „auto“ heißt: aus, wenn das Gerät weniger Bewegung wünscht (dezent hat noch Partikel) */
   level() {
     const v = Store.data.settings.fx;
     if (v === 'voll' || v === 'dezent' || v === 'aus') return v;
-    return this.reduced() ? 'dezent' : 'voll';
+    return this.reduced() ? 'aus' : 'voll';
   },
   full() { return this.level() === 'voll'; },
   on() { return this.level() !== 'aus'; },
@@ -208,7 +208,20 @@ const Fx = {
   put(el, ms = 600) { this.layer().append(el); setTimeout(() => el.remove(), ms); return el; },
   box(el) { const r = el.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height, r }; },
   /** CSS-Klasse für die Dauer einer Animation setzen */
-  pulse(el, cls, ms = 400) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); },
+  /** Klasse kurz setzen (CSS-Animation). Ohne erzwungenes Layout: void offsetWidth kostete beim Wackeln
+      nach dem Urkunden-Aufbau ein volles Layout der Seite (bis 43 ms bei CPU ×4). Läuft die Klasse noch,
+      startet sie neu, sobald der Browser ein Bild ohne sie gezeichnet hat (zwei Frames). */
+  pulse(el, cls, ms = 400) {
+    if (!el) return;
+    const T = this._pulseT || (this._pulseT = new WeakMap());
+    let m = T.get(el); if (!m) T.set(el, m = {});
+    clearTimeout(m[cls]);
+    const on = () => { el.classList.add(cls); m[cls] = setTimeout(() => el.classList.remove(cls), ms); };
+    if (!el.classList.contains(cls)) return on();
+    el.classList.remove(cls);
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(on));
+    else { void el.offsetWidth; on(); }
+  },
   /** rAF-Schleife mit Höchstdauer; endet auch beim Bildschirmwechsel */
   run(fn, maxMs = 600) {
     let t = 0, stop = null;
@@ -348,7 +361,16 @@ const Fx = {
   shake(px = 2, ms = 150) {
     if (!this.full()) return;
     const app = document.getElementById('app'); if (!app) return;
-    app.style.setProperty('--shake', Math.round(px) + 'px');
+    const p = Math.round(px), q = Math.round(px * .5);
+    // Web Animation statt Custom Properties auf #app: --shake vererbt sich und zwang bei jedem Wackeln
+    // den Style der ganzen Seite neu (bis 58 ms bei CPU ×4 nach dem Urkunden-Stempel)
+    if (typeof app.animate === 'function') {
+      if (this._shakeA) this._shakeA.cancel();
+      const k = (x, y) => ({ translate: `${x}px ${y}px`, easing: 'step-end' });
+      this._shakeA = app.animate([k(0, 0), k(p, 0), k(-p, q), k(q, -q), k(-q, 0), { translate: '0px 0px' }], { duration: Math.round(ms) });
+      return;
+    }
+    app.style.setProperty('--shake', p + 'px');
     app.style.setProperty('--shake-ms', Math.round(ms) + 'ms');
     this.pulse(app, 'kk-shake', ms + 20);
   },

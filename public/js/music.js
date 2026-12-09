@@ -676,15 +676,19 @@ const Music = (() => {
   /** Stimmen-Limit: höchstens MAX_VOICES (Lanes mitgezählt). Voll → leiseste Priorität stehlen oder verwerfen. */
   function admit(E, prio, at) {
     E.voices = E.voices.filter(v => v.end > at);
-    if (lanesAt(E, at) + E.voices.length < MAX_VOICES) return true;
-    let k = -1;
-    for (let i = 0; i < E.voices.length; i++) {
-      const v = E.voices[i];
-      if (v.prio < prio && (k < 0 || v.prio < E.voices[k].prio || (v.prio === E.voices[k].prio && v.end < E.voices[k].end))) k = i;
+    const lanes = lanesAt(E, at);
+    // so lange stehlen, bis Platz ist: beim Überblenden kommen die Lanes der neuen Instanz dazu,
+    // dann liegt die Summe schon über dem Limit und eine einzelne gestohlene Stimme reicht nicht
+    while (lanes + E.voices.length >= MAX_VOICES) {
+      let k = -1;
+      for (let i = 0; i < E.voices.length; i++) {
+        const v = E.voices[i];
+        if (v.prio < prio && (k < 0 || v.prio < E.voices[k].prio || (v.prio === E.voices[k].prio && v.end < E.voices[k].end))) k = i;
+      }
+      if (k < 0) { E.stats.drops++; return false; }
+      const v = E.voices.splice(k, 1)[0]; E.stats.steals++;
+      try { hold(v.G.gain, at); v.G.gain.setTargetAtTime(0, at, .012); for (const s of v.srcs) s.stop(at + .08); } catch (e) { /* weg */ }
     }
-    if (k < 0) { E.stats.drops++; return false; }
-    const v = E.voices.splice(k, 1)[0]; E.stats.steals++;
-    try { hold(v.G.gain, at); v.G.gain.setTargetAtTime(0, at, .012); for (const s of v.srcs) s.stop(at + .08); } catch (e) { /* weg */ }
     return true;
   }
   function play(E, I, ev, at) {

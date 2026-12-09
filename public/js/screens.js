@@ -701,11 +701,11 @@ Router.add('info', root => {
   const vibChips = Haptics.supported()
     ? chips('Vibration', [[true, 'Vibration an'], [false, 'Vibration aus']], () => s.vibrate !== false, k => { s.vibrate = k; Store.save(); if (k) Haptics.buzz('right'); })
     : h('p', { class: 'muted' }, 'Dieses Gerät kann nicht vibrieren (z. B. iPhone).');
-  // Effekte: „auto“ = voll, außer das Gerät wünscht weniger Bewegung (dann dezent)
+  // Effekte: „auto“ = voll, außer das Gerät wünscht weniger Bewegung (dann aus)
   const fxChips = chips('Effekte', [['voll', 'voll'], ['dezent', 'dezent'], ['aus', 'aus']], () => Fx.level(), k => {
-    s.fx = k === (Fx.reduced() ? 'dezent' : 'voll') ? 'auto' : k; Store.save(); Fx.apply();
+    s.fx = k === (Fx.reduced() ? 'aus' : 'voll') ? 'auto' : k; Store.save(); Fx.apply();
   });
-  const fxNote = Fx.reduced() ? h('p', { class: 'muted' }, 'Dein Gerät wünscht weniger Bewegung, deshalb sind die Effekte von selbst dezent.') : null;
+  const fxNote = Fx.reduced() ? h('p', { class: 'muted' }, 'Dein Gerät wünscht weniger Bewegung, deshalb sind die Effekte von selbst aus. „Dezent“ kannst du trotzdem wählen.') : null;
   // Sprechblasen: tippen wie im Rollenspiel oder sofort ganz da (bei Effekte „aus“ immer sofort)
   const textChips = chips('Sprechblasen', [[false, 'Text tippt'], [true, 'Text sofort']], () => !!s.textInstant, k => { s.textInstant = k; Store.save(); });
 

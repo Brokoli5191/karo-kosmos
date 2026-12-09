@@ -47,8 +47,11 @@ function fakeAudio() {
   return { c, log, fireEnded };
 }
 
-/** Frische VM mit core.js + music.js, Attrappen-Timern und -Dokument */
-function boot() {
+/** Reproduzierbarer Zufall (mulberry32) für Tests, die vom Seed abhängen */
+const rng = seed => () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+
+/** Frische VM mit core.js + music.js, Attrappen-Timern und -Dokument; mit random: fester Zufall */
+function boot(random) {
   const { c, log, fireEnded } = fakeAudio();
   const timers = { next: 1, iv: new Map(), to: new Map() };
   const listeners = {}, events = [];
@@ -60,7 +63,7 @@ function boot() {
   };
   class CustomEvent { constructor(type, o) { this.type = type; this.detail = o && o.detail; } }
   const sandbox = {
-    console, Math, JSON, Date, window: {}, document, CustomEvent, Float32Array,
+    console, Math: random ? Object.assign(Object.create(Math), { random }) : Math, JSON, Date, window: {}, document, CustomEvent, Float32Array,
     setInterval: (fn) => { const id = timers.next++; timers.iv.set(id, fn); return id; },
     clearInterval: id => { timers.iv.delete(id); },
     setTimeout: (fn, ms) => { const id = timers.next++; timers.to.set(id, { fn, ms }); return id; },
@@ -370,6 +373,21 @@ test('Thema wechseln: 2 s Überblendung (alter Bus → 0, neuer Bus 0 → 1), To
   assert.equal(Music.theme('w3-comic'), 'w3');
   assert.equal(Music.theme('info'), false);
   assert.equal(Music._test.newest().id, 'w3');
+});
+
+test('Stimmenlimit hält auch beim Überblenden (Lanes beider Instanzen zählen, Seeds fest)', () => {
+  // Zufall fest: mit diesen Seeds stahl das alte admit() nur eine Stimme, während die Lanes der
+  // neuen Instanz dazukamen; die Summe lag dann bei 9–10 (Fehler trat in ~1 % der Läufe auf)
+  for (const s of [16, 49, 113, 349]) {
+    const B = boot(rng(s));
+    const { Music } = B;
+    Music.setEnabled(true);
+    B.runTo(5);
+    const E = Music._test.engine();
+    Music.theme('w3');
+    B.runTo(8);
+    assert.ok(E.stats.max <= Music._test.MAX_VOICES, `Seed ${s}: ${E.stats.max} Stimmen`);
+  }
 });
 
 test('Prüfungsruhe: exam blendet aus (Standard), ohne Prüfungsruhe ruhig weiter; Wiederkehr blendet ein', () => {

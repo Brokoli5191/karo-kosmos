@@ -4,7 +4,8 @@
 
 Alles global (klassische Skripte, kein Modul-System). Ladereihenfolge in `index.html`:
 `merge → core → sync → sprites → ui → fx → motion → fehlerheft → screens → wN/* → music → sprites/*.js → erfolge → title → urkunde → main`.
-Stufen: `Fx.level()` = `'voll' | 'dezent' | 'aus'` (auto: `prefers-reduced-motion` → dezent). `<html data-fx="…">` spiegelt sie für CSS.
+Stufen: `Fx.level()` = `'voll' | 'dezent' | 'aus'` (auto: `prefers-reduced-motion` → aus, also ohne Bewegungseffekte; „dezent“ nur auf Wunsch). `<html data-fx="…">` spiegelt sie für CSS.
+`Fx.pulse(el, cls, ms)` setzt eine Animationsklasse ohne erzwungenes Layout (kein `void offsetWidth`); läuft sie noch, startet sie zwei Frames später neu. Eigene Neustarts bitte genauso bauen.
 
 ## 1. Motion-Tokens
 CSS (`base.css`, `:root`): `--dur-xs 90ms · --dur-s 160ms · --dur-m 260ms · --dur-l 400ms · --dur-xl 600ms`,
@@ -92,7 +93,7 @@ Rauschen in einem `phys`-Klang ist keine Variation im Sinne der Regel (Tonhöhe 
 
 ## 9. Musik
 `Music.start() · Music.setEnabled(on) · Music.setVolume(v) · Music.theme(id) · Music.mood('calm'|'normal'|'lively'|'exam') · Music.reward()`
-`Music.key() → { tonic, scale, bpm, mode, name, theme, title }` · `Music.qn(midi)` · `Music.alignDelay(t0, max = .06)` · `Music.signature(wid)` · Getter `Music.playing`, `Music.enabled`, `Music.current`.
+`Music.key() → { tonic, scale, bpm, mode, name, theme, title }` · `Music.qn(midi)` · `Music.alignDelay(t0, max = .06)` · `Music.signature(wid)` · `Music.stop()` · `Music.score(themeId, seed, bars)` · Getter `Music.playing`, `Music.enabled`, `Music.current`.
 Der Kern setzt Thema und Stimmung je Bildschirm selbst (Router-Hook), spielt die Welt-Signatur beim Betreten einer Welt und die Belohnung nach jedem geschafften Modus. Welten rufen `Music` nicht direkt auf.
 Moduskarte darf `music: 'calm' | 'normal' | 'lively'` tragen (sonst: comic/spick ruhig, boss Prüfungsruhe, Titel mit Labor/Simulator/Werkstatt lebendig, Rest normal).
 

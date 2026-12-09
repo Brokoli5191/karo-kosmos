@@ -106,7 +106,8 @@ details.w3-more[open] > summary { margin-bottom: 6px; }
 
 /* Reihenfolge-Richter: die beiden Ereignisse blitzen nacheinander auf, die Lichtreichweite wächst (Deko) */
 .w3-ev { transform-box: fill-box; transform-origin: center; }
-:root[data-fx="voll"] .w3-ev, :root[data-fx="dezent"] .w3-ev { animation: w3Ev var(--dur-m) var(--ease-spring) var(--d, 0ms) both; }
+:root[data-fx="voll"] .w3-ev { animation: w3Ev var(--dur-m) var(--ease-spring) var(--d, 0ms) both; }
+:root[data-fx="dezent"] .w3-ev { animation: fadeIn var(--dur-m) ease-out var(--d, 0ms) both; } /* dezent: nur einblenden */
 @keyframes w3Ev { from { transform: scale(.2); opacity: 0; } }
 .w3-reach { transform-box: fill-box; transform-origin: left center; }
 :root[data-fx="voll"] .w3-reach { animation: w3Reach 700ms steps(14) 450ms both; }

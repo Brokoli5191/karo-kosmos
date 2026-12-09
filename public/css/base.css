@@ -429,7 +429,7 @@ img.px { display: inline-block; vertical-align: middle; }
 .m sup, .m sub { font-size: .7em; line-height: 0; }
 .m sub { font-style: normal; }
 
-/* Fokus und Bewegung. prefers-reduced-motion schaltet über Fx.level() auf „dezent“ (data-fx), „aus“ hält alles an. */
+/* Fokus und Bewegung. prefers-reduced-motion schaltet über Fx.level() auf „aus“ (data-fx), „aus“ hält alles an. */
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 :root[data-fx="aus"] *, :root[data-fx="aus"] *::before, :root[data-fx="aus"] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 

@@ -25,6 +25,13 @@
   window.addEventListener('online', netShow);
   window.addEventListener('offline', netShow);
   netShow();
+  // Formel-Schriften (STIX kursiv und griechisch) im Leerlauf vorladen: sonst kommen sie erst beim Betreten einer Welt,
+  // und der Schrift-Tausch layoutet die frisch gebaute Seite noch einmal (bis 57 ms bei CPU ×4, Zeitpunkt zufällig)
+  window.addEventListener('load', () => setTimeout(() => {
+    if (!document.fonts || !document.fonts.load) return;
+    const go = () => ['italic 1em "STIX Two Text"', '1em "STIX Two Text"'].forEach(f => document.fonts.load(f, 'xλ').catch(() => {}));
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(go, { timeout: 3000 }); else go();
+  }, 1200));
   // Titel einmal pro Sitzung, beim allerersten Start drei Zettel, danach die Frage nach Ton und Musik
   if (typeof Title !== 'undefined') Title.show(() => Onboard.show(() => askSoundOnce())); else askSoundOnce();
 })();
