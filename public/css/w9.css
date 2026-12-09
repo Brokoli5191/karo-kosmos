@@ -314,3 +314,22 @@ table.w9-tab tr.trap td { color: var(--red); }
 .w9-pin-in { animation: w9-pin-in var(--dur-s, 160ms) var(--ease-out, ease-out) both; }
 html[data-fx="dezent"] .w9-pin-in { animation: w9-fade-in var(--dur-s, 160ms) linear both; }
 html[data-fx="aus"] .w9-pin-in { animation: none; }
+
+/* Comic: Hintergrundkritzel mit Parallaxe (innen gegenläufig zur Wischbewegung des Panels, netto halbes Tempo) */
+.w9-panel { position: relative; }
+.w9-panel > *:not(.w9-doodles) { position: relative; z-index: 1; }
+.w9-doodles { position: absolute !important; inset: 0; overflow: hidden; pointer-events: none; z-index: 0 !important; opacity: .4; }
+.w9-doodles svg { position: absolute; left: -6%; top: 0; width: 112%; height: 100%; }
+.w9-doodles .dd { fill: none; stroke: var(--grid); stroke-width: 1.5; stroke-dasharray: 5 6; }
+.w9-doodles .df { fill: var(--grid); stroke: none; }
+@keyframes w9-dd-r { from { transform: translateX(-14px); } }
+@keyframes w9-dd-l { from { transform: translateX(14px); } }
+.w9-doodles.dr svg { animation: w9-dd-r .3s ease-out; }
+.w9-doodles.dl svg { animation: w9-dd-l .3s ease-out; }
+html[data-fx="dezent"] .w9-doodles svg, html[data-fx="aus"] .w9-doodles svg { animation: none; }
+
+/* Kepler-Labor, Flächensatz: Sektoren füllen sich mit dem Umlauf, Planet mit Schweif (Deko, liest nur den Umlaufanteil) */
+.w9-sec { transition: opacity var(--dur-m, 260ms) ease-out; }
+.w9-sec.w9-sec-hide { opacity: 0; }
+.w9-trail { fill: none; stroke: var(--w9-earth, #3f8bcc); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .45; }
+html[data-fx="aus"] .w9-sec { transition: none; }

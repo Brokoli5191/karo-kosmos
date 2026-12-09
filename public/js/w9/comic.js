@@ -465,6 +465,23 @@
       Store.save();
     }
     const sayEl = s => (s ? W9Draw.say(W9Draw[s.w], s.html) : null);
+    /* Panels zeichnen sich: Striche per .kk-draw (Umriss zuerst, gestaffelt), Füllungen folgen mit .kk-fill.
+       Gestrichelte Linien bleiben unberührt (sonst kollidiert die Strichelung mit dem Zeichnen). Reine Deko an fertigem SVG. */
+    const inkScene = scene => {
+      let i = 0;
+      scene.querySelectorAll('svg line, svg path, svg polyline, svg circle, svg ellipse').forEach(el => {
+        const cl = el.getAttribute('class') || '';
+        if (/dash/.test(cl) || el.closest('defs, clipPath, mask')) return;
+        const d = Math.min(900, i++ * 35) + 'ms';
+        el.style.setProperty('--d', d);
+        if (/w9-fl-/.test(cl)) { el.classList.add('kk-fill'); return; }
+        if (el.getAttribute('fill') && el.getAttribute('fill') !== 'none') return;
+        el.setAttribute('pathLength', '1');
+        el.classList.add('kk-draw');
+      });
+    };
+    /* Hintergrundkritzel (Bahnen, Sterne): laufen beim Blättern mit halber Geschwindigkeit des Vordergrunds (Parallaxe) */
+    const doodles = dir => h('div', { class: 'w9-doodles' + (dir ? (dir > 0 ? ' dr' : ' dl') : ''), 'aria-hidden': 'true', html: `<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice"><ellipse cx="270" cy="150" rx="170" ry="70" transform="rotate(-14 270 150)" class="dd"/><ellipse cx="270" cy="150" rx="105" ry="42" transform="rotate(-14 270 150)" class="dd"/><circle cx="330" cy="120" r="5" class="df"/><circle cx="96" cy="200" r="3" class="df"/><path d="M60 40 v10 M55 45 h10 M360 30 v8 M356 34 h8 M200 215 v8 M196 219 h8" class="dd"/></svg>` });
 
     function show(dir = 0) {
       const P = PANELS[idx], here = idx, isSolved = !P.q || solved.has(idx);
@@ -479,12 +496,14 @@
         h('span', { class: 'w9-date pixel' }, P.date),
         h('div', { class: 'cap', html: rich(P.cap) }),
         scene, sayEl(P.say));
+      panel.prepend(doodles(dir));
+      inkScene(scene);
       if (isSolved) post();
       if (P.q) {
         // Gelöste Fragen bleiben als gelöste Karte stehen (auch nach dem Neuladen), mit eigenem Kontext
         const card = W9Draw.mc({ q: P.q.q, label: 'Vorhersage', opts: P.q.opts, hint: P.q.hint, compact: true,
           task: P.q.task || P.q.q, done: solved.has(idx),
-          onDone: () => { solved.add(here); persist(); updateNav(); scene.innerHTML = SCENES[P.s](true); post(); } });
+          onDone: () => { solved.add(here); persist(); updateNav(); scene.innerHTML = SCENES[P.s](true); inkScene(scene); post(); } });
         W9Draw.own(card);
         if (!solved.has(idx)) liveMiss(card, d => { mistakes += d; persist(); });
         panel.append(h('div', { class: 'cq' }, card));
