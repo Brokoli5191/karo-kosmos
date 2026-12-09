@@ -120,6 +120,7 @@
         btns[i] = b;
         b.addEventListener('click', () => {
           if (found || b.disabled) return;
+          Sound.play('tap');
           fb.innerHTML = '';
           if (i === bad) {
             mark();

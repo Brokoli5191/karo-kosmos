@@ -326,6 +326,8 @@ const W7 = (() => {
           if (F.ended) return;
           F.ended = true;
           fin.disabled = true;
+          Sound.play('click');
+          if (typeof Fx !== 'undefined' && Fx.pulse) Fx.pulse(fin, 'fx-snap', 240);
           ctx.finish(starsFrom(F.mistakes, stars[0], stars[1]), msg(F.mistakes));
           Progress.clearPart('w7', mode);
           if (onFinish) onFinish();
