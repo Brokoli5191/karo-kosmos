@@ -45,6 +45,10 @@ Router.add('karte', root => {
   );
 
   const curWorld = (WORLD_INDEX.find(wi => isWorldPlayable(wi.id) && !worldComplete(wi.id)) || {}).id;
+  // Spielfigur Karo steht an der zuletzt besuchten Welt (sonst an der nächsten offenen) und läuft beim Antippen den Pfad entlang
+  let karoAt = MapKaro.at();
+  if (!karoAt || !WORLDS[karoAt]) karoAt = curWorld || 'w1';
+  let walking = null;
   const nodes = WORLD_INDEX.map((wi, idx) => {
     const playable = isWorldPlayable(wi.id);
     const st = Progress.worldStars(wi.id);
@@ -56,15 +60,22 @@ Router.add('karte', root => {
       <span class="disc">${Sprites.img(wi.icon, 3)}<span class="dnum">${wi.num}</span></span>
       <span class="wlab"><span class="wnum">Welt ${wi.num}</span><span class="wtitle">${esc(wi.title)}</span>${stat}</span>`;
     btn.addEventListener('click', () => {
-      if (playable) { Sound.play('book'); Router.go(wi.id); }
-      else {
+      if (playable) {
+        Sound.play('book');
+        if (walking) { walking(); walking = null; MapKaro.set(wi.id); Router.go(wi.id); return; } // zweiter Tipp: sofort hinein
+        walking = walkTo(wi.id, () => { walking = null; Router.go(wi.id); });
+      } else {
         Sound.play('locked');
        
         btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake');
         toast(`Welt ${wi.num} ist noch in Arbeit.`);
       }
     });
-    if (wi.id === curWorld) btn.querySelector('.disc').append(frag('<i class="map-pin" aria-hidden="true"></i>'));
+    const disc = btn.querySelector('.disc');
+    if (wi.id === karoAt) disc.append(frag(`<span class="map-karo" data-karo aria-hidden="true">${Sprites.img('karo', 2, { alt: '' })}</span>`));
+    else if (wi.id === curWorld) disc.append(frag('<i class="map-pin" aria-hidden="true"></i>'));
+    if (wi.id === curWorld && !Progress.worldStars(wi.id).got) disc.append(frag(`<span class="map-spark" aria-hidden="true">${Sprites.img('mpSpark', 2, { alt: '' })}</span>`));
+    btn.prepend(frag(`<span class="map-ptr" aria-hidden="true">${Sprites.img('arrowNext', 2, { alt: '' })}</span>`));
     return h('li', { class: `wnode ${idx % 2 ? 'zr' : 'zl'} ${playable ? 'open' : 'locked'}${wi.id === curWorld ? ' cur' : ''}`, 'data-wid': wi.id }, btn);
   });
 
@@ -136,6 +147,65 @@ Router.add('karte', root => {
     }
   }
   requestAnimationFrame(() => { drawTrails(); if (Fx.pendingWorld) { const wid = Fx.pendingWorld; Fx.pendingWorld = null; worldDoneFx(wid); } });
+  // Knoten-Loops (Licht flackert, Uhr tickt, Blitz …) und Glitzern am nächsten Ziel
+  if (Fx.on() && typeof Anim !== 'undefined') {
+    for (const wi of WORLD_INDEX) {
+      const im = $(`.wnode[data-wid="${wi.id}"] .disc > img`, spread);
+      if (im && Anim.has(wi.icon + '.loop')) Anim.play(im, wi.icon + '.loop', { loop: true });
+    }
+    for (const im of $$('.map-spark img', spread)) { const n = im.dataset.spr; if (Anim.has(n + '.loop')) Anim.play(im, n + '.loop', { loop: true }); }
+  }
+  /** Karo läuft über die Scheiben-Mitten (Pfad wie die Punktlinie) von Welt a nach Welt b; onEnd danach. Gibt Abbrechen zurück. */
+  function walkTo(wid, onEnd, { stay = false } = {}) {
+    const fromN = $(`.wnode[data-wid="${karoAt}"]`, spread), toN = $(`.wnode[data-wid="${wid}"]`, spread);
+    const kEl = $('.map-karo', spread);
+    const finish = () => { karoAt = wid; MapKaro.set(wid); onEnd && onEnd(); };
+    const place = () => { if (kEl && toN) { kEl.classList.remove('walking'); $('.disc', toN).append(kEl); } };
+    const page = fromN && fromN.closest('.page');
+    if (!Fx.full() || !fromN || !toN || fromN === toN || !kEl || toN.closest('.page') !== page) { place(); finish(); return null; }
+    const pr = page.getBoundingClientRect();
+    const nodesOnPage = $$('.wnode', page);
+    let i = nodesOnPage.indexOf(fromN), j = nodesOnPage.indexOf(toN);
+    const step = i < j ? 1 : -1, pts = [];
+    for (let k = i; k !== j + step; k += step) { const r = $('.disc', nodesOnPage[k]).getBoundingClientRect(); pts.push([r.left - pr.left + r.width / 2, r.top - pr.top + 14]); }
+    let d = `M${pts[0][0]} ${pts[0][1]}`;
+    for (let k = 1; k < pts.length; k++) { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], my = (y0 + y1) / 2; d += ` C${x0} ${my} ${x1} ${my} ${x1} ${y1}`; }
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    const svg = page.querySelector('svg.trail'); svg.append(path); path.style.display = 'none';
+    const L = path.getTotalLength();
+    const img = $('img', kEl), w = img.width, hh = img.height;
+    kEl.classList.add('walking'); page.append(kEl);
+    let dir = '', lastStep = 0, alive = true;
+    const ms = Math.max(260, Math.min(560, L / .9));
+    const stopRun = Fx.run(k => {
+      if (!alive) return;
+      const pt = path.getPointAtLength(L * k), ahead = path.getPointAtLength(Math.min(L, L * k + 4));
+      const dx = ahead.x - pt.x, dy = ahead.y - pt.y;
+      const nd = Math.abs(dx) > Math.abs(dy) * .8 ? (dx < 0 ? 'W' : 'E') : (dy < 0 ? 'N' : 'S');
+      if (nd !== dir && (dx || dy)) {
+        dir = nd;
+        kEl.classList.toggle('flip', nd === 'W');
+        const a = 'karo.' + (nd === 'W' || nd === 'E' ? 'walkE' : nd === 'N' ? 'walkN' : 'walkS');
+        if (Anim.has(a)) Anim.play(img, a, { loop: true });
+      }
+      kEl.style.transform = `translate(${Math.round(pt.x - w / 2)}px, ${Math.round(pt.y - hh)}px)`;
+      const now = k * ms;
+      if (now - lastStep >= 150) {
+        lastStep = now;
+        Sound.play('step', { el: kEl });
+        const r = kEl.getBoundingClientRect();
+        if (typeof Particles !== 'undefined') Particles.burst(r.left + r.width / 2, r.bottom, 'dust', 2);
+      }
+      if (k >= 1) {
+        alive = false; path.remove();
+        if (typeof Anim !== 'undefined') Anim.stop(img);
+        kEl.style.transform = ''; kEl.classList.remove('flip');
+        place(); finish();
+      }
+    }, ms);
+    return () => { alive = false; if (stopRun) stopRun(); path.remove(); place(); };
+  }
   function worldDoneFx(wid) {
     const i = WORLD_INDEX.findIndex(x => x.id === wid);
     const from = $(`.wnode[data-wid="${wid}"]`, spread), next = WORLD_INDEX[i + 1];
@@ -160,22 +230,23 @@ Router.add('karte', root => {
     seg.setAttribute('class', 'trail-new'); seg.setAttribute('pathLength', '1');
     const base = svg.querySelector('.trail-path'); if (base) seg.setAttribute('mask', base.getAttribute('mask')); // Beschriftungen bleiben frei
     svg.append(seg);
-    const L = seg.getTotalLength();
-    const walker = h('span', { class: 'walker', 'aria-hidden': 'true', html: Sprites.img('prof', 1) });
-    page.append(walker);
-    Fx.run(k => {
-      const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-      const pt = seg.getPointAtLength(L * e);
-      walker.style.transform = `translate(${pt.x - 9}px, ${pt.y - 24 - Math.abs(Math.sin(k * Math.PI * 6)) * 3}px)`;
-      if (k >= 1) { walker.remove(); stampIt(); }
-    }, 600);
-    setTimeout(() => { walker.remove(); }, 900);
+    stampIt();
+    // Karo wandert zur nächsten Welt (steht sie nicht schon woanders, startet sie an der geschafften)
+    if (karoAt !== wid) { const k = $('.map-karo', spread); if (k) $('.disc', from).append(k); karoAt = wid; }
+    setTimeout(() => { if (from.isConnected && !walking) walking = walkTo(next.id, () => { walking = null; }); }, 500);
   }
   const onR = () => drawTrails();
   window.addEventListener('resize', onR);
   document.fonts && document.fonts.ready.then(drawTrails).catch(() => {});
-  return () => { window.removeEventListener('resize', onR); syncNote.off(); };
+  return () => { window.removeEventListener('resize', onR); syncNote.off(); if (walking) walking(); };
 });
+
+/** Wo die Spielfigur auf der Karte steht (pro Gerät): zuletzt betretene Welt */
+const MapKaro = {
+  at() { try { return localStorage.getItem('kk.mapAt'); } catch (e) { return null; } },
+  set(wid) { try { localStorage.setItem('kk.mapAt', wid); } catch (e) { /* ohne Speicher steht Karo an der nächsten offenen Welt */ } }
+};
+Router.after.push(raw => { const m = /^(w\d)(?:-|$)/.exec(raw); if (m && MapKaro.at() !== m[1]) MapKaro.set(m[1]); });
 
 /* ---------------- Welt-Übersicht ---------------- */
 Router.add('world', (root, p) => {
@@ -557,6 +628,8 @@ Router.add('info', root => {
     s.fx = k === (Fx.reduced() ? 'dezent' : 'voll') ? 'auto' : k; Store.save(); Fx.apply();
   });
   const fxNote = Fx.reduced() ? h('p', { class: 'muted' }, 'Dein Gerät wünscht weniger Bewegung, deshalb sind die Effekte von selbst dezent.') : null;
+  // Sprechblasen: tippen wie im Rollenspiel oder sofort ganz da (bei Effekte „aus“ immer sofort)
+  const textChips = chips('Sprechblasen', [[false, 'Text tippt'], [true, 'Text sofort']], () => !!s.textInstant, k => { s.textInstant = k; Store.save(); });
 
   const resetWrap = h('div', { class: 'row' });
   const resetBtn = h('button', { class: 'btn red small' }, 'Fortschritt löschen');
@@ -576,6 +649,7 @@ Router.add('info', root => {
       musicSet,
       h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Vibration'), vibChips),
       h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Effekte'), fxChips, fxNote),
+      h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Sprechblasen'), textChips),
 
       h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Sync'), h('p', { class: 'muted' }, 'Spielen geht ohne Login. Angemeldet hast du am PC und am Handy denselben Stand.'), (infoSync = syncStatusEl(true))),
       h('div', { class: 'stack-s' }, h('span', { class: 'pixel' }, 'Speicher'),

@@ -192,6 +192,22 @@ ul.clog { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column;
 @keyframes pinBob { 50% { transform: translateY(-4px); } }
 .trail-new { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: fxDraw .6s ease-in-out forwards; }
 .walker { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; will-change: transform; }
+/* Spielfigur auf der Karte: steht auf der Scheibe, beim Laufen in Seitenkoordinaten */
+.map-karo { position: absolute; left: 50%; bottom: calc(100% - 14px); z-index: 3; pointer-events: none; transform: translateX(-50%); line-height: 0; }
+.map-karo img { display: block; }
+.map-karo.walking { left: 0; top: 0; bottom: auto; will-change: transform; }
+.map-karo.flip img { transform: scaleX(-1); }
+.map-spark { position: absolute; right: -10px; top: -8px; z-index: 2; pointer-events: none; line-height: 0; }
+.map-ptr { position: absolute; left: -22px; top: 50%; margin-top: -9px; opacity: 0; pointer-events: none; line-height: 0; --u: 2px; }
+.wbtn { position: relative; }
+.map-ptr { rotate: -90deg; }
+.wnode.zr .map-ptr { left: auto; right: -22px; rotate: 90deg; }
+.wbtn:focus-visible .map-ptr { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .wbtn:hover .map-ptr { opacity: 1; } }
+:root[data-fx="voll"] .wbtn:focus-visible .map-ptr, :root[data-fx="voll"] .wbtn:hover .map-ptr { animation: ptrBob .5s steps(2, jump-none) infinite; }
+@keyframes ptrBob { 50% { translate: calc(var(--u) * 2) 0; } }
+@keyframes ptrBobL { 50% { translate: calc(var(--u) * -2) 0; } }
+:root[data-fx="voll"] .wnode.zr .wbtn:focus-visible .map-ptr, :root[data-fx="voll"] .wnode.zr .wbtn:hover .map-ptr { animation-name: ptrBobL; }
 .walker img { display: block; width: 18px; height: 22px; }
 .world-stamp { top: -6px; right: auto; left: 40%; --rot: -8deg; }
 .world-stamp .stamp-ink { font-size: 1.1rem; }
