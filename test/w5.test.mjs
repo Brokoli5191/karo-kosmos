@@ -632,3 +632,23 @@ test('2.0 Comic: Panels zeichnen sich, Blasen poppen, Parallaxe, Speedlines nur 
   const css = read('../public/css/w5.css');
   assert.ok(/data-fx="aus"\][^{]*w5-speed/.test(css) && /data-fx="dezent"\][^{]*w5-speed/.test(css));
 });
+
+/* ---------------- 2.0 Klang ---------------- */
+test('2.0 Klang: Simulations-Ereignisse sind phys, Bedienklänge ui mit 3 Varianten', () => {
+  const ctx = vm.createContext({ console, Math, JSON, Date, window: {}, document: {} });
+  for (const f of ['../public/js/merge.js', '../public/js/core.js', '../public/js/ui.js', '../public/js/w5/physics.js', '../public/js/w5/kit.js', '../public/js/w5/w5.js']) vm.runInContext(read(f), ctx, { filename: f });
+  const reg = vm.runInContext('Sound._test.REG', ctx);
+  for (const n of ['w5Siren', 'w5Tick', 'w5Letter', 'w5Turn']) assert.equal(reg[n].cls, 'phys', n);
+  for (const n of ['w5Tick', 'w5Letter', 'w5Turn']) assert.equal(reg[n].vary, false, n);
+  for (const n of ['w5Grab', 'w5Drop', 'w5Shift']) { assert.equal(reg[n].cls, 'ui', n); assert.equal(reg[n].variants, 3, n); }
+});
+test('2.0 Klang: Labor und Grüße rufen die Physik-Klänge an den Ereigniszeitpunkten', () => {
+  assert.ok(/w5Tick/.test(SRC['labor.js']) && /w5Grab/.test(SRC['labor.js']) && /w5Drop/.test(SRC['labor.js']));
+  assert.ok(/w5Letter/.test(SRC['gruss.js']) && /w5Turn/.test(SRC['gruss.js']));
+  // der Dauerton verrät keine noch verborgene Antwort
+  assert.ok(/earHidden\(hear\)/.test(SRC['labor.js']));
+});
+test('2.0 Moduskarten tragen music, Figuren Sprüche', () => {
+  assert.match(SRC['w5.js'], /music: 'lively'/);
+  assert.match(SRC['w5.js'], /Figures\.lines\.w5sani/);
+});

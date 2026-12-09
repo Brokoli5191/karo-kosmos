@@ -133,3 +133,7 @@
 :root[data-fx="dezent"] .w5-doodle-svg { transition: none; }
 .scene-svg .kk-pop { transform-box: fill-box; transform-origin: center; }
 .w5-scene-body .svt.tiny { font-size: 13px; }
+
+/* ---------- Feinschliff 2.0: Zeilenlänge ≤ 70 Zeichen ---------- */
+#app[data-world="w5"] :is(p, .note, .opt, .err-line, .why-body, .feedback, .fb, .q-text) { max-width: 68ch; }
+#app[data-world="w5"] :is(.w5-lines, .opts) { max-width: 72ch; }
