@@ -59,7 +59,13 @@
       tally.textContent = mistakes ? `${mistakes} Fehlversuch${mistakes === 1 ? '' : 'e'}` : 'Noch kein Fehler.';
       const c = { p1: 0, p2: 0, f: 0 };
       deck.slice(0, n).forEach(C => c[C.cat]++);
-      $$('.bin', root).forEach(b => { const bc = b.querySelector('.bc'); if (bc) bc.textContent = c[b.dataset.bin]; });
+      let grew = false;
+      $$('.bin', root).forEach(b => {
+        const bc = b.querySelector('.bc'); if (!bc) return;
+        const old = +bc.textContent; bc.textContent = c[b.dataset.bin];
+        if (c[b.dataset.bin] > old) { grew = true; bc.classList.remove('pop'); void bc.offsetWidth; bc.classList.add('pop'); } // Zähler poppt
+      });
+      if (grew) Sound.play('tick');
     }
 
     function sortCard(i, solvedBefore, next) {
@@ -80,7 +86,7 @@
       });
       function lock(bin) {
         solved = true;
-        sc.classList.add('sorted');
+        sc.classList.add('sorted', 'fly-' + bin); // Karte fliegt auf ihren Stapel (nur Stufe voll, siehe w1.css)
         binEls[bin].classList.add('chosen');
         Object.values(binEls).forEach(x => { x.disabled = true; x.removeAttribute('data-drop'); });
       }

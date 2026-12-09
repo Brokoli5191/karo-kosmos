@@ -40,7 +40,7 @@
       opts: [
         { t: 'Die Lichtgeschwindigkeit $c$ im Vakuum ist in allen Inertialsystemen gleich, unabhängig von Quelle und Beobachter.', ok: true, why: 'Genau, die Konstanz der Lichtgeschwindigkeit.' },
         { t: 'Die Naturgesetze sind in allen Inertialsystemen gleich, kein Inertialsystem ist vor einem anderen ausgezeichnet.', why: 'Das ist **Postulat 1**, das Relativitätsprinzip.' },
-        { t: 'Nichts kann schneller sein als das Licht: Kein Körper und kein Signal erreicht oder überschreitet die Geschwindigkeit $c$.', why: 'Das ist kein Postulat, sondern wird erst später aus der Theorie gefolgert.' },
+        { t: 'Nichts kann schneller sein als das Licht: Kein Signal ist schneller als $c$, und kein Körper mit Masse erreicht $c$.', why: 'Das ist kein Postulat, sondern wird erst später aus der Theorie gefolgert.' },
         { t: 'Licht breitet sich im ruhenden Äther mit $c$ aus; für bewegte Messgeräte gilt dann $c + v$ bzw. $c − v$.', why: 'Das ist die klassische Äther-Vorstellung, die Einstein gerade abgeschafft hat.' }
       ], hint: 'Postulat 2 handelt von $c$.' },
     { mode: 'labor', q: 'Warum verwendeten Michelson und Morley 1887 eine Lampe und keinen Laser?',

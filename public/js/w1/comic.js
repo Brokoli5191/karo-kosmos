@@ -26,7 +26,15 @@
     }
     return out + `<rect x="${x}" y="${y}" width="${w}" height="${hgt}" class="st-text" fill="none"/>`;
   };
-  const wrap = inner => `<svg viewBox="0 0 320 180" class="scene-svg" role="img" aria-hidden="true">${inner}</svg>`;
+  /* Speedlines (reine Deko, CSS-Animation .w1-speed): n Linien ab (x, y), Länge len, Abstand gap */
+  const speed = (x, y, n, len = 26, gap = 14) => `<g class="w1-speed st-light" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<line x1="${x - (k % 2) * 8}" y1="${y + k * gap}" x2="${x - (k % 2) * 8 + len}" y2="${y + k * gap}"/>`).join('')}</g>`;
+  /* Kritzel-Ebenen hinter der Szene: fern = Spiralen (langsam), nah = Wellen (schneller). Zwei gleiche Kacheln, Schleife um eine Kachel */
+  const tile = fn => [0, 320].map(dx => `<g transform="translate(${dx} 0)">${fn()}</g>`).join('');
+  const DOODLE_FAR = tile(() => [[50, 44], [150, 124], [250, 56]].map(([x, y]) => `<path d="M${x} ${y} m0 0 a4 4 0 1 1 8 0 a8 8 0 1 1 -16 0 a12 12 0 1 1 24 0 a16 16 0 1 1 -32 0"/>`).join(''));
+  const DOODLE_NEAR = tile(() => [30, 96, 150].map(y => `<path d="M0 ${y} ${'q10 -9 20 0 t20 0 '.repeat(8)}"/>`).join(''));
+  const doodle = (cls, inner) => `<svg class="w1-doodle ${cls}" viewBox="0 0 640 180" preserveAspectRatio="none" aria-hidden="true">${inner}</svg>`;
+  const FRAME = '<svg class="w1-frame" viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true"><rect x="1" y="1" width="318" height="178" pathLength="1" class="kk-draw"/></svg>';
+  const wrap = inner => `<svg viewBox="0 0 320 180" class="scene-svg kk-fill" role="img" aria-hidden="true">${inner}</svg>`;
 
   const SCENES = {
     title: () => wrap(`
@@ -46,7 +54,7 @@
         <line x1="110" y1="10" x2="110" y2="70" class="st-text" stroke-width="5"/>
         <line x1="110" y1="80" x2="110" y2="100" class="st-text" stroke-width="5"/>
         <line x1="110" y1="110" x2="110" y2="170" class="st-text" stroke-width="5"/>
-        ${[20, 40, 60, 80, 100].map(r => `<path d="M110 ${75 - r} A${r} ${r} 0 0 1 110 ${75 + r}" class="st-ink thin" fill="none" transform="translate(0,0)"/><path d="M110 ${105 - r} A${r} ${r} 0 0 1 110 ${105 + r}" class="st-ink2 thin" fill="none"/>`).join('')}
+        ${[20, 40, 60, 80, 100].map(r => `<path d="M110 ${75 - r} A${r} ${r} 0 0 1 110 ${75 + r}" class="st-ink thin w1-flow" fill="none" transform="translate(0,0)"/><path d="M110 ${105 - r} A${r} ${r} 0 0 1 110 ${105 + r}" class="st-ink2 thin w1-flow" fill="none"/>`).join('')}
         ${[45, 65].map(x => `<line x1="${x}" y1="70" x2="${x}" y2="110" class="st-beam thin"/>`).join('')}
       </g>
       ${fringes(262, 20, 28, 140, 0, 1).replace(/width="(\d+\.?\d*)" height="140" class="fl-fringe"/g, 'width="$1" height="140" class="fl-fringe"')}
@@ -77,9 +85,9 @@
     orbit: () => wrap(`
       <rect x="0" y="0" width="320" height="180" class="fl-space"/>
       ${Array.from({ length: 40 }, (_, k) => `<rect x="${(k * 71) % 320}" y="${(k * 29) % 180}" width="2" height="2" class="fl-star"/>`).join('')}
-      <g filter="url(#wobble2)"><ellipse cx="160" cy="92" rx="118" ry="62" class="st-light dash" fill="none"/></g>
+      <g filter="url(#wobble2)"><ellipse cx="160" cy="92" rx="118" ry="62" class="st-light dash w1-flow" fill="none"/></g>
       ${spr('sun', 139, 71, 3)}
-      ${spr('earth', 258, 112, 3)}
+      <g class="w1-earth">${spr('earth', 258, 112, 3)}</g>
       ${arrow(276, 112, 232, 56, 'st-red thick')}
       ${txt(196, 50, '30 km/s', 'svt light')}
       ${[0, 1, 2].map(k => arrow(60 + k * 22, 150 - k * 8, 30 + k * 22, 165 - k * 8, 'st-ether')).join('')}
@@ -112,13 +120,13 @@
     boats: () => wrap(`
       <rect x="0" y="22" width="320" height="136" class="fl-water"/>
       <rect x="0" y="0" width="320" height="22" class="fl-grass"/><rect x="0" y="158" width="320" height="22" class="fl-grass"/>
-      ${Array.from({ length: 12 }, (_, k) => `<line x1="${(k * 61) % 300}" y1="${36 + (k * 23) % 110}" x2="${(k * 61) % 300 + 22}" y2="${36 + (k * 23) % 110}" class="st-flow"/>`).join('')}
+      ${Array.from({ length: 12 }, (_, k) => `<line x1="${(k * 61) % 300}" y1="${36 + (k * 23) % 110}" x2="${(k * 61) % 300 + 22}" y2="${36 + (k * 23) % 110}" class="st-flow w1-stream"/>`).join('')}
       ${arrow(120, 40, 170, 40, 'st-text thick')}
       ${txt(178, 45, 'Strömung v', 'svt')}
-      <g transform="rotate(-25 54 90)">${spr('boat', 40, 68, 3)}</g>
+      <g class="w1-bob"><g transform="rotate(-25 54 90)">${spr('boat', 40, 68, 3)}</g></g>
       <line x1="54" y1="150" x2="54" y2="30" class="st-text dash"/>
       ${txt(18, 176, 'quer', 'svt')}
-      <g transform="rotate(90 200 112)">${spr('boat', 186, 90, 3, '', { b: '#d8343a', B: '#ff9a9a' })}</g>
+      ${speed(150, 100, 3, 24, 12)}<g class="w1-bob"><g transform="rotate(90 200 112)">${spr('boat', 186, 90, 3, '', { b: '#d8343a', B: '#ff9a9a' })}</g></g>
       <line x1="130" y1="112" x2="300" y2="112" class="st-red dash"/>
       ${txt(240, 140, 'längs', 'svt red')}
     `),
@@ -195,7 +203,7 @@
     rocket: () => wrap(`
       <rect x="0" y="0" width="320" height="180" class="fl-space"/>
       ${Array.from({ length: 30 }, (_, k) => `<rect x="${(k * 67) % 320}" y="${(k * 41) % 180}" width="2" height="2" class="fl-star"/>`).join('')}
-      <g transform="rotate(90 40 90)">${spr('rocket', 22, 72, 3)}</g>
+      ${speed(2, 70, 5, 20, 10)}<g transform="rotate(90 40 90)">${spr('rocket', 22, 72, 3)}</g>
       ${arrow(70, 128, 120, 128, 'st-light thick')}
       ${txt(76, 152, '0,5 c', 'svm light')}
       <polygon points="76,90 250,70 250,110" class="fl-beam" opacity=".55"/>
@@ -275,10 +283,11 @@
         ],
         hint: 'Das Experiment ist berühmt, weil es **nicht** das erwartete Ergebnis brachte.' } },
     { s: 'nullres', cap: 'Das **Nullresultat**: maximal ca. 0,02 Streifen, im Mittel deutlich unter 0,01, erwartet waren 0,4. Idee für spätere Wiederholungen: zu anderen Jahreszeiten messen, falls die Erde gerade zufällig mit dem Äther mitläuft. Seitdem wurde immer genauer gemessen: immer null.',
-      say: 'Kein Ätherwind. Nirgends.' },
+      say: { who: 'Michelson', sprite: 'michelson', html: 'Kein Ätherwind. Nirgends.' } },
     { s: 'rescue', cap: 'Rettungsversuche: Die **Äthermitführung** (die Erde zieht den Äther mit) wurde widerlegt. **Lorentz und FitzGerald**: Der Arm in Bewegungsrichtung schrumpft auf $d/γ$. Das erklärt das Nullresultat, ist aber **ad hoc**, also nur für diesen Zweck angenommen.',
       say: 'Merk dir die Schrumpfung! In Welt 2 kommt sie als **Längenkontraktion** zurück, dann aber gut begründet.' },
     { s: 'einstein', cap: '**1905: Albert Einstein** (26, Patentamt Bern). Es gibt keinen Äther und kein ausgezeichnetes Ruhesystem. Stattdessen zwei **Postulate**. Dafür ein Begriff aus der Mitschrift: Ein **Inertialsystem (IS)** ist ein unbeschleunigtes Bezugssystem. Darin bewegt sich ein Körper ohne Kraft geradlinig mit konstanter Geschwindigkeit.',
+      say: { who: 'Einstein', sprite: 'einstein', html: 'Kein Äther nötig: Zwei Postulate genügen.' },
       list: ['**1. Relativitätsprinzip:** Die Naturgesetze sind in allen Inertialsystemen gleich. Kein Experiment kann eine „absolute“ Geschwindigkeit messen.',
         '**2. Konstanz der Lichtgeschwindigkeit:** $c$ im Vakuum ($≈ 3·10^8$ m/s) ist in allen Inertialsystemen gleich, unabhängig von der Bewegung von Quelle und Beobachter.'] },
     { s: 'rocket', cap: 'Teste Postulat 2!',
@@ -311,6 +320,7 @@
     nav.append(prev, count, next);
     root.append(stage, nav, h('p', { class: 'kbd-hint center' }, 'Tippen oder Pfeiltasten.'));
 
+    const timers = []; // Blasen-Start nach dem Panel-Umriss, endet mit dem Modus
     let ended = false; // nach dem Abschluss nichts mehr speichern: beim nächsten Mal geht es vorne los
     function persist() {
       if (ended) return;
@@ -318,15 +328,32 @@
       Store.save();
     }
 
+    /* Sprecher: Text oder { who, sprite, html }. Die Blase poppt nach dem Panel-Umriss auf (Schreibmaschine macht profSays) */
+    function sayEl(say) {
+      if (!say) return null;
+      const late = typeof Fx !== 'undefined' && Fx.level() === 'voll' && typeof Typewriter !== 'undefined';
+      const o = typeof say === 'string' ? { html: say } : say;
+      const box = profSays(o.html, { scale: 2, who: o.who, sprite: o.sprite, over: o.over, type: !late });
+      const b = box.querySelector('.bubble');
+      if (b && late) {
+        // erst Umriss, dann poppt die Blase, danach tippt sie
+        b.classList.add('kk-pop'); b.style.setProperty('--d', '450ms');
+        const fig = box.querySelector('.prof-fig');
+        timers.push(setTimeout(() => { if (b.isConnected) Typewriter.run(b, { fig }); }, 450));
+      }
+      return h('div', { class: 'say' }, box);
+    }
+
     function show(dir = 0) {
+      timers.forEach(clearTimeout); timers.length = 0;
       const P = PANELS[idx];
       // Ohne Frage-Karte bekommt Claude nur den Bildtext (keine Bildnummer: Claude kennt das Spiel nicht)
       ctx.setHelp({ task: plain(P.cap + (P.list ? ' ' + P.list.join(' ') : '')), answer: '', feedback: '', values: {} });
       stage.innerHTML = '';
       const panel = h('article', { class: 'panel' + (dir ? (dir > 0 ? ' in-r' : ' in-l') : '') },
         h('div', { class: 'cap', html: rich(P.cap) }),
-        h('div', { class: 'scene', html: SCENES[P.s]() }),
-        P.say ? h('div', { class: 'say' }, profSays(P.say, { scale: 2 })) : null,
+        h('div', { class: 'scene', html: doodle('far', DOODLE_FAR) + doodle('near', DOODLE_NEAR) + SCENES[P.s]() + FRAME }),
+        sayEl(P.say),
         P.list ? h('div', { class: 'post-list' }, ...P.list.map((t, k) => h('div', { class: 'note ' + (k ? 'tilt-r' : ''), html: rich(t) }))) : null
       );
       if (P.q) {
@@ -383,6 +410,6 @@
     document.addEventListener('keydown', onKey);
 
     show(0);
-    return () => document.removeEventListener('keydown', onKey);
+    return () => { document.removeEventListener('keydown', onKey); timers.forEach(clearTimeout); };
   });
 })();

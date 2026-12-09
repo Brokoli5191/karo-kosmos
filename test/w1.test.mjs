@@ -127,3 +127,109 @@ test('Labor-Bauteile: die Kachel-Regel trifft nicht das Punkte-Kästchen der Sch
   assert.ok(!/(^|[,}]\s*)\.part(?!:not\(\.pbox\))[\s{.:]/m.test(css), 'ungebundene .part-Regel gefunden');
   assert.match(css, /\.part:not\(\.pbox\):where\(#app\[data-world="w1"\] \.part, body > \.part\) \{/); // auf W1 beschränkt, der Geist am body bleibt erfasst
 });
+
+/* ---------- Release 2.0: Inhaltskorrekturen ---------- */
+test('w4-02 (Welt 1): Ablenker nennt Lichtsignal nicht mehr als unmöglich, Fehlerheft-Korrektur angemeldet', () => {
+  const src = fs.readFileSync(new URL('../public/js/w1/boss.js', import.meta.url), 'utf8');
+  assert.ok(!src.includes('erreicht oder überschreitet die Geschwindigkeit'), 'alter Ablenker steht noch da');
+  assert.ok(src.includes('Kein Signal ist schneller als $c$, und kein Körper mit Masse erreicht $c$.'));
+  const w1 = fs.readFileSync(new URL('../public/js/w1/w1.js', import.meta.url), 'utf8');
+  assert.match(w1, /Fehlerheft\.correct\('w1', \[\s*\['Kein Körper und kein Signal erreicht oder überschreitet die Geschwindigkeit \$c\$\.', 'Kein Signal ist schneller als \$c\$, und kein Körper mit Masse erreicht \$c\$\.'\]/);
+});
+
+test('w12-04/w12-05: Streifen-Ticks zählen Sprünge voll, Quellenwechsel setzt nur den Zähler neu', () => {
+  const src = fs.readFileSync(new URL('../public/js/w1/labor.js', import.meta.url), 'utf8');
+  assert.ok(!/Math\.min\(4, Math\.abs\(f - lastF\)\)/.test(src), 'Tick-Kappung bei 4 noch da');
+  assert.match(src, /const k = Math\.abs\(f - lastF\);/);
+  assert.match(src, /lam = l; lastF = Math\.floor\(N\(\)\);/);
+  // Rechnung: Sprung 1650 nm -> 0 sind 6 Streifen (550 nm), 5 (633 nm); Quellenwechsel bei 275 nm ändert floor, ohne dass ein Streifen wandert
+  assert.equal(Math.floor(2 * 1650 / 550), 6);
+  assert.equal(Math.floor(2 * 1650 / 633), 5);
+  assert.notEqual(Math.floor(2 * 275 / 550), Math.floor(2 * 275 / 633));
+});
+
+/* ---------- Release 2.0: Ambient und Themen-Feier ---------- */
+test('Ambient w1wave und Feier w1ring: angemeldet, ganzzahlig gezeichnet, Feier ≤ 1,2 s', () => {
+  const types = {}, bursts = [];
+  const ctx = vm.createContext({ console, performance: { now: () => 1000 },
+    Particles: { U: 2, define: (n, d) => { types[n] = d; }, worlds: {}, burst: (...a) => bursts.push(a) },
+    Fx: { celebrations: {} } });
+  vm.runInContext(fs.readFileSync(new URL('../public/js/w1/w1.js', import.meta.url), 'utf8').replace("registerWorld({", "globalThis.__w = ({"), ctx);
+  assert.deepEqual(JSON.parse(JSON.stringify(vm.runInContext('Particles.worlds.w1', ctx))), { type: 'w1wave', rate: 2.5 });
+  assert.equal(typeof vm.runInContext('Fx.celebrations.w1', ctx), 'function');
+  const rects = [];
+  const g = { fillRect: (...a) => rects.push(a), set fillStyle(v) {}, set globalAlpha(v) {} };
+  // Ambient: Stück Welle, alle Rechtecke auf dem 2-px-Raster
+  const w = { x: 100.7, y: 50.3, t: 1, life: 8 }; types.w1wave.spawn(w); types.w1wave.step(w, .05);
+  types.w1wave.draw(g, w, .5);
+  assert.ok(rects.length >= 8);
+  for (const r of rects) { assert.equal(r[0] % 2, 0); assert.equal(r[1] % 2, 0); }
+  // Feier: 8 Ringe, zwei Quellen, letzter Ring endet nach höchstens 1,2 s
+  const ps = [];
+  for (let i = 0; i < 8; i++) { const p = { x: 300, y: 200, t: 0, life: 1 }; types.w1ring.spawn(p, {}); ps.push(p); }
+  assert.deepEqual(ps.map(p => p.src), [0, 1, 0, 1, 0, 1, 0, 1]);
+  assert.ok(Math.max(...ps.map(p => p.life - p.t)) <= 1.2 + 1e-9);
+  rects.length = 0; const q = ps[0]; q.t = .3; types.w1ring.draw(g, q, .4);
+  assert.ok(rects.length >= 8);
+  for (const r of rects) { assert.equal(r[0] % 2, 0); assert.equal(r[1] % 2, 0); }
+  // verzögerte Ringe zeichnen noch nichts
+  rects.length = 0; types.w1ring.draw(g, ps[7], 0); assert.equal(rects.length, 0);
+});
+
+/* ---------- Release 2.0: Comic ---------- */
+test('Comic: Rahmen zeichnet sich, Blase poppt, Sprecher je Figur, Kritzel-Parallaxe langsamer im Hintergrund', () => {
+  const src = fs.readFileSync(new URL('../public/js/w1/comic.js', import.meta.url), 'utf8');
+  const css = fs.readFileSync(new URL('../public/css/w1.css', import.meta.url), 'utf8');
+  assert.match(src, /pathLength="1" class="kk-draw"/);
+  assert.match(src, /scene-svg kk-fill/);
+  assert.match(src, /classList\.add\('kk-pop'\)/);
+  assert.match(src, /who: 'Einstein', sprite: 'einstein'/);
+  assert.match(src, /who: 'Michelson', sprite: 'michelson'/);
+  // fern 90 s, nah 36 s: der Hintergrund bewegt sich langsamer als der Vordergrund
+  const far = +/\.w1-doodle\.far \{ animation: w1Drift (\d+)s/.exec(css)[1], near = +/\.w1-doodle\.near \{ animation: w1Drift (\d+)s/.exec(css)[1];
+  assert.ok(far > near);
+  // Dauerbewegung nur in Stufe voll
+  for (const m of css.matchAll(/^(.*?)\{[^}]*animation: w1(?:Drift|Speed|Flow|Stream|Bob|Earth)/gm)) assert.match(m[1], /data-fx="voll"/, m[1]);
+  // Speedlines an Raumschiff und Längs-Boot, jede Szene hat Kritzelebenen und Rahmen
+  assert.ok((src.match(/\$\{speed\(/g) || []).length >= 2);
+  assert.match(src, /doodle\('far', DOODLE_FAR\) \+ doodle\('near', DOODLE_NEAR\) \+ SCENES\[P\.s\]\(\) \+ FRAME/);
+});
+
+/* ---------- Release 2.0: Simulationen, Sorter, Klang ---------- */
+test('Klänge der Welt 1: Ereignisse der Simulation sind phys, Rückmeldungen nicht, Moduskarten tragen music', () => {
+  const reg = {};
+  const ctx = vm.createContext({ console, performance: { now: () => 0 }, Sound: { register: (n, f, o) => { reg[n] = o || {}; } } });
+  vm.runInContext(fs.readFileSync(new URL('../public/js/w1/w1.js', import.meta.url), 'utf8').replace('registerWorld({', 'globalThis.__w = ({'), ctx);
+  for (const n of ['w1Fringe', 'w1Splash', 'w1Arrive', 'w1Start', 'w1Stuck']) assert.equal(reg[n].cls, 'phys', n);
+  assert.equal(reg.w1LampOn.cls, 'fb'); assert.equal(reg.w1LampOn.tonal, true);
+  assert.equal(reg.w1Notch.cls, 'ui'); assert.equal(reg.w1Notch.variants, 3);
+  const modes = Object.fromEntries(vm.runInContext('__w.modes', ctx).map(m => [m.id, m.music]));
+  assert.deepEqual([modes.comic, modes.boot, modes.labor], ['calm', 'lively', 'lively']);
+});
+
+test('Boot: Dekoebene verändert die Simulation nicht (Kielwasser, Sterne, Kringel nur lesend), Stottern zum Zeitpunkt t1', () => {
+  const src = fs.readFileSync(new URL('../public/js/w1/boot.js', import.meta.url), 'utf8');
+  assert.match(src, /v >= c && !race\.stuck && t >= p\.t1/); // Moment, in dem das Längs-Boot wenden müsste
+  assert.match(src, /Sound\.play\('w1Start'\)/);
+  assert.match(src, /Sound\.play\('w1Arrive', \{ pan, pitch: id === 'q' \? 1 : 1\.122 \}\)/);
+  assert.match(src, /Fx\.countUp\(bs\[i\], 0, val/);
+  // race.t wird nur an einer Stelle fortgeschrieben
+  assert.equal((src.match(/race\.t \+= /g) || []).length, 1);
+  assert.ok(!/race\.t\s*=\s*(?!0)/.test(src.replace(/race = \{[^}]*\}/, '')), 'race.t wird von der Deko nicht gesetzt');
+});
+
+test('Sorter: Karte fliegt auf ihren Stapel, Zähler poppt mit Tick; Labor: Schweif und Raster-Tick', () => {
+  const sorter = fs.readFileSync(new URL('../public/js/w1/sorter.js', import.meta.url), 'utf8');
+  const labor = fs.readFileSync(new URL('../public/js/w1/labor.js', import.meta.url), 'utf8');
+  const css = fs.readFileSync(new URL('../public/css/w1.css', import.meta.url), 'utf8');
+  assert.match(sorter, /'fly-' \+ bin/);
+  assert.deepEqual(['p1', 'p2', 'f'].every(id => css.includes(`.scard.fly-${id}`)), true);
+  assert.match(css, /:root\[data-fx="voll"\] \.scard\.fly-p1/);
+  assert.match(sorter, /Sound\.play\('tick'\)/);
+  assert.match(labor, /const TRAIL = 4/);
+  assert.match(labor, /Sound\.play\('w1Notch'\)/);
+});
+
+test('Welt 1: Helfer $$ (Mehrfachauswahl) wird in Sorter und Boot-Ergebnis benutzt, nicht $', () => {
+  for (const [f, re] of [['sorter.js', /\$\$\('\.bin', root\)\.forEach/], ['boot.js', /const bs = \$\$\('b', note\)/]]) assert.match(fs.readFileSync(new URL('../public/js/w1/' + f, import.meta.url), 'utf8'), re, f);
+});
