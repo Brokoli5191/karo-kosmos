@@ -120,7 +120,7 @@
       PEOPLE.forEach(p => {
         const slot = h('div', { class: 'w9-slot' }, 'hierher ziehen');
         const row = h('div', { class: 'w9-row', 'data-drop': p.id, role: 'button', tabindex: '0', 'aria-label': `Karte zu ${p.name} legen` }, h('div', { class: 'who' }, p.name, h('small', {}, p.when)), slot);
-        row.addEventListener('click', () => { if (sel) place(sel, p.id); });
+        row.addEventListener('click', () => { if (sel) { Sound.play('snap'); place(sel, p.id); } });
         row.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && sel) { e.preventDefault(); place(sel, p.id); } });
         rowEls[p.id] = { row, slot };
         rows.append(row);
@@ -131,7 +131,7 @@
         el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(c.id); } });
         return el;
       }
-      function pick(id) { sel = sel === id ? null : id; $$('.w9-chip', bank).forEach(x => x.classList.toggle('sel', x.dataset.c === sel)); Sound.play('click'); }
+      function pick(id) { sel = sel === id ? null : id; $$('.w9-chip', bank).forEach(x => x.classList.toggle('sel', x.dataset.c === sel)); Sound.play('tap'); }
       function render() {
         bank.innerHTML = '';
         CHIPS.filter(c => !placed.has(c.id)).forEach(c => bank.append(chipEl(c)));
@@ -154,6 +154,7 @@
           askTry(card, `${plain(c.t)} → ${p.name}`, true, { feedback: `Richtig: ${plain(c.t)} gehört zu ${p.name}.`, solved: all });
           if (!all) Juice.answer(true, card);
           render();
+          Fx.pulse(rowEls[pid].row, 'fx-snap', 240);
           fb.append(feedback(true, { title: `Richtig: ${p.name}`, body: p.ex }));
           if (all) { stamp(card, true); onDone(); } else if (F) F.persist();
           return;

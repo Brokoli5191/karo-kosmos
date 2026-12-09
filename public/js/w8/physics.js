@@ -115,7 +115,7 @@
   const spinSign = p => Math.sign(p.x * p.vy - p.y * p.vx);
 
   /* ---------------- Zahlen für Aufgabentexte (deutsch, wie fmt in core.js) ---------------- */
-  const de = (x, d = 2) => (Number.isFinite(x) ? x.toLocaleString('de-AT', { maximumFractionDigits: d, minimumFractionDigits: 0 }) : '–');
+  const de = (x, d = 2) => (Number.isFinite(x) ? x.toLocaleString('de-AT', { maximumFractionDigits: d, minimumFractionDigits: 0, useGrouping: 'min2' }).replace(/-/g, '−') : '–');
   function sig(x, s = 3) {
     if (!Number.isFinite(x) || x === 0) return de(x);
     const r = +x.toPrecision(s);

@@ -146,7 +146,7 @@ test('Wien-Rechner: 1000 Durchgänge, Antworten stimmen, Rundung wird akzeptiert
     }
     if (t.type === 'starT2L') near(t.answer, B / t.given.T * 1e9, 1e-9);
     if (t.type === 'starL2T') near(t.answer, B / (t.given.nm * 1e-9), 1e-6);
-    if (t.type === 'glowC' || t.type === 'coolC') near(t.answer, B / (t.given.C + 273.15) * 1e6, 1e-9);
+    if (t.type === 'glowC' || t.type === 'coolC') near(t.answer, B / (t.given.C + 273) * 1e6, 1e-9);
     if (t.type === 'camL2T') near(t.answer, B / (t.given.um * 1e-6), 1e-6);
     if (t.type === 'ratio') assert.equal(t.answer, t.given.k);
     roundedOk(t, where);

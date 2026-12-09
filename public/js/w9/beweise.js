@@ -196,7 +196,7 @@
     let F = null;
 
     // Mappe: gelöste Indizien mit Urteil; ohne Gesamtzahlen (die würden das Urteil der letzten Karten verraten)
-    function drawFolder() {
+    function drawFolder(fresh = false) {
       folder.innerHTML = '';
       let yes = 0, no = 0;
       const solvedN = F ? F.n : 0;
@@ -204,7 +204,10 @@
         if (s.type !== 'clue') return;
         if (k < solvedN) {
           if (s.c.yes) yes++; else no++;
-          folder.append(h('span', { class: 'w9-pin ' + (s.c.yes ? 'yes' : 'no') }, h('b', {}, s.c.yes ? 'BELEG' : 'KEIN BELEG'), s.c.short));
+          const isNew = fresh && k === solvedN - 1;
+          const pin = h('span', { class: 'w9-pin ' + (s.c.yes ? 'yes' : 'no') + (isNew ? ' w9-pin-in' : '') }, h('b', {}, s.c.yes ? 'BELEG' : 'KEIN BELEG'), s.c.short);
+          folder.append(pin);
+          if (isNew) { Sound.play(s.c.yes ? 'w9Pin' : 'w9Fake', { el: pin }); if (typeof Particles !== 'undefined') Particles.at(pin, s.c.yes ? 'spark' : 'dust', s.c.yes ? 6 : 4); }
         } else folder.append(h('span', { class: 'w9-pin open' }, '?'));
       });
       count.textContent = yes + no ? `${yes} Beleg${yes === 1 ? '' : 'e'} gesammelt, ${no} Scheinbeleg${no === 1 ? '' : 'e'} entlarvt.` : 'Noch leer.';
@@ -213,7 +216,7 @@
     const sceneEl = c => (c.scene ? h('div', { class: 'w9-scene', html: SC[c.scene]() }) : null);
     function make(j, done, next) {
       const s = steps[j];
-      const onDone = () => { next(); drawFolder(); };
+      const onDone = () => { next(); drawFolder(true); };
       if (s.type === 'clue') {
         const c = s.c;
         // Die Zeichnung zeigt schon, was die richtige Antwort sagt: erst nach der Antwort einblenden

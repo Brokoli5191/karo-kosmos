@@ -97,7 +97,7 @@
     const setT = t => { S.t = t; trail = []; lamC = K.sky(t, OPTS).lam; };
     playBtn.addEventListener('click', () => { setPlaying(!playing); Sound.play('click'); persist(); });
     back.addEventListener('click', () => { setPlaying(false); S.t = Math.max(T0, S.t - 10 / K.YEAR_D); trail = trail.filter(p => p.t <= S.t); ui(); persist(); });
-    fwd.addEventListener('click', () => { setPlaying(false); step(10 / K.YEAR_D); ui(); persist(); });
+    fwd.addEventListener('click', () => { setPlaying(false); const r0 = K.lamRate(S.t, OPTS), t0 = S.t; step(10 / K.YEAR_D); sound(r0, t0); ui(); persist(); });
     jump.addEventListener('click', () => { const k = Math.floor(S.t / SYN + 1e-9) + 1; setT(k * SYN - 60 / K.YEAR_D); setPlaying(true); Sound.play('click'); ui(); persist(); });
 
     function step(dtYears) {
@@ -221,8 +221,15 @@
       if (lTxt !== lastL) { lastL = lTxt; log.innerHTML = rich(lTxt); }
       ctx.setHelp({ values: { Tag: fmt(dayOf(S.t), 0), 'Mars am Himmel': Math.abs(rate) < 0.02 ? 'steht fast still' : rate < 0 ? 'rückläufig' : 'rechtläufig', 'Abstand Erde–Mars': fmt(q.dist, 2) + ' AE' } });
     }
+    /* Klang zur Simulation (nur Deko, liest den Zustand): w9Tick alle 15 Modelltage, w9Turn bei jedem Wendepunkt der Schleife */
+    let tickDays = 0;
+    const sound = (r0, t0) => {
+      tickDays += (S.t - t0) * K.YEAR_D;
+      if (tickDays >= 15) { tickDays %= 15; Sound.play('w9Tick', { vol: .45, force: true }); }
+      if ((r0 < 0) !== (K.lamRate(S.t, OPTS) < 0)) Sound.play('w9Turn', { force: true });
+    };
     const stop = loop(dt => {
-      if (playing) step(dt * S.speed / K.YEAR_D);
+      if (playing) { const r0 = K.lamRate(S.t, OPTS), t0 = S.t; step(dt * S.speed / K.YEAR_D); sound(r0, t0); }
       draw();
       uiAcc += dt;
       if (uiAcc > .2) { uiAcc = 0; ui(); }
@@ -262,14 +269,15 @@
     whyBox = why('**Zwei Bilder, eine Richtung:** Im Bild „Sonne in der Mitte“ laufen Erde (1 AE, 1 Jahr) und Mars (1,524 AE, 1,881 Jahre) auf Kreisen um die Sonne. Im Bild „Erde in der Mitte“ steht die Erde still: Der Mittelpunkt des Epizykels läuft auf dem Deferenten (Radius 1,524) im Tempo des Mars, der Planet auf dem Epizykel (Radius 1) im Tempo der Erde. Der Epizykel-Radius bleibt dabei immer **parallel zur Linie Erde → Sonne**. Die Summe ist genau der Vektor von der Erde zum Mars, darum ist die rote Blickrichtung in beiden Bildern dieselbe.<br>**Am Himmel:** Mars wandert meist nach Osten. Rund um die Opposition überholt ihn die Erde, dann wandert er etwa 73 Tage lang zurück nach Westen. Weil seine Bahn um 1,85° geneigt ist, wird daraus eine Schleife oder ein Zickzack. **Mars selbst läuft dabei nie rückwärts.**<br>**Vereinfacht:** In echt sind die Bahnen leicht elliptisch, darum schwanken Dauer und Größe der Schleifen etwas.', 'Warum? (Zwei Modelle, eine Schleife)');
     function showWhy() { if (whyBox && F) whyBox.hidden = F.n < TASKS.length; }
 
+    const legend = h('div', { class: 'w9-legend' }, h('span', {}, h('i', { class: 'ls' }), 'Sonne'), h('span', {}, h('i', { class: 'le' }), 'Erde'), h('span', {}, h('i', { class: 'lm' }), 'Mars'), h('span', {}, h('i', { class: 'll' }), 'Blickrichtung Erde → Mars'));
+    const controls = h('div', { class: 'sheet stack-s w9-controls' }, h('div', { class: 'w9-tools' }, playBtn, back, fwd, jump), spd);
+    const readout = h('div', { class: 'sheet stack-s' }, status, log);
     root.append(
       W9Draw.say(W9Draw.ZW, 'Mars läuft doch rückwärts, das sieht man am Himmel! Und mit Epizyklen erklärt man das genauso gut wie mit der Sonne in der Mitte, oder?'),
       labSplit([
-        h('div', { class: 'w9-legend' }, h('span', {}, h('i', { class: 'ls' }), 'Sonne'), h('span', {}, h('i', { class: 'le' }), 'Erde'), h('span', {}, h('i', { class: 'lm' }), 'Mars'), h('span', {}, h('i', { class: 'll' }), 'Blickrichtung Erde → Mars')),
-        stage,
-        h('div', { class: 'sheet stack-s w9-controls' }, h('div', { class: 'w9-tools' }, playBtn, back, fwd, jump), spd),
-        h('div', { class: 'sheet stack-s' }, status, log)
-      ], [F.tally, F.el]),
+        legend,
+        stage, controls, readout
+      ], [F.tally, F.el], [F.tally, F.el, legend, stage, controls, readout]),
       whyBox);
     ctx.setHelp({ task: `Planetenschleife des Mars: ${MODEL} Von der Erde aus gesehen wandert Mars vor den Sternen meist nach Osten, rund um die Opposition einige Wochen lang nach Westen.` });
     setT(S.t);

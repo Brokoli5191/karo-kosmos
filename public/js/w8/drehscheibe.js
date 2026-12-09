@@ -149,7 +149,8 @@
       phase = 'run'; t = 0; phiR = phi; trace = [];
       s0 = KKRot.diskStart(st.kind, { w: st.w, r: st.r, u: st.u, R });
       startBtn.disabled = true;
-      Sound.play('click');
+      Sound.play(st.kind === 'release' ? 'w8Snip' : st.kind === 'center' ? 'w8Push' : 'w8Whoosh');
+      Haptics.buzz(10);
     }
     startBtn.addEventListener('click', start);
     resetBtn.addEventListener('click', () => { reset(); Sound.play('click'); });
@@ -214,7 +215,7 @@
     root.append(
       h('p', { class: 'muted', html: rich('Eine reibungsfrei gleitende Kugel (wie ein Puck auf dem Luftkissen) auf einer Drehscheibe mit $R = 1\\,\\text{m}$, Drehung gegen den Uhrzeigersinn. **Winkelgeschwindigkeit** $ω = \\frac{2π}{T}$: der Drehwinkel pro Sekunde ($T$ = Dauer einer Umdrehung). Ein Punkt im Abstand $r$ von der Achse hat die **Bahngeschwindigkeit** $v = ω·r$.') }),
       // Laptop: Bühne links (bleibt stehen), Steuerung und Aufträge rechts; Handy: untereinander
-      labSplit([stageWrap, legend], [controls, F.tally, F.el, valBox]),
+      labSplit([stageWrap, legend], [controls, F.tally, F.el, valBox], [stageWrap, controls, legend, F.tally, F.el, valBox]),
       why('**Von außen (Inertialsystem):** Nach dem Loslassen wirkt waagrecht keine Kraft. Die Kugel fliegt geradeaus mit der Geschwindigkeit, die sie im Moment des Loslassens hatte: $v = ω·r$, tangential. Nicht radial nach außen!<br>**Mitrotierend:** Dieselbe Bewegung, aus dem drehenden System betrachtet. Die Kugel driftet nach außen und bleibt hinter der Drehung zurück. Erklärt wird das mit zwei **Scheinkräften**: Zentrifugalkraft $m·ω^2·r$ (nach außen) und Corioliskraft $2·m·v·ω$ (bei Drehung gegen den Uhrzeigersinn nach rechts).<br>Die Tintenspur auf der Scheibe **ist** die Bahn im mitrotierenden System.', 'Warum? (Drehscheibe)'),
       why('**Wurf zum Partner:** Die Kugel bekommt beim Wurf zur Wurfgeschwindigkeit $u$ noch die Bahngeschwindigkeit $ω·R$ des Werfers dazu (Galilei: Geschwindigkeiten addieren sich). Von außen fliegt sie darum schräg, aber gerade. Mitrotierend sieht man eine nach rechts gekrümmte Bahn – Coriolis.', 'Warum? (Wurf)'));
 
@@ -332,6 +333,23 @@
         W8.arrowCv(c, bp[0], bp[1], bp[0] + L * Math.cos(a), bp[1] - L * Math.sin(a), { col: f.col, w: 2.4, dash: f.dash });
         subLabel(c, k, f.lab[0], f.lab[1], bp[0] + (L + 13) * Math.cos(a), bp[1] - (L + 13) * Math.sin(a), f.col);
       }
+      // Bewegungslinien (reine Deko, liest nur den Zustand): drei Striche hinter der Kugel, Länge ∝ Tempo, ab 2 m/s
+      if (phase === 'run' && s0 && Fx.level() !== 'aus') {
+        const vv = isView ? { x: s0.vx, y: s0.vy } : KKRot.diskRelVel(s0, st.w, t);
+        const sp = Math.hypot(vv.x, vv.y);
+        if (sp > 2) {
+          const ux = vv.x / sp, uy = -vv.y / sp, nx = -uy, ny = ux, len = Math.min(42, 6 * sp);
+          c.save(); c.strokeStyle = k.pencil; c.lineWidth = 2; c.lineCap = 'round'; c.globalAlpha = .7;
+          [-1, 0, 1].forEach(j => {
+            const o0 = 10 + (j === 0 ? 0 : 3), L = len * (j === 0 ? 1 : .6), ox2 = j * 6;
+            c.beginPath();
+            c.moveTo(Math.round(bp[0] - ux * o0 + nx * ox2), Math.round(bp[1] - uy * o0 + ny * ox2));
+            c.lineTo(Math.round(bp[0] - ux * (o0 + L) + nx * ox2), Math.round(bp[1] - uy * (o0 + L) + ny * ox2));
+            c.stroke();
+          });
+          c.restore();
+        }
+      }
       c.fillStyle = k.red; c.strokeStyle = k.text; c.lineWidth = 1.5;
       c.beginPath(); c.arc(bp[0], bp[1], 7, 0, TAU); c.fill(); c.stroke();
       // Beschriftung
@@ -403,7 +421,7 @@
       const turns0 = Math.floor(phi / TAU);
       phi = (phi + st.w * ds) % (TAU * 1000);
       // Karussell-Knarzen: einmal pro Umdrehung der Scheibe (so wie sie im Bild läuft)
-      if (Math.floor(phi / TAU) !== turns0 && st.w > 0) Sound.play('w8Creak');
+      if (phase === 'run' && Math.floor(phi / TAU) !== turns0 && st.w > 0) Sound.play('w8Creak');
       if (phase === 'run') {
         t += ds;
         const p = KKRot.diskPos(s0, st.w, t).is;
@@ -412,7 +430,7 @@
         if (onDisk && !roll) roll = Sound.hold('w8Roll');
         if (roll) { const rv = KKRot.diskRelVel(s0, st.w, t); roll.set({ speed: onDisk ? Math.hypot(rv.x, rv.y) * st.slow : 0 }); }
         if (!trace.length || t - trace[trace.length - 1].t >= .008) trace.push({ t, x: p.x, y: p.y });
-        if (Math.hypot(p.x, p.y) > VIEW * 1.08 || t > TMAX) { phase = 'done'; startBtn.disabled = false; startBtn.textContent = 'Nochmal'; }
+        if (Math.hypot(p.x, p.y) > VIEW * 1.08 || t > TMAX) { if (Math.hypot(p.x, p.y) > VIEW * 1.08) Sound.play('w8Out'); phase = 'done'; startBtn.disabled = false; startBtn.textContent = 'Nochmal'; }
       } else if (roll) { roll.stop(); roll = null; }
       draw();
       acc += dt;

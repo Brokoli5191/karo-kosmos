@@ -46,7 +46,7 @@
       opts: [
         { t: 'Licht hat in jedem Inertialsystem dieselbe Geschwindigkeit $c$.', ok: true, why: 'Genau: die Konstanz der Lichtgeschwindigkeit, unabhängig von der Bewegung der Quelle und des Beobachters.' },
         { t: 'Licht ist in Fahrtrichtung der Quelle schneller als $c$, nach hinten langsamer.', why: 'Das wäre die klassische Geschwindigkeitsaddition. Für Licht gilt sie nicht: Es hat in jedem Inertialsystem $c$.' },
-        { t: 'Licht breitet sich nur im Ruhesystem des Äthers mit $c$ aus.', why: 'Einen Äther gibt es nicht – das zeigt der Michelson-Morley-Versuch. Licht hat in jedem Inertialsystem $c$.' }
+        { t: 'Licht breitet sich nur im Ruhesystem des Äthers mit $c$ aus.', why: 'Einen Ätherwind gibt es nicht – das zeigt der Michelson-Morley-Versuch. Licht hat in jedem Inertialsystem $c$.' }
       ], hint: 'Postulat 1 betrifft die Naturgesetze, Postulat 2 das Licht.' },
     { world: 'w2', mode: 'eigenzeit', q: 'Eine Uhr fliegt schnell an dir vorbei. Welche Zeit **misst** du im Vergleich zu ihrer Eigenzeit $Δt_0$?',
       opts: [
@@ -119,7 +119,7 @@
 
   const EXPLAIN = [
     { world: 'w7', mode: 'comic', id: 'e1', q: 'Erkläre, warum ein Stück Eisen beim Erhitzen zuerst **rot** glüht und erst bei höherer Temperatur **weiß** – obwohl sein Strahlungsmaximum dabei im Infrarot bleibt.',
-      keys: ['Ein heißer Körper strahlt ein ganzes Spektrum ab (Strahlungskurve), nicht nur eine Wellenlänge.', 'Je heißer, desto höher die Kurve und desto weiter wandert ihr Maximum zu kürzeren Wellenlängen (Wien).', 'Zuerst reicht nur der langwellige Ausläufer ins Sichtbare – das rote Ende ⇒ Rotglut.', 'Bei höherer Temperatur kommen alle sichtbaren Farben kräftig an ⇒ die Mischung wirkt weiß.', 'Den Farbeindruck macht das sichtbare Stück der Kurve, nicht allein die Lage des Maximums.'] },
+      keys: ['Ein heißer Körper strahlt ein ganzes Spektrum ab (Strahlungskurve), nicht nur eine Wellenlänge.', 'Je heißer, desto höher die Kurve und desto weiter wandert ihr Maximum zu kürzeren Wellenlängen (Wien).', 'Zuerst reicht nur der langwellige Ausläufer ins Sichtbare – das rote Ende ⇒ Rotglut.', 'Bei höherer Temperatur kommen auch Gelb, Grün und ein wenig Blau dazu, und das Glühen wird sehr hell ⇒ es wirkt fast weiß.', 'Den Farbeindruck macht das sichtbare Stück der Kurve, nicht allein die Lage des Maximums.'] },
     { world: 'w7', mode: 'hrd', id: 'e2', q: 'Beteigeuze (ca. 3600 K) und Proxima Centauri (ca. 3000 K) leuchten beide rötlich, aber Beteigeuze hat eine rund 60 Millionen Mal so große Leuchtkraft. Erkläre, was daraus folgt und wo die beiden im HRD stehen.',
       keys: ['Ähnliche Temperatur ⇒ jeder Quadratmeter Oberfläche strahlt etwa gleich viel ab.', 'So viel mehr Leuchtkraft geht nur mit viel mehr Oberfläche ⇒ Beteigeuze ist riesig, Proxima klein.', 'Beide stehen rechts im HRD, weil sie kühl sind.', 'Beteigeuze steht ganz oben (Überriese), Proxima ganz unten am Ende der Hauptreihe (Roter Zwerg).'] },
     { world: 'w7', mode: 'leben', id: 'e3', q: 'Erkläre, warum massereiche Sterne **kürzer** leben als die Sonne, obwohl sie mehr Brennstoff haben – und wie ihr Leben endet.',

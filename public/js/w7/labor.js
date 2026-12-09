@@ -70,9 +70,9 @@
     const showT = v => { const t = Math.round(Math.pow(10, v)); return `${fmt(t, 0)} K (${fmt(t - 273, 0)} °C)`; };
     const sl = slider({ id: 'w7-T', label: 'Temperatur $T$', min: Math.log10(T_MIN).toFixed(3), max: Math.log10(T_MAX).toFixed(3), step: .001, value: Math.log10(T), show: showT, oninput: v => { setT(Math.round(Math.pow(10, v)), false); } });
     const fine = h('div', { class: 'row' },
-      h('button', { class: 'btn small', type: 'button', 'aria-label': 'Temperatur 1 Prozent niedriger', onclick: () => setT(Math.round(T / 1.01)) }, 'T − 1 %'),
-      h('button', { class: 'btn small', type: 'button', 'aria-label': 'Temperatur 1 Prozent höher', onclick: () => setT(Math.round(T * 1.01)) }, 'T + 1 %'));
-    const presets = h('div', { class: 'seg', role: 'group', 'aria-label': 'Beispiele' }, ...PRESETS.map(([n, t]) => h('button', { class: 'chip', type: 'button', onclick: () => { setT(t); Sound.play('click'); } }, `${n} (${fmt(t, 0)} K)`)));
+      h('button', { class: 'btn small', type: 'button', 'aria-label': 'Temperatur 1 Prozent niedriger', onclick: () => setT(Math.round(T / 1.01), true, true) }, 'T − 1 %'),
+      h('button', { class: 'btn small', type: 'button', 'aria-label': 'Temperatur 1 Prozent höher', onclick: () => setT(Math.round(T * 1.01), true, true) }, 'T + 1 %'));
+    const presets = h('div', { class: 'seg', role: 'group', 'aria-label': 'Beispiele' }, ...PRESETS.map(([n, t]) => h('button', { class: 'chip', type: 'button', onclick: () => { setT(t, true, true); Sound.play('click'); } }, `${n} (${fmt(t, 0)} K)`)));
     const rangeSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Bereich der Wellenlänge' });
     RANGES.forEach(r => {
       const c = h('button', { class: 'chip', type: 'button', 'aria-pressed': String(range === r.id) }, r.label);
@@ -198,10 +198,11 @@
       c.font = big; c.fillText(rest, x0 + w1 + w2, y);
     }
 
-    function readouts() {
+    function readouts(fromT = null) {
       const lp = S.wienPeak(T), vf = S.visibleFraction(T), col = S.color(T);
       const vfTxt = vf * 100 >= 0.01 ? `${fmtSig(vf * 100, 2)} %` : vf * 100 >= 1e-9 ? `${fmtSci(vf * 100, 2)} %` : 'praktisch 0 %';
       swatch.style.background = T < 800 ? '#1a1a1a' : col.hex;
+      swatch.classList.toggle('hot', T >= 800);
       swatch.setAttribute('aria-label', 'Farbeindruck: ' + S.colorWord(T));
       swWord.innerHTML = rich(`**${S.colorWord(T)}**` + (T < 800 ? ' – unter ca. 800 K ist das Glühen zu schwach zum Sehen. Das Feld bleibt dunkel.' : ''));
       const rows = [
@@ -211,17 +212,19 @@
         ['Bonus: Strahlung gesamt ($∼T^4$)', `${fmtSig(Math.pow(T / 5800, 4), 2)} × Sonne`, 'pro Fläche']
       ];
       readout.innerHTML = `<div class="tbl-wrap"><table class="vals"><tbody>${rows.map(([a, b, n]) => `<tr><td>${rich(a)} <small class="muted w7-vnote">${n}</small></td><td class="v">${b}</td></tr>`).join('')}</tbody></table></div>`;
+      // Zahl zählt kurz hoch (nur Beispiele und ±1 %, nicht beim Ziehen); reine Deko, T selbst steht schon
+      if (fromT != null && fromT !== T && typeof Fx !== 'undefined') Fx.countUp(readout.querySelector('td.v'), fromT, T, { ms: 150, tick: false, fmt: v => `${fmt(Math.round(v), 0)} K` });
       ctx.setHelp({ task: 'Ein idealer Schwarzer Strahler mit einstellbarer Temperatur: Strahlungskurve, Lage des Maximums (Wien: λmax·T = 2,9·10^−3 m·K) und Farbeindruck.', values: { T: `${fmt(T, 0)} K`, 'λmax': plain(W7.fmtLam(lp)), 'Anteil im Sichtbaren': vfTxt, Farbeindruck: S.colorWord(T), Vergleichskurve: ref ? `${fmt(ref, 0)} K` : 'keine' } });
     }
     let saveTimer = 0;
-    function setT(t, moveSlider = true) {
+    function setT(t, moveSlider = true, anim = false) {
       const T0 = T;
       T = clamp(Math.round(t), T_MIN, T_MAX);
       if (moveSlider) sl.set(Math.log10(T));
       // Spielerei: Knistern, solange es sichtbar glüht; Temperatur → Tonhöhe ist KEIN physikalischer Zusammenhang
       if (T !== T0 && T >= 800) Sound.play('w7Crackle', { pitch: clamp(.6 + .5 * Math.log10(T / 800), .6, 1.6) });
       dirty = true;
-      readouts();
+      readouts(anim ? T0 : null);
       clearTimeout(saveTimer); saveTimer = setTimeout(save, 400);
     }
     const stop = loop(() => { if (dirty) draw(); });
